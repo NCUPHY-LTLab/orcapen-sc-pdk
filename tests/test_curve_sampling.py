@@ -50,7 +50,7 @@ def test_circle_count_and_radius_rule():
     layer = pdk.LAYER.D0_TOP_M1_DRAW
     for count in (32, 256):
         circle = curves.circle(radius=350, layer=layer, sampling=(count, None))
-        points = circle.get_polygons_points(by="tuple")[(1, 0)][0]
+        points = circle.get_polygons_points(by="tuple")[tuple(layer)][0]
         assert len(points) == count
     count = curves.circle_segments(350, (32, 0.05))
     assert count % 4 == 0
@@ -119,8 +119,8 @@ def test_rounded_end_independent_boundary_tiers():
         curve_sampling="simulation",
     )
     polygons = cell.get_polygons_points(by="tuple")
-    metal = polygons[(1, 0)][0]
-    mask = polygons[(110, 0)][0]
+    metal = polygons[tuple(pdk.LAYER.D0_TOP_M1_DRAW)][0]
+    mask = polygons[tuple(pdk.LAYER.D0_TOP_GROUND_MASK)][0]
     # Include both endpoints of each semicircle, exclude the left cut plane.
     assert sum(x >= 37 for x, y in metal) == 9
     assert sum(x >= 37 for x, y in mask) == 13
@@ -132,7 +132,8 @@ def test_rounded_end_independent_boundary_tiers():
         n_cap_points=5,
         curve_sampling="simulation",
     )
-    assert len(fixed.get_polygons_points(by="tuple")[(1, 0)][0]) == 11
+    metal_layer = tuple(pdk.LAYER.D0_TOP_M1_DRAW)
+    assert len(fixed.get_polygons_points(by="tuple")[metal_layer][0]) == 11
 
 
 def test_bend_factory_spec_receives_the_cell_sampling():

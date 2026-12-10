@@ -155,7 +155,8 @@ def _shared_core(
     )
     full_bridge = gf.Component()
     full_bridge << full_deck
-    for polygon in canonical_bridge.get_polygons_points(by="tuple")[(10, 1)]:
+    pier_layer = tuple(tech.LAYER.D0_TOP_AB_VIA)
+    for polygon in canonical_bridge.get_polygons_points(by="tuple")[pier_layer]:
         full_bridge.add_polygon(polygon, layer=tech.LAYER.D0_TOP_AB_VIA)
     bridge = gf.Component()
     for x in _BRIDGE_X:
@@ -239,7 +240,7 @@ def _meander_coupon(
 def cpw_meander_airbridge_lumped_coupon(
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Selected 17-bridge source with both launchers and actual 202/1 sheets."""
+    """Selected 17-bridge source with both launchers and actual D0_TOP_SIM_BOUNDARY sheets."""
     c = _meander_coupon("lumped", curve_sampling)
     curves.record_sampling(c, curve_sampling)
     return c
