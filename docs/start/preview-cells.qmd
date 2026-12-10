@@ -111,6 +111,16 @@ installed. OrcaPen selects GDSFactory+ automatically when it detects the extensi
 
    ![Desktop KLayout showing the OrcaPen airbridge on the tutorial's near-black canvas, with the Airbridge layer group expanded](../assets/klayout-klive-airbridge.png)
 
+::: {.callout-warning title="Layers appear as a flat list"}
+If the Technology dropdown shows **(Default)** and the Layers panel lists
+bare layer numbers instead of the Metal, Airbridge, and other groups, KLayout
+did not find the OrcaPen technology. Usually the link from
+[step 3](#link-orcapen-technology) still points to a folder that was moved or
+deleted. From the current OrcaPen folder, rerun
+`uv run python -m orcapen_sc_pdk.install_tech`, restart KLayout, and run the
+file again.
+:::
+
 When a file defines multiple cells, the button previews the cell selected in
 its `__main__` block. To preview another registered cell, pass its name in a
 local terminal:
