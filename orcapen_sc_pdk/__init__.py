@@ -80,4 +80,4 @@ __all__ = [
     "validate_interface_preset_records",
 ]
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "orcapen-sc-pdk"
-version = "1.0.0"
+version = "2.0.0"
 description = "OrcaPen superconducting quantum/RF public PDK for GDSFactory"
 readme = "README.md"
 license = "MIT"

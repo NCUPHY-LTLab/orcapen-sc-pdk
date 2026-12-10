@@ -52,7 +52,7 @@ numerical convergence, fabrication qualification or scientific acceptance.
 
 ## Installed offline bundle
 
-The `1.0.0` distribution packages the usage resources described here. Simulation
+The `2.0.0` distribution packages the usage resources described here. Simulation
 results remain tied to their recorded model and runtime versions. See
 [Distribution and handoff](../distribution.md).
 
