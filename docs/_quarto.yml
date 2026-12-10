@@ -47,6 +47,7 @@ project:
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb"
@@ -144,6 +145,7 @@ website:
           contents:
             - materials-and-technology.md
             - simulation/tools/materials-stack-z.qmd
+            - simulation/tools/layer-stack-overrides.qmd
             - start/cross-sections-ports.qmd
     - id: simulation
       collapse-level: 1
@@ -204,6 +206,7 @@ website:
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb
             - section: TSV
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb
@@ -224,6 +227,7 @@ website:
             - simulation/tools/mesh-fem-amr.qmd
             - simulation/tools/curves-holes-transforms.qmd
             - simulation/tools/contacts-multilevel.qmd
+            - simulation/tools/layer-stack-overrides.qmd
     - id: api
       collapse-level: 1
       title: API

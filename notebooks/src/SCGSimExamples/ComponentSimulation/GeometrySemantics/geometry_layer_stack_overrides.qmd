@@ -1,0 +1,308 @@
+---
+title: "Geometry — change LayerStack parameters for one run"
+jupyter:
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+  simulation_notebook:
+    kind: single
+execute:
+  enabled: false
+scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
+---
+
+Thicken conductors for one simulation without changing the PDK defaults. The
+public finite-ground CPW coupon is prepared on SCGSim Route B twice: with the
+whole M1 level at 4 µm, so the signal and both grounds thicken, and with M2
+drawn on the signal trace at 4 µm, so only the signal thickens and the grounds
+stay at 100 nm. The last two sections show the same M2 on Route A and a level
+outside M1–M4. Read
+[Change the LayerStack for one simulation](../../../../simulation/tools/layer-stack-overrides.qmd)
+for the rules behind each step.
+
+The cells prepare the source and build the SCGSim geometry; they do not mesh
+or solve. 4 µm and 2 µm are example values, not process values. The cells use
+SCGSim [`v3.0.0rc6`][scgsim-rc6] (`4c3edca`), the revision this repository
+pins; install it with the `palace-notebooks` dependency group.
+
+## Environment
+
+```{python}
+#| id: glso-environment
+import importlib.metadata
+from copy import deepcopy
+
+import gdsfactory as gf
+import matplotlib.pyplot as plt
+from gdsfactory.technology import LayerLevel, LogicalLayer
+from IPython.display import display
+from matplotlib.patches import Rectangle
+from scgsim.geometry import GeometryPlan, PhysicalLayerDeclaration
+from scgsim.palace import EigenmodeSim
+
+import orcapen_sc_pdk
+from orcapen_sc_pdk import get_material_records
+from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import finite_ground_cpw_coupon
+from orcapen_sc_pdk.tech import LAYER, get_single_die_layer_stack
+
+display(
+    {
+        "scgsim_version": importlib.metadata.version("scgsim"),
+        "orcapen_sc_pdk_version": importlib.metadata.version("orcapen-sc-pdk"),
+        "units": "XY, Z and thickness: um",
+    }
+)
+orcapen_sc_pdk.activate()
+gf.clear_cache()
+```
+
+## Read the heights
+
+`show_metal_levels` lists the face metal levels of a stack. `show_conductors`
+lists each conductor SCGSim prepared, with its Net and Z interval, and draws
+them across the trace: Y horizontally, Z vertically and stretched.
+
+```{python}
+#| id: glso-height-views
+NET_COLORS = {"signal": "tab:red", "ground": "tab:blue"}
+
+
+def show_metal_levels(stack):
+    for name in ("D0_TOP_M1", "D0_TOP_M2", "D0_TOP_M3", "D0_TOP_M4"):
+        level = stack.layers[name]
+        top = level.zmin + level.thickness
+        print(f"{name}: z {level.zmin:.4g} to {top:.4g}, {level.thickness:.4g} thick")
+
+
+def show_conductors(snapshot, sim, title):
+    y_spans = {
+        polygon.polygon_id: [y for _, y in polygon.exterior]
+        for polygon in snapshot.geometry_input.polygons
+    }
+    figure, axes = plt.subplots(figsize=(8, 2.5))
+    for entity in sim.input_summary().data["entities"]:
+        if entity["role"] != "metal":
+            continue
+        low, high = entity["z_min_um"], entity["z_max_um"]
+        print(
+            f"{entity['semantic_id']} ({entity['net_id']}): "
+            f"z {low:.4g} to {high:.4g}, {high - low:.4g} thick"
+        )
+        color = NET_COLORS[entity["net_id"]]
+        for polygon_id in entity["polygon_ids"]:
+            y = y_spans[polygon_id]
+            axes.add_patch(
+                Rectangle((min(y), low), max(y) - min(y), high - low, color=color, linewidth=1.5)
+            )
+    for net, color in NET_COLORS.items():
+        axes.plot([], [], color=color, linewidth=6, label=net)
+    axes.autoscale()
+    axes.set(xlabel="y (µm)", ylabel="z (µm)", title=title)
+    axes.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    figure.tight_layout()
+    plt.show()
+```
+
+## Build the source coupon
+
+The coupon has a 500 µm long, 10 µm wide signal trace, 6 µm gaps and two
+80 µm grounds, all drawn on `D0_TOP_M1_DRAW`, over a 500 µm Si substrate.
+
+```{python}
+#| id: glso-coupon
+TRACE_LENGTH_UM = 500.0
+SIGNAL_WIDTH_UM = 10.0
+VACUUM_PADDING_UM = (100.0, 100.0, 1000.0)  # x, y, z beyond the coupon
+
+coupon = finite_ground_cpw_coupon(
+    trace_length_um=TRACE_LENGTH_UM,
+    signal_width_um=SIGNAL_WIDTH_UM,
+    gap_um=6.0,
+    ground_width_um=80.0,
+)
+coupon.plot()
+```
+
+## Case 1: the whole M1 level at 4 µm
+
+M1 holds the signal and both grounds, so all three conductors become 4 µm
+thick. The builder moves M2 to M4 up onto the new M1 surface.
+
+```{python}
+#| id: glso-m1-override
+m1_stack = get_single_die_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
+show_metal_levels(m1_stack)
+
+m1_plan = GeometryPlan(
+    component=coupon,
+    root_id="chip",
+    layer_stack=m1_stack,
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+m1_plan.set_nets(
+    {"signal": ("chip/SIGNAL",), "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS")}
+)
+m1_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)
+m1_snapshot = m1_plan.prepare()
+m1_sim = EigenmodeSim()
+m1_sim.set_route("B")
+m1_sim.set_plan(m1_snapshot)
+show_conductors(m1_snapshot, m1_sim, "M1 at 4 µm, Route B")
+```
+
+## Case 2: M2 on the signal trace at 4 µm
+
+Draw M2 over the signal trace on an editable copy of the coupon, so the cached
+coupon stays unchanged. Declare the M2 polygon as a conductor on level
+`D0_TOP_M2`; its selector point picks the polygon under it.
+
+```{python}
+#| id: glso-m2-source
+signal_m2 = coupon.dup()
+m2 = signal_m2 << gf.components.rectangle(
+    size=(TRACE_LENGTH_UM, SIGNAL_WIDTH_UM), centered=True, layer=LAYER.D0_TOP_M2_DRAW
+)
+m2.name = "SIGNAL_M2"
+semantics = deepcopy(coupon.info["component_semantics"])
+semantics["conductor_regions"].append(
+    {
+        "semantic_id": "SIGNAL_M2",
+        "level": "D0_TOP_M2",
+        "gds_layer": tuple(LAYER.D0_TOP_M2_DRAW),
+        "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+    }
+)
+signal_m2.info["component_semantics"] = semantics
+```
+
+Set M2 to 4 µm and put M2 in the signal Net, with the M1 signal trace. M1
+keeps 100 nm, so the grounds stay at 100 nm. `simulation_drc` runs SCGSim's
+preparation and geometry build on Route B without meshing.
+
+```{python}
+#| id: glso-m2-override
+m2_stack = get_single_die_layer_stack(overrides={"D0_TOP_M2": {"thickness": 4.0}})
+show_metal_levels(m2_stack)
+
+m2_plan = GeometryPlan(
+    component=signal_m2,
+    root_id="chip",
+    layer_stack=m2_stack,
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+m2_plan.set_nets(
+    {
+        "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
+        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+    }
+)
+m2_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)
+print(EigenmodeSim.simulation_drc(m2_plan, route="B").render_text(), end="")
+
+m2_snapshot = m2_plan.prepare()
+m2_sim = EigenmodeSim()
+m2_sim.set_route("B")
+m2_sim.set_plan(m2_snapshot)
+show_conductors(m2_snapshot, m2_sim, "M2 at 4 µm on the signal, Route B")
+display(m2_sim.input_summary())
+```
+
+## Route A keeps the M2 thickness
+
+Route A collapses the M1 film to a zero-thickness sheet. M2 is a finite volume,
+so it keeps its 4 µm and now stands on the M1 sheet.
+
+```{python}
+#| id: glso-route-a
+print(EigenmodeSim.simulation_drc(m2_plan, route="A").render_text(), end="")
+route_a_sim = EigenmodeSim()
+route_a_sim.set_route("A")
+route_a_sim.set_plan(m2_snapshot)
+show_conductors(m2_snapshot, route_a_sim, "M2 at 4 µm on the signal, Route A")
+```
+
+## A level outside M1–M4
+
+M2 to M4 are Al and stack on the level below. For another material or height,
+add a level to a stack the builder returned. This example adds a
+2 µm In block on the signal trace, on GDS pair `(900, 0)`, which no OrcaPen
+layer uses. Take its `zmin` from the returned stack: the builder does not know
+this level and does not move it when an override changes the levels below.
+Every Z fact of the level comes from the same `zmin` and `thickness`.
+
+```{python}
+#| id: glso-custom-level
+BLOCK_LAYER = (900, 0)
+BLOCK_THICKNESS_UM = 2.0
+
+block_stack = get_single_die_layer_stack()
+m1 = block_stack.layers["D0_TOP_M1"]
+block_zmin = m1.zmin + m1.thickness
+declaration = PhysicalLayerDeclaration(
+    physical_layer_id="example:D0_TOP_BLOCK",
+    source_level_id="D0_TOP_BLOCK",
+    source_level_and_gds_pair={"positive_or_logical_output_pair": list(BLOCK_LAYER)},
+    source_interval_um=(block_zmin, block_zmin + BLOCK_THICKNESS_UM),
+    material_id="In",
+    feature_kind="finite_volume",
+    physical_dimensions={"axial_span_um": BLOCK_THICKNESS_UM},
+    source_contact_facts={"layer_attachment_face": None},
+)
+block_stack.layers["D0_TOP_BLOCK"] = LayerLevel(
+    name="D0_TOP_BLOCK",
+    layer=LogicalLayer(layer=BLOCK_LAYER),
+    zmin=block_zmin,
+    thickness=BLOCK_THICKNESS_UM,
+    material="In",
+    mesh_order=50,  # unused by the single-die stack
+    info={
+        "simulation_role": "conductor",
+        "layer_type": "conductor",
+        "part_role": "face_metal",
+        "geometry": {"geometry_source": "gds_polygon"},
+        "physical_layer": declaration.to_payload(),
+    },
+)
+
+signal_block = coupon.dup()
+block = signal_block << gf.components.rectangle(
+    size=(40.0, SIGNAL_WIDTH_UM), centered=True, layer=BLOCK_LAYER
+)
+block.name = "SIGNAL_BLOCK"
+semantics = deepcopy(coupon.info["component_semantics"])
+semantics["conductor_regions"].append(
+    {
+        "semantic_id": "SIGNAL_BLOCK",
+        "level": "D0_TOP_BLOCK",
+        "gds_layer": BLOCK_LAYER,
+        "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+    }
+)
+signal_block.info["component_semantics"] = semantics
+
+block_plan = GeometryPlan(
+    component=signal_block,
+    root_id="chip",
+    layer_stack=block_stack,
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+block_plan.set_nets(
+    {
+        "signal": ("chip/SIGNAL", "chip/SIGNAL_BLOCK"),
+        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+    }
+)
+block_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)
+print(EigenmodeSim.simulation_drc(block_plan, route="B").render_text(), end="")
+block_snapshot = block_plan.prepare()
+block_sim = EigenmodeSim()
+block_sim.set_route("B")
+block_sim.set_plan(block_snapshot)
+show_conductors(block_snapshot, block_sim, "2 µm In block on the signal, Route B")
+```
+
+[scgsim-rc6]: https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6

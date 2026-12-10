@@ -1,0 +1,174 @@
+---
+title: "在單次模擬中調整 LayerStack"
+sidebar: simulation
+---
+
+把 `overrides` 傳給堆疊建構函式，就能只為一次模擬調整厚度、間距或晶粒間隙；PDK 的預設值不會改變。本頁以共平面波導（CPW）說明兩種情況：加厚整層 M1，訊號線與接地會一起變厚；以及用 M2 只加厚訊號線。[範例 Notebook](#run-the-example) 會在 SCGSim Route B 上準備這兩種情況。
+
+本頁使用的層級、Z 座標系與網格順序，定義在[圖層與堆疊](../../start/layers.qmd)。長度單位皆為微米（µm）；4 µm 只是範例值，不是製程數值。
+
+## 調整整層的厚度 {#change-a-whole-level}
+
+用 `overrides` 建立堆疊，再把它交給模擬，取代預設堆疊，例如傳給 `GeometryPlan(layer_stack=...)`：
+
+```python
+from orcapen_sc_pdk.tech import get_layer_stack, get_single_die_layer_stack
+
+single_die = get_single_die_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
+flip_chip = get_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
+```
+
+同一表面畫在 `M1_DRAW` 上的所有圖形都屬於 M1，訊號線和接地都在其中。因此把 M1 設為 4 µm，**訊號線和接地都會變成 4 µm 厚**。若只想加厚訊號線，請改用 M2，見[只加厚訊號線](#thicken-only-the-signal-trace)。
+
+建構函式會把 M2 至 M4 移到新的 M1 表面上，並讓每一層的 Z 資訊保持一致。請透過 `overrides` 調整厚度，不要手動修改回傳堆疊的 `LayerLevel.thickness`：以下四個欄位必須一起改，
+
+- 該層的 `thickness`；
+- 其上每一層的 `zmin`；
+- `info["physical_layer"]["source_interval_um"]`；
+- `info["physical_layer"]["physical_dimensions"]`。
+
+漏改任何一個，Route A 會拒絕這個堆疊，或回報錯誤的厚度。建構函式接受的所有鍵，列在[調整厚度、間距與晶粒間隙](../../start/layers.qmd#change-thicknesses-spacings-and-gaps)。
+
+在覆晶堆疊中，M1 加厚也會把相向的晶粒往外推：兩個相向 M1 表面之間的距離維持金屬面間距，銦凸塊仍跨越這段距離。空橋立在 M1 表面上，所以會隨 M1 一起升高。
+
+## 只加厚訊號線 {#thicken-only-the-signal-trace}
+
+M2 直接疊在同一表面的 M1 上。M2 蓋住訊號線的地方，訊號線的厚度就是 M1 加 M2；沒有 M2 的接地則維持 M1 的厚度。
+
+1. 在 `D0_TOP_M2_DRAW`（`(2052, 0)`）上，於訊號線範圍內畫 M2。M2 只有一個 `zmin`，也就是 M1 表面；畫到間隙上方的 M2 會懸在基板上方，不會填滿間隙。
+2. 在元件的 `component_semantics` 中，把這個 M2 多邊形宣告為 `D0_TOP_M2` 層的導體，並把它和 M1 訊號線放進同一個訊號 Net。
+3. 用 `overrides` 設定 M2 厚度。M1 維持 100 nm，所以接地仍是 100 nm。
+
+```python
+from copy import deepcopy
+
+import gdsfactory as gf
+from scgsim.geometry import GeometryPlan
+
+import orcapen_sc_pdk
+from orcapen_sc_pdk import get_material_records
+from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import finite_ground_cpw_coupon
+from orcapen_sc_pdk.tech import LAYER, get_single_die_layer_stack
+
+orcapen_sc_pdk.activate()
+coupon = finite_ground_cpw_coupon()  # 長 500 µm，訊號線寬 10 µm，間隙 6 µm
+component = coupon.dup()  # 可編輯的副本；快取中的 coupon 保持不變
+component << gf.components.rectangle(
+    size=(500.0, 10.0), centered=True, layer=LAYER.D0_TOP_M2_DRAW
+)
+semantics = deepcopy(coupon.info["component_semantics"])
+semantics["conductor_regions"].append(
+    {
+        "semantic_id": "SIGNAL_M2",
+        "level": "D0_TOP_M2",
+        "gds_layer": tuple(LAYER.D0_TOP_M2_DRAW),
+        "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+    }
+)
+component.info["component_semantics"] = semantics
+
+plan = GeometryPlan(
+    component=component,
+    root_id="chip",
+    layer_stack=get_single_die_layer_stack(overrides={"D0_TOP_M2": {"thickness": 4.0}}),
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+plan.set_nets(
+    {
+        "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
+        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+    }
+)
+```
+
+準備好的 Route B 幾何中，各導體如下：
+
+| 導體 | Net | Z（µm） | 厚度（µm） |
+| --- | --- | --- | ---: |
+| `chip/SIGNAL`（M1） | signal | 0 至 0.1 | 0.1 |
+| `chip/SIGNAL_M2` | signal | 0.1 至 4.1 | 4 |
+| `chip/GROUND_PLUS`、`chip/GROUND_MINUS`（M1） | ground | 0 至 0.1 | 0.1 |
+
+### 重疊依 Net 處理 {#overlaps-follow-the-nets}
+
+導體相碰或重疊時代表什麼，由 SCGSim 依 Net 判斷（細節見[重疊的層級](../../start/layers.qmd#overlapping-levels)）：
+
+- **同一 Net：** 導體合併。重疊區由 `mesh_order` 較小的層擁有；M2 至 M4 的網格順序最小。
+- **不同 Net：** 導體相碰或重疊都是 SCGSim 錯誤（`ContactError` 或 `OverlapError`）。例如把訊號線上的 M2 宣告在接地 Net，或 M2 比訊號線寬、碰到接地，都會被拒絕。
+- **刻意短路：** 把這些導體宣告在同一個 Net。
+
+### Route A 保留 M2 的厚度 {#route-a-keeps-the-m2-thickness}
+
+Route B 把每個導體都當成實體。Route A 會把 M1 薄膜（`feature_kind="stack_film"`）壓成零厚度薄片。M2 至 M4 是 `finite_volume` 層，所以兩種 Route 都保留它們的厚度：在 Route A 中，4 µm 的 M2 立在 M1 薄片上，範圍是 z = 0 至 4。
+
+### 空橋從 M1 起算 {#airbridges-start-on-m1}
+
+空橋高度從 M1 表面起算，不是從 M2 至 M4 起算。支柱落在 M2 上時，有一部分會埋進 M2，平台也不會升高。在同一 Net 中，埋進去的部分屬於網格順序較小的 M2。
+
+### 覆晶堆疊維持金屬面間距 {#flip-chip-stacks-keep-the-metal-face-gap}
+
+在 `get_layer_stack()` 中，兩個相向 M1 表面之間的距離，也就是金屬面間距（標稱 8 µm），是固定的。M2 至 M4 從 M1 往這個間隙裡長，可以碰到相向的 M1 或相向的 M2 至 M4，這些接觸由 SCGSim 依上述 Net 規則處理。某一面的 M2 至 M4 加上間距，若會越過間隙加上相向 M1、伸進相向的基板，建構函式會報 `ValueError`，因為模擬不會把這種金屬當成錯誤。
+
+即使 M3 和 M4 上沒有畫任何圖形，它們仍以標稱的 0.1 µm 疊在 M2 上，也要算進去。因此在標稱值下，`D0_TOP_M2` 最多只能到 7.9 µm：7.9 + 0.1 + 0.1 等於 8 µm 間隙加上 0.1 µm 的相向 M1。若要更厚的 M2，請加大間隙：
+
+```python
+stack = get_layer_stack(
+    overrides={
+        "D0_TOP_M2": {"thickness": 10.0},
+        "D0_TO_D1_GAP": {"metal_face_gap": 12.0},
+    }
+)
+```
+
+## 加入 M1–M4 以外的層 {#add-a-level-outside-m1m4}
+
+M2 至 M4 都是 Al，而且依序疊在下一層上。若需要其他材料，或建構函式沒有涵蓋的結構，請在建構函式回傳的堆疊中加入一個 `LayerLevel`：
+
+- 畫在 OrcaPen 沒有使用的 GDS 配對上，例如 `(900, 0)`。
+- 從回傳的堆疊（套用 `overrides` 之後）取得它的 `zmin`。建構函式不認得這一層：既不會移動它，也不會檢查它是否碰到相向的晶粒。
+- 用 SCGSim 的 `PhysicalLayerDeclaration`，以同一組 `zmin` 與厚度建立 `info["physical_layer"]`，讓各項 Z 資訊一致。
+- 給它一個堆疊中其他層都沒用到的 `mesh_order`。
+- 和 M2 一樣，在 `component_semantics` 中宣告它的多邊形，並放進某個 Net。
+
+```python
+from gdsfactory.technology import LayerLevel, LogicalLayer
+from scgsim.geometry import PhysicalLayerDeclaration
+
+stack = get_single_die_layer_stack()
+m1 = stack.layers["D0_TOP_M1"]
+zmin, thickness = m1.zmin + m1.thickness, 2.0
+declaration = PhysicalLayerDeclaration(
+    physical_layer_id="example:D0_TOP_BLOCK",
+    source_level_id="D0_TOP_BLOCK",
+    source_level_and_gds_pair={"positive_or_logical_output_pair": [900, 0]},
+    source_interval_um=(zmin, zmin + thickness),
+    material_id="In",
+    feature_kind="finite_volume",
+    physical_dimensions={"axial_span_um": thickness},
+    source_contact_facts={"layer_attachment_face": None},
+)
+stack.layers["D0_TOP_BLOCK"] = LayerLevel(
+    name="D0_TOP_BLOCK",
+    layer=LogicalLayer(layer=(900, 0)),
+    zmin=zmin,
+    thickness=thickness,
+    material="In",
+    mesh_order=50,
+    info={
+        "simulation_role": "conductor",
+        "layer_type": "conductor",
+        "part_role": "face_metal",
+        "geometry": {"geometry_source": "gds_polygon"},
+        "physical_layer": declaration.to_payload(),
+    },
+)
+```
+
+## 執行範例 {#run-the-example}
+
+[LayerStack 參數調整範例](../../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb)
+· <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb" data-noresolveinput download>IPYNB</a>
+· <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.qmd" data-noresolveinput download>QMD</a>
+
+這份 Notebook 建立有限接地 CPW 試片（coupon），並在 Route B 上分別準備「M1 為 4 µm」與「訊號線上的 M2 為 4 µm」兩種情況。每種情況都會列出各導體的 Net 與 Z 範圍，並畫出側視圖。接著它在 Route A 上準備 M2 的情況，再加入上述 2 µm 的 In 層。它會建立幾何，但不產生網格，也不求解。它使用 SCGSim [v3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6)；在本儲存庫的工作目錄中，執行 `uv sync --group palace-notebooks` 即可安裝。
