@@ -103,7 +103,9 @@ Two rules follow from a fixed metal-face gap:
   thicknesses and spacings add up to more than the metal-face gap plus the
   facing M1 thickness, the metal would reach into the facing substrate, which a
   simulation does not report as an error, so the builder raises one. Reduce the
-  metal or widen the gap. An outer face and the single-die stack have no facing
+  metal or widen the gap. The airbridge pier and deck (3.3 µm above M1) stand on
+  every face, drawn or not, so the gap plus the facing M1 must also be at least
+  3.3 µm. An outer face and the single-die stack have no facing
   die and no limit.
 
 ## From layer name to simulation input

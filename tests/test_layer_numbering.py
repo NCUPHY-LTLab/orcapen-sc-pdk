@@ -443,16 +443,30 @@ def test_face_metal_past_the_facing_substrate_is_an_error() -> None:
 
 
 def test_decimal_metal_ending_on_the_facing_substrate_is_allowed() -> None:
-    # 1.0 + 0.1 + 0.1 sums to 1.2000000000000002 against a 1.0 + 0.2 limit.
+    # 3.2 + 0.1 + 0.1 sums to 3.4000000000000004 against a 3.3 + 0.1 limit; the
+    # 3.3 um airbridge pier and deck also fit under that limit.
     reach = {
-        "D0_TOP_M2": {"thickness": 1.0},
-        "D1_BOTTOM_M1": {"thickness": 0.2},
-        "D0_TO_D1_GAP": {"metal_face_gap": 1.0},
+        "D0_TOP_M2": {"thickness": 3.2},
+        "D0_TO_D1_GAP": {"metal_face_gap": 3.3},
     }
     stack = get_layer_stack(overrides=reach)
     assert _interval(stack, "D0_TOP_M4")[1] == pytest.approx(stack.layers["D1_SUBSTRATE"].zmin)
-    with pytest.raises(ValueError, match="past the D1_BOTTOM substrate face 1.2 um away"):
-        get_layer_stack(overrides={**reach, "D0_TOP_M2": {"thickness": 1.01}})
+    with pytest.raises(ValueError, match="past the D1_BOTTOM substrate face 3.4 um away"):
+        get_layer_stack(overrides={**reach, "D0_TOP_M2": {"thickness": 3.21}})
+
+
+def test_airbridge_past_the_facing_substrate_is_an_error() -> None:
+    # The airbridge pier (3 um) and deck (0.3 um) stand on M1 on every face.
+    with pytest.raises(
+        ValueError,
+        match="D0_TOP airbridge pier and deck extend 3.3 um beyond its M1, "
+        "past the D1_BOTTOM substrate face 1.1 um away",
+    ):
+        get_layer_stack(overrides={"D0_TO_D1_GAP": {"metal_face_gap": 1.0}})
+    deck_top = get_layer_stack(overrides={"D0_TO_D1_GAP": {"metal_face_gap": 3.2}})
+    assert _interval(deck_top, "D0_TOP_AIRBRIDGE")[1] == pytest.approx(
+        deck_top.layers["D1_SUBSTRATE"].zmin
+    )
 
 
 @pytest.mark.parametrize(

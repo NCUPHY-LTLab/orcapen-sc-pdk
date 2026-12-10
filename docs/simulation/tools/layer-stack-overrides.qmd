@@ -149,6 +149,9 @@ They may reach the facing M1 or the facing M2 to M4, which SCGSim resolves by
 Net as above. When one face's M2 to M4 and their spacings would reach past the
 gap plus the facing M1, into the facing substrate, the builder raises a
 `ValueError`, because a simulation would not report that metal as an error.
+The same check covers the airbridge pier and deck, 3.3 µm above M1 on every
+face whether or not they are drawn, so the gap plus the facing M1 must be at
+least 3.3 µm.
 
 M3 and M4 count even where nothing is drawn on them, at their nominal 0.1 µm
 on top of M2. With nominal values `D0_TOP_M2` can therefore be at most 7.9 µm:
