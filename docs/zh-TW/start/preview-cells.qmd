@@ -70,6 +70,10 @@ uv run python -m orcapen_sc_pdk.install_tech
 
    ![桌面版 KLayout 在教學使用的近黑色畫布上顯示 OrcaPen airbridge 版圖，右側展開 Airbridge 圖層群組](../assets/klayout-klive-airbridge.png)
 
+::: {.callout-warning title="圖層沒有分組"}
+若工具列的製程設定顯示 **(Default)**，且 **Layers** 面板只列出圖層編號、沒有 OrcaPen 的具名圖層群組，代表 KLayout 找不到 OrcaPen 製程設定。常見原因是[第 3 步](#link-orcapen-technology)建立的連結仍指向已移動或刪除的資料夾。請在目前的 OrcaPen 資料夾重跑 `uv run python -m orcapen_sc_pdk.install_tech`，重新啟動 KLayout，再執行一次檔案。
+:::
+
 同一檔案若定義多個元件，這個按鈕會預覽 `__main__` 區塊指定的元件。若要預覽其他已註冊的元件，可在本機終端機指定名稱。以下以諧振器為例。
 
 ```bash
