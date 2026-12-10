@@ -82,7 +82,7 @@ if WORKFLOW_ACTION != "analyze":
 ```
 
 M1 Al is 100 nm; posts start at its upper face, with deck underside 3 µm above
-that face and deck thickness 0.3 µm. Each launcher support is the actual 202/1
+that face and deck thickness 0.3 µm. Each launcher support is the actual 2097/0
 nonmetal sheet at Z=0.05 µm, normal +Z, local dimensions 85×150 µm. Its ordered
 contacts run Signal→positive Ground. It is not a conductor or a junction.
 

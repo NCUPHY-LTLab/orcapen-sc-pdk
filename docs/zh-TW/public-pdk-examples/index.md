@@ -63,4 +63,4 @@ sidebar: api
 ### 凸塊幾何形狀（Bump geometry） {#bump-geometry}
 
 [工廠函式原始碼（英文）： `indium_ground`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/layout/indium.py)
-提供銦凸塊 `40/0` 與凸塊下金屬化層（under-bump metallization，UBM）`40/1` 的輪廓，不含 M1 DRAW／ETCH。分層凸塊幾何形狀請見[測試模型的覆晶視圖](test-components.md#reading-the-multi-level-views)。
+提供銦凸塊 `2085/0` 與凸塊下金屬化層（under-bump metallization，UBM）`2085/1` 的輪廓，不含 M1 DRAW／ETCH。分層凸塊幾何形狀請見[測試模型的覆晶視圖](test-components.md#reading-the-multi-level-views)。

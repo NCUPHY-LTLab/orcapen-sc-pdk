@@ -70,14 +70,14 @@ Parameterized CPW: a 10 µm signal with a 6 µm slot on each side. The 22 µm gr
 
 Default settings: `width=10`; `gap=6`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### coupled_cpw_w7_s6_d3 {#coupled_cpw_w7_s6_d3}
 
@@ -87,18 +87,18 @@ Fixed two-trace recipe: each trace is 7 µm wide with a 6 µm slot on both sides
 
 Default settings: `trace_names=None`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `t1` | 7 | 11 | `(1, 0)` |
-| `t1_s_neg` | 6 | 17.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 11 | `(110, 0)` |
-| `t1_s_pos` | 6 | 4.5 | `(1, 1)` |
-| `t2_s_neg` | 6 | -4.5 | `(1, 1)` |
-| `t2` | 7 | -11 | `(1, 0)` |
-| `t2_ground_mask` | 19 | -11 | `(110, 0)` |
-| `t2_s_pos` | 6 | -17.5 | `(1, 1)` |
+| `t1` | 7 | 11 | `(2051, 0)` |
+| `t1_s_neg` | 6 | 17.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 11 | `(2095, 0)` |
+| `t1_s_pos` | 6 | 4.5 | `(2051, 1)` |
+| `t2_s_neg` | 6 | -4.5 | `(2051, 1)` |
+| `t2` | 7 | -11 | `(2051, 0)` |
+| `t2_ground_mask` | 19 | -11 | `(2095, 0)` |
+| `t2_s_pos` | 6 | -17.5 | `(2051, 1)` |
 
 ### cpw {#cpw}
 
@@ -108,14 +108,14 @@ Alias of [coplanar_waveguide](#coplanar_waveguide). It exposes the same paramete
 
 Default settings: `width=10`; `gap=6`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### cpw_2dot7_4_2dot7 {#cpw_2dot7_4_2dot7}
 
@@ -125,14 +125,14 @@ CPW with a 4 µm signal and fixed 2.7 µm slots. Changing width preserves the 2.
 
 Default settings: `width=4`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 4 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 2.7 | -3.35 | `(1, 1)` |
-| `cpw_etch_pos` | 2.7 | 3.35 | `(1, 1)` |
-| `cpw_ground_mask` | 9.4 | 0 | `(110, 0)` |
+| `cpw_draw` | 4 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 2.7 | -3.35 | `(2051, 1)` |
+| `cpw_etch_pos` | 2.7 | 3.35 | `(2051, 1)` |
+| `cpw_ground_mask` | 9.4 | 0 | `(2095, 0)` |
 
 ### cpw_6_7_6 {#cpw_6_7_6}
 
@@ -142,14 +142,14 @@ CPW with a 7 µm signal and fixed 6 µm slots. Its default ground-mask width is 
 
 Default settings: `width=7`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 7 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -6.5 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 6.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 0 | `(110, 0)` |
+| `cpw_draw` | 7 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -6.5 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 6.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 0 | `(2095, 0)` |
 
 ### cpw_6_10_6 {#cpw_6_10_6}
 
@@ -159,14 +159,14 @@ CPW with a 10 µm signal and fixed 6 µm slots. Its default geometry matches cop
 
 Default settings: `width=10`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### cpw_15_5_15 {#cpw_15_5_15}
 
@@ -176,14 +176,14 @@ CPW on **D1 BOTTOM**, with a 5 µm signal and 15 µm slots. Both width and gap a
 
 Default settings: `width=5`; `gap=15`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D1_BOTTOM_M1_DRAW` `(2, 0)`; `D1_BOTTOM_M1_ETCH` `(2, 1)`; `D1_BOTTOM_GROUND_MASK` `(110, 1)`.
+Layers: `D1_BOTTOM_M1_DRAW` `(2101, 0)`; `D1_BOTTOM_M1_ETCH` `(2101, 1)`; `D1_BOTTOM_GROUND_MASK` `(2145, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 5 | 0 | `(2, 0)` |
-| `cpw_etch_neg` | 15 | -10 | `(2, 1)` |
-| `cpw_etch_pos` | 15 | 10 | `(2, 1)` |
-| `cpw_ground_mask` | 35 | 0 | `(110, 1)` |
+| `cpw_draw` | 5 | 0 | `(2101, 0)` |
+| `cpw_etch_neg` | 15 | -10 | `(2101, 1)` |
+| `cpw_etch_pos` | 15 | 10 | `(2101, 1)` |
+| `cpw_ground_mask` | 35 | 0 | `(2145, 0)` |
 
 ### n_trace_coplanar_waveguide {#n_trace_coplanar_waveguide}
 
@@ -193,18 +193,18 @@ Parameterized multi-trace CPW. N traces take N widths, N per-trace gap values (o
 
 Default settings: `trace_widths=(7, 7)`; `trace_gaps=(6, 6)`; `inter_trace_ground_widths=(3,)`; `trace_names=None`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `t1` | 7 | 11 | `(1, 0)` |
-| `t1_s_neg` | 6 | 17.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 11 | `(110, 0)` |
-| `t1_s_pos` | 6 | 4.5 | `(1, 1)` |
-| `t2_s_neg` | 6 | -4.5 | `(1, 1)` |
-| `t2` | 7 | -11 | `(1, 0)` |
-| `t2_ground_mask` | 19 | -11 | `(110, 0)` |
-| `t2_s_pos` | 6 | -17.5 | `(1, 1)` |
+| `t1` | 7 | 11 | `(2051, 0)` |
+| `t1_s_neg` | 6 | 17.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 11 | `(2095, 0)` |
+| `t1_s_pos` | 6 | 4.5 | `(2051, 1)` |
+| `t2_s_neg` | 6 | -4.5 | `(2051, 1)` |
+| `t2` | 7 | -11 | `(2051, 0)` |
+| `t2_ground_mask` | 19 | -11 | `(2095, 0)` |
+| `t2_s_pos` | 6 | -17.5 | `(2051, 1)` |
 
 ### etch {#etch}
 
@@ -214,14 +214,14 @@ Etch-only CPW-shaped recipe: all four sections, including the section named cpw_
 
 Default settings: `width=10`; `gap=6`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_ETCH` `(1, 1)`.
+Layers: `D0_TOP_M1_ETCH` `(2051, 1)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 1)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(1, 1)` |
+| `cpw_draw` | 10 | 0 | `(2051, 1)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2051, 1)` |
 
 ### etch_only {#etch_only}
 
@@ -231,14 +231,14 @@ Alias of [etch](#etch), with the same partial-function defaults. All returned se
 
 Default settings: `width=10`; `gap=6`; `radius=100`. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_ETCH` `(1, 1)`.
+Layers: `D0_TOP_M1_ETCH` `(2051, 1)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 1)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(1, 1)` |
+| `cpw_draw` | 10 | 0 | `(2051, 1)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2051, 1)` |
 
 ### josephson_junction_cross_section_narrow {#josephson_junction_cross_section_narrow}
 
@@ -248,11 +248,11 @@ A 0.09 µm wire on D0_TOP_JJ_DRAW. This JJ drawing layer has no declared physica
 
 Default settings: no factory parameters. Returned bend radius: `10` µm.
 
-Layers: `D0_TOP_JJ_DRAW` `(21, 0)`.
+Layers: `D0_TOP_JJ_DRAW` `(2070, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `_default` | 0.09 | 0 | `(21, 0)` |
+| `_default` | 0.09 | 0 | `(2070, 0)` |
 
 ### josephson_junction_cross_section_wide {#josephson_junction_cross_section_wide}
 
@@ -262,11 +262,11 @@ A 0.2 µm wire on D0_TOP_JJ_DRAW. This JJ drawing layer has no declared physical
 
 Default settings: no factory parameters. Returned bend radius: `10` µm.
 
-Layers: `D0_TOP_JJ_DRAW` `(21, 0)`.
+Layers: `D0_TOP_JJ_DRAW` `(2070, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `_default` | 0.2 | 0 | `(21, 0)` |
+| `_default` | 0.2 | 0 | `(2070, 0)` |
 
 ### launcher_cross_section_big {#launcher_cross_section_big}
 
@@ -276,14 +276,14 @@ Fixed launcher CPW: a 200 µm signal and 110 µm slots, with a 420 µm ground ma
 
 Default settings: no factory parameters. Returned bend radius: `100` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 200 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 110 | -155 | `(1, 1)` |
-| `cpw_etch_pos` | 110 | 155 | `(1, 1)` |
-| `cpw_ground_mask` | 420 | 0 | `(110, 0)` |
+| `cpw_draw` | 200 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 110 | -155 | `(2051, 1)` |
+| `cpw_etch_pos` | 110 | 155 | `(2051, 1)` |
+| `cpw_ground_mask` | 420 | 0 | `(2095, 0)` |
 
 ### microstrip {#microstrip}
 
@@ -293,11 +293,11 @@ One additive 10 µm metal strip on D0_TOP_M1_DRAW. This recipe supplies no backs
 
 Default settings: `width=10`. Returned bend radius: `10` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ### strip {#strip}
 
@@ -307,11 +307,11 @@ Alias of [microstrip](#microstrip), with the same width/layer parameters and def
 
 Default settings: `width=10`. Returned bend radius: `10` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ### strip_metal {#strip_metal}
 
@@ -321,11 +321,11 @@ Alias of [microstrip](#microstrip), with the same width/layer parameters and def
 
 Default settings: `width=10`. Returned bend radius: `10` µm.
 
-Layers: `D0_TOP_M1_DRAW` `(1, 0)`.
+Layers: `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | Actual section | Width (µm) | Offset (µm) | GDS pair |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ## Interpret the CPW ground recipe
 
