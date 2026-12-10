@@ -54,9 +54,9 @@ construction inputs, not extra metal films. No finite outer-ground width is
 selected by these cross-sections.
 
 Definitions live in
-[tech.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/tech.py#L678);
+[tech.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py#L1318);
 the 16 names are registered in
-[pdk.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/pdk.py#L113).
+[pdk.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/pdk.py#L124).
 The default layer assignments appear in each table below. Bend radius is
 routing metadata, not a bend drawn in the transverse preview.
 

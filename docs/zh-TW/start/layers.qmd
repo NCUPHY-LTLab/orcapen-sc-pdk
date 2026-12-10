@@ -27,7 +27,7 @@ uv run python orcapen_sc_pdk/pdk.py              # 更新 orcapen_sc_pdk/klayout
 uv run python orcapen_sc_pdk/pdk.py orcapen.lyp  # 寫到你指定的路徑
 ```
 
-在已安裝 `orcapen-sc-pdk` 的專案中（包括上方釘選的原始碼預覽版），直接由圖層視圖寫出：
+在已安裝 `orcapen-sc-pdk` 的專案中，直接由圖層視圖寫出：
 
 ```bash
 uv run python -c "from orcapen_sc_pdk import LAYER_VIEWS; print(LAYER_VIEWS.to_lyp('orcapen.lyp'))"

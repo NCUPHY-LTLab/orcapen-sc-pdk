@@ -3,9 +3,8 @@ title: "Install & Get Started"
 sidebar: get-started
 ---
 
-Install the public source preview, activate its GDSFactory process design kit
-(PDK), and build a registered resonator. Layout creation does not require a
-solver.
+Install OrcaPen 2.0.0, activate its GDSFactory process design kit (PDK), and
+build a registered resonator. Layout creation does not require a solver.
 
 With a GDSFactory+ license, you can preview layouts from a local or remote
 OrcaPen project. Without a license, use KLayout with a local project.
@@ -20,13 +19,16 @@ Use Python 3.12 or 3.13 with uv. For a new Python 3.12 project:
 For an existing project, run:
 
 ```bash
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@947a216d295d3ceadd1dc06bcd34e8aebf61ff0c"
+uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v2.0.0"
 uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
 ```
 
-::: {.callout-note title="Package metadata is not a published release"}
-The version command reports `1.0.0`, the package metadata in this preview
-source. This does not mean `v1.0.0` has been published.
+The version command reports `2.0.0`.
+
+::: {.callout-important title="Upgrading a 1.x project"}
+2.0.0 renumbers the GDS layer pairs of every die and face layer. Read
+[Upgrading from 1.x](home/versions.md#upgrading-from-1x) before you rebuild or
+convert existing layouts.
 :::
 
 ## Activate and build {#activate-and-see-a-cell}

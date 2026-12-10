@@ -37,9 +37,9 @@ execute:
 請搭配[圖層與堆疊](../start/layers.qmd)確認 Z 座標與材料。D0 TOP M1 的鋁位於 z = 0..0.1 µm，下方是 500 µm 矽；D1 BOTTOM M1 位於 z = 8.1..8.2 µm，向外方向為 −Z。接地遮罩與蝕刻區段是建構輸入，不是額外金屬薄膜。這些橫截面沒有指定有限的外側接地寬度。
 
 定義位於
-[tech.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/tech.py#L678);
+[tech.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py#L1318);
 16 個名稱註冊於
-[pdk.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/pdk.py#L113).
+[pdk.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/pdk.py#L124).
 下列表格列出各項預設圖層配置。彎曲半徑是佈線中繼資料，不表示橫向預覽圖中畫有彎曲。
 
 ## 已註冊橫截面預覽 {#registered-cross-section-previews}

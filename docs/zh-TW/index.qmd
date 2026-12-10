@@ -7,8 +7,8 @@ toc-depth: 2
 ---
 
 [![Python 3.12 或 3.13](assets/badges/python.svg)](getting-started.md)
-[![MIT 授權](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/71d60ca03831580866cac139e337146fdb17a66c/LICENSE)
-[![文件版本 1.0.0](assets/badges/docs.svg)](home/versions.md)
+[![MIT 授權](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/LICENSE)
+[![文件版本 2.0.0](assets/badges/docs.svg)](home/versions.md)
 
 ![OrcaPen 品牌插圖：虎鯨與企鵝，搭配量子位元、讀出共振器及實體堆疊意象。](assets/orcapen-overview-banner-qubit.png){fig-alt="虎鯨與企鵝陪伴著示意超導晶片及圖層堆疊。"}
 
@@ -18,7 +18,7 @@ OrcaPen 是以 GDSFactory 設計超導量子與射頻（Radio Frequency，RF）�
 
 圖層名稱直接標示晶片（Die）、表面（Face）與金屬層，方便進行三維整合（3D Integration）及版圖模擬整合（Layout Simulation Integration）。例如，`D0_TOP_M1_DRAW` 是 D0 晶片上表面的 M1 繪圖層；`D0_D1_INDIUM_BUMP` 則是連接兩顆晶片的銦凸塊（Indium bump）。
 
-以下直接節錄 [`tech.py` 的圖層定義](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/71d60ca03831580866cac139e337146fdb17a66c/orcapen_sc_pdk/tech.py)：
+以下直接節錄 [`tech.py` 的圖層定義](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py)：
 
 ```python
 {{< include _includes/_layer-map.py >}}
@@ -42,7 +42,7 @@ OrcaPen 是以 GDSFactory 設計超導量子與射頻（Radio Frequency，RF）�
 
 {{< include _includes/_readme-install.md >}}
 
-本站介紹的是公開原始碼預覽版，其套件中繼資料回報 `1.0.0`；這不是已發布的穩定版本。請依[安裝與入門](getting-started.md)中的固定來源指令安裝，再[啟用 OrcaPen 並查看元件](getting-started.md#activate-and-see-a-cell)。
+本站介紹 OrcaPen 2.0.0。安裝後請接著[啟用 OrcaPen 並查看元件](getting-started.md#activate-and-see-a-cell)。若要升級 1.x 專案，請先閱讀[從 1.x 升級](home/versions.md#upgrading-from-1x)。
 
 ## 從版圖到模擬
 

@@ -7,8 +7,8 @@ toc-depth: 2
 ---
 
 [![Python 3.12 or 3.13](assets/badges/python.svg)](getting-started.md)
-[![MIT license](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/71d60ca03831580866cac139e337146fdb17a66c/LICENSE)
-[![Documentation version 1.0.0](assets/badges/docs.svg)](home/versions.md)
+[![MIT license](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/LICENSE)
+[![Documentation version 2.0.0](assets/badges/docs.svg)](home/versions.md)
 
 ![OrcaPen branding: an orca and penguin beside an illustrative qubit, readout resonator and physical stack.](assets/orcapen-overview-banner-qubit.png){fig-alt="An orca and penguin accompany a stylized superconducting chip and layer stack."}
 
@@ -18,7 +18,7 @@ OrcaPen is a GDSFactory PDK for superconducting quantum and RF circuits. It pair
 
 Layer names identify the die, face and metal level, making it easier to connect layouts with 3D integration and layout simulation. For example, `D0_TOP_M1_DRAW` identifies the top-face M1 drawing layer on die D0; `D0_D1_INDIUM_BUMP` identifies an interconnect between the two dies.
 
-The following definitions are excerpted directly from [`tech.py`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/71d60ca03831580866cac139e337146fdb17a66c/orcapen_sc_pdk/tech.py):
+The following definitions are excerpted directly from [`tech.py`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py):
 
 ```python
 {{< include _includes/_layer-map.py >}}
@@ -42,9 +42,10 @@ For a new project, use the commands below with Python 3.12. Python 3.13 is also 
 
 {{< include _includes/_readme-install.md >}}
 
-This site documents a public source preview whose package metadata reports
-`1.0.0`; it is not a published stable release. Follow [Install & Get Started](getting-started.md)
-for the exact pinned source command, then [activate OrcaPen and view a cell](getting-started.md#activate-and-see-a-cell).
+This site documents OrcaPen 2.0.0. After installing,
+[activate OrcaPen and view a cell](getting-started.md#activate-and-see-a-cell).
+If you are upgrading a 1.x project, read
+[Upgrading from 1.x](home/versions.md#upgrading-from-1x) first.
 
 ## From layout to simulation
 
