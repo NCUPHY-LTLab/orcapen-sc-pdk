@@ -107,18 +107,18 @@ Both spline strips have boundary graphs separated by 10 µm in Y, not constant
 normal width. The end caps close the actual metal polygon; `o1` and `o2` follow
 the endpoint tangents.
 
-The full 110/0 mask declares no background Ground; these strip factories do
+The full 2095/0 mask declares no background Ground; these strip factories do
 not assign final electrical Nets, Ground or JJ.
 
 ## Reading the multi-level views
 
 06 shows the upper face separately so its full plane does not hide the four
 bumps. The upper metal is the **bottom** face of the upper die, outward −Z,
-at Z = 8.1–8.2 µm. Indium bumps span 0.1–8.1 µm; the 40/1 UBM footprints
+at Z = 8.1–8.2 µm. Indium bumps span 0.1–8.1 µm; the 2085/1 UBM footprints
 remain separate source process detail, excluded from simulation by PDK policy.
 The lower child's unused nonmetal locator is not forwarded by this assembly.
 
-07 separates Signal, the two grounds, deck 10/0 and piers 10/1 by layer. Piers
+07 separates Signal, the two grounds, deck 2060/0 and piers 2060/1 by layer. Piers
 span Z = 0.1–3.1 µm and the deck 3.1–3.4 µm. Its actual deck is 12 × 84 µm
 and piers are 14 × 14 µm at Y = ±42 µm: each deck/pier overlap is 12 × 7 µm,
 not full pier coverage.

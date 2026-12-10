@@ -52,19 +52,19 @@
 <path d="M995.9821428571429 94 V375" stroke="#94a4af" stroke-dasharray="3 4"/>
 <text x="995.9821428571429" y="390" text-anchor="middle" font-size="13">17.5</text>
 <text x="20" y="117" font-size="16">cpw_draw</text>
-<text x="20" y="137" font-size="13">D1_BOTTOM_M1_DRAW · (2, 0)</text>
+<text x="20" y="137" font-size="13">D1_BOTTOM_M1_DRAW · (2101, 0)</text>
 <rect x="672.0025510204082" y="108" width="80.99489795918362" height="24" fill="#FFB29F" stroke="#344854"/>
 <text x="712.5" y="151" text-anchor="middle" font-size="13">width 5 · offset 0</text>
 <text x="20" y="181" font-size="16">cpw_etch_neg</text>
-<text x="20" y="201" font-size="13">D1_BOTTOM_M1_ETCH · (2, 1)</text>
+<text x="20" y="201" font-size="13">D1_BOTTOM_M1_ETCH · (2101, 1)</text>
 <rect x="429.01785714285717" y="172" width="242.98469387755102" height="24" fill="#E46D5D" stroke="#344854"/>
 <text x="550.5102040816327" y="215" text-anchor="middle" font-size="13">width 15 · offset -10</text>
 <text x="20" y="245" font-size="16">cpw_etch_pos</text>
-<text x="20" y="265" font-size="13">D1_BOTTOM_M1_ETCH · (2, 1)</text>
+<text x="20" y="265" font-size="13">D1_BOTTOM_M1_ETCH · (2101, 1)</text>
 <rect x="752.9974489795918" y="236" width="242.98469387755108" height="24" fill="#E46D5D" stroke="#344854"/>
 <text x="874.4897959183672" y="279" text-anchor="middle" font-size="13">width 15 · offset 10</text>
 <text x="20" y="309" font-size="16">cpw_ground_mask</text>
-<text x="20" y="329" font-size="13">D1_BOTTOM_GROUND_MASK · (110, 1)</text>
+<text x="20" y="329" font-size="13">D1_BOTTOM_GROUND_MASK · (2145, 0)</text>
 <rect x="429.01785714285717" y="300" width="566.9642857142858" height="24" fill="#8F6D75" stroke="#344854"/>
 <text x="712.5" y="343" text-anchor="middle" font-size="13">width 35 · offset 0</text>
 </g>

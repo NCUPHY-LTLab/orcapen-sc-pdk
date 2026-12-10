@@ -170,14 +170,14 @@
   <connection>D0_TOP_M1_DRAW,D0_D1_INDIUM_BUMP,D1_BOTTOM_M1_DRAW</connection>
   <connection>D0_TOP_M1_DRAW,D0_TOP_AB_DRAW,D0_TOP_M1_DRAW</connection>
   <connection>D1_BOTTOM_M1_DRAW,D1_BOTTOM_AB_DRAW,D1_BOTTOM_M1_DRAW</connection>
-  <symbols>D1_BOTTOM_AB_DRAW='11/0'</symbols>
-  <symbols>D0_TOP_M1_DRAW='1/0'</symbols>
-  <symbols>D0_D1_INDIUM_BUMP='40/0'</symbols>
-  <symbols>D0_TOP_TSV='31/0'</symbols>
-  <symbols>D0_BOTTOM_M1_DRAW='3/0'</symbols>
-  <symbols>D1_BOTTOM_TSV='31/1'</symbols>
-  <symbols>D1_TOP_M1_DRAW='4/0'</symbols>
-  <symbols>D1_BOTTOM_M1_DRAW='2/0'</symbols>
-  <symbols>D0_TOP_AB_DRAW='10/0'</symbols>
+  <symbols>D1_BOTTOM_AB_DRAW='2110/0'</symbols>
+  <symbols>D0_TOP_M1_DRAW='2051/0'</symbols>
+  <symbols>D0_D1_INDIUM_BUMP='2085/0'</symbols>
+  <symbols>D0_TOP_TSV='2080/0'</symbols>
+  <symbols>D0_BOTTOM_M1_DRAW='2001/0'</symbols>
+  <symbols>D1_BOTTOM_TSV='2130/0'</symbols>
+  <symbols>D1_TOP_M1_DRAW='2151/0'</symbols>
+  <symbols>D1_BOTTOM_M1_DRAW='2101/0'</symbols>
+  <symbols>D0_TOP_AB_DRAW='2060/0'</symbols>
  </connectivity>
 </technology>

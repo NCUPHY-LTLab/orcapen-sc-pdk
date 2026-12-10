@@ -66,7 +66,7 @@ uv run python -m orcapen_sc_pdk.install_tech
 
    ![VS Code 中 airbridge.py 編輯器右上角標示出的執行 Python 檔案按鈕](../assets/vscode-run-python-airbridge.png)
 
-3. 切換到 KLayout。KLive 會開啟或更新空橋（Airbridge）版圖，並套用 `orcapen_sc_pdk` 製程設定。在 **Layers** 面板展開 **Airbridge**，即可看到繪製層與通孔層。若版圖未自動開啟，可在 KLayout 選擇 OrcaPen 製程設定後，手動開啟 `build/gds/airbridge.gds`。
+3. 切換到 KLayout。KLive 會開啟或更新空橋（Airbridge）版圖，並套用 `orcapen_sc_pdk` 製程設定。在 **Layers** 面板展開 **D0** 群組，即可看到 `D0_TOP_AB_DRAW` 與 `D0_TOP_AB_VIA`。若版圖未自動開啟，可在 KLayout 選擇 OrcaPen 製程設定後，手動開啟 `build/gds/airbridge.gds`。
 
    ![桌面版 KLayout 在教學使用的近黑色畫布上顯示 OrcaPen airbridge 版圖，右側展開 Airbridge 圖層群組](../assets/klayout-klive-airbridge.png)
 
