@@ -113,7 +113,7 @@ installed. OrcaPen selects GDSFactory+ automatically when it detects the extensi
 
 ::: {.callout-warning title="Layers appear as a flat list"}
 If the Technology dropdown shows **(Default)** and the Layers panel lists
-bare layer numbers instead of the Metal, Airbridge, and other groups, KLayout
+bare layer numbers instead of OrcaPen's named layer groups, KLayout
 did not find the OrcaPen technology. Usually the link from
 [step 3](#link-orcapen-technology) still points to a folder that was moved or
 deleted. From the current OrcaPen folder, rerun
