@@ -98,11 +98,14 @@ Two rules follow from a fixed metal-face gap:
 
 - A thicker M1 moves the facing die outward, so the M1-to-M1 distance stays at
   the gap. The bump still spans that distance.
-- Metal on M1 grows into the gap. When one face's M1 to M4 thicknesses and
-  spacings add up to more than the metal-face gap toward the facing die, the
-  builder raises an error. Such metal would reach into the facing substrate,
-  which a simulation does not report as an error. Reduce the metal or widen the
-  gap. An outer face and the single-die stack have no facing die and no limit.
+- M2 to M4 grow from M1 into the gap. They may reach the facing M1 or the
+  facing M2 to M4; SCGSim resolves those overlaps by Net (see
+  [Overlapping levels](#overlapping-levels)). When one face's M2 to M4
+  thicknesses and spacings add up to more than the metal-face gap plus the
+  facing M1 thickness, the metal would reach into the facing substrate, which a
+  simulation does not report as an error, so the builder raises one. Reduce the
+  metal or widen the gap. An outer face and the single-die stack have no facing
+  die and no limit.
 
 ## From layer name to simulation input
 

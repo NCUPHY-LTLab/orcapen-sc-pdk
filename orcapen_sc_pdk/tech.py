@@ -773,20 +773,25 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
 
 
 def _check_faces_fit_gaps(plan: _StackPlan) -> None:
-    """Refuse a face whose M1-M4 reach past the metal-face gap to the next die.
+    """Refuse a face whose M2-M4 reach into the facing die's substrate.
 
-    A conductor that reaches into the facing substrate is not an SCGSim error,
-    so the stack would otherwise simulate a plausible but wrong geometry.
+    A conductor inside the facing substrate is not an SCGSim error, so the
+    stack would otherwise simulate a plausible but wrong geometry. Reaching
+    the facing M1 or M2-M4 is allowed: SCGSim resolves those overlaps by Net
+    and mesh order.
     """
     for gap in plan.gaps:
         lower, upper = plan.dies[gap.lower], plan.dies[gap.lower + 1]
         for face, other in ((lower.top, upper.bottom), (upper.bottom, lower.top)):
-            if face.metal_height_um > gap.metal_face_gap_um:
+            reach = face.metal_height_um - face.m1_thickness_um
+            room = gap.metal_face_gap_um + other.m1_thickness_um
+            if reach > room:
                 raise ValueError(
-                    f"{face.name} M1-M4 with spacings are {face.metal_height_um:g} um thick, "
-                    f"more than the {gap.metal_face_gap_um:g} um metal-face gap to "
-                    f"{other.name}; reduce a {face.name}_M* thickness or spacing, or "
-                    f"raise {gap.name} metal_face_gap."
+                    f"{face.name} M2-M4 with spacings extend {reach:g} um beyond its M1, "
+                    f"past the {other.name} substrate face {room:g} um away "
+                    f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
+                    f"reduce a {face.name}_M2..M4 thickness or spacing, or raise "
+                    f"{gap.name} metal_face_gap."
                 )
 
 
@@ -1230,8 +1235,9 @@ def get_layer_stack(dies: int = 2, *, overrides: LayerStackOverrides | None = No
     sets thickness (M1-M4, substrate), spacing (M2-M4, above the level below)
     and the M1-to-M1 metal_face_gap of a die pair; the builder moves every
     level above and keeps each level's physical_layer facts consistent.
-    Defaults are the nominal D0/D1 values for every die. A face whose M1-M4
-    exceed the metal-face gap toward the facing die is an error.
+    Defaults are the nominal D0/D1 values for every die. A face whose M2-M4
+    reach past the facing substrate face (metal_face_gap plus the facing M1)
+    is an error.
 
     Example:
         get_layer_stack(3, overrides={"D0_TOP_M2": {"thickness": 4.0}})

@@ -405,11 +405,29 @@ def test_eleven_dies_build_d0_to_d10() -> None:
     assert stack.layers["D5_BOTTOM_M1"].info["host_void_semantic_id"] == "D4_TO_D5_GAP"
 
 
-def test_face_metal_taller_than_the_gap_is_an_error() -> None:
-    with pytest.raises(ValueError, match="D0_TOP M1-M4 with spacings are 8.3 um thick"):
+def test_face_metal_past_the_facing_substrate_is_an_error() -> None:
+    with pytest.raises(
+        ValueError,
+        match="D0_TOP M2-M4 with spacings extend 8.2 um beyond its M1, "
+        "past the D1_BOTTOM substrate face 8.1 um away",
+    ):
         get_layer_stack(overrides={"D0_TOP_M2": {"thickness": 8.0}})
-    with pytest.raises(ValueError, match="D1_BOTTOM M1-M4 .* metal-face gap to D0_TOP"):
+    with pytest.raises(ValueError, match="D1_BOTTOM M2-M4 .* past the D0_TOP substrate face"):
         get_layer_stack(overrides={"D1_BOTTOM_M4": {"spacing": 8.0}})
+    # Binary-exact sizes: D0_TOP M2-M4 end exactly on the D1 bottom substrate
+    # face, through the whole facing M1. Reaching it is allowed; passing it is not.
+    reach = {
+        "D0_TOP_M1": {"thickness": 0.125},
+        "D1_BOTTOM_M1": {"thickness": 0.25},
+        "D0_TOP_M2": {"thickness": 8.0},
+        "D0_TOP_M3": {"thickness": 0.125},
+        "D0_TOP_M4": {"thickness": 0.125},
+    }
+    touching = get_layer_stack(overrides=reach)
+    assert _interval(touching, "D0_TOP_M4")[1] == touching.layers["D1_SUBSTRATE"].zmin == 8.375
+    assert _interval(touching, "D1_BOTTOM_M1") == (8.125, 8.375)
+    with pytest.raises(ValueError, match="past the D1_BOTTOM substrate face 8.25 um away"):
+        get_layer_stack(overrides={**reach, "D0_TOP_M4": {"thickness": 0.25}})
     widened = get_layer_stack(
         overrides={
             "D0_TOP_M2": {"thickness": 8.0},

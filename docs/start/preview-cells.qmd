@@ -105,8 +105,8 @@ installed. OrcaPen selects GDSFactory+ automatically when it detects the extensi
    ![The highlighted Run Python File button in the top right of the airbridge.py editor](../assets/vscode-run-python-airbridge.png)
 
 3. Switch to KLayout. KLive opens or refreshes the airbridge layout and selects
-   the `orcapen_sc_pdk` technology. Expand **Airbridge** in the Layers panel to
-   see the draw and via layers. If the layout does not open automatically,
+   the `orcapen_sc_pdk` technology. Expand the **D0** group in the Layers panel
+   to see `D0_TOP_AB_DRAW` and `D0_TOP_AB_VIA`. If the layout does not open automatically,
    select the OrcaPen technology in KLayout and open `build/gds/airbridge.gds`.
 
    ![Desktop KLayout showing the OrcaPen airbridge on the tutorial's near-black canvas, with the Airbridge layer group expanded](../assets/klayout-klive-airbridge.png)
