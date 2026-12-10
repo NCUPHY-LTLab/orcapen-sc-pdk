@@ -772,6 +772,11 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
     return _StackPlan(dies=tuple(planned_dies), gaps=tuple(gaps))
 
 
+# Numerical-noise tolerance for summed float thicknesses, not a process value:
+# metal that ends exactly on the facing substrate face must pass.
+_FLOAT_NOISE_UM = 1e-9
+
+
 def _check_faces_fit_gaps(plan: _StackPlan) -> None:
     """Refuse a face whose M2-M4 reach into the facing die's substrate.
 
@@ -785,7 +790,7 @@ def _check_faces_fit_gaps(plan: _StackPlan) -> None:
         for face, other in ((lower.top, upper.bottom), (upper.bottom, lower.top)):
             reach = face.metal_height_um - face.m1_thickness_um
             room = gap.metal_face_gap_um + other.m1_thickness_um
-            if reach > room:
+            if reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
                     f"{face.name} M2-M4 with spacings extend {reach:g} um beyond its M1, "
                     f"past the {other.name} substrate face {room:g} um away "

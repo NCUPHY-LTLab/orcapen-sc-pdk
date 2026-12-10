@@ -442,6 +442,19 @@ def test_face_metal_past_the_facing_substrate_is_an_error() -> None:
     _assert_physical_facts_match_levels(single)
 
 
+def test_decimal_metal_ending_on_the_facing_substrate_is_allowed() -> None:
+    # 1.0 + 0.1 + 0.1 sums to 1.2000000000000002 against a 1.0 + 0.2 limit.
+    reach = {
+        "D0_TOP_M2": {"thickness": 1.0},
+        "D1_BOTTOM_M1": {"thickness": 0.2},
+        "D0_TO_D1_GAP": {"metal_face_gap": 1.0},
+    }
+    stack = get_layer_stack(overrides=reach)
+    assert _interval(stack, "D0_TOP_M4")[1] == pytest.approx(stack.layers["D1_SUBSTRATE"].zmin)
+    with pytest.raises(ValueError, match="past the D1_BOTTOM substrate face 1.2 um away"):
+        get_layer_stack(overrides={**reach, "D0_TOP_M2": {"thickness": 1.01}})
+
+
 @pytest.mark.parametrize(
     "overrides, message",
     [
