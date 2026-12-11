@@ -1,0 +1,122 @@
+# SimplePad: Electrostatic against Eigenmode
+
+This folder holds the recorded per-pass data, the run scripts and the report
+generator of the SimplePad benchmark that compares Palace **Electrostatic**
+(capacitance, then a circuit mode) with Palace **Eigenmode** on the same
+OrcaPen `square_pad_capacitor`. What it compares, the versions and the results
+are on the [benchmark page](../../../../docs/simulation/simplepad-electrostatic-benchmark.qmd);
+this README says how to rerun each step.
+
+```text
+electrostatic_benchmark/
+  README.md      this file
+  scripts/       prepare, launch, analyse and report; paths come from environment variables
+  data/          per-pass results of runs 04, 05, 06 and of the Eigenmode reference
+```
+
+The interactive report (one HTML file, about 6 MB with Plotly embedded) is not
+committed: it is built from `data/` alone, without a solver.
+
+```bash
+cd notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/scripts
+python gen_simplepad_benchmark.py            # writes ../simplepad_es_benchmark.html
+python gen_simplepad_benchmark.py --data-dir ../data --out /tmp/report.html
+```
+
+It needs Plotly 6, which the `palace-notebooks` group installs
+(`uv sync --group palace-notebooks`).
+
+## Environments
+
+Each step runs in one of three environments. The first is OrcaPen's own; the
+other two add a newer SCGSim, and SCNSim, that this repository does not pin.
+
+| Environment | What it holds | Steps |
+| --- | --- | --- |
+| OrcaPen | `uv sync --group palace-notebooks` (SCGSim 3.0.0rc6, Plotly, Gmsh) | 1, 3, 4, 7 |
+| Mode SPR | SCGSim [`b51ce3e`](https://github.com/NCUPHY-LTLab/scgsim/commit/b51ce3e06fe1c7dc2a753850e019527720805697) with the `palace` extra and SCNSim [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f), with OrcaPen, in a separate environment | 5 |
+| Q2D correction | SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4) (with the scgsim#330 edge correction) | 6 |
+
+Runs 04 to 06 were prepared with SCGSim `b51ce3e` and OrcaPen
+[`957e26f`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/957e26f2136e20e66865b0b977d22dd9028cb7a3);
+step 1 loads on SCGSim 3.0.0rc6, but a mesh prepared there has not been
+compared with those runs. To reproduce them exactly, prepare in the Mode SPR
+environment. For example, in a fresh environment:
+
+```bash
+uv pip install -e . \
+  "scgsim[palace] @ git+https://github.com/NCUPHY-LTLab/scgsim.git@b51ce3e06fe1c7dc2a753850e019527720805697" \
+  "scnsim @ git+https://github.com/NCUPHY-LTLab/scnsim.git@2e4d81101869d9b6724be3cee2baf1f02ef6f42f"
+```
+
+The solve uses the Palace build of
+[awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at head
+`1736ad5`, a CPU build with Open MPI 5. `launch.sh` and `mem_guard.sh` read
+`/proc`, so the launch step needs Linux.
+
+## Environment variables
+
+```bash
+export SIMPLEPAD_RUN_ROOT=/path/to/runs                         # one case folder per run
+export PALACE_EXECUTABLE=/path/to/palace-pr1123/bin/palace
+export PALACE_SETUP_COMMAND="source /path/to/palace-pr1123/activate.sh"   # optional
+export SIMPLEPAD_DATA_DIR=/path/to/tables                       # default: ../data
+```
+
+Steps 3 to 5 write their tables into `SIMPLEPAD_DATA_DIR` and read the
+Eigenmode reference table from it. To keep the recorded `data/` unchanged,
+copy it to a new folder and point `SIMPLEPAD_DATA_DIR` there.
+
+## Steps
+
+Run the scripts from `scripts/`; they import their sibling modules.
+
+1. **Prepare** (mesh, config and handoff; Palace does not start):
+   `python simplepad_es.py --run 04`, then `05` and `06`. Prints the run
+   folder and the wall time of each stage.
+2. **Launch** (Linux):
+   `nohup ./launch.sh $SIMPLEPAD_RUN_ROOT/simplepad-es-run04-route-b/palace --bind > /dev/null 2>&1 &`.
+   It refuses to start while another Palace solve runs, starts `mem_guard.sh`
+   (stops this run's Palace below 40 GB of available memory) and, with
+   `--bind`, binds one Open MPI rank to each physical core through
+   `PRTE_MCA_*` variables. Leave `OMP_PROC_BIND` and `OMP_PLACES` unset: inside
+   Palace they put all of a rank's threads on its first core. 32 MPI × 1
+   OpenMP suited the machine these runs used; time pass 1 under a few bound
+   layouts before reusing it on another machine.
+3. **Per-pass table**: `python per_pass_table.py --case-root <case folder> --label run04`
+   writes `run04_per_pass.csv`.
+4. **Summary**: `python simplepad_report.py --case-root <case folder> --route B --label run04`
+   writes `run04_simplepad_summary.json` (milestones, the last pass within
+   five minutes, the Eigenmode reference rows). Run 05 is Route A; run 06 is
+   Route B.
+5. **Mode SPR** (Electrostatic C, then an SCNSim circuit, then the mode's
+   participation):
+   `python mode_spr.py --case-root <run 04 case> --label run04 --route B --match-case-root <run 04 case>`.
+   Runs 05 and 06 use `--route A` and `--route B`; `--match-case-root` is
+   always run 04, where one matched inductance is fitted for all runs.
+6. **Q2D correction at read time** (no new solve), in the Q2D correction
+   environment, with the F records in `orcapen_sc_pdk/surface_epr_corrections/`:
+   `python corrected_reanalysis.py --case-root <case> --record <F.json>... --output out.json`
+   compares raw and corrected values;
+   `python mode_spr_corrected.py --case-root <case> --table <label>_mode_spr.csv --record w20=<F.json> --record w10=<F.json>`
+   adds the corrected rows to the mode SPR table.
+7. **Report**: `python gen_simplepad_benchmark.py`.
+
+Steps 3 to 6 read the Palace output of a run folder, which is not in this
+repository; `data/` holds what they wrote. The Eigenmode reference table was
+written once by
+`python simplepad_report.py --write-reference --reference-table <simplepad_band_convergence_amr.csv> --reference-runs <SimplePadSurfaceBands folder>`.
+
+## Data
+
+| File | Contents |
+| --- | --- |
+| `run0{4,5,6}_per_pass.csv` | Electrostatic per pass: unknowns, elements, time and memory by phase, error indicator, and the participation of each terminal, interface and band |
+| `run0{4,5,6}_mode_spr.csv` | Electrostatic to circuit to mode SPR per pass (`kind` = `raw`, `corrected_w20`, `corrected_w10`), with C, L, frequency and the Eigenmode values of the same pass |
+| `run0{4,5,6}_simplepad_summary.json` | Per-pass summary, milestones, the five-minute pass and the Eigenmode reference rows |
+| `simplepad_eigenmode_reference_per_pass.csv` | Eigenmode conforming AMR (Routes A and B) per pass: band values, elements, time and memory |
+| `eigenmode_nc_amr_per_pass.csv` | Eigenmode nonconforming AMR per pass (no element count or memory) |
+| `corrected_q2d_totals.json` | Q2D-corrected interface totals: the w = g = 20 µm record per pass, the 10 µm record on the last pass only |
+
+`corrected_q2d_totals.json` holds values the step 6 scripts printed; it cannot
+be recomputed from the CSV files here, only from the run folders.
