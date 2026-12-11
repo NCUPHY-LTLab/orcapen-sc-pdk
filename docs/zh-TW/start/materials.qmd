@@ -44,6 +44,8 @@ F 依 Wang et al. 2015（補充材料 Eq. S3–S4），F_SA 依 Smirnov et al. 2
 
 兩個截面都使用 2 nm 的 LiteratureCentral 薄膜與各自的介電常數、Si 上的 100 nm 金屬，並以 AEDT Q2D 求解。每份紀錄的 `cross_sections` 記錄尺寸、模型範圍、求解設定、網格與範圍的比較，以及各 band 的積分；`scripts/q2d_surface_epr_edge_factor.py` 可以重現它。先前共用的 F 查無來源，因此沒有任何紀錄填入它的數值。
 
+要比較 w = g = 10 µm 截面的 2D 與 3D 參與率，請用同一資料夾中的 `validation/literature_central_w10um_g10um.json`。它把紀錄的截面重新求解一次，並在每條金屬帶的外側端點也切出條帶，給出每種介面整面的薄膜能量、總能量，以及四個金屬邊緣各自的近、中與側壁條帶。這份資料來自另一次求解，不會改變 F；`scripts/q2d_surface_epr_validation.py` 可以重現它。
+
 用 SCGSim 讀取紀錄，並把檔名和結果一起保存：
 
 ```python

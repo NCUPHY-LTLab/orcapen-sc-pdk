@@ -98,6 +98,17 @@ def test_record_uses_the_issue_81_definition_inputs(name: str) -> None:
     assert record["conductor"]["thickness_m"] == pytest.approx(METAL_THICKNESS_UM * 1e-6)
 
 
+def test_w10_record_keeps_the_accepted_factors() -> None:
+    """#110 adds validation data for the w10 record; its F stays as accepted in #106."""
+    record = read_record("literature_central_w10um_g10um.json")
+
+    assert {factor["interface_type"]: factor["factor"] for factor in record["factors"]} == {
+        "MA": 116.56454830173917,
+        "MS": 9.69628054468296,
+        "SA": 11.405274772851918,
+    }
+
+
 @pytest.mark.parametrize("name", RECORD_NAMES)
 def test_record_states_the_earlier_shared_factor_has_no_source(name: str) -> None:
     previous = read_record(name)["producer"]["previous_shared_factor"]

@@ -42,12 +42,13 @@ import time
 from dataclasses import dataclass
 from importlib.metadata import version as installed_version
 from pathlib import Path
-from typing import Any
-
-from ansys.aedt.core import Desktop, Q2d
+from typing import TYPE_CHECKING, Any
 
 from orcapen_sc_pdk import get_interface_preset_records, get_material_records
 from orcapen_sc_pdk.tech import METAL_THICKNESS_UM
+
+if TYPE_CHECKING:
+    from ansys.aedt.core import Q2d
 
 SCHEMA_VERSION = "scgsim.surface-epr-correction.v1"
 DEFINITION = "wang2015-edge-factor.v1"
@@ -362,19 +363,16 @@ def solve_variants(
     output_dir: Path,
 ) -> list[dict[str, Any]]:
     """Build, solve and integrate every variant as one Q2D design, in one AEDT session."""
+    # PyAEDT is installed only where AEDT runs; tests load this script's drawing without it.
+    from ansys.aedt.core import Desktop, Q2d
+
     project_path = output_dir / f"edge_factor_{variants[0].section.name}.aedt"
     solved = []
     with Desktop(version=aedt_version, non_graphical=True, new_desktop=True, close_on_exit=True):
         for variant in variants:
             rectangles, bands = draw_cross_section(variant.section, films)
             q2d = Q2d(project=str(project_path), design=variant.design, solution_type="Open")
-            build_design(q2d, films, rectangles, bands, variant, solver)
-            q2d.save_project()
-            started = time.perf_counter()
-            if not q2d.analyze_setup("Setup1", cores=solver.cores):
-                messages = q2d.odesktop.GetMessages(q2d.project_name, variant.design, 0)
-                raise RuntimeError(f"Q2D solve failed for {variant.design}: {list(messages)}")
-            solve_time_s = time.perf_counter() - started
+            solve_time_s = build_and_solve(q2d, films, rectangles, bands, variant, solver)
             variant_dir = output_dir / variant.design
             variant_dir.mkdir()
             integrals = band_integrals(q2d, bands, solver, variant_dir)
@@ -394,6 +392,24 @@ def solve_variants(
             )
             q2d.save_project()
     return solved
+
+
+def build_and_solve(
+    q2d: Q2d,
+    films: dict[str, dict[str, Any]],
+    rectangles: list[Rectangle],
+    bands: dict[str, dict[str, dict[str, list[str]]]],
+    variant: Variant,
+    solver: SolverSettings,
+) -> float:
+    """Build the design, save it and solve Setup1; return the solve's wall time in seconds."""
+    build_design(q2d, films, rectangles, bands, variant, solver)
+    q2d.save_project()
+    started = time.perf_counter()
+    if not q2d.analyze_setup("Setup1", cores=solver.cores):
+        messages = q2d.odesktop.GetMessages(q2d.project_name, q2d.design_name, 0)
+        raise RuntimeError(f"Q2D solve failed for {q2d.design_name}: {list(messages)}")
+    return time.perf_counter() - started
 
 
 def build_design(
@@ -477,9 +493,7 @@ def band_integrals(
 
     The field is the CG solution with 1 V on Signal and Ground as the reference.
     """
-    q2d.edit_sources(cg={"Signal": ("1V", "0deg")})
-    # The setup's default intrinsics name Freq "All", which CalculatorWrite rejects.
-    variation = ["Freq:=", solver.adaptive_frequency, "Phase:=", "0deg"]
+    variation = excite_signal(q2d, solver)
     return {
         edge: {
             interface_type: {
@@ -490,6 +504,13 @@ def band_integrals(
         }
         for edge, edge_bands in bands.items()
     }
+
+
+def excite_signal(q2d: Q2d, solver: SolverSettings) -> list[str]:
+    """Put 1 V on Signal, Ground as reference; return the variation the calculator writes at."""
+    q2d.edit_sources(cg={"Signal": ("1V", "0deg")})
+    # The setup's default intrinsics name Freq "All", which CalculatorWrite rejects.
+    return ["Freq:=", solver.adaptive_frequency, "Phase:=", "0deg"]
 
 
 def film_integral(q2d: Q2d, object_name: str, variation: list[str], work_dir: Path) -> float:
