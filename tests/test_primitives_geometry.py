@@ -97,7 +97,12 @@ def test_geometry_and_ports_match_the_stored_build(name: str) -> None:
     assert built["layers"].keys() == stored["layers"].keys()
     for layer, polygons in stored["layers"].items():
         assert (region_of(built["layers"][layer]) ^ region_of(polygons)).is_empty(), layer
-    assert built["ports"] == stored["ports"]
+    # Port names exactly; centre, orientation and width to 1e-9 (a float of 45 degrees
+    # differs by 1e-14 between platforms).
+    assert [port[0] for port in built["ports"]] == [port[0] for port in stored["ports"]]
+    assert [number for port in built["ports"] for number in port[1:]] == pytest.approx(
+        [number for port in stored["ports"] for number in port[1:]], abs=1e-9
+    )
 
 
 def test_cpw_handoff_ports_face_outward_at_each_end() -> None:
