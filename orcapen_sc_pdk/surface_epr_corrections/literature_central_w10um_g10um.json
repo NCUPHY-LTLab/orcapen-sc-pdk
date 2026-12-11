@@ -96,7 +96,7 @@
         "conductors": "Perfect conductor (pec), solved on the boundary.",
         "capacitance": "C(Signal, Signal) per metre of line, as Q2D reports it (design length 1 m).",
         "materials": "Relative permittivity only; no loss tangent or conductivity is set, so the CG field is purely electrostatic.",
-        "region": "Vacuum region domain_um above the substrate face; substrate domain_um thick; both reach domain_um past each strip's outer end. The region's outer edge keeps the AEDT Q2D Open default; no boundary is assigned.",
+        "region": "Air region domain_um above the substrate face (PyAEDT create_region assigns AEDT's 'air', relative permittivity 1.0006; vacuum_height_um is its height); substrate domain_um thick; both reach domain_um past each strip's outer end. The region's outer edge keeps the AEDT Q2D Open default; no boundary is assigned.",
         "domain_limit": "AEDT 2024.2 Q2D stops with \"Couldn't find perimeter of closed object\" when the 2 nm films sit in a large model (w = g = 10 um: domain 80 um or more fails, 60 um or less runs), so the PDK stack (500 um Si, 1000 um vacuum) is not drawn. The domain_check variants show how F depends on the domain."
       },
       "record_variant": "w10um_g10um_domain_40um_film_mesh_0p5nm",

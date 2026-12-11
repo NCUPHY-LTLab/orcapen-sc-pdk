@@ -70,6 +70,14 @@ checks and band integrals; `scripts/q2d_surface_epr_edge_factor.py` reproduces
 it. An earlier shared F has no traceable source, so no record carries a value
 for it.
 
+To compare 2D and 3D participations for the w = g = 10 µm section, use
+`validation/literature_central_w10um_g10um.json` in the same folder. It solves
+the record's section again with bands also cut at each strip's outer metal end,
+and gives the film energy and participation of each interface type over the
+whole face, the total energy (½CV² at 1 V), and the near, middle and side-wall
+bands at all four metal edges. It comes from its own solve and does not change F;
+`scripts/q2d_surface_epr_validation.py` reproduces it.
+
 Read a record with SCGSim and keep its file name with your result:
 
 ```python

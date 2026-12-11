@@ -42,12 +42,13 @@ import time
 from dataclasses import dataclass
 from importlib.metadata import version as installed_version
 from pathlib import Path
-from typing import Any
-
-from ansys.aedt.core import Desktop, Q2d
+from typing import TYPE_CHECKING, Any
 
 from orcapen_sc_pdk import get_interface_preset_records, get_material_records
 from orcapen_sc_pdk.tech import METAL_THICKNESS_UM
+
+if TYPE_CHECKING:
+    from ansys.aedt.core import Q2d
 
 SCHEMA_VERSION = "scgsim.surface-epr-correction.v1"
 DEFINITION = "wang2015-edge-factor.v1"
@@ -86,9 +87,10 @@ MODEL_NOTES = {
         "purely electrostatic."
     ),
     "region": (
-        "Vacuum region domain_um above the substrate face; substrate domain_um thick; both reach "
-        "domain_um past each strip's outer end. The region's outer edge keeps the AEDT Q2D Open "
-        "default; no boundary is assigned."
+        "Air region domain_um above the substrate face (PyAEDT create_region assigns AEDT's "
+        "'air', relative permittivity 1.0006; vacuum_height_um is its height); substrate "
+        "domain_um thick; both reach domain_um past each strip's outer end. The region's outer "
+        "edge keeps the AEDT Q2D Open default; no boundary is assigned."
     ),
     "domain_limit": (
         'AEDT 2024.2 Q2D stops with "Couldn\'t find perimeter of closed object" when the 2 nm '
@@ -113,7 +115,7 @@ class Rectangle:
 class CrossSection:
     """Two metal strips of width w facing each other across a gap g on a substrate.
 
-    The substrate is ``domain_um`` thick, the vacuum above it ``domain_um`` high, and both reach
+    The substrate is ``domain_um`` thick, the air region above it ``domain_um`` high, and both reach
     ``domain_um`` past each strip's outer end.
     """
 
@@ -168,6 +170,7 @@ def main() -> None:
         )
         for domain_um in arguments.domain_check_um
     ]
+    check_one_design_per_variant(variants)
     solver = SolverSettings(
         max_passes=arguments.max_passes,
         min_passes=arguments.min_passes,
@@ -212,7 +215,7 @@ def parse_arguments() -> argparse.Namespace:
         "--domain-um",
         type=float,
         default=40.0,
-        help="substrate thickness, vacuum height and lateral padding of the main domain",
+        help="substrate thickness, air-region height and lateral padding of the main domain",
     )
     parser.add_argument(
         "--domain-check-um",
@@ -226,6 +229,18 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--percent-error", type=float, default=0.01)
     parser.add_argument("--source-commit", default="", help="git commit of this script's checkout")
     return parser.parse_args()
+
+
+def check_one_design_per_variant(variants: list[Variant]) -> None:
+    """Refuse variants that share a Q2D design name.
+
+    A repeated film mesh, or a domain check on the main domain, would reopen the solved design
+    and draw into it again, so one variant's numbers would carry another's label.
+    """
+    designs = [variant.design for variant in variants]
+    repeated = sorted({design for design in designs if designs.count(design) > 1})
+    if repeated:
+        raise ValueError(f"These variants would share one Q2D design: {', '.join(repeated)}.")
 
 
 def cross_section_from_pdk(width_um: float, gap_um: float, domain_um: float) -> CrossSection:
@@ -362,19 +377,16 @@ def solve_variants(
     output_dir: Path,
 ) -> list[dict[str, Any]]:
     """Build, solve and integrate every variant as one Q2D design, in one AEDT session."""
+    # PyAEDT is installed only where AEDT runs; tests load this script's drawing without it.
+    from ansys.aedt.core import Desktop, Q2d
+
     project_path = output_dir / f"edge_factor_{variants[0].section.name}.aedt"
     solved = []
     with Desktop(version=aedt_version, non_graphical=True, new_desktop=True, close_on_exit=True):
         for variant in variants:
             rectangles, bands = draw_cross_section(variant.section, films)
             q2d = Q2d(project=str(project_path), design=variant.design, solution_type="Open")
-            build_design(q2d, films, rectangles, bands, variant, solver)
-            q2d.save_project()
-            started = time.perf_counter()
-            if not q2d.analyze_setup("Setup1", cores=solver.cores):
-                messages = q2d.odesktop.GetMessages(q2d.project_name, variant.design, 0)
-                raise RuntimeError(f"Q2D solve failed for {variant.design}: {list(messages)}")
-            solve_time_s = time.perf_counter() - started
+            solve_time_s = build_and_solve(q2d, films, rectangles, bands, variant, solver)
             variant_dir = output_dir / variant.design
             variant_dir.mkdir()
             integrals = band_integrals(q2d, bands, solver, variant_dir)
@@ -396,6 +408,24 @@ def solve_variants(
     return solved
 
 
+def build_and_solve(
+    q2d: Q2d,
+    films: dict[str, dict[str, Any]],
+    rectangles: list[Rectangle],
+    bands: dict[str, dict[str, dict[str, list[str]]]],
+    variant: Variant,
+    solver: SolverSettings,
+) -> float:
+    """Build the design, save it and solve Setup1; return the solve's wall time in seconds."""
+    build_design(q2d, films, rectangles, bands, variant, solver)
+    q2d.save_project()
+    started = time.perf_counter()
+    if not q2d.analyze_setup("Setup1", cores=solver.cores):
+        messages = q2d.odesktop.GetMessages(q2d.project_name, q2d.design_name, 0)
+        raise RuntimeError(f"Q2D solve failed for {q2d.design_name}: {list(messages)}")
+    return time.perf_counter() - started
+
+
 def build_design(
     q2d: Q2d,
     films: dict[str, dict[str, Any]],
@@ -404,7 +434,7 @@ def build_design(
     variant: Variant,
     solver: SolverSettings,
 ) -> None:
-    """Materials, rectangles, vacuum region, conductors, edge-band mesh and the CG setup."""
+    """Materials, rectangles, air region, conductors, edge-band mesh and the CG setup."""
     section = variant.section
     q2d.modeler.model_units = "um"
     for properties in films.values():
@@ -418,7 +448,7 @@ def build_design(
             name=rectangle.name,
             material=rectangle.material,
         )
-    # The region is the vacuum: it reaches domain_um above the substrate face at y = 0.
+    # The region (PyAEDT assigns AEDT's "air") reaches domain_um above the substrate face at y = 0.
     top_of_objects_um = section.metal_um + section.film_um
     q2d.modeler.create_region(
         pad_value=[0, 0, section.domain_um - top_of_objects_um, 0], pad_type="Absolute Offset"
@@ -477,9 +507,7 @@ def band_integrals(
 
     The field is the CG solution with 1 V on Signal and Ground as the reference.
     """
-    q2d.edit_sources(cg={"Signal": ("1V", "0deg")})
-    # The setup's default intrinsics name Freq "All", which CalculatorWrite rejects.
-    variation = ["Freq:=", solver.adaptive_frequency, "Phase:=", "0deg"]
+    variation = excite_signal(q2d, solver)
     return {
         edge: {
             interface_type: {
@@ -490,6 +518,13 @@ def band_integrals(
         }
         for edge, edge_bands in bands.items()
     }
+
+
+def excite_signal(q2d: Q2d, solver: SolverSettings) -> list[str]:
+    """Put 1 V on Signal, Ground as reference; return the variation the calculator writes at."""
+    q2d.edit_sources(cg={"Signal": ("1V", "0deg")})
+    # The setup's default intrinsics name Freq "All", which CalculatorWrite rejects.
+    return ["Freq:=", solver.adaptive_frequency, "Phase:=", "0deg"]
 
 
 def film_integral(q2d: Q2d, object_name: str, variation: list[str], work_dir: Path) -> float:
