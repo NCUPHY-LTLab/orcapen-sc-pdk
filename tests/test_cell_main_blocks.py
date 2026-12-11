@@ -35,7 +35,6 @@ NOT_YET_CONVERTED = (
     # E. Qubit
     "orcapen_sc_pdk.cells.layout.qubit",
     # F. Purcell
-    "orcapen_sc_pdk.cells.layout.purcell",
     # Simulation cells outside the #69 groups
 )
 # The block, statement by statement; the build is the one line that differs by module.
