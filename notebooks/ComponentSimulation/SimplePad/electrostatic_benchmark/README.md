@@ -71,6 +71,17 @@ copy it to a new folder and point `SIMPLEPAD_DATA_DIR` there.
 
 Run the scripts from `scripts/`; they import their sibling modules.
 
+The scripts refuse inputs from different runs and name the fields that
+disagree:
+
+- `--label` must be a word of the case's run id (`run04` for `simplepad-es-run04-route-b`).
+- `--route` must be the case's route.
+- `mode_spr.py`'s `--match-case-root` must be run 04 on Route B.
+- Step 6's `--table` must have the case's passes and element counts.
+- The report refuses a data folder in which one run's tables disagree.
+
+`run_identity.py` holds these checks.
+
 1. **Prepare** (mesh, config and handoff; Palace does not start):
    `python simplepad_es.py --run 04`, then `05` and `06`. Prints the run
    folder and the wall time of each stage.

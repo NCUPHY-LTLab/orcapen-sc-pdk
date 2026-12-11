@@ -25,6 +25,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs
 from plotly.subplots import make_subplots
+from run_identity import require_recorded_run_consistent  # sibling module, standard library only
 
 HERE = Path(__file__).resolve().parent
 _ARGS = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -45,6 +46,11 @@ NC_CSV = (RESULTS / "eigenmode_nc_amr_per_pass.csv").read_text()
 _CORRECTED = json.loads((RESULTS / "corrected_q2d_totals.json").read_text())
 CORR_W20 = _CORRECTED["w20_per_pass"]
 CORR_W10_LAST = _CORRECTED["w10_last_pass"]
+
+# Each run's summary, per-pass, mode SPR and corrected tables must come from that one run (labels,
+# route, element count per pass, reference frequency); refuse a mix before drawing anything.
+for _number, _route in (("04", "B"), ("05", "A"), ("06", "B")):
+    require_recorded_run_consistent(RESULTS, _number, _route)
 CONDUCTOR_CHECK = {"es04": "吻合（導體 0.1 µm，與紀錄的截面相同）", "es06": "吻合（導體 0.1 µm，與紀錄的截面相同）",
                    "es05": "未評估（Route A 把導體畫成 sheet，紀錄裡沒有 sheet 厚度可比）"}
 

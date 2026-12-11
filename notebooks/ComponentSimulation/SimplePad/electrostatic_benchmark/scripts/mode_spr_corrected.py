@@ -1,7 +1,9 @@
 """Corrected mode SPR rows for ``mode_spr.py``'s table, per OrcaPen F record.
 
 Runs in an environment with an SCGSim that has the scgsim#330 edge correction (as
-``corrected_reanalysis.py``); it imports nothing from this bundle and solves nothing. For every
+``corrected_reanalysis.py``); from this bundle it imports only the standard-library
+``run_identity``, and it solves nothing. It refuses a table whose ``run`` label does not name the
+case or whose passes and element counts differ from the case's. For every
 pass in ``<label>_mode_spr.csv`` it re-resolves the run, takes the pass's mode voltage and
 C_pad,pad / C_Σ from the table, and adds, per record and type:
 
@@ -26,6 +28,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from run_identity import require_table_matches_case
 from scgsim.palace import inspect_run_trustworthiness, resolve_palace_result
 from scgsim.semantics import read_surface_epr_correction
 
@@ -43,13 +46,21 @@ def main() -> None:
         rows = [row for row in reader if row["kind"] == "raw"]
     prepared = json.loads((arguments.case_root / PREPARE_RECORD_FILE).read_text())
     run_dir = Path(prepared["run_dir"])
+    snapshots = inspect_run_trustworthiness(run_dir).passes
+    # The table is overwritten below: refuse one written for another run before touching it.
+    require_table_matches_case(
+        rows,
+        arguments.table.name,
+        {snapshot.pass_number: snapshot.mesh_elements for snapshot in snapshots},
+        prepared["run_id"],
+    )
     resolved = resolve_palace_result(run_dir, expected_handoff_id=prepared["handoff_id"])
     records = {
         name: read_surface_epr_correction(path)
         for name, path in (item.split("=", 1) for item in arguments.record)
     }
     added = []
-    for snapshot in inspect_run_trustworthiness(run_dir).passes:
+    for snapshot in snapshots:
         first = next(row for row in rows if int(row["pass"]) == snapshot.pass_number)
         iteration = snapshot.pass_number if snapshot.source.startswith("iteration") else None
         voltages = {TERMINAL: float(first["mode_voltage_pad_v"])}

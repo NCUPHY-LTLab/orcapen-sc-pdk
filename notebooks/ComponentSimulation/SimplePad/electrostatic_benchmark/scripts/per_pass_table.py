@@ -30,6 +30,7 @@ from typing import Any
 
 import palace_log
 from common import DATA_DIR, PREPARE_RECORD_FILE
+from run_identity import require_label_names_run
 from scgsim.palace import inspect_run_trustworthiness
 
 RESULTS_FOLDER = DATA_DIR
@@ -67,6 +68,8 @@ def parse_arguments() -> argparse.Namespace:
 def run_rows(case_root: Path, label: str) -> list[dict[str, Any]]:
     """Every row of one run."""
     prepared = json.loads((case_root / PREPARE_RECORD_FILE).read_text())
+    # The label names the output file the report reads as that run's: it must name this case.
+    require_label_names_run(label, prepared["run_id"])
     run_dir = Path(prepared["run_dir"])
     log = run_dir / "logs" / "palace-manual.log"
     phases = {record["pass"]: record for record in palace_log.pass_phases(log)}

@@ -52,6 +52,7 @@ from typing import Any
 
 import numpy as np
 from common import DATA_DIR, PREPARE_RECORD_FILE
+from run_identity import require_label_names_run, require_route
 from scgsim.palace import inspect_run_trustworthiness, resolve_palace_result
 from scnsim import CircuitPlan, CircuitRun, LinearModesSpec, components
 from scnsim import units as u
@@ -78,6 +79,7 @@ COLUMNS = (
 # The one matched L: fitted once at pair A, ES run 04 (Route B) pass 6 against the Route B
 # Eigenmode reference's pass 6, and used for every run and pass. "Within 1 MHz" is a comparison
 # measure, recorded, not judged.
+MATCH_LABEL = "run04"
 MATCH_ROUTE = "B"
 MATCH_PASS = 6
 ONE_MHZ_IN_MHZ = 1.0
@@ -87,6 +89,8 @@ def main() -> None:
     """Every pass's mode and raw mode SPR, written to the run's CSV."""
     arguments = parse_arguments()
     prepared = json.loads((arguments.case_root / PREPARE_RECORD_FILE).read_text())
+    require_label_names_run(arguments.label, prepared["run_id"])
+    require_route(arguments.route, prepared["settings"]["route"], prepared["run_id"])
     run_dir = Path(prepared["run_dir"])
     resolved = resolve_palace_result(run_dir, expected_handoff_id=prepared["handoff_id"])
     reference = reference_rows(arguments.route)
@@ -121,6 +125,9 @@ def parse_arguments() -> argparse.Namespace:
 def matched_inductance_h(match_case_root: Path) -> float:
     """The L that puts pair A's mode on the reference: 1 / ((2π f_eig)² C_Σ) at run 04 pass 6."""
     prepared = json.loads((match_case_root / PREPARE_RECORD_FILE).read_text())
+    # The fit is defined at pair A: refuse any other case as the match.
+    require_label_names_run(MATCH_LABEL, prepared["run_id"])
+    require_route(MATCH_ROUTE, prepared["settings"]["route"], prepared["run_id"])
     run_dir = Path(prepared["run_dir"])
     resolved = resolve_palace_result(run_dir, expected_handoff_id=prepared["handoff_id"])
     snapshot = next(

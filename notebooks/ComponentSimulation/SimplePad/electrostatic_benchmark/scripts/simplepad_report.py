@@ -33,6 +33,7 @@ from typing import Any
 
 import palace_log
 from common import DATA_DIR, PREPARE_RECORD_FILE
+from run_identity import RunMismatchError, require_label_names_run, require_route
 from scgsim.palace import inspect_run_trustworthiness
 
 RESULTS = DATA_DIR
@@ -61,6 +62,9 @@ def main() -> None:
         return
     if arguments.case_root is None or arguments.route is None or arguments.label is None:
         raise SystemExit("--case-root, --route and --label are required without --write-reference")
+    prepared = json.loads((arguments.case_root / PREPARE_RECORD_FILE).read_text())
+    require_label_names_run(arguments.label, prepared["run_id"])
+    require_route(arguments.route, prepared["settings"]["route"], prepared["run_id"])
     summary = summarise(arguments.case_root, arguments.route)
     path = RESULTS / f"{arguments.label}_simplepad_summary.json"
     path.write_text(json.dumps(summary, indent=2) + "\n")
@@ -91,17 +95,25 @@ def write_reference(reference_table: Path, reference_runs: Path) -> None:
         log = reference_runs / folder / "logs" / "palace-manual.log"
         phases = palace_log.pass_phases(log)
         elements = pass_elements(log.read_text(errors="replace"))
-        for row in (r for r in table if r["route"] == f"Route {route} C-AMR"):
+        route_rows = [r for r in table if r["route"] == f"Route {route} C-AMR"]
+        # A table pass the log never reached means the table and the run folder are two runs.
+        last = max(int(r["pass"]) for r in route_rows)
+        if last > len(phases) or last > len(elements):
+            raise RunMismatchError(
+                f"Route {route}: {reference_table.name} has {last} passes, but {folder}'s log "
+                f"has {len(phases)} time reports and {len(elements)} element counts"
+            )
+        for row in route_rows:
             number = int(row["pass"])
-            phase = phases[number - 1] if number <= len(phases) else {}
+            phase = phases[number - 1]
             rows.append(
                 {
                     "route": route,
                     "pass": number,
-                    "elements": elements[number - 1] if number <= len(elements) else "",
+                    "elements": elements[number - 1],
                     "nd_unknowns": row["dof"],
-                    "palace_cumulative_s": phase.get("cumulative_seconds", ""),
-                    "peak_gib": phase.get("peak_gib", ""),
+                    "palace_cumulative_s": phase["cumulative_seconds"],
+                    "peak_gib": phase["peak_gib"],
                     "freq_ghz": row["freq_ghz"],
                     "error_indicator": row["err_norm"],
                     **{key: row[key] for key in row if key[:3] in ("b1_", "b2_")},
