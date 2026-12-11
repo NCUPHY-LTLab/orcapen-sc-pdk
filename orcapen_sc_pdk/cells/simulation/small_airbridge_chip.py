@@ -9,6 +9,7 @@ from gdsfactory.typings import CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
 
@@ -144,8 +145,22 @@ def small_airbridge_chip(
                 for name in ("o_lumped_left", "o_lumped_right")
             ],
         }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 
 
 __all__ = ["small_airbridge_chip"]
+
+
+if __name__ == "__main__":
+    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.preview import show
+
+    RUN_SIMULATION_DRC = False
+
+    component = small_airbridge_chip()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

@@ -447,6 +447,12 @@ def get_cpw_meander_airbridge_source_records(
 
 if __name__ == "__main__":
     # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.checks import check_simulation_drc
     from orcapen_sc_pdk.preview import show
 
-    show(finite_ground_cpw_coupon)
+    RUN_SIMULATION_DRC = False
+
+    component = finite_ground_cpw_coupon()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

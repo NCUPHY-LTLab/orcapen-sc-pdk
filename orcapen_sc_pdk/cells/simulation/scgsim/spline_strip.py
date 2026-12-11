@@ -280,6 +280,13 @@ def bspline_strip(
 
 if __name__ == "__main__":
     # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.checks import check_simulation_drc
     from orcapen_sc_pdk.preview import show
 
-    show(bspline_strip)
+    RUN_SIMULATION_DRC = False
+
+    # SCGSim refuses declared spline curves, so the strip is built as the polygon it simulates.
+    component = bspline_strip(curve_sampling="simulation")
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

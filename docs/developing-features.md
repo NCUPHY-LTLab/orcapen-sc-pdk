@@ -38,19 +38,44 @@ or `uv.lock`, keep those edits in your local checkout.
    against the [construction rules](contributing/rules.md). The PDK maintainers
    merge it.
 
-## Add a preview to a new cell {#preview-a-component}
+## Preview and check a cell {#preview-a-component}
 
-See [Preview Cells](start/preview-cells.qmd) for viewer setup and usage. End new
-cell modules with the following block so users can run the file directly and
-preview the selected cell.
+See [Preview Cells](start/preview-cells.qmd) for viewer setup and usage. End
+every cell module with this block ([H5](contributing/what-is-a-cell.md#h5)).
+Running the file then shows its main cell and, with the switch on, checks that
+SCGSim can model and mesh it.
 
 ```python
 if __name__ == "__main__":
     # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.checks import check_simulation_drc
     from orcapen_sc_pdk.preview import show
 
-    show(my_cell)
+    RUN_SIMULATION_DRC = False
+
+    component = my_cell()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)
 ```
+
+- **The switch.** `RUN_SIMULATION_DRC` stays `False` in the repository; set it
+  to `True` in your checkout to run the check. The check needs SCGSim, from the
+  `palace-notebooks` dependency group: `uv sync --group palace-notebooks`.
+- **What the check does.** `check_simulation_drc` gives the component to
+  SCGSim as the Palace notebooks do: on the smallest PDK layer stack that holds
+  the levels it declares, with the PDK materials, the literature-central
+  Surface-EPR films and a vacuum envelope. It runs SCGSim's `simulation_drc`
+  for the Palace Eigenmode and Electrostatic simulations and prints each
+  report. When a stage refuses, it raises SCGSim's error, which says where the
+  layout fails and how to fix it.
+- **Nets.** Without `nets`, every conductor is in one Net, so the check finds
+  what keeps the geometry from modeling and meshing, but not two conductors
+  meant to be apart that touch. To check that too, pass the Nets your
+  simulation binds, for example
+  `check_simulation_drc(component, nets={"signal": ("SIGNAL",), "ground": ("GROUND",)})`.
+- **A layout-only cell.** A cell without `component_semantics` is refused with
+  the reason, so its block only shows the cell.
 
 ## Annotate conductors after the geometry {#annotate-conductors}
 
@@ -130,6 +155,12 @@ parent.add_ports(
 - Decorate cells with plain `@gf.cell`, the only form GDSFactory+ discovers. A
   cell with curves takes `curve_sampling: CurveSampling = FABRICATION` and passes it
   to nested cells and curve helpers; see [Curve sampling](usage/curve-sampling.md).
+- Lay out each cell module the same way: the geometry, then the
+  [annotation block](#annotate-conductors), then the
+  [`__main__` block](#preview-a-component) ([H5](contributing/what-is-a-cell.md#h5)).
+- Add no private helper functions to a cell file. Build with the shared
+  helpers, and list a new shared one on the Issue for the repository owner's
+  approval ([H2](contributing/what-is-a-cell.md#h2)).
 - Use SCGSim for simulation preparation, solver integration, and returned results.
 - Keep private layouts, parameters, and run directories in the consuming project.
 

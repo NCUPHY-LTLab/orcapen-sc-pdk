@@ -36,4 +36,8 @@ jobs:
         run: uv run --no-sync python -c "import scgsim; print(scgsim.__version__)"
 
       - name: Simulation components pass simulation_drc
-        run: uv run --no-sync pytest -p no:cacheprovider tests/test_simulation_drc.py
+        run: >-
+          uv run --no-sync pytest -p no:cacheprovider
+          tests/test_simulation_drc.py
+          tests/test_small_airbridge_chip_simulation_drc.py
+          tests/test_cell_main_blocks.py
