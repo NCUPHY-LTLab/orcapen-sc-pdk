@@ -124,7 +124,7 @@ def test_validation_payload_sums_every_object_once(
     films = record["cross_sections"][0]["materials"]
     kinds = {properties["material"]: kind for kind, properties in films.items()}
     # Each object's integral is its area, so every sum is a known area.
-    solved = synthetic_solve(rectangles, record)
+    solved = synthetic_solve(record)
 
     payload = validation.validation_payload(
         solved, rectangles, bands, films, record, "literature_central_w10um_g10um.json", "abc"
@@ -180,35 +180,94 @@ def test_packaged_validation_belongs_to_the_w10_record(record: dict[str, Any]) -
 
 
 def test_from_result_refuses_a_result_solved_for_another_record(
-    record: dict[str, Any], drawing: tuple[list[Any], dict[str, Any]], tmp_path: Path
+    record: dict[str, Any], tmp_path: Path
 ) -> None:
     """Codex on #115: a w10 result.json with --record w20 passed, because every record draws the
     same object names, and came out labelled with the w20 extents."""
-    rectangles, _ = drawing
     result = tmp_path / "result.json"
-    result.write_text(json.dumps(synthetic_solve(rectangles, record)), encoding="utf-8")
+    result.write_text(json.dumps(synthetic_solve(record)), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="w20um_g20um: record_id, section, design differ"):
-        run_from_result(W20_RECORD, result, tmp_path / "w20")
+    with pytest.raises(ValueError, match="record literature_central_w20um_g20um") as refused:
+        run_validation(W20_RECORD, tmp_path / "w20", "--from-result", str(result))
+    assert "record_id" in str(refused.value) and "section.width_um" in str(refused.value)
     assert not (tmp_path / "w20").exists()
 
-    run_from_result(RECORD, result, tmp_path / "w10")
+    run_validation(RECORD, tmp_path / "w10", "--from-result", str(result))
     written = json.loads((tmp_path / "w10" / "validation.json").read_text(encoding="utf-8"))
     assert written["objects"]["MS_signal_outer_edge_near"]["x_um"] == [-10.0, -9.5]
 
 
 def test_from_result_refuses_a_result_that_names_no_inputs(
-    record: dict[str, Any], drawing: tuple[list[Any], dict[str, Any]]
+    record: dict[str, Any], tmp_path: Path
 ) -> None:
-    solved = synthetic_solve(drawing[0], record)
+    solved = synthetic_solve(record)
     del solved["inputs"]
+    result = tmp_path / "result.json"
+    result.write_text(json.dumps(solved), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="names no inputs"):
-        validation.check_result_matches_record(solved, record)
+    with pytest.raises(ValueError, match="result.json names no inputs"):
+        run_validation(RECORD, tmp_path / "out", "--from-result", str(result))
 
 
-def run_from_result(record: Any, result: Path, output_dir: Path) -> None:
-    """The script's entry point as ``--from-result`` runs it from the command line."""
+@pytest.mark.parametrize(
+    ("change", "arguments", "field"),
+    [
+        # Codex on #115: the record's MS permittivity changed after the project was solved.
+        ("MS permittivity", (), "films.MS.relative_permittivity"),
+        (None, ("--cores", "4"), "solver.cores"),
+        (None, ("--aedt-version", "2025.1"), "aedt_version"),
+    ],
+)
+def test_reuse_refuses_a_project_solved_from_other_inputs(
+    record: dict[str, Any],
+    tmp_path: Path,
+    change: str | None,
+    arguments: tuple[str, ...],
+    field: str,
+) -> None:
+    project_dir = tmp_path / "run"
+    project_dir.mkdir()
+    solved = synthetic_solve(record)
+    stored = {"inputs": solved["inputs"], "solve": solved["solve"]}
+    (project_dir / validation.SOLVE_FILE).write_text(json.dumps(stored), encoding="utf-8")
+    assert validation.reusable_solve(project_dir, solved["inputs"]) == solved["solve"]
+    current = json.loads(json.dumps(record))
+    if change == "MS permittivity":
+        current["cross_sections"][0]["materials"]["MS"]["relative_permittivity"] = 12.0
+    record_file = tmp_path / "record.json"
+    record_file.write_text(json.dumps(current), encoding="utf-8")
+
+    # The check runs before AEDT is started, so no PyAEDT is needed to see the refusal.
+    with pytest.raises(ValueError, match=f"solve.json was not solved .*: {field} differ"):
+        run_validation(record_file, project_dir, "--reuse-solved-project", *arguments)
+    assert sorted(path.name for path in project_dir.iterdir()) == [validation.SOLVE_FILE]
+
+
+def test_reuse_refuses_a_project_without_stored_inputs(tmp_path: Path) -> None:
+    (tmp_path / "run").mkdir()
+
+    with pytest.raises(ValueError, match="holds no solve.json"):
+        run_validation(RECORD, tmp_path / "run", "--reuse-solved-project")
+
+
+@pytest.mark.parametrize(
+    "arguments", [("--film-mesh-um", "0.001", "0.001"), ("--domain-check-um", "40")]
+)
+def test_record_script_refuses_variants_sharing_a_design(
+    tmp_path: Path, arguments: tuple[str, ...]
+) -> None:
+    """A second variant with the same design would reopen the first and draw into it again."""
+    output_dir = tmp_path / "w10"
+    argv = ["q2d_surface_epr_edge_factor.py", "--width-um", "10", "--gap-um", "10"]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(sys, "argv", [*argv, "--output-dir", str(output_dir), *arguments])
+        with pytest.raises(ValueError, match="would share one Q2D design"):
+            edge_factor.main()
+    assert not output_dir.exists()
+
+
+def run_validation(record: Any, output_dir: Path, *arguments: str) -> None:
+    """The validation script's entry point, as the command line runs it."""
     with as_file(record) as record_path, pytest.MonkeyPatch.context() as patch:
         patch.setattr(
             sys,
@@ -216,30 +275,40 @@ def run_from_result(record: Any, result: Path, output_dir: Path) -> None:
             [
                 "q2d_surface_epr_validation.py",
                 *("--record", str(record_path), "--output-dir", str(output_dir)),
-                *("--from-result", str(result)),
+                *arguments,
             ],
         )
         validation.main()
 
 
-def synthetic_solve(rectangles: list[Any], record: dict[str, Any]) -> dict[str, Any]:
-    """What solve_with_provenance returns, with each dielectric object's area as its integral."""
+def synthetic_solve(record: dict[str, Any]) -> dict[str, Any]:
+    """What solve_and_record returns for a fresh run of the record at the default settings, with
+    each dielectric object's area as its integral."""
     section_record = record["cross_sections"][0]
-    materials = {properties["material"] for properties in section_record["materials"].values()}
+    films = section_record["materials"]
+    variant = validation.record_variant(section_record)
+    solver = validation.record_solver(section_record, cores=8)
+    rectangles, bands = validation.draw_validation_section(variant.section, films)
+    materials = {properties["material"] for properties in films.values()}
     integrals = {rect.name: area(rect) for rect in rectangles if rect.material in materials}
     return {
-        "design": validation.validation_design(validation.record_variant(section_record)),
+        "design": validation.validation_design(variant),
         "aedt_version": "2024.2.0",
-        "solve_wall_time_s": 1.0,
+        "solve": {
+            "source_commit": "solve-commit",
+            "computed_utc": "2026-12-11T00:00:00+00:00",
+            "solve_wall_time_s": 1.0,
+            "aedt_version": "2024.2.0",
+        },
         "region": {"material": "air", "relative_permittivity": 1.0006},
         "object_integrals_V2": integrals | {"Region": 1000.0},
         "capacitance_per_length": {"value": 86.8, "unit": "pF"},
         "reports": {"passes": []},
-        "inputs": validation.solved_inputs(record),
+        "inputs": validation.solve_inputs(record, rectangles, bands, solver, "2024.2"),
         "solver": section_record["solver"],
         "wall_time_s": 2.0,
         "computed_utc": "2026-12-11T00:00:00+00:00",
-        "source_commit": "",
+        "source_commit": "run-commit",
         "machine": "lab workstation, AEDT 2024.2",
     }
 

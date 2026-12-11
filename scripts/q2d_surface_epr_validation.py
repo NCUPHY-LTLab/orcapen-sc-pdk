@@ -22,11 +22,16 @@ Run where AEDT is installed, in an environment with PyAEDT (``pyaedt``, imported
         --record orcapen_sc_pdk/surface_epr_corrections/literature_central_w10um_g10um.json \\
         --output-dir runs/w10_validation
 
-The output directory gets the Q2D project, ``result.json`` (raw integrals and AEDT reports) and
-``validation.json``, which is copied to ``orcapen_sc_pdk/surface_epr_corrections/validation/``
-under the record's file name. ``--reuse-solved-project`` integrates the project already solved in
-that directory again, without solving; ``--from-result`` writes ``validation.json`` from a run's
-``result.json`` without AEDT, once the inputs that run names match ``--record``.
+The output directory gets the Q2D project, ``solve.json`` (what the project was solved from, and
+when), ``result.json`` (raw integrals and AEDT reports) and ``validation.json``, which is copied to
+``orcapen_sc_pdk/surface_epr_corrections/validation/`` under the record's file name.
+
+Every number must belong to the inputs it is labelled with, so each path checks them first:
+``--reuse-solved-project`` integrates the project already solved in that directory again without
+solving, and ``--from-result`` writes ``validation.json`` from a run's ``result.json`` without
+AEDT; both refuse, naming the differing fields, unless the stored inputs (record, section, film
+mesh, films, drawing, CG settings, cores and AEDT version) equal those of ``--record`` and the
+command line. The provenance keeps the solve's own commit and time apart from this run's.
 """
 
 from __future__ import annotations
@@ -48,6 +53,7 @@ VACUUM_PERMITTIVITY_F_PER_M = 8.8541878188e-12  # CODATA 2022
 CAPACITANCE_UNITS_F = {"F": 1.0, "nF": 1e-9, "pF": 1e-12, "fF": 1e-15}
 ISSUE = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/110"
 SCRIPT = "scripts/q2d_surface_epr_validation.py"
+SOLVE_FILE = "solve.json"  # next to the saved project, written once its solve has finished
 MODEL_NOTES = {
     "purpose": (
         "Validation data for scgsim#330 acceptance (b): 2D whole-face film energies and the "
@@ -116,16 +122,19 @@ def main() -> None:
     section_record = record["cross_sections"][0]
     variant = record_variant(section_record)
     films = section_record["materials"]
+    solver = record_solver(section_record, arguments.cores)
     rectangles, bands = draw_validation_section(variant.section, films)
+    inputs = solve_inputs(record, rectangles, bands, solver, arguments.aedt_version)
     output_dir = Path(arguments.output_dir).resolve()
     if arguments.from_result:
-        solved = json.loads(Path(arguments.from_result).read_text(encoding="utf-8"))
-        # Every record draws the same object names, so only the inputs tell the runs apart.
-        check_result_matches_record(solved, record)
+        result_path = Path(arguments.from_result).resolve()
+        solved = json.loads(result_path.read_text(encoding="utf-8"))
+        check_stored_inputs(solved.get("inputs"), inputs, result_path.name)
         output_dir.mkdir(parents=True, exist_ok=True)
     else:
-        output_dir.mkdir(parents=True, exist_ok=arguments.reuse_solved_project)
-        solved = solve_with_provenance(arguments, record, variant, rectangles, bands, output_dir)
+        solved = solve_and_record(
+            arguments, inputs, variant, rectangles, bands, films, solver, output_dir
+        )
         edge_factor.write_json(output_dir / "result.json", solved)
     payload = validation_payload(
         solved, rectangles, bands, films, record, record_path.name, arguments.source_commit
@@ -143,81 +152,134 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument(
         "--reuse-solved-project",
         action="store_true",
-        help="integrate the project this script already solved in --output-dir, without solving",
+        help="integrate the project solved in --output-dir from the same inputs, without solving",
     )
     parser.add_argument(
         "--from-result",
-        help="write validation.json from a run's result.json of the same --record, without AEDT",
+        help="write validation.json from a run's result.json of the same inputs, without AEDT",
     )
     return parser.parse_args()
 
 
-def solve_with_provenance(
-    arguments: argparse.Namespace,
+def solve_inputs(
     record: dict[str, Any],
+    rectangles: list[edge_factor.Rectangle],
+    bands: dict[str, dict[str, dict[str, list[str]]]],
+    solver: edge_factor.SolverSettings,
+    aedt_version: str,
+) -> dict[str, Any]:
+    """Everything the validation solve depends on and its numbers are labelled with, as JSON."""
+    section_record = record["cross_sections"][0]
+    variant = record_variant(section_record)
+    inputs = {
+        "record_id": record["producer"]["record_id"],
+        "design": validation_design(variant),
+        "section": dataclasses.asdict(variant.section),
+        "film_mesh_um": variant.film_mesh_um,
+        "films": section_record["materials"],
+        "drawing": {
+            "rectangles": [dataclasses.asdict(rectangle) for rectangle in rectangles],
+            "bands": bands,
+        },
+        "solver": dataclasses.asdict(solver),
+        "aedt_version": aedt_version,
+    }
+    # Through JSON, so tuples become lists and compare equal to a stored copy.
+    return json.loads(json.dumps(inputs))
+
+
+def solve_and_record(
+    arguments: argparse.Namespace,
+    inputs: dict[str, Any],
     variant: edge_factor.Variant,
     rectangles: list[edge_factor.Rectangle],
     bands: dict[str, dict[str, dict[str, list[str]]]],
+    films: dict[str, dict[str, Any]],
+    solver: edge_factor.SolverSettings,
     output_dir: Path,
 ) -> dict[str, Any]:
-    """The solve and its integrals, with its inputs, settings, versions, time and commit."""
-    section_record = record["cross_sections"][0]
-    solver = record_solver(section_record, arguments.cores)
+    """Solve, or reuse the project solved from the same inputs, and integrate, with provenance.
+
+    ``solve`` keeps the solve's own commit, time and duration, so a reuse run cannot relabel an
+    older solution; the top-level commit and time are this run's.
+    """
     started = time.perf_counter()
+    if arguments.reuse_solved_project:
+        solve = reusable_solve(output_dir, inputs)
+    else:
+        output_dir.mkdir(parents=True, exist_ok=False)
+        solve = None
     solved = solve_and_integrate(
         variant,
         rectangles,
         bands,
-        section_record["materials"],
+        films,
         solver,
         arguments.aedt_version,
         output_dir,
-        reuse_solved_project=arguments.reuse_solved_project,
+        inputs=inputs,
+        source_commit=arguments.source_commit,
+        solve=solve,
     )
-    solved["inputs"] = solved_inputs(record)
+    solved["inputs"] = inputs
     solved["solver"] = edge_factor.solver_payload(solver, arguments.aedt_version)
     solved["wall_time_s"] = time.perf_counter() - started
-    solved["computed_utc"] = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
+    solved["computed_utc"] = utc_now()
     solved["source_commit"] = arguments.source_commit
     solved["machine"] = f"lab workstation, AEDT {arguments.aedt_version}"
     return solved
 
 
-def solved_inputs(record: dict[str, Any]) -> dict[str, Any]:
-    """What a validation solve of this record draws: record, section, film mesh and films."""
-    section_record = record["cross_sections"][0]
-    variant = record_variant(section_record)
-    return {
-        "record_id": record["producer"]["record_id"],
-        "section": dataclasses.asdict(variant.section),
-        "film_mesh_um": variant.film_mesh_um,
-        "films": section_record["materials"],
-    }
-
-
-def check_result_matches_record(solved: dict[str, Any], record: dict[str, Any]) -> None:
-    """Refuse a result.json that was not solved from this record's inputs and CG settings."""
-    expected = solved_inputs(record)
-    if "inputs" not in solved:
+def reusable_solve(output_dir: Path, inputs: dict[str, Any]) -> dict[str, Any]:
+    """The stored solve of the project in output_dir, once its inputs equal this run's."""
+    solve_file = output_dir / SOLVE_FILE
+    if not solve_file.is_file():
         raise ValueError(
-            "result.json names no inputs, so it cannot be matched to a record; integrate its "
-            "solved project again with --reuse-solved-project."
+            f"{output_dir} holds no {SOLVE_FILE}, so its project cannot be matched to --record; "
+            "solve again in a new directory."
         )
-    differing = [key for key, value in expected.items() if solved["inputs"].get(key) != value]
-    if solved["design"] != validation_design(record_variant(record["cross_sections"][0])):
-        differing.append("design")
-    settings = record["cross_sections"][0]["solver"]
-    differing += [
-        f"solver.{key}"
-        for key, value in settings.items()
-        if (key.startswith("cg_") or key == "adaptive_frequency")
-        and solved["solver"].get(key) != value
-    ]
+    stored = json.loads(solve_file.read_text(encoding="utf-8"))
+    check_stored_inputs(stored.get("inputs"), inputs, SOLVE_FILE)
+    return stored["solve"]
+
+
+def check_stored_inputs(stored: Any, expected: dict[str, Any], source: str) -> None:
+    """Refuse numbers whose stored inputs are missing or differ from --record and the CLI."""
+    if stored is None:
+        raise ValueError(
+            f"{source} names no inputs, so it cannot be matched to --record; solve again in a "
+            "new directory."
+        )
+    differing = differing_fields(stored, expected)
     if differing:
+        shown = ", ".join(differing[:8])
+        if len(differing) > 8:
+            shown += f" and {len(differing) - 8} more"
         raise ValueError(
-            f"result.json was not solved from record {expected['record_id']}: "
-            f"{', '.join(differing)} differ."
+            f"{source} was not solved from record {expected['record_id']} with these settings: "
+            f"{shown} differ."
         )
+
+
+def differing_fields(stored: Any, expected: Any, path: str = "") -> list[str]:
+    """Paths of the differing values, down through objects, such as films.MS.relative_permittivity.
+
+    A list is one value (the drawn rectangles), so a changed section names it once.
+    """
+    if isinstance(stored, dict) and isinstance(expected, dict):
+        keys = [*expected, *(key for key in stored if key not in expected)]
+        return [
+            field
+            for key in keys
+            for field in differing_fields(
+                stored.get(key), expected.get(key), f"{path}.{key}" if path else key
+            )
+        ]
+    return [] if stored == expected else [path]
+
+
+def utc_now() -> str:
+    return datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
 
 
 def validation_design(variant: edge_factor.Variant) -> str:
@@ -338,9 +400,15 @@ def solve_and_integrate(
     solver: edge_factor.SolverSettings,
     aedt_version: str,
     output_dir: Path,
-    reuse_solved_project: bool,
+    inputs: dict[str, Any],
+    source_commit: str,
+    solve: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """Solve the validation design (or reopen it solved) and integrate every dielectric object."""
+    """Solve the validation design, or reopen it solved when ``solve`` is given, and integrate.
+
+    A fresh solve writes ``solve.json`` next to the project once it has finished: the inputs it
+    was solved from and the solve's commit, time and duration.
+    """
     # PyAEDT is installed only where AEDT runs; tests load this script's drawing without it.
     from ansys.aedt.core import Desktop, Q2d
 
@@ -350,13 +418,18 @@ def solve_and_integrate(
     objects = [rect.name for rect in rectangles if rect.material in dielectric_materials]
     with Desktop(version=aedt_version, non_graphical=True, new_desktop=True, close_on_exit=True):
         q2d = Q2d(project=str(project_path), design=design, solution_type="Open")
-        solve_time_s = None
-        if not reuse_solved_project:
+        if solve is None:
             solve_time_s = edge_factor.build_and_solve(
                 q2d, films, rectangles, bands, variant, solver
             )
-            # Keep the solution on disk before post-processing, for --reuse-solved-project.
             q2d.save_project()
+            solve = {
+                "source_commit": source_commit,
+                "computed_utc": utc_now(),
+                "solve_wall_time_s": solve_time_s,
+                "aedt_version": q2d.odesktop.GetVersion(),
+            }
+            edge_factor.write_json(output_dir / SOLVE_FILE, {"inputs": inputs, "solve": solve})
         work_dir = output_dir / design
         work_dir.mkdir(exist_ok=True)
         variation = edge_factor.excite_signal(q2d, solver)
@@ -364,7 +437,7 @@ def solve_and_integrate(
         solved = {
             "design": design,
             "aedt_version": q2d.odesktop.GetVersion(),
-            "solve_wall_time_s": solve_time_s,
+            "solve": solve,
             "region": {
                 "material": region_material,
                 "relative_permittivity": float(q2d.materials[region_material].permittivity.value),
@@ -391,8 +464,8 @@ def validation_payload(
 ) -> dict[str, Any]:
     """The validation file: objects, whole-face energies, total energy, bands and the record's F.
 
-    ``payload_commit`` is the commit of the script that writes this file; the solve's own commit
-    stays in ``solved``.
+    ``payload_commit`` is the commit of the script that writes this file. ``solved`` carries the
+    commit and time of the run that integrated it and, under ``solve``, those of its solve.
     """
     objects = object_table(solved, rectangles, films)
     capacitance = solved["capacitance_per_length"]
@@ -417,7 +490,7 @@ def validation_payload(
         "design": solved["design"],
         "solver": solved["solver"],
         "aedt_version": solved["aedt_version"],
-        "solve_wall_time_s": solved["solve_wall_time_s"],
+        "solve_wall_time_s": solved["solve"]["solve_wall_time_s"],
         "passes": solved["reports"]["passes"],
         "capacitance_per_length": capacitance,
         "total_energy_J_per_m": total_energy,
@@ -439,9 +512,11 @@ def validation_payload(
             "issue": ISSUE,
             "script": SCRIPT,
             "source_commit": solved["source_commit"],
+            "solve_source_commit": solved["solve"]["source_commit"],
             "payload_source_commit": payload_commit,
             "machine": solved["machine"],
             "computed_utc": solved["computed_utc"],
+            "solve_computed_utc": solved["solve"]["computed_utc"],
             "wall_time_s": solved["wall_time_s"],
         },
     }

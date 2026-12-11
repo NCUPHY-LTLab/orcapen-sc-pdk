@@ -170,6 +170,7 @@ def main() -> None:
         )
         for domain_um in arguments.domain_check_um
     ]
+    check_one_design_per_variant(variants)
     solver = SolverSettings(
         max_passes=arguments.max_passes,
         min_passes=arguments.min_passes,
@@ -228,6 +229,18 @@ def parse_arguments() -> argparse.Namespace:
     parser.add_argument("--percent-error", type=float, default=0.01)
     parser.add_argument("--source-commit", default="", help="git commit of this script's checkout")
     return parser.parse_args()
+
+
+def check_one_design_per_variant(variants: list[Variant]) -> None:
+    """Refuse variants that share a Q2D design name.
+
+    A repeated film mesh, or a domain check on the main domain, would reopen the solved design
+    and draw into it again, so one variant's numbers would carry another's label.
+    """
+    designs = [variant.design for variant in variants]
+    repeated = sorted({design for design in designs if designs.count(design) > 1})
+    if repeated:
+        raise ValueError(f"These variants would share one Q2D design: {', '.join(repeated)}.")
 
 
 def cross_section_from_pdk(width_um: float, gap_um: float, domain_um: float) -> CrossSection:
