@@ -27,7 +27,6 @@ PACKAGE = Path(importlib.util.find_spec("orcapen_sc_pdk").origin).parent
 # keep the groups of parallel PRs apart.
 NOT_YET_CONVERTED = (
     # Exemplar 1: disk_flip_chip_qubit (#65)
-    "orcapen_sc_pdk.cells.layout.disk_qubit",
     # Exemplar 2: interdigital_capacitor
     # A. Leaf cells
     # B. Primitives

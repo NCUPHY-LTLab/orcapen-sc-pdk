@@ -1,6 +1,9 @@
 """Flattened-geometry checks for the public disk flip-chip qubit."""
 
+import hashlib
+import json
 import math
+from pathlib import Path
 
 import gdsfactory as gf
 import pytest
@@ -11,6 +14,9 @@ from orcapen_sc_pdk.tech import LAYER
 
 HANDOFF = 412.3141121612922
 GROUND_INSTANCES = ("QGround", "CGround", "QGroundMask", "CGroundMask")
+GEOMETRY_FIXTURE = json.loads(
+    (Path(__file__).parent / "fixtures" / "disk_qubit_geometry.json").read_text()
+)
 
 
 def _region(component, layer, instance=None):
@@ -221,8 +227,9 @@ def test_junction_lumped_port_sits_on_the_simulation_sheet(grounded) -> None:
     assert math.hypot(x - 167.938, y + 167.938) < 4.0
 
 
-# Defaults and the corners of the supported range named in #53, at both curve
-# samplings; junction angles off the diagonals need include_tc=False.
+# Defaults and the corners of the supported range named in #53, then the
+# settings #63 found with 1 DBU edges, at both curve samplings; junction angles
+# off the diagonals need include_tc=False.
 CONSTRUCTION_BUILDS = {
     "defaults": {},
     "include_ground=False": {"include_ground": False},
@@ -235,6 +242,15 @@ CONSTRUCTION_BUILDS = {
     "junction_angle=0": {"include_tc": False, "junction_angle": 0.0},
     "junction_angle=17.3": {"include_tc": False, "junction_angle": 17.3},
     "N, W grounded": {"tc_grounded_sides": ("N", "W"), "disk_radius": 115.0},
+    "tc_landing_span=30": {"tc_landing_span": 30.0},
+    "tc_span=tc_landing_span=50": {"tc_span": 50.0, "tc_landing_span": 50.0},
+    "tc_span=5, tc_landing_span=50": {"tc_span": 5.0, "tc_landing_span": 50.0},
+    "tc_width=90, floating": {"tc_width": 90.0, "tc_grounded_sides": ()},
+    "junction_angle=17.3, 0.5 µm lead": {
+        "include_tc": False,
+        "junction_angle": 17.3,
+        "junction_lead_width": 0.5,
+    },
 }
 
 
@@ -375,6 +391,12 @@ def test_ground_contributions_use_the_scgsim_keys(settings, contributors) -> Non
         ({"indium_bump_size": 120.0}, "bump ring must lie outside the ground clearance"),
         # The two lead caps meet and join the disk to ground around the junction.
         ({"junction_lead_width": 6.0}, "junction_lead_width must be below the 5.657 µm"),
+        # A ground-side fan narrower than the lead's offset parts from the lead
+        # and leaves an island of mask between them (#63).
+        (
+            {"include_tc": False, "junction_lead_span": 1.0, "junction_lead_width": 1.0},
+            r"junction_lead_span must be 0 or at least 1\.114° for a 1\.0 µm lead",
+        ),
         # The round tip leaves no straight line before the handoff.
         ({"ro_tip_radius": 582.0}, "half the RO width inside the handoff square"),
         # A taper landing next to a claw's outer corner leaves no room for the
@@ -387,3 +409,93 @@ def test_settings_outside_the_supported_scope_are_rejected(settings, message) ->
     PDK.activate()
     with pytest.raises(ValueError, match=message):
         PDK.get_component("disk_flip_chip_qubit", **settings)
+
+
+# The builds whose drawn shape the Issue #100 refactor keeps, at both curve
+# samplings. fixtures/disk_qubit_geometry.json holds `layer_hashes` of each,
+# built from origin/develop before the refactor (2c334db) by this module's
+# `GEOMETRY_BUILDS` and `layer_hashes`.
+EXTENSION = {
+    "tc_outer_extension_start_radius": 350.0,
+    "tc_outer_extension_width": 10.0,
+    "tc_outer_extension_gap": 6.0,
+    "tc_outer_extension_end_clearance": 6.0,
+}
+GEOMETRY_BUILDS = {
+    **CONSTRUCTION_BUILDS,
+    "tc_disk_gap_by_side": {
+        "tc_grounded_sides": (),
+        "disk_radius": 110.0,
+        "tc_disk_gap_by_side": (("E", 40.0),),
+        "tc_landing_span": None,
+    },
+    "outer extension": EXTENSION,
+    "outer extension, no taper": {
+        **EXTENSION,
+        "tc_landing_span": None,
+        "tc_outer_extension_start_radius": 360.0,
+    },
+    "one open lead": {"junction_open_lead_angles": (45.0,)},
+    "three open leads": {"junction_open_lead_angles": (45.0, 135.0, 225.0)},
+    "include_junction=False": {"include_junction": False},
+    "tc_corner_radius=0": {"tc_corner_radius": 0.0},
+    "corner_rounding_points=8": {"corner_rounding_points": 8},
+    "ro_tip_radius=100": {"ro_tip_radius": 100.0},
+}
+# The builds #63 redraws, and the layers they change; every change is a sliver
+# at most 1 DBU wide. The claw builds lose the second copy of each claw's mask,
+# whose merge had left a 1 DBU edge at each taper crossing. The thin lead's
+# side now ends on the clearance circle's vertex, 1 DBU from where the merge
+# had put the crossing.
+MASK = "/".join(str(value) for value in LAYER.D1_BOTTOM_GROUND_MASK)
+GROUND = "/".join(str(value) for value in LAYER.D1_BOTTOM_M1_DRAW)
+CHANGED_BY_63 = {
+    "tc_landing_span=30 [simulation]": {MASK},
+    "tc_span=tc_landing_span=50 [simulation]": {MASK},
+    "tc_span=5, tc_landing_span=50 [simulation]": {MASK},
+    "tc_width=90, floating [simulation]": {MASK},
+    "junction_angle=17.3, 0.5 µm lead [fabrication]": {MASK, GROUND},
+}
+
+
+def layer_hashes(component) -> dict[str, str]:
+    """A SHA-256 of each merged layer of the flattened cell, by "layer/datatype".
+
+    Each polygon is written as its hull and holes in DBU, and the polygons are
+    sorted, so two layers have the same hash exactly when they merge to the
+    same polygons, that is, when their XOR is empty.
+    """
+    flat = component.copy()
+    flat.flatten()
+    hashes = {}
+    for index in flat.kcl.layer_indexes():
+        info = flat.kcl.get_info(index)
+        region = flat.get_region((info.layer, info.datatype), merge=True)
+        if region.is_empty():
+            continue
+        polygons = sorted(
+            "|".join(
+                ";".join(f"{point.x},{point.y}" for point in contour)
+                for contour in (
+                    polygon.each_point_hull(),
+                    *(polygon.each_point_hole(hole) for hole in range(polygon.holes())),
+                )
+            )
+            for polygon in region.each()
+        )
+        text = "\n".join(polygons).encode()
+        hashes[f"{info.layer}/{info.datatype}"] = hashlib.sha256(text).hexdigest()
+    return hashes
+
+
+@pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
+@pytest.mark.parametrize("build", list(GEOMETRY_BUILDS))
+def test_the_refactor_keeps_the_drawn_shape(build, sampling) -> None:
+    """Every merged layer matches origin/develop, except where #63 redraws it."""
+    PDK.activate()
+    settings = GEOMETRY_BUILDS[build]
+    component = PDK.get_component("disk_flip_chip_qubit", curve_sampling=sampling, **settings)
+    key = f"{build} [{sampling}]"
+    before, now = GEOMETRY_FIXTURE[key], layer_hashes(component)
+    changed = {layer for layer in before.keys() | now.keys() if before.get(layer) != now.get(layer)}
+    assert changed == CHANGED_BY_63.get(key, set())
