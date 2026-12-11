@@ -910,6 +910,63 @@ def _with_physical_layer(
     return level
 
 
+_FEATURE_KINDS = frozenset({"finite_volume", "stack_film", "local_film"})
+_ATTACHMENT_FACES = frozenset({"lower", "upper"})
+
+
+def custom_layer_level(
+    name: str,
+    *,
+    gds_pair: Layer,
+    zmin: float,
+    thickness: float,
+    material: str,
+    mesh_order: int,
+    feature_kind: str = "finite_volume",
+    attachment_face: str | None = None,
+    physical_layer_id: str | None = None,
+    info: Mapping[str, Any] | None = None,
+) -> LayerLevel:
+    """Return a user-defined level with the same ``physical_layer`` facts as M1-M4.
+
+    ``zmin`` and ``thickness`` set both the level and
+    ``info["physical_layer"]["source_interval_um"]``, so they cannot disagree.
+    ``info`` carries the other typed fields the level needs (for example
+    ``simulation_role``); it must not contain ``physical_layer``.
+    """
+    if not isfinite(zmin):
+        raise ValueError(f"zmin must be finite, got {zmin!r}.")
+    if not isfinite(thickness) or thickness <= 0:
+        raise ValueError(f"thickness must be a positive finite number, got {thickness!r}.")
+    if feature_kind not in _FEATURE_KINDS:
+        raise ValueError(
+            f"feature_kind must be one of {sorted(_FEATURE_KINDS)}, got {feature_kind!r}."
+        )
+    if attachment_face is not None and attachment_face not in _ATTACHMENT_FACES:
+        raise ValueError(
+            f"attachment_face must be 'lower', 'upper' or None, got {attachment_face!r}."
+        )
+    level_info = dict(info or {})
+    if "physical_layer" in level_info:
+        raise ValueError("info must not contain 'physical_layer'; custom_layer_level builds it.")
+    level = LayerLevel(
+        name=name,
+        layer=LogicalLayer(layer=gds_pair),
+        zmin=zmin,
+        thickness=thickness,
+        material=material,
+        mesh_order=mesh_order,
+        info=level_info,
+    )
+    return _with_physical_layer(
+        level,
+        physical_layer_id=physical_layer_id or f"custom:{name}",
+        gds_pair=gds_pair,
+        feature_kind=feature_kind,
+        attachment_face=attachment_face,
+    )
+
+
 def _volume_level(
     *,
     name: str,
@@ -1790,6 +1847,7 @@ __all__ = [
     "cpw_6_7_6",
     "cpw",
     "cross_sections",
+    "custom_layer_level",
     "etch",
     "etch_only",
     "get_layer_stack",
