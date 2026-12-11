@@ -1,0 +1,116 @@
+---
+title: "Ports, Nets and lumped elements"
+description: "Tell layout ports, simulation locators and solver ports apart, see each conductor's Net, and declare junctions and driven ports on the plan."
+sidebar: simulation
+---
+
+A cell's ports connect layout, but they do not make a simulation's ports. The
+cell draws the sheets a solver port or a junction sits on; the simulation's
+plan says what sits on each sheet and which conductors form each Net. This
+page covers the three kinds of port, the Nets, and the lumped elements you
+declare on the plan.
+
+## Geometric ports, simulation locators, and terminals {#geometric-ports-simulation-locators-and-terminals}
+
+| Object | Meaning | What the reader selects |
+| --- | --- | --- |
+| GDSFactory connection port | Position, orientation, width, layer, and type at a component connection plane. It lets layout instances connect. | A matching cross-section and actual child port. |
+| OrcaPen simulation locator | A named port identifying component-owned sheet or marker geometry. Its `sim_*` type describes a locator role. | The qualified locator name and intended source geometry. |
+| Solver port or terminal | An electrical assignment to conductors and supporting geometry for the chosen problem. | Signal/reference conductors, ordering, direction, excitation, and normalization. |
+
+A connection port does not automatically become an excitation. A simulation
+locator does not add its own metal, sheet polygon, mesh size, impedance, or
+circuit element. The component authors geometry; the SCGSim problem assigns its
+electrical meaning. For ordinary placement and connection, follow
+[GDSFactory instances and ports](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/).
+
+### OrcaPen locator helpers
+
+The public [port helpers](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_operations.py)
+add a named GDSFactory port to existing component geometry. Each takes the
+component plus `name`, `center`, `layer`, and optional `width` and `orientation`.
+Physical centres and widths use µm; read returned ports through `dcenter` and
+`dwidth`.
+
+| Helper | Registered locator type | Use |
+| --- | --- | --- |
+| `add_mesh_port()` | `sim_mesh` | Identify a feature for local mesh selection; choose mesh lengths in the simulation. |
+| `add_junction_lumped_port()` | `sim_junction_lumped` | Identify a junction sheet; declare its inductance on the plan. |
+| `add_driven_lumped_port()` | `sim_lumped` | Identify an excitation sheet; declare its impedance and reference Net on the plan. |
+
+The [type registry](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_metadata.py)
+also declares `sim_cpw`, `sim_terminal`, `sim_wave`, and `sim_current`.
+PDK activation registers these strings with GDSFactory; a type label alone is
+not a Palace or AEDT assignment.
+
+For example, [SimplePad](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)
+draws a nonmetal east-gap sheet on `D0_TOP_SIM_BOUNDARY` and locates it with
+`o_junction_lumped`. In a plan whose root is `chip`, the sheet is
+`chip/o_junction_lumped`; its inductance is a [lumped element](#lumped-elements)
+of the plan, not part of the layout.
+
+For Q2D, author native section conductors and their reference grouping in the
+[Cross-section Simulation](requirements/q2d-cross-section.qmd) tutorial;
+geometric connection ports are not that model's voltage-source definitions.
+
+## Nets {#nets}
+
+A Net is a set of conductors that act as one electrical node. Declare them on
+the plan by the conductors' IDs below its root:
+
+```python
+plan.set_nets({"pad": ("chip/PAD",), "ground": ("chip/GROUND",)})
+```
+
+Conductors of two Nets must not touch, and conductors of one node, such as a
+ground plane and the airbridges standing on it, are one Net
+([Conductors and Nets](layouts-for-simulation.qmd#conductors-and-nets)). A
+cell can also declare a `metadata.physical_net` on its conductor regions;
+[Simulation DRC](check-layout.qmd#check-a-component) binds those Nets when you
+give it none.
+
+### Net ports {#net-ports}
+
+A cell's conductor regions carry Net ports, named `net:<semantic_id>`, at the
+points SCGSim uses to select them. In KLayout, **Show Ports** then shows which
+conductor each piece of metal is; below the plan's root it is
+`chip/<semantic_id>`, the ID a Net holds. Net ports have the type `net_label`,
+which `NON_SIMULATION_PORT_TYPES` lists, so simulation code skips them. [Net
+ports](../developing-features.md#net-ports) gives the rules for cell authors.
+
+## Lumped elements {#lumped-elements}
+
+A lumped element is a part of the device that the model does not draw as metal:
+a Josephson junction as its inductance, a resistor, a capacitor, or a port a
+measurement drives. It sits on a sheet the cell draws across a gap, and you
+declare it once on the plan, by the sheet's name. Every simulation of that plan
+reads it, Palace and AEDT alike:
+
+```python
+from scgsim.geometry import LumpedElement, LumpedPort
+
+# A 10 nH junction on the square pad's sheet, for an Eigenmode study.
+plan.set_lumped_elements([LumpedElement("chip/o_junction_lumped", inductance_h=10e-9)])
+
+# Two driven ports for HFSS Driven Terminal; port 1 is the first given.
+plan.set_lumped_elements(
+    [
+        LumpedPort("chip/o_lumped_left", reference_net="ground", impedance_ohm=50.0),
+        LumpedPort("chip/o_lumped_right", reference_net="ground", impedance_ohm=50.0),
+    ]
+)
+```
+
+`plan.prepare()` finds the two conductors each sheet lands on, and refuses a
+sheet that does not land on two conductors of two Nets, naming its layer and
+place. A sheet with nothing declared on it is not part of a Palace or HFSS
+model.
+
+Each calculation uses the elements as far as it can. Palace Eigenmode makes a
+`LumpedElement` a lumped port with its R, L and C; HFSS Eigenmode makes an
+inductance without resistance a junction; HFSS Driven Terminal takes two
+`LumpedPort`s and refuses a `LumpedElement`; Palace Electrostatic and Q3D
+leave the sheets open. SCGSim's
+[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-calculations.qmd)
+gives the full table, and [Simulation DRC](check-layout.qmd) reports what the
+simulation makes of each element.

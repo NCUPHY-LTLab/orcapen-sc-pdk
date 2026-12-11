@@ -9,18 +9,26 @@ sidebar: simulation
 
 請保留所選教學中的孤島、非金屬開口、接地、介電基板與周圍區域。比較矩陣值前，先選定電位參考與外部區域處理方式。
 
-使用教學指定的 SCGSim 環境及 Palace 或 AEDT Q3D。[圖層與堆疊](../../start/layers.qmd)及[材料與介面](../../start/materials.qmd)說明製程輸入。
+使用教學指定的 SCGSim 環境及 Palace 或 AEDT Q3D。[圖層與堆疊](../../start/layers.qmd)及[材料與介面](../../start/materials.qmd)說明製程輸入。Palace Electrostatic 與 Q3D 讓 plan 上的[集總元件](../ports-nets-lumped-elements.qmd#lumped-elements)保持開路：算出的電容只屬於導體本身。
 
 ## 選擇教學
 
-| 後端 | 教學 | 檢查項目 |
-| --- | --- | --- |
-| Palace | [SimplePad 靜電](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 電位參考、邊界、網格與回傳電容 |
-| AEDT Q3D | [SimplePad 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 原生材料／Net 指派與矩陣項目順序 |
-| AEDT Q3D | [有限 CPW 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 有限導體配置與教學啟用的矩陣族 |
+| 後端 | 教學 | 檢查項目 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- | --- |
+| Palace | [SimplePad 靜電](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 電位參考、邊界、網格與回傳電容 | 可以 |
+| Palace | [Xmon，Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | 覆晶量子位元，金屬為零厚度薄片（Route A）或保留厚度（Route B） | 可以 |
+| AEDT Q3D | [SimplePad 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 原生材料／Net 指派與矩陣項目順序 | 可以 |
+| AEDT Q3D | [有限 CPW 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 有限導體配置與教學啟用的矩陣族 | 不能：它還要求 AC R/L（見[下方](#not-available)） |
+| AEDT Q3D | [Xmon 邊界對齊](../../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) | 同一試片外加開放邊界與接地邊界 | 不能：它使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+
+Xmon notebook 的 IPYNB 與 QMD 請到[下載](../downloads.qmd#kosen2024-xmon)頁面取得。
 
 ## 判讀結果
 
-讀取電容時，應一併記錄單位、導體順序、參考端與任何矩陣縮減。將要求的設定及適應歷程與數值一起檢視。不同外部區域或導體慣例需要分別詮釋。
+讀取電容時，應一併記錄單位、導體順序、參考端與任何矩陣縮減。將要求的設定及適應歷程與數值一起檢視。不同外部區域或導體慣例需要分別詮釋。如何宣告電容何時算收斂，請見[執行、收斂與判讀結果](../run-and-read-results.qmd)。
+
+## 不提供的計算 {#not-available}
+
+SCGSim 3.0.0rc6 用 Q3D 萃取電容與電導，不萃取交流電阻與電感、迴路或互感（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。有限 CPW 的 Q3D notebook 也要求 AC R/L，所以不能在這個版本執行。
 
 自然模態請接續閱讀[共振與本徵模態](eigenmode.qmd)；均勻傳輸線請見[橫截面模擬](q2d-cross-section.qmd)。

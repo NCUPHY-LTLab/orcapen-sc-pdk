@@ -16,21 +16,37 @@ and exterior treatment before comparing matrix values.
 Use the tutorial's SCGSim environment and either Palace or AEDT Q3D.
 [Layers & Stack](../../start/layers.qmd) and
 [Materials & Interfaces](../../start/materials.qmd) explain the process inputs.
+Palace Electrostatic and Q3D leave a plan's [lumped
+elements](../ports-nets-lumped-elements.qmd#lumped-elements) open: the
+capacitance is the conductors' alone.
 
 ## Choose a tutorial
 
-| Backend | Tutorial | What to inspect |
-| --- | --- | --- |
-| Palace | [SimplePad electrostatic](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Potential reference, boundaries, mesh, and returned capacitance |
-| AEDT Q3D | [SimplePad extraction](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Native material/Net assignments and ordered matrix entries |
-| AEDT Q3D | [Finite CPW extraction](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Finite conductor arrangement and the tutorial's enabled matrix families |
+| Backend | Tutorial | What to inspect | Runs on 3.0.0rc6 |
+| --- | --- | --- | --- |
+| Palace | [SimplePad electrostatic](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Potential reference, boundaries, mesh, and returned capacitance | Yes |
+| Palace | [Xmon, Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | A flip-chip qubit, with its metal as zero-thickness sheets (Route A) or with its thickness (Route B) | Yes |
+| AEDT Q3D | [SimplePad extraction](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Native material/Net assignments and ordered matrix entries | Yes |
+| AEDT Q3D | [Finite CPW extraction](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Finite conductor arrangement and the tutorial's enabled matrix families | No: it also asks for AC R/L ([below](#not-available)) |
+| AEDT Q3D | [Xmon boundary alignment](../../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) | An open and a grounded exterior around the same coupon | No: it uses an earlier SCGSim API ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
 
+The [Downloads](../downloads.qmd#kosen2024-xmon) page has the Xmon notebooks'
+IPYNB and QMD files.
 
 ## Read the result
 
 Read capacitance with units, conductor order, reference, and any matrix
 reduction. Inspect the requested setup and adaptive history beside the quantity.
 Different exterior or conductor conventions require separate interpretation.
+[Run, converge and read results](../run-and-read-results.qmd) shows how to
+declare when the capacitance has converged.
+
+## Not available {#not-available}
+
+SCGSim 3.0.0rc6 extracts capacitance and conductance with Q3D, not AC
+resistance and inductance, loops or mutual inductance
+([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)). The finite
+CPW Q3D notebook asks for AC R/L as well, so it does not run on this version.
 
 For natural modes, continue with [Resonance & Eigenmodes](eigenmode.qmd);
 for a uniform line, use [Cross-section Simulation](q2d-cross-section.qmd).

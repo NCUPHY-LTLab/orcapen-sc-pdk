@@ -5,6 +5,10 @@ sidebar: simulation
 
 需要每單位長度傳輸線參數或局部直邊場模型時，使用均勻二維橫截面。有限發射器、彎角與元件轉角須以各自的三維方式詮釋。
 
+::: {.callout-warning title="兩個範例都不能在 SCGSim 3.0.0rc6 執行"}
+有限接地 CPW 範例使用較早的 SCGSim API，正在移到目前版本（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。SimplePad 局部介面範例所供應的修正階段不在 SCGSim 3.0.0rc6 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。兩頁都保留，供閱讀它們的模型。SCGSim 3.0.0rc6 本身可以用 Q2D 萃取傳輸線參數，呼叫方式見它的 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/line-parameters-q2d.qmd)（英文）。
+:::
+
 ## AEDT Q2D
 
 [有限接地 CPW Q2D 教學](../../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb) · <a href="../../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.qmd" data-noresolveinput download>QMD</a> 建立原生矩形、將訊號與參考接地導體分組，並要求每單位長度矩陣。請依其前置需求設定 AEDT 與 SCGSim；此模型不需要 GDS 匯入或三維連接埠片。
@@ -15,11 +19,11 @@ sidebar: simulation
 
 [SimplePad 局部介面 Q2D 教學](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) 定義明確的 MA/MS/SA 區域與場積分聯集。請一併下載其 <a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> 與<a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" data-noresolveinput download>共用模型 JSON</a>。
 
-有限截斷與直邊模型都是明確假設；套用回傳因子時，請參閱[參與率與表面損耗](epr-loss.qmd)。
+有限截斷與直邊模型都是明確假設；套用回傳因子時，請參閱[參與率與表面損耗](epr-loss.qmd#local-interface-correction)。
 
 ## Palace
 
-⏳ **等待 SCGSim 開發。**
+SCGSim 3.0.0rc6 沒有 Palace 橫截面計算（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
 
 ## SurfaceBands 下載
 

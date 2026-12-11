@@ -363,6 +363,6 @@ for port in component.ports:
 | `o1` | `(0, 0)` | 10 | 180° | `optical` |
 | `o2` | `(200, 0)` | 10 | 0° | `optical` |
 
-`optical` 是GDSFactory 的 straight 工廠函式使用的已註冊 GDSFactory 幾何連接埠類型。模擬激發需另外依[模擬連接埠](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals)選擇。
+`optical` 是GDSFactory 的 straight 工廠函式使用的已註冊 GDSFactory 幾何連接埠類型。模擬激發需另外依[模擬連接埠](../simulation/ports-nets-lumped-elements.qmd#geometric-ports-simulation-locators-and-terminals)選擇。
 
-這些幾何連接埠的放置與連接方式請見 [GDSFactory 實例與連接埠指南（英文）](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/)。激發片、參考導體與電氣端點請見 [S 參數與連接埠](../simulation/requirements/driven-terminal.qmd)。
+這些幾何連接埠的放置與連接方式請見 [GDSFactory 實例與連接埠指南（英文）](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/)。激發片、參考導體與電氣端點請見 [連接埠、Net 與集總元件](../simulation/ports-nets-lumped-elements.qmd)。

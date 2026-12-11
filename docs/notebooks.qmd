@@ -1,11 +1,31 @@
 ---
 title: "Choose a Simulation"
-description: "Choose a calculation by the physical quantity you need."
+description: "Prepare a layout, check it, solve it with SCGSim, and read the result."
 sidebar: simulation
 ---
 
-Choose the question first, then open a tutorial with the matching geometry,
-excitation, and backend.
+Simulating an OrcaPen layout takes four steps. Each step has its pages in this
+section:
+
+1. **Prepare the layout.** Draw it so SCGSim can model it:
+   [layouts for simulation](simulation/layouts-for-simulation.qmd),
+   [curves](simulation/curves.qmd),
+   [ports, Nets and lumped elements](simulation/ports-nets-lumped-elements.qmd),
+   [LayerStack changes](simulation/tools/layer-stack-overrides.qmd) and the
+   [Model Gallery](public-pdk-examples/test-components.md).
+2. **Check the layout** with [Simulation DRC](simulation/check-layout.qmd), in
+   seconds and before any mesh.
+3. **Solve** with the calculation that answers your question: choose it below.
+4. **Run and read the result**: [run, converge and read
+   results](simulation/run-and-read-results.qmd), and
+   [download the examples](simulation/downloads.qmd).
+
+The examples use the SCGSim this repository pins,
+[SCGSim 3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6), with
+Palace 0.18.1 and AEDT 2024.2. An example "runs on 3.0.0rc6" when it uses that
+version's API; an example that does not says why on its page.
+
+## Choose the calculation
 
 ::: {.simulation-chooser-cards}
 
@@ -51,15 +71,30 @@ excitation, and backend.
 
 :::
 
-::: {.callout-note}
-Match the OrcaPen, SCGSim, and solver versions listed in each tutorial.
-Version differences may require code adjustments.
-:::
+## Solvers and examples
 
-## Upcoming workflows
+| Question | Solver | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Yes |
+| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The SimplePad example; the finite-CPW example also asks for AC R/L and does not |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | Yes |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The SimplePad and finite-CPW examples; not the loaded meander or the TSV |
+| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Yes |
+| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Yes |
+| [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | No example yet |
+| [Cross-section Simulation](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | No; its page says why |
 
-⏳ AC/RL loop and mutual-inductance workflows are not completed.
+## Not available in SCGSim 3.0.0rc6 {#not-available}
 
-⏳ Palace cross-section simulation is pending SCGSim development.
-Use the [AEDT Q2D section](simulation/requirements/q2d-cross-section.qmd) for the
-available cross-section tutorial.
+- **Q3D AC/RL.** Q3D extracts capacitance and conductance only
+  ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)).
+- **HFSS Driven Modal and wave ports.** A request with one is refused
+  ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)).
+- **Palace Driven**, for S-parameters with Palace
+  ([scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187)).
+- **Palace cross-sections and the Q2D surface correction**
+  ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
+- **Palace Magnetostatic.**
+
+SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-calculations.qmd)
+lists what each calculation takes and returns.

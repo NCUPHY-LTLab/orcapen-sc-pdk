@@ -1,0 +1,98 @@
+---
+title: "檢查版圖：Simulation DRC"
+description: "在產生網格之前，對 cell、plan 或 cell 模組執行 SCGSim 的 Simulation DRC，並讀懂它的報告。"
+sidebar: simulation
+---
+
+Simulation DRC 是 SCGSim 的 `simulation_drc`。它在產生網格與求解之前，建出模擬實際會建的 3D 模型，找出網格產生器無法處理的地方。每項發現都會指出物件、層、以 µm 表示的位置，以及該由誰修正。它不產生網格也不求解，幾秒內完成，所以版圖一有變更就可以執行。
+
+OrcaPen 提供三種執行方式，CI 也會在每個 PR 執行：
+
+| 在哪裡 | 檢查什麼 | 何時使用 |
+| --- | --- | --- |
+| [`check_simulation_drc(component)`](#check-a-component) | 一個 cell，依 Palace 範例的方式設定 | 畫好或修改 cell 時 |
+| 模擬類別的 [`simulation_drc(plan)`](#check-a-plan) | 你實際要模擬的 plan，含集總元件與路線（route） | 準備一項研究時 |
+| [cell 模組的 `__main__` 區塊](#cell-main-block) | 模組的主要 cell，透過 `check_simulation_drc` | 執行 cell 檔案時 |
+| [`simulation-drc` CI job](#in-ci) | PDK 的模擬用 cell | 每個 PR |
+
+檢查需要 SCGSim，它在 `palace-notebooks` 相依套件群組裡：`uv sync --group palace-notebooks`。它不需要求解器，也不需要授權。
+
+## 檢查元件 {#check-a-component}
+
+```python
+import gdsfactory as gf
+
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.checks import check_simulation_drc
+
+activate()
+component = gf.get_component("square_pad_capacitor", curve_sampling="simulation")
+check_simulation_drc(component, nets={"pad": ("PAD",), "ground": ("GROUND",)})
+```
+
+`check_simulation_drc` 依 Palace 範例的方式把元件交給 SCGSim，接著執行檢查並印出每份報告：
+
+- **堆疊與材料。** 使用能容納 cell 的 `component_semantics` 所列各層級的最小 PDK 堆疊：單晶片、含空橋的單晶片，最後是雙晶片。材料用 PDK 的材料，Surface-EPR 薄膜用文獻中央值的 MA、MS、SA，上下各加 1000 µm 真空。
+- **放置的 cell。** 每個自己宣告了 `component_semantics` 的放置，會以實例名稱註冊。再往下一層、帶有語意的 cell 會被拒絕。
+- **Net**，取第一個適用的來源，每份印出的報告都會註明：你傳入的 `nets`（元件之下的 Entity 路徑）；否則用導體區域宣告的 `metadata.physical_net`；再否則把所有導體當成一個 Net。只有一個 Net 時，檢查仍會找出讓模型無法建立或產生網格的地方，但找不出本該分開卻相碰的兩個導體；要檢查這點，請傳入 `nets`。
+- **模擬。** 依序為 Palace `EigenmodeSim` 與 `ElectrostaticSim`，都用 SCGSim 的預設路線 Route B；要改用其他模擬，傳入 `simulations=`。
+
+被拒絕時會拋出 SCGSim 自己的錯誤，說明版圖哪裡有問題、該怎麼修。沒有 `component_semantics` 的 cell 會在 SCGSim 執行前以 `ValueError` 拒絕：它是[只供版圖使用的 cell](layouts-for-simulation.qmd)。有曲線的 cell 請以 `curve_sampling="simulation"` 檢查，見[曲線](curves.qmd)。
+
+## 檢查你要模擬的 plan {#check-a-plan}
+
+`check_simulation_drc` 不宣告集總元件，在 Palace 中也只檢查 Route B。要檢查研究本身，請建立它的 plan，並對這個 plan 預定的每個模擬呼叫檢查：
+
+```python
+from scgsim.palace import EigenmodeSim, ElectrostaticSim
+
+print(ElectrostaticSim.simulation_drc(plan).render_text())
+print(EigenmodeSim.simulation_drc(plan, route="B").render_text())
+```
+
+檢查接收 `prepare()` 之前的 `GeometryPlan`，並像模擬一樣使用它的 Net、真空區、Surface-EPR 設定、集總元件與留白。AEDT HFSS Eigenmode 有自己的檢查：`scgsim.aedt.EigenmodeSim.simulation_drc(plan, modeling="solid")` 或 `"thin_film"`；HFSS Driven Terminal 與 Q3D 則在準備時執行同樣的步驟。一條路線、一種 modeling 或一個求解器通過，不代表其他的也會通過。所有呼叫方式請見 SCGSim 的 [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/check-a-layout.qmd)（英文）。
+
+## 從 cell 模組執行 {#cell-main-block}
+
+cell 模組以規則 [H5](../contributing/what-is-a-cell.md#h5) 規定的固定 `__main__` 區塊結尾。執行檔案時，會啟用 PDK、建立模組的主要 cell 並顯示它。它的開關 `RUN_SIMULATION_DRC` 在儲存庫裡保持 `False`；在自己的工作目錄裡改成 `True`，同一次執行就會對該 cell 呼叫 `check_simulation_drc`。區塊內容請見[預覽並檢查 cell](../developing-features.md#preview-a-component)。
+
+## 在 CI 中 {#in-ci}
+
+*Simulation layout checks* workflow 的 `simulation-drc` job 會在每個 PR，以及每次推送到 `develop` 與 `main` 時執行。以下任何一項被拒絕，job 就會失敗：
+
+- 八個[模型圖集](../public-pdk-examples/test-components.md#checked-by-simulation-drc) cell，以 `curve_sampling="simulation"` 建立、綁定範例所用的 Net，分別檢查 Palace Eigenmode 與 Palace Electrostatic。
+- `small_airbridge_chip()` 連同兩個集總連接埠，檢查 Palace Eigenmode。
+- `tests/test_cell_main_blocks.py` 列出的 cell 模組的 `__main__` 區塊，各在全新的 Python 程序中執行後再檢查。
+
+## 讀懂報告 {#read-a-report}
+
+檢查分兩個階段。**幾何階段**建立模型；無法建立的版圖會在這裡停下，並帶著建模本身的錯誤，例如兩個 Net 相碰。**網格階段**量測建好的模型的每條邊與每個面，列出對網格產生器來說太小的地方。通過的報告如下：
+
+```text
+geometry stage: passed
+meshing stage: passed (0 refusing, 0 warning)
+```
+
+網格階段拒絕時會拋出 `SimulationDrcError`，它的 `report` 每項發現一行。例如以 5 nm 間隙畫出的 200 µm 焊墊，第一行開頭是
+`meshing stage, refuse B: face width 2A/P 0.00498753 um (4.99 grid steps) < 10 grid steps`，後面接著：
+
+| 部分 | 意義 |
+| --- | --- |
+| `refuse` 或 `warn` | 拒絕會擋下版圖；警告不會。 |
+| A、B 或 C 類 | 側壁面太窄（A）、面太窄或角太尖（B）、邊太短（C，警告）。 |
+| 尺寸與限制 | 以 µm 與格點數表示；在 PDK 的 1 nm 格點上，10 個格點是 0.01 µm。 |
+| `at (x, y, z) um` | 位置，以版圖座標表示。 |
+| `in …`、`on layer …` | 模型中的物件，以及它畫在哪一層。 |
+| `from …` | 圍出它的那些畫出的邊。 |
+| `owner` | 由誰處理：`layout`（你，圖形本身）、`erosion`（你，Surface-EPR 邊距與導體寬度互相衝突）或 `sgb`（SCGSim；附上這項發現回報）。 |
+| `Fix:` | 該改什麼。 |
+
+::: {.callout-note title="通過代表什麼"}
+通過代表這份 plan 在所檢查的路線或 modeling 下能建出模型，而且沒有網格階段拒絕的邊或面。它不保證網格一定乾淨：`mesh()` 仍可能停下並指出位置。
+:::
+
+每一類的限制請見 SCGSim 的[版圖檢查參考](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/specs/layout-check.qmd)，每種錯誤的下一步請見 [Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-scope.qmd)（皆為英文）。
+
+## 其他檢查
+
+Simulation DRC 回答的是 SCGSim 能不能為版圖建模。程式是否畫出了它想畫的東西，例如捨入留下的 1 nm 間隙，是[建構檢查](../contributing/construction-checks.md)要回答的問題；[三種檢查與製程規則](../contributing/checks-and-process-rules.md)比較了它們。

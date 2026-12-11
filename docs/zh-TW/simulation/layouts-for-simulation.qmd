@@ -1,0 +1,65 @@
+---
+title: "適合模擬的版圖"
+description: "SCGSim 從版圖建立 3D 模型需要什麼，以及哪些 OrcaPen cell 已經具備。"
+sidebar: simulation
+---
+
+SCGSim 能從版圖建立 3D 模型時，這個版圖才能模擬：它要知道哪些多邊形是導體、哪些導體屬於同一個 Net、每一層有多高，以及模型在哪裡結束。本頁列出 cell 必須提供的資訊，以及目前哪些 OrcaPen cell 已經提供。
+
+## SCGSim 用什麼建立模型
+
+SCGSim 的 `GeometryPlan` 接收 cell、它的 LayerStack 與材料；接著由你加上 Net、真空區，研究需要時再加上 Surface EPR 與集總元件。Palace 對這份 plan 建出的模型產生網格，AEDT 匯入的也是同一個模型。
+
+| 輸入 | 來源 |
+| --- | --- |
+| 導體 | cell 的 `component_semantics` 紀錄。它為每個導體區域命名，並記錄所在層級與用來選取它的點。SCGSim 只從這份紀錄讀取導體，從不從圖形猜測。 |
+| 層 | PDK 的 LayerStack：每個層級的高度、厚度與材料，列在[圖層與堆疊](../start/layers.qmd)。 |
+| Net | 你的 plan（`plan.set_nets(...)`）；SCGSim 從不自行推斷。見[導體與 Net](#conductors-and-nets)。 |
+| 真空區 | 你的 plan（`plan.set_vacuum_region(...)`）：晶片周圍的空間。沒有真空區的 plan 會被拒絕。 |
+| 連接埠片與集總元件 | cell 畫出的片，以及你在 plan 上放在片上的元件。見[連接埠、Net 與集總元件](ports-nets-lumped-elements.qmd)。 |
+
+沒有 `component_semantics` 的 cell 是只供版圖使用的 cell：可以預覽，但 SCGSim 分不出它的導體與其他多邊形，所以不能單獨模擬。請改為模擬一個宣告了語意的組合。cell 怎麼宣告導體，請見[先畫幾何，再寫標註](../developing-features.md#annotate-conductors)。
+
+## 導體與 Net {#conductors-and-nets}
+
+Net 是你宣告為同一個電氣節點的一組導體，例如 `signal` 或 `ground`。SCGSim 用 Net 分辨接觸與短路：
+
+- 不同 Net 的導體不能相碰。SCGSim 把相碰回報為短路，從不因為導體相碰就把它們合併。
+- 屬於同一個節點的導體是同一個 Net，即使它們是分開的圖形。空橋的橋面與支柱屬於它們所站的接地；覆晶結構中，兩個接地面與連接它們的每個銦凸塊都屬於同一個接地 Net。
+
+每個導體在 plan 的根之下都有一個 ID，例如 `chip/PAD` 或 `chip/GROUND`；印出 `plan.entities` 就能看到。被放進來、而且自己宣告了 `component_semantics` 的 cell，要用 `plan.register_instance("chip/<名稱>", reference)` 註冊，先註冊上層再註冊下層；它的導體 ID 就會是 `chip/<名稱>/PAD` 這樣的形式。在 KLayout 裡，[Net 連接埠](ports-nets-lumped-elements.qmd#net-ports)會在選取點上標出每個導體區域的名稱。
+
+## 試片或整顆晶片 {#coupon-or-chip}
+
+模型在版圖結束的地方結束：PDK 的檢查與範例不在 cell 之外加基板（`coupon_padding_um=0.0`）。所以你交出的 cell 就是求解的範圍，範圍外的東西不在模型裡。
+
+PDK 的模擬用 cell 大多是試片（coupon），也就是一個結構放在自己的晶片上。例如 `square_pad_capacitor()` 是 1000 µm 晶片上、間隙 20 µm 的 200 µm 焊墊；`finite_ground_cpw_coupon()` 是一段 500 µm、接地寬度有限的 CPW。`small_airbridge_chip()` 則是一顆有兩個饋入端的小型完整晶片。請把影響你要計算的物理量的場所在之處都包含進來，並畫出決定模型外框的東西，例如晶片或接地面：只在一個點碰到外框的導體會被拒絕。
+
+## 覆晶與多層接觸 {#flip-chip-and-multilevel}
+
+LayerStack 的每個層級都有自己的高度，所以層級之間的接觸是幾何：空橋支柱站在 M1 上、撐著橋面；銦凸塊連接下層晶片的上表面與上層晶片的下表面。PDK 提供單晶片的堆疊（`get_single_die_layer_stack()`，橋面與支柱需加上 `include_airbridges=True`）與雙晶片的堆疊（`get_two_die_flip_chip_layer_stack()`）。
+
+[模型圖集](../public-pdk-examples/test-components.md#reading-the-multi-level-views)逐層展示一個覆晶焊墊與一座 CPW 空橋；[多層接觸 notebook](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb) 不求解，只檢視它們的接觸與高度。
+
+## SCGSim 能建模的幾何 {#supported-geometry}
+
+SCGSim 照著畫好的版圖建模，從不修補，所以圖形本身就必須符合它的規則。大多數無法建模的版圖，違反的是下面四條：
+
+- **沒有小於 10 個格點的結構。** 在 PDK 的 1 nm 格點上，側壁下方的邊不短於 10 nm、面不窄於 10 nm、角不小於 1°；短於 25 nm 的自由邊會收到警告。
+- **不同 Net 不相碰**，如上所述。
+- **樣條（spline）要畫成多邊形**，見[曲線](curves.qmd)。
+- **沒有導體只在一個點碰到模型外框。**
+
+SCGSim 自己的頁面以附尺寸的例子說明每條規則：
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-scope.qmd)（規則，以及每種失敗由誰修）、
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-geometry.qmd)（它建過的圖形）與
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/known-geometry-problems.qmd)（皆為英文）。
+[Simulation DRC](check-layout.qmd) 能在幾秒內依這些規則檢查版圖。
+
+## 目前可以模擬的 OrcaPen cell {#ready-cells}
+
+- `simulation-drc` CI job 在每個 PR 檢查的八個模型圖集 cell：方形與圓形焊墊、三種曲線金屬帶、有限接地 CPW、覆晶焊墊與 CPW 空橋（見[模型圖集](../public-pdk-examples/test-components.md#checked-by-simulation-drc)）。
+- `small_airbridge_chip()`，同一個 job 會連同兩個集總連接埠一起檢查。
+- Kosen2024 Xmon，用於它的 Palace 範例。
+
+CPW 蜿蜒線試片（`cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`）沒有宣告 `component_semantics`，TSV cell 宣告的是較早的版本，所以 SCGSim 3.0.0rc6 目前還不能建出它們（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。

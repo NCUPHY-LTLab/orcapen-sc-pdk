@@ -1,0 +1,115 @@
+---
+title: "Layouts for simulation"
+description: "What SCGSim needs from a layout to build a 3D model, and which OrcaPen cells already provide it."
+sidebar: simulation
+---
+
+A layout can be simulated when SCGSim can build a 3D model from it: it knows
+which polygons are conductors, which conductors are one Net, how high each
+layer sits, and where the model ends. This page lists what a cell must give
+for that, and which OrcaPen cells give it today.
+
+## What SCGSim builds the model from
+
+SCGSim's `GeometryPlan` takes the cell, its layer stack and its materials. You
+then add the Nets, the vacuum region and, when the study needs them, Surface
+EPR and lumped elements. Palace meshes the model built from this plan, and AEDT
+imports the same model.
+
+| Input | Where it comes from |
+| --- | --- |
+| Conductors | The cell's `component_semantics` record. It names each conductor region, its level and the point that selects it. SCGSim reads conductors only from this record, never from the drawing. |
+| Layers | The PDK layer stack: each level's height, thickness and material. [Layers & Stack](../start/layers.qmd) lists them. |
+| Nets | Your plan, `plan.set_nets(...)`; SCGSim never infers them. See [Conductors and Nets](#conductors-and-nets). |
+| Vacuum region | Your plan, `plan.set_vacuum_region(...)`: the box of empty space around the chip. A plan without one is refused. |
+| Port sheets and lumped elements | Sheets the cell draws, and the elements your plan puts on them. See [Ports, Nets and lumped elements](ports-nets-lumped-elements.qmd). |
+
+A cell without `component_semantics` is a layout-only cell: you can preview
+it, but SCGSim cannot tell its conductors from its other polygons, so it
+cannot be simulated on its own. Simulate an assembly that declares the
+semantics instead. [Annotate conductors after the
+geometry](../developing-features.md#annotate-conductors) shows how a cell
+declares them.
+
+## Conductors and Nets {#conductors-and-nets}
+
+A Net is a set of conductors you declare to be one electrical node, such as
+`signal` or `ground`. SCGSim uses the Nets to tell a contact from a short:
+
+- Conductors of two different Nets must not touch. SCGSim reports a touch as a
+  short and never merges conductors because they touch.
+- Conductors meant to be one node are one Net, even when they are separate
+  shapes. An airbridge's deck and piers belong to the ground they stand on; in
+  a flip-chip, both ground planes and every indium bump that joins them are one
+  ground Net.
+
+Each conductor has an ID below the plan's root, for example `chip/PAD` or
+`chip/GROUND`; print `plan.entities` to see them. A placed cell that declares
+its own `component_semantics` is registered with
+`plan.register_instance("chip/<name>", reference)`, a parent before its
+children, and its conductors then have IDs such as `chip/<name>/PAD`. In
+KLayout, [Net ports](ports-nets-lumped-elements.qmd#net-ports) mark each
+conductor region by name at the point that selects it.
+
+## A coupon or a whole chip {#coupon-or-chip}
+
+The model ends where the layout ends: the PDK's check and examples add no
+substrate beyond the cell (`coupon_padding_um=0.0`). So the cell you pass is
+the region that is solved, and nothing outside it exists in the model.
+
+Most PDK simulation cells are coupons, one structure on its own die. For
+example, `square_pad_capacitor()` is a 200 µm pad in a 20 µm gap on a 1000 µm
+die, and `finite_ground_cpw_coupon()` is a 500 µm CPW with finite grounds.
+`small_airbridge_chip()` is a small whole chip with two launchers. Include
+everything that holds the fields your quantity depends on, and draw what sets
+the model's outline, such as the die or a ground plane: a conductor that
+touches the outline at a single point is refused.
+
+## Flip-chip and multilevel contacts {#flip-chip-and-multilevel}
+
+Each level of the stack sits at its own height, so a contact between levels is
+geometry: an airbridge pier stands on M1 and holds the deck, and an indium bump
+joins the lower die's top face to the upper die's bottom face. The PDK has
+stacks for one die (`get_single_die_layer_stack()`, with
+`include_airbridges=True` for decks and piers) and for two dies
+(`get_two_die_flip_chip_layer_stack()`).
+
+The [Model Gallery](../public-pdk-examples/test-components.md#reading-the-multi-level-views)
+shows a flip-chip pad and a CPW airbridge level by level, and the
+[multilevel contacts notebook](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb)
+inspects their contacts and heights without solving.
+
+## Geometry SCGSim can model {#supported-geometry}
+
+SCGSim builds the layout as drawn and never repairs it, so the drawing must
+already meet its rules. These four refuse most layouts that fail:
+
+- **Nothing finer than 10 grid steps.** On the PDK's 1 nm grid, no edge under
+  a side wall shorter than 10 nm, no face narrower than 10 nm, and no corner
+  sharper than 1°; a free edge shorter than 25 nm is a warning.
+- **No two Nets touch**, as above.
+- **Splines are drawn as polygons**; see [Curves](curves.qmd).
+- **No conductor reaches the model's outline at a single point.**
+
+SCGSim's own pages give each rule with dimensioned examples:
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-scope.qmd)
+(the rules and who fixes each failure),
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-geometry.qmd)
+(the patterns it has built) and
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/known-geometry-problems.qmd).
+[Simulation DRC](check-layout.qmd) checks a layout against them in seconds.
+
+## OrcaPen cells you can simulate today {#ready-cells}
+
+- The eight Model Gallery cells that the `simulation-drc` CI job checks on every
+  pull request: square and circular pads, the three curved strips, the finite
+  CPW, the flip-chip pad and the CPW airbridge
+  ([Model Gallery](../public-pdk-examples/test-components.md#checked-by-simulation-drc)).
+- `small_airbridge_chip()`, which the same job checks with both lumped ports.
+- The Kosen2024 Xmon, in its Palace examples.
+
+The CPW–meander coupons (`cpw_meander_airbridge_lumped_coupon()` and
+`cpw_meander_airbridge_wave_coupon()`) declare no `component_semantics`, and
+the TSV cells declare an earlier version of it, so SCGSim 3.0.0rc6 cannot
+build them yet
+([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)).

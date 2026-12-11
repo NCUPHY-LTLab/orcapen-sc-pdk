@@ -23,14 +23,47 @@ Then review the literature's geometry, material assumptions, and extraction
 methods in [References: Surface Loss and Participation Studies](../../papers/surface-loss-participation.md)
 before applying those assumptions to a calculation.
 
+## Declare Surface EPR on the plan {#declare-surface-epr}
+
+Surface EPR is declared once, on the plan, before `prepare()`: one film for
+each interface, here with the PDK's literature-central presets.
+
+```python
+from orcapen_sc_pdk import get_interface_preset_records, validate_interface_preset_records
+
+presets = validate_interface_preset_records(get_interface_preset_records())
+plan.set_surface_epr(
+    {
+        kind: {
+            "thickness": presets[f"LiteratureCentral_{kind}"]["thickness"],
+            "permittivity": presets[f"LiteratureCentral_{kind}"]["permittivity"],
+            "loss_tangent": presets[f"LiteratureCentral_{kind}"]["loss_tangent"],
+            "inset_margins_um": (0.5, 1.0),
+        }
+        for kind in ("MA", "MS", "SA")
+    }
+)
+```
+
+Palace Eigenmode and Electrostatic and HFSS Eigenmode read it; HFSS Driven
+Terminal and Q3D do not. `inset_margins_um` is optional. With `(0.5, 1.0)`,
+SCGSim cuts each surface into bands at 0.5 µm and 1 µm from the gap edges, the
+conductor edges that face bare substrate, and reports a row for the whole
+surface and one for each margin. The rows overlap, so do not add the rows of one
+surface. Each band must be at least 10 grid steps wide, 0.01 µm on the PDK's
+grid. SCGSim's
+[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/surface-epr.qmd)
+explains the rows and why the strip at the gap edge matters.
+
 ## Choose a tutorial
 
-| Task | Tutorial / route | Downloads |
-| --- | --- | --- |
-| Pad LC mode and surface/bulk contributions | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| Native HFSS field-integral evaluation | [Prepare → Run → Analyze](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | — |
-| Native HFSS field-integral evaluation | [Run Directly](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> |
-| Explicit geometric bands and a local-interface correction | [SimplePad Palace surface bands](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) · [Q2D interface factors](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) | — |
+| Task | Tutorial / route | Downloads | Runs on 3.0.0rc6 |
+| --- | --- | --- | --- |
+| Pad LC mode and surface/bulk contributions | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Surface rows away from the gap edges | [SimplePad Palace inset bands](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) | [Below](#surfacebands-downloads) | Yes |
+| Native HFSS field-integral evaluation | [Prepare → Run → Analyze](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | [SimplePad HFSS routes](eigenmode.qmd#simplepad-hfss-handoff-sequence) | Yes |
+| Native HFSS field-integral evaluation | [Run Directly](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Local-interface correction factors | [Q2D interface factors](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) | [Below](#surfacebands-downloads) | No ([below](#local-interface-correction)) |
 
 
 ## Read participation and loss
@@ -40,13 +73,9 @@ interface/field-side identity, and saved-field inputs. Keep signed junction
 contributions identifiable. Participation, assumption-based loss, native Q,
 and measured lifetime are different quantities.
 
-For geometric correction, inspect the selected original-parent bands, sampled
-region, retained region, and returned Q2D factor together.
-
-::: {.callout-warning title="Straight edges do not establish corner equivalence"}
-The tutorial's straight-edge approximation does not establish corner
-equivalence.
-:::
+For a Palace Eigenmode run, `result.epr_result()` returns the participations;
+you can evaluate them with other loss assumptions without solving again
+([Read the result](../run-and-read-results.qmd#read-the-result)).
 
 Use [SimplePad HFSS routes](eigenmode.qmd#simplepad-hfss-handoff-sequence) to choose the separated Prepare Handoff → Run prepared package path or the single-notebook Run Directly path. Both can continue to the shared [Analyze notebook](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a>.
 
@@ -59,7 +88,26 @@ Saved-field evaluation
 Detached loss reanalysis
 : Reads saved data offline.
 
-## SurfaceBands downloads
+## Local-interface correction {#local-interface-correction}
+
+The Q2D example prepares local-interface field factors for the SimplePad's
+straight gap edges, meant to correct the bands near the edge. For a geometric
+correction, inspect the selected original-parent bands, sampled region,
+retained region, and returned Q2D factor together.
+
+::: {.callout-warning title="Does not run on SCGSim 3.0.0rc6"}
+The correction stage that combines these factors with the Palace bands is not
+in SCGSim 3.0.0rc6
+([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). The notebook
+stays for its model.
+:::
+
+::: {.callout-warning title="Straight edges do not establish corner equivalence"}
+The tutorial's straight-edge approximation does not establish corner
+equivalence.
+:::
+
+## SurfaceBands downloads {#surfacebands-downloads}
 
 | Tutorial | Downloads |
 | --- | --- |

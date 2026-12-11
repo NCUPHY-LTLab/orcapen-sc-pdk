@@ -1,10 +1,26 @@
 ---
 title: "選擇模擬"
-description: "依所需物理量選擇計算方式。"
+description: "準備版圖、檢查版圖、用 SCGSim 求解，再判讀結果。"
 sidebar: simulation
 ---
 
-先確認要回答的問題，再開啟幾何、激發方式與後端相符的教學。
+模擬一個 OrcaPen 版圖分成四步，每一步在本區都有對應的頁面：
+
+1. **準備版圖。** 把版圖畫成 SCGSim 能建模的樣子：
+   [適合模擬的版圖](simulation/layouts-for-simulation.qmd)、
+   [曲線](simulation/curves.qmd)、
+   [連接埠、Net 與集總元件](simulation/ports-nets-lumped-elements.qmd)、
+   [改 LayerStack](simulation/tools/layer-stack-overrides.qmd)，以及
+   [模型圖集](public-pdk-examples/test-components.md)。
+2. **檢查版圖。** 用 [Simulation DRC](simulation/check-layout.qmd) 在產生網格之前檢查，幾秒內完成。
+3. **求解。** 依要回答的問題選擇計算方式，見下方。
+4. **執行並判讀結果。** 見[執行、收斂與判讀結果](simulation/run-and-read-results.qmd)；範例請到[下載與已記錄資料](simulation/downloads.qmd)取得。
+
+範例使用本儲存庫鎖定的 SCGSim 版本
+[SCGSim 3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6)，搭配
+Palace 0.18.1 與 AEDT 2024.2。範例使用該版本的 API 時，稱為「能在 3.0.0rc6 執行」；不能執行的範例會在自己的頁面說明原因。
+
+## 選擇計算方式
 
 ::: {.simulation-chooser-cards}
 
@@ -50,12 +66,26 @@ sidebar: simulation
 
 :::
 
-::: {.callout-note}
-請配合各教學所列的 OrcaPen、SCGSim 與求解器版本。版本差異可能需要調整程式碼。
-:::
+## 求解器與範例
 
-## 規劃中的工作流程
+| 問題 | 求解器 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| [電容](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | 可以 |
+| [電容](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D，C 與 G | SimplePad 範例可以；有限 CPW 範例還要求 AC R/L，不能執行 |
+| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | 可以 |
+| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | SimplePad 與有限 CPW 範例可以；負載蜿蜒線與 TSV 不能 |
+| [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | Palace Eigenmode 加 Surface EPR | 可以 |
+| [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode 加 Surface EPR | 可以 |
+| [S 參數與連接埠](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | 目前沒有範例 |
+| [橫截面模擬](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | 不能，原因見該頁 |
 
-⏳ AC/RL 迴路與互感工作流程尚未完成。
+## SCGSim 3.0.0rc6 不提供的計算 {#not-available}
 
-⏳ Palace 橫截面模擬待 SCGSim 開發。現有橫截面教學請使用 [AEDT Q2D 章節](simulation/requirements/q2d-cross-section.qmd)。
+- **Q3D AC/RL。** Q3D 只萃取電容與電導（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。
+- **HFSS Driven Modal 與波連接埠（wave port）。** 宣告了它們的請求會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。
+- **Palace Driven**，也就是用 Palace 算 S 參數（[scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187)）。
+- **Palace 橫截面與 Q2D 表面修正**（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
+- **Palace Magnetostatic。**
+
+各種計算需要什麼輸入、回傳什麼，請見 SCGSim 的
+[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-calculations.qmd)（英文）。

@@ -1,0 +1,148 @@
+---
+title: "Downloads and recorded data"
+description: "Every simulation example with its view and downloads and whether it runs on the pinned SCGSim, and the recorded SimplePad data."
+sidebar: simulation
+---
+
+This page lists every simulation example once: its view, its notebook (IPYNB)
+and its editable source (QMD), and whether it runs on SCGSim 3.0.0rc6, the
+version this repository pins. It then gives the SimplePad data recorded on
+2026-11-01. [Choose a Simulation](../notebooks.qmd) says which example answers
+which question.
+
+An example **runs on 3.0.0rc6** when it uses that version's API, with stock
+Palace 0.18.1 or AEDT 2024.2. An example that does not says why, with the Issue
+that tracks it; its page and downloads stay, so you can read its model. The QMD
+is the source; the IPYNB is generated from it.
+
+## Examples {#examples}
+
+### SimplePad {#simplepad}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace Electrostatic | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: workflow map and optional analyses | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Prepare Handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Run prepared handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Analyze returned run | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Run Directly | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q3D capacitance | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Yes |
+
+### SimplePad surface bands {#simplepad-surface-bands}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace inset bands: prepare and run | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace inset bands: analyze | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 3.0.0rc6 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
+
+### CircularPad {#circularpad}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+
+### Finite-ground CPW {#finite-ground-cpw}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q3D AC/RL and capacitance | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | No: it also asks for AC R/L, and SCGSim's Q3D extracts C and G only ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)) |
+| HFSS Driven Modal settings note | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.qmd" data-noresolveinput download>QMD</a> | No: a settings note, not an example; HFSS Driven Modal is refused ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)) |
+| Q2D cross section | [View](../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb) · <a href="../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.qmd" data-noresolveinput download>QMD</a> | No: it uses an earlier SCGSim API and waits to be moved ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| Earlier HFSS Driven Terminal | [View](../notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb) · <a href="../notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb" data-noresolveinput download>IPYNB</a> | No: an earlier SCGSim source, kept as history |
+
+### CPW meander with airbridges {#cpw-meander}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| HFSS lumped RLC Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> | No: the coupon declares no `component_semantics` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| HFSS Driven Terminal, lumped ports | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.qmd" data-noresolveinput download>QMD</a> | No: the coupon declares no `component_semantics` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| HFSS Driven Terminal, wave ports | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.qmd" data-noresolveinput download>QMD</a> | No: the coupon declares no `component_semantics` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)), and wave ports are refused ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)) |
+
+### Kosen2024 Xmon {#kosen2024-xmon}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace Route A Electrostatic | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Route B Electrostatic | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Route A Eigenmode | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Route B Eigenmode | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q3D boundary alignment | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | No: it uses an earlier SCGSim API and waits to be moved ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| Electrostatic boundary alignment evidence | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.qmd" data-noresolveinput download>QMD</a> | No: it reads four saved runs, which only the SCGSim that wrote them, 1.0.0.dev15, opens |
+
+### Geometry semantics {#geometry-semantics}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Source ownership and detached snapshots | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
+| Curves, holes and rigid occurrences | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
+| Multilevel contacts and heights | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
+| LayerStack changes for one run | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
+
+### TSV {#tsv}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Concentric Q3D C/G | [View](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | No: the TSV cells declare an earlier `component_semantics` version ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| Concentric HFSS Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | No: the TSV cells declare an earlier `component_semantics` version ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
+| TSV-grounded CPW Driven Terminal | [View](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.qmd" data-noresolveinput download>QMD</a> | No: the TSV cells declare an earlier `component_semantics` version ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)), and wave ports are refused ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)) |
+
+The CPW–meander and TSV QMDs also need their source-input companion beside
+them: <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/_source_input.qmd" data-noresolveinput download>CPW–meander</a>
+and <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/_source_input.qmd" data-noresolveinput download>TSV</a>.
+The generated IPYNBs already include its cells. Put the
+<a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>model JSON</a>
+beside the Q2D local-interface notebook or QMD; it holds that example's
+geometry and numeric controls. [TSV workflows and model
+inspection](tsv-model-inspection.qmd) describes the three TSV models.
+
+The Kosen2024 Xmon boundary-alignment comparison keeps its
+[run-set manifest](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/run_set.json),
+[results table](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/results.csv)
+and [comparison figure](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/comparison.png).
+Read their run status and model definitions with any numerical comparison.
+
+The [public component inventory](../notebooks/Public_Docs/component_gallery.ipynb)
+shows the PDK's layouts without simulating them.
+
+## Recorded SimplePad data {#recorded-data}
+
+Four SimplePad cases from the data snapshot `data-2026.11.01-r1`, with their
+inputs and results.
+
+::: {.callout-warning title="Historical data"}
+These cases were recorded with SCGSim 1.0.1, Palace 0.16.0 and AEDT 2024.2, on
+**200 nm aluminium** over 500 µm silicon. The current PDK default is
+**100 nm** aluminium, and SCGSim 3.0.0rc6 refuses Palace run folders of older
+schemas; whether it reads these has not been checked. Use them as the record of
+those runs, not as results for the current PDK.
+:::
+
+| Calculation | Inputs | Results |
+| --- | --- | --- |
+| Palace Electrostatic | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_electrostatic_20261006_02--inputs.tar.gz) | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_electrostatic_20261006_02--results.tar.gz) |
+| Palace Eigenmode | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--inputs.tar.gz) | [Part 1](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--results.tar.gz.part001) · [Part 2](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--results.tar.gz.part002) |
+| AEDT Q3D capacitance extraction | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_q3d_20261006_02--inputs.tar.gz) | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_q3d_20261006_02--results.tar.gz) |
+| AEDT HFSS Eigenmode | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_hfss_eigenmode_20261006_02--inputs.tar.gz) | [Download](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_hfss_eigenmode_20261006_02--results.tar.gz) |
+
+: {tbl-colwidths="[40,30,30]"}
+
+- **Inputs** contain the original mesh and configuration for rerunning or profiling.
+- **Results** contain the saved outputs for analysis.
+
+Download each archive with `SHA256SUMS` from the [data release](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1), then verify it before extraction:
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+For Palace Eigenmode results, download both parts and follow the [Release instructions](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1) to reassemble and verify the archive. Extract verified files into a fresh directory.
+
+### Source record {#source-records}
+
+The [SimplePad source run records](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)
+give each run's versions, settings and files.

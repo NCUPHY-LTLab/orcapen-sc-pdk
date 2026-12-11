@@ -12,7 +12,7 @@ sidebar: overview
 
 預覽版的套件中繼資料標示 `1.0.0`，但從未建立標籤或正式發布，其文件也沒有另存為獨立版本。版本選單只列出正式發布的版本。
 
-取得模擬輸入與結果請見[模擬案例與下載](../simulation/recorded-cases.qmd)。
+取得模擬輸入與結果請見[模擬案例與下載](../simulation/downloads.qmd)。
 
 ## 從 1.x 升級 {#upgrading-from-1x}
 

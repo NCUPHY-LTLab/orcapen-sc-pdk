@@ -7,16 +7,19 @@ sidebar: simulation
 
 ## 選擇模型
 
-| 模型 | 教學 | 下載 |
-| --- | --- | --- |
-| 未負載有限 CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| 未負載有限 CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| 帶明確線性電感支路的焊墊 | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| 帶明確線性電感支路的焊墊 | [SimplePad HFSS 路線](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | — |
-| 曲面焊墊邊界 | [CircularPad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| 封閉 TSV 模型 | [TSV HFSS 本徵模態](../tsv-model-inspection.qmd) | — |
+| 模型 | 教學 | 下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- | --- |
+| 未負載有限 CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 未負載有限 CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 帶明確線性電感支路的焊墊 | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 帶明確線性電感支路的焊墊 | [SimplePad HFSS 路線](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | [見下方](#simplepad-hfss-handoff-sequence) | 可以 |
+| 曲面焊墊邊界 | [CircularPad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 帶線性接面的覆晶 Xmon | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [下載](../downloads.qmd#kosen2024-xmon) | 可以 |
+| 封閉 TSV 模型 | [TSV HFSS 本徵模態](../tsv-model-inspection.qmd) | — | 不能（見 [TSV](../tsv-model-inspection.qmd)） |
 
 依所選教學設定求解器環境、導體連通性、堆疊與外部區域。搜尋頻率與要求的模態數決定計算內容；網格與適應設定控制離散化方式。
+
+接面或其他線性負載是在 plan 上以片的名稱宣告一次的[集總元件](../ports-nets-lumped-elements.qmd#lumped-elements)，例如 `plan.set_lumped_elements([LumpedElement("chip/o_junction_lumped", inductance_h=10e-9)])`。Palace Eigenmode 把它當成帶有 R、L、C 的集總連接埠；HFSS Eigenmode 把沒有電阻的電感當成接面，其餘元件當成 Lumped RLC。
 
 SimplePad HFSS 有兩條路線：分開準備交接包並執行，或在同一份筆記本中直接執行（Run Directly）。兩條路線都能接續到分析（Analyze），並在全新核心（Kernel）中檢視明確指定的回傳路徑。
 
@@ -33,10 +36,14 @@ SimplePad HFSS 有兩條路線：分開準備交接包並執行，或在同一�
 
 ## 負載模態 {#loaded-modes}
 
-[CPW－蛇形線 RLC 教學](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> 對所選組合加入明確線性負載。請保留其支撐片、啟用支路、拓樸與接點方向。此模型不會自動加入 Josephson 非線性。
+[CPW－蜿蜒線 RLC 教學](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> 對所選組合加入明確線性負載。請保留其支撐片、啟用支路、拓樸與接點方向。此模型不會自動加入 Josephson 非線性。
+
+::: {.callout-warning title="不能在 SCGSim 3.0.0rc6 執行"}
+CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它，而這本 notebook 仍使用較早的 SCGSim API。在試片與 notebook 移到目前版本之前（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），請用它來閱讀模型。
+:::
 
 ## 判讀模態
 
-應依實際場型識別模態，不可只依頻率排序。一起閱讀頻率與適應歷程；僅在所選損耗模型及回傳輸出提供原生 Q 值時才報告該值。
+應依實際場型識別模態，不可只依頻率排序。一起閱讀頻率與適應歷程；僅在所選損耗模型及回傳輸出提供原生 Q 值時才報告該值。如何宣告模態頻率何時算收斂，請見[執行、收斂與判讀結果](../run-and-read-results.qmd)。
 
 介面或接面能量分析請接續閱讀[參與率與表面損耗](epr-loss.qmd)。

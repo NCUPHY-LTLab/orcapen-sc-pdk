@@ -7,7 +7,7 @@ execute:
 ![Finite-ground CPW: 500 µm length, 10 µm signal, 6 µm gaps and 80 µm grounds.](../../_images/finite-cpw.png)
 
 Historical authoring reference, **not a current usable notebook**. See the
-[Driven Modal requirements](../../../../simulation/requirements/driven-modal.html).
+[Modal port models](../../../../simulation/requirements/driven-terminal.html#modal-port-models).
 The original source is preserved in task-private history; no native evidence
 is attributed to this page.
 
