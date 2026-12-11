@@ -528,6 +528,12 @@ def mtl_bend_bend_transition(
     return component
 
 
+# How far the launcher's lumped-port sheet stays inside each side of the pad.
+# The Issue #67 comment measured a 148 µm sheet on the 150 µm pad passing
+# SCGSim's checks; the limit is 10 grid steps (10 nm), so 1 µm leaves margin.
+_LAUNCHER_SHEET_INSET_UM = 1.0
+
+
 @gf.cell(tags=["layout", "cpw"])
 def launcher(
     pad_width: float = 150.0,
@@ -542,7 +548,18 @@ def launcher(
     sim_boundary_layer: Layer = LAYER.D0_TOP_SIM_BOUNDARY,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return a tapered CPW launcher from a large pad to a CPW neck."""
+    """Return a tapered CPW launcher from a large pad to a CPW neck.
+
+    ``o_lumped`` locates a lumped-port sheet across the end gap. The sheet
+    lands one database unit on the pad and on the ground beyond the gap, and
+    is 1 µm narrower than the pad on each side.
+    """
+
+    if pad_width <= 2 * _LAUNCHER_SHEET_INSET_UM:
+        raise ValueError(
+            f"pad_width must exceed {2 * _LAUNCHER_SHEET_INSET_UM} um so the lumped-port "
+            f"sheet fits inside the pad, got {pad_width!r}."
+        )
 
     xs = gf.get_cross_section(cpw_xs)
     cpw_width = xs["cpw_draw"].width
@@ -577,11 +594,19 @@ def launcher(
     ]
     component.add_polygon(mask_region, layer=ground_mask_layer)
 
+    # The lumped-port sheet spans the end gap and lands one database unit on
+    # the ground and on the pad, as the square_pad_capacitor sheet does, so it
+    # touches exactly the two conductors it joins. It stops short of the pad's
+    # sides: a sheet as wide as the pad leaves edges as short as its landing on
+    # the pad's side walls, which SCGSim's meshing check refuses below 10 grid
+    # steps (#67).
+    landing = component.kcl.dbu
+    sheet_half = pad_half - _LAUNCHER_SHEET_INSET_UM
     sheet_region = [
-        (component.xmin, pad_half),
-        (0.0, pad_half),
-        (0.0, -pad_half),
-        (component.xmin, -pad_half),
+        (-end_gap_width - landing, sheet_half),
+        (landing, sheet_half),
+        (landing, -sheet_half),
+        (-end_gap_width - landing, -sheet_half),
     ]
     component.add_polygon(sheet_region, layer=sim_boundary_layer)
 
@@ -609,7 +634,7 @@ def launcher(
     add_driven_lumped_port(
         component,
         name="o_lumped",
-        center=(component.xmin / 2, 0),
+        center=(-end_gap_width / 2, 0),
         width=1,
         orientation=0,
         layer=sim_boundary_layer,

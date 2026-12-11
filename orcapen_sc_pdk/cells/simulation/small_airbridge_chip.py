@@ -1,4 +1,8 @@
-"""Small launcher-to-launcher CPW chip with airbridges."""
+"""Small launcher-to-launcher CPW chip with airbridges.
+
+SCGSim's Palace Driven acceptance uses this chip with ``airbridge_count=0``
+(Issue #67): its two launcher sheets are the lumped ports.
+"""
 
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec
@@ -29,7 +33,20 @@ def small_airbridge_chip(
     airbridge_via_layer: Layer = LAYER.D0_TOP_AB_VIA,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return a small symmetric CPW chip with airbridge geometry."""
+    """Return a small symmetric CPW chip with airbridge geometry.
+
+    ``o_left`` and ``o_right`` are the launcher pads' route ports.
+    ``o_lumped_left`` and ``o_lumped_right`` are the launchers' lumped-port
+    sheets, which join each pad to the ground across its end gap.
+
+    With the default D0_TOP layers the chip declares ``component_semantics``
+    v2: the ``SIGNAL`` conductor (both launchers and the line), the
+    ``GROUND`` (the die face minus the ground mask) and the two sheets as
+    ports. The bridges declare their own deck and piers; each is the named
+    reference ``AIRBRIDGE_<index>``, listed in ``info["airbridge_instance_names"]``
+    so a ``GeometryPlan`` can register it. Other layers leave the chip
+    layout-only, as ``airbridge`` does.
+    """
 
     if chip_width <= 0 or chip_height <= 0:
         raise ValueError("chip_width and chip_height must be positive.")
@@ -75,22 +92,58 @@ def small_airbridge_chip(
     line = c << gf.components.straight(length=launcher_spacing, cross_section=xs)
     line.move(origin=line.ports["o1"].center, destination=left.ports["o_neck"].center)
 
-    if airbridge_count:
-        start_x = -((airbridge_count - 1) * airbridge_pitch) / 2
-        for index in range(airbridge_count):
-            x = start_x + index * airbridge_pitch
-            bridge = c << airbridge(
-                bridge_span=airbridge_span,
-                bridge_width=airbridge_width,
-                via_size=airbridge_via_size,
-                airbridge_draw_layer=airbridge_draw_layer,
-                airbridge_via_layer=airbridge_via_layer,
-                curve_sampling=curve_sampling,
-            )
-            bridge.move((x, 0.0))
+    bridge_names = tuple(f"AIRBRIDGE_{index}" for index in range(airbridge_count))
+    start_x = -((airbridge_count - 1) * airbridge_pitch) / 2
+    for index, name in enumerate(bridge_names):
+        bridge = c << airbridge(
+            bridge_span=airbridge_span,
+            bridge_width=airbridge_width,
+            via_size=airbridge_via_size,
+            airbridge_draw_layer=airbridge_draw_layer,
+            airbridge_via_layer=airbridge_via_layer,
+            curve_sampling=curve_sampling,
+        )
+        # A bridge declares its own semantics, so a GeometryPlan must register
+        # its reference; the name is how a caller finds it.
+        bridge.name = name
+        bridge.move((start_x + index * airbridge_pitch, 0.0))
 
     c.add_port(name="o_left", port=left.ports["o_pad"])
     c.add_port(name="o_right", port=right.ports["o_pad"])
+    c.add_port(name="o_lumped_left", port=left.ports["o_lumped"])
+    c.add_port(name="o_lumped_right", port=right.ports["o_lumped"])
+    c.info["airbridge_instance_names"] = bridge_names
+
+    # The semantics name the D0_TOP_M1 level, so they hold only for its layers.
+    semantic_layers = (draw_layer, ground_mask_layer, sim_boundary_layer)
+    d0_top_layers = (LAYER.D0_TOP_M1_DRAW, LAYER.D0_TOP_GROUND_MASK, LAYER.D0_TOP_SIM_BOUNDARY)
+    if [tuple(layer) for layer in semantic_layers] == [tuple(layer) for layer in d0_top_layers]:
+        c.info["component_semantics"] = {
+            "schema_version": 2,
+            "conductor_regions": [
+                {
+                    "semantic_id": "SIGNAL",
+                    "level": "D0_TOP_M1",
+                    "gds_layer": tuple(draw_layer),
+                    # The line's middle; the launchers and the line are one polygon.
+                    "geometry": {
+                        "geometry_source": "gds_polygon",
+                        "selector_point_um": (0.0, 0.0),
+                    },
+                },
+                {
+                    # No geometry: SCGSim cuts the ground mask from the die face,
+                    # as the D0_TOP_M1 level's recipe says.
+                    "semantic_id": "GROUND",
+                    "level": "D0_TOP_M1",
+                    "gds_layer": tuple(ground_mask_layer),
+                },
+            ],
+            "ports": [
+                {"name": name, "layer": tuple(sim_boundary_layer), "target_layer": "D0_TOP_M1"}
+                for name in ("o_lumped_left", "o_lumped_right")
+            ],
+        }
     curves.record_sampling(c, curve_sampling)
     return c
 
