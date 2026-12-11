@@ -1,0 +1,380 @@
+{
+  "schema_version": "scgsim.surface-epr-correction.v1",
+  "definition": "wang2015-edge-factor.v1",
+  "factors": [
+    {
+      "interface_type": "MA",
+      "inner_margin_um": 0.5,
+      "outer_margin_um": 1.0,
+      "factor": 116.56454830173917,
+      "scope": "global"
+    },
+    {
+      "interface_type": "MS",
+      "inner_margin_um": 0.5,
+      "outer_margin_um": 1.0,
+      "factor": 9.69628054468296,
+      "scope": "global"
+    },
+    {
+      "interface_type": "SA",
+      "inner_margin_um": 0.5,
+      "outer_margin_um": 1.0,
+      "factor": 11.405274772851918,
+      "scope": "global"
+    }
+  ],
+  "films": {
+    "MA": {
+      "thickness_m": 2e-09,
+      "relative_permittivity": 10.0
+    },
+    "MS": {
+      "thickness_m": 2e-09,
+      "relative_permittivity": 11.4
+    },
+    "SA": {
+      "thickness_m": 2e-09,
+      "relative_permittivity": 6.635
+    }
+  },
+  "conductor": {
+    "thickness_m": 1e-07
+  },
+  "cross_sections": [
+    {
+      "name": "w10um_g10um",
+      "conductor_width_um": 10.0,
+      "gap_um": 10.0,
+      "metal_thickness_um": 0.1,
+      "film_thickness_um": 0.002,
+      "substrate_thickness_um": 40.0,
+      "vacuum_height_um": 40.0,
+      "lateral_padding_um": 40.0,
+      "materials": {
+        "MA": {
+          "preset": "LiteratureCentral_MA",
+          "thickness_um": 0.002,
+          "relative_permittivity": 10.0,
+          "material": "orcapen_LiteratureCentral_MA"
+        },
+        "MS": {
+          "preset": "LiteratureCentral_MS",
+          "thickness_um": 0.002,
+          "relative_permittivity": 11.4,
+          "material": "orcapen_LiteratureCentral_MS"
+        },
+        "SA": {
+          "preset": "LiteratureCentral_SA",
+          "thickness_um": 0.002,
+          "relative_permittivity": 6.635,
+          "material": "orcapen_LiteratureCentral_SA"
+        },
+        "substrate": {
+          "preset": "Si",
+          "relative_permittivity": 11.9,
+          "material": "orcapen_Si"
+        }
+      },
+      "solver": {
+        "tool": "AEDT 2024.2 2D Extractor (Q2D), Open solution type",
+        "pyaedt": "1.11.0",
+        "orcapen_sc_pdk": "2.0.0",
+        "adaptive_frequency": "1GHz",
+        "cg_max_passes": 20,
+        "cg_min_passes": 6,
+        "cg_min_converged_passes": 2,
+        "cg_percent_error": 0.01,
+        "cg_percent_refinement": 30.0,
+        "cores": 8
+      },
+      "model": {
+        "layout": "Two strips of width w (Signal at x in [-w, 0], Ground at x in [g, g + w]) across a gap g. Films: MS under the metal and SA on the open substrate, both in y in [-t, 0]; MA on the metal top in y in [h, h + t] and on each metal end as a side wall t wide, y in [0, h + t].",
+        "bands": "Distances from each facing edge (x = 0 and x = g): near [0, x0/2), middle [x0/2, x0). MS and MA run into the metal, SA into the gap starting at the metal edge (under the MA side wall). F = (near + middle + side wall) / middle; only MA has a side wall.",
+        "factor_edges": "The record's F sums each band over both facing edges; factors per edge are listed for each variant.",
+        "field": "CG (electrostatic) solution, 1 V on Signal with Ground as reference; raw unsmoothed area integral of Re(E . conj E) over each film object at the last adaptive pass.",
+        "conductors": "Perfect conductor (pec), solved on the boundary.",
+        "capacitance": "C(Signal, Signal) per metre of line, as Q2D reports it (design length 1 m).",
+        "materials": "Relative permittivity only; no loss tangent or conductivity is set, so the CG field is purely electrostatic.",
+        "region": "Vacuum region domain_um above the substrate face; substrate domain_um thick; both reach domain_um past each strip's outer end. The region's outer edge keeps the AEDT Q2D Open default; no boundary is assigned.",
+        "domain_limit": "AEDT 2024.2 Q2D stops with \"Couldn't find perimeter of closed object\" when the 2 nm films sit in a large model (w = g = 10 um: domain 80 um or more fails, 60 um or less runs), so the PDK stack (500 um Si, 1000 um vacuum) is not drawn. The domain_check variants show how F depends on the domain."
+      },
+      "record_variant": "w10um_g10um_domain_40um_film_mesh_0p5nm",
+      "record_variant_passes": [
+        {
+          "pass": 1,
+          "triangles": 423248,
+          "total_energy_J": 4.4391e-11,
+          "delta_energy_percent": null,
+          "energy_error_percent": 1.7541
+        },
+        {
+          "pass": 2,
+          "triangles": 578044,
+          "total_energy_J": 4.3415e-11,
+          "delta_energy_percent": 2.1989,
+          "energy_error_percent": 0.026983
+        },
+        {
+          "pass": 3,
+          "triangles": 789504,
+          "total_energy_J": 4.3408e-11,
+          "delta_energy_percent": 0.016094,
+          "energy_error_percent": 0.006013
+        },
+        {
+          "pass": 4,
+          "triangles": 1054060,
+          "total_energy_J": 4.3406e-11,
+          "delta_energy_percent": 0.0035305,
+          "energy_error_percent": 0.0015559
+        },
+        {
+          "pass": 5,
+          "triangles": 1370347,
+          "total_energy_J": 4.3406e-11,
+          "delta_energy_percent": 0.00076045,
+          "energy_error_percent": 0.00047677
+        },
+        {
+          "pass": 6,
+          "triangles": 1781454,
+          "total_energy_J": 4.3406e-11,
+          "delta_energy_percent": 0.00026791,
+          "energy_error_percent": 0.00021408
+        }
+      ],
+      "variants": [
+        {
+          "design": "w10um_g10um_domain_40um_film_mesh_2nm",
+          "role": "mesh_study",
+          "domain_um": 40.0,
+          "film_mesh_max_length_um": 0.002,
+          "aedt_version": "2024.2.0",
+          "capacitance_per_length": {
+            "value": 86.81123670537386,
+            "unit": "pF"
+          },
+          "solve_wall_time_s": 116.40846747299656,
+          "factors": {
+            "MA": {
+              "signal_edge": 116.6803134041184,
+              "ground_edge": 116.65708781330845,
+              "both_edges": 116.66870086078498
+            },
+            "MS": {
+              "signal_edge": 9.694354079042293,
+              "ground_edge": 9.695058478674994,
+              "both_edges": 9.6947062802088
+            },
+            "SA": {
+              "signal_edge": 11.409618626645248,
+              "ground_edge": 11.408001310448098,
+              "both_edges": 11.408809968361469
+            }
+          },
+          "final_pass": {
+            "pass": 6,
+            "triangles": 292204,
+            "total_energy_J": 4.3406e-11,
+            "delta_energy_percent": 0.0002866,
+            "energy_error_percent": 0.00023333
+          }
+        },
+        {
+          "design": "w10um_g10um_domain_40um_film_mesh_1nm",
+          "role": "mesh_study",
+          "domain_um": 40.0,
+          "film_mesh_max_length_um": 0.001,
+          "aedt_version": "2024.2.0",
+          "capacitance_per_length": {
+            "value": 86.81122997308165,
+            "unit": "pF"
+          },
+          "solve_wall_time_s": 283.1366533469409,
+          "factors": {
+            "MA": {
+              "signal_edge": 116.6052712534836,
+              "ground_edge": 116.6059743157073,
+              "both_edges": 116.60562276615438
+            },
+            "MS": {
+              "signal_edge": 9.69577537724684,
+              "ground_edge": 9.696045695815025,
+              "both_edges": 9.695910536720564
+            },
+            "SA": {
+              "signal_edge": 11.406446842986266,
+              "ground_edge": 11.405828181947768,
+              "both_edges": 11.40613751262341
+            }
+          },
+          "final_pass": {
+            "pass": 6,
+            "triangles": 703178,
+            "total_energy_J": 4.3406e-11,
+            "delta_energy_percent": 0.0002759,
+            "energy_error_percent": 0.00022061
+          }
+        },
+        {
+          "design": "w10um_g10um_domain_40um_film_mesh_0p5nm",
+          "role": "mesh_study",
+          "domain_um": 40.0,
+          "film_mesh_max_length_um": 0.0005,
+          "aedt_version": "2024.2.0",
+          "capacitance_per_length": {
+            "value": 86.8112271540312,
+            "unit": "pF"
+          },
+          "solve_wall_time_s": 788.3031367011135,
+          "factors": {
+            "MA": {
+              "signal_edge": 116.54783859959652,
+              "ground_edge": 116.58126400755543,
+              "both_edges": 116.56454830173917
+            },
+            "MS": {
+              "signal_edge": 9.696267551826566,
+              "ground_edge": 9.696293537632606,
+              "both_edges": 9.69628054468296
+            },
+            "SA": {
+              "signal_edge": 11.405222077505305,
+              "ground_edge": 11.405327468346417,
+              "both_edges": 11.405274772851918
+            }
+          },
+          "final_pass": {
+            "pass": 6,
+            "triangles": 1781454,
+            "total_energy_J": 4.3406e-11,
+            "delta_energy_percent": 0.00026791,
+            "energy_error_percent": 0.00021408
+          }
+        },
+        {
+          "design": "w10um_g10um_domain_20um_film_mesh_0p5nm",
+          "role": "domain_check",
+          "domain_um": 20.0,
+          "film_mesh_max_length_um": 0.0005,
+          "aedt_version": "2024.2.0",
+          "capacitance_per_length": {
+            "value": 80.70164677553524,
+            "unit": "pF"
+          },
+          "solve_wall_time_s": 757.1085395000409,
+          "factors": {
+            "MA": {
+              "signal_edge": 116.1157930413897,
+              "ground_edge": 116.16532102871656,
+              "both_edges": 116.14055292727099
+            },
+            "MS": {
+              "signal_edge": 9.818899213251198,
+              "ground_edge": 9.818889748932325,
+              "both_edges": 9.818894481096832
+            },
+            "SA": {
+              "signal_edge": 11.286516689681628,
+              "ground_edge": 11.286541834091281,
+              "both_edges": 11.286529261877899
+            }
+          },
+          "final_pass": {
+            "pass": 6,
+            "triangles": 1692027,
+            "total_energy_J": 4.0351e-11,
+            "delta_energy_percent": 0.00040385,
+            "energy_error_percent": 0.00031198
+          }
+        },
+        {
+          "design": "w10um_g10um_domain_60um_film_mesh_0p5nm",
+          "role": "domain_check",
+          "domain_um": 60.0,
+          "film_mesh_max_length_um": 0.0005,
+          "aedt_version": "2024.2.0",
+          "capacitance_per_length": {
+            "value": 88.23420969736276,
+            "unit": "pF"
+          },
+          "solve_wall_time_s": 775.4922485299176,
+          "factors": {
+            "MA": {
+              "signal_edge": 116.49569883503256,
+              "ground_edge": 116.53028262411449,
+              "both_edges": 116.5129877815053
+            },
+            "MS": {
+              "signal_edge": 9.67183761930698,
+              "ground_edge": 9.671840270822104,
+              "both_edges": 9.67183894506365
+            },
+            "SA": {
+              "signal_edge": 11.429353004341834,
+              "ground_edge": 11.429429540412253,
+              "both_edges": 11.429391272311651
+            }
+          },
+          "final_pass": {
+            "pass": 6,
+            "triangles": 1778885,
+            "total_energy_J": 4.4117e-11,
+            "delta_energy_percent": 0.00017564,
+            "energy_error_percent": 0.00013016
+          }
+        }
+      ],
+      "band_integrals_V2": {
+        "signal_edge": {
+          "MS": {
+            "near": 0.00013357148372608986,
+            "middle": 1.535963365087985e-05,
+            "sidewall": 0
+          },
+          "MA": {
+            "near": 1.0003076336511604e-06,
+            "middle": 1.393769538774582e-07,
+            "sidewall": 1.5104398137484786e-05
+          },
+          "SA": {
+            "near": 0.0001638405942529809,
+            "middle": 1.5745996868935868e-05,
+            "sidewall": 0
+          }
+        },
+        "ground_edge": {
+          "MS": {
+            "near": 0.00013357092424327668,
+            "middle": 1.5359523418253743e-05,
+            "sidewall": 0
+          },
+          "MA": {
+            "near": 1.0002293293982312e-06,
+            "middle": 1.3932689474429002e-07,
+            "sidewall": 1.510334927539444e-05
+          },
+          "SA": {
+            "near": 0.00016384179393596514,
+            "middle": 1.5745952679949857e-05,
+            "sidewall": 0
+          }
+        }
+      },
+      "computed_utc": "2026-12-11T12:22:53+00:00"
+    }
+  ],
+  "producer": {
+    "name": "OrcaPen SC PDK",
+    "record_id": "literature_central_w10um_g10um",
+    "issue": "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/81",
+    "script": "scripts/q2d_surface_epr_edge_factor.py",
+    "source_commit": "c0a78a0dcb46411a1b159455e5d57963f17c6a64",
+    "machine": "lab workstation, AEDT 2024.2",
+    "previous_shared_factor": {
+      "status": "no source found",
+      "note": "No value or source for an earlier shared F was found, so this record carries no number for it. Searched: OrcaPen SC PDK git history on all branches, including the SimplePad Q2D interface example (d413d04, whose recorded run published no factor values); SCGSim 2.0.0rc12 documentation at 90fb50ef (section 'Future Q2D correction (paused)', which gives the relation p = p_ge1 + F p_0.5-1 without a value); code and Issue search across the NCUPHY-LTLab organization."
+    }
+  }
+}
