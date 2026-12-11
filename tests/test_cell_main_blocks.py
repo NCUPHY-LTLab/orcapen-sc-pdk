@@ -32,7 +32,6 @@ NOT_YET_CONVERTED = (
     # A. Leaf cells
     # B. Primitives
     # C. CPW
-    "orcapen_sc_pdk.cells.layout.cpw",
     # D. Resonators
     # E. Qubit
     "orcapen_sc_pdk.cells.layout.qubit",
