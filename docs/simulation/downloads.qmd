@@ -146,3 +146,9 @@ For Palace Eigenmode results, download both parts and follow the [Release instru
 
 The [SimplePad source run records](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)
 give each run's versions, settings and files.
+
+### Electrostatic against Eigenmode {#electrostatic-benchmark}
+
+The SimplePad benchmark of Palace Electrostatic against Eigenmode keeps its
+per-pass data, scripts and report generator in this repository; see
+[SimplePad: Electrostatic against Eigenmode](simplepad-electrostatic-benchmark.qmd).
