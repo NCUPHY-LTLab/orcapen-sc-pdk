@@ -29,7 +29,6 @@ NOT_YET_CONVERTED = (
     # Exemplar 1: disk_flip_chip_qubit (#65)
     "orcapen_sc_pdk.cells.layout.disk_qubit",
     # Exemplar 2: interdigital_capacitor
-    "orcapen_sc_pdk.cells.layout.capacitor",
     # A. Leaf cells
     # B. Primitives
     # C. CPW

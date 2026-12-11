@@ -19,15 +19,21 @@ component = gf.get_component("interdigital_capacitor")
 
 | 引數 | 預設值 | 說明 |
 | --- | --- | --- |
-| `fingers` | 20 | 交錯指條的數量。 |
-| `finger_length` | 100 µm | 指條長度。 |
-| `finger_gap`, `finger_width` | 3.3 µm, 3.3 µm | 指條的標稱間距與寬度。 |
-| `taper_length` | 150 µm | 端點漸變段長度。 |
+| `fingers` | 20 | 兩個梳狀電極合計的指條數，至少 1。由上往下數，偶數指條屬於輸入梳，奇數指條屬於輸出梳。 |
+| `finger_length` | 100 µm | 每根指條的長度。 |
+| `finger_gap` | 3.3 µm | 相鄰指條之間，以及指條尖端與對面梳之間的間隙。 |
+| `finger_width` | 3.3 µm | 每根指條的寬度。 |
+| `taper_length` | 150 µm | 梳與端點之間每段漸變段的長度。 |
 | `terminal_extension_length_um` | 100 µm | 每個 CPW 端點延伸段的長度。 |
-| `capacitor_ground_gap` | 85 µm | 與接地遮罩輪廓的間隙。 |
-| `cpw_xs` | `coplanar_waveguide` | CPW 橫截面。 |
-| `half` | `False` | 選擇完整或半側幾何形狀。 |
+| `capacitor_ground_gap` | 85 µm | 最外側指條到接地遮罩的間隙。 |
+| `cpw_xs` | `coplanar_waveguide` | 端點的 CPW 橫截面。 |
+| `half` | `False` | `True` 只畫輸入梳。此時它的指條尖端碰到輸出漸變段，兩個端點成為同一個導體，指條之間的間隙成為封閉的孔洞。 |
 | `corner_radius_um` | 0 µm | 圓角半徑；零表示保留尖角。 |
+| `curve_sampling` | `fabrication` | 圓角圓弧的取樣。 |
+
+## 支援範圍 {#supported-range}
+
+每個長度都必須是有限的正值，而且是整數個奈米，也就是 PDK 儲存座標的格點。圓角半徑必須是有限的非負值，同樣在格點上。梳的高度 `fingers × finger_width + (fingers − 1) × finger_gap` 必須是偶數個奈米，梳才能以連接埠軸線為中心。其他值會引發指出參數名稱的 `ValueError`（[R15、R16](../../contributing/input-checks.md)）。
 
 ## 連接埠與圖層 {#ports-and-layers}
 
@@ -35,9 +41,9 @@ component = gf.get_component("interdigital_capacitor")
 
 ## 圓角半徑 {#corner-radius}
 
-預設 `corner_radius_um=0` 保留尖角輪廓。正半徑會將合併後的電極與接地遮罩輪廓圓角化，同時保留平坦的外側截切面、連接埠及直線指條／端部的標稱間隙。若相切圓弧無法放入，會拋出 `ValueError`，而不縮小要求的半徑。因此，轉角附近的間距可能不同於標稱直線間隙。此幾何設定不代表已通過製程、設計規則或求解器驗證。
+預設 `corner_radius_um=0` 保留尖角輪廓。正半徑會在各部件接合之後，將合併後的電極與接地遮罩輪廓圓角化一次，同時保留平坦的外側截切面、連接埠及直線指條／端部的標稱間隙。若相切圓弧無法放入，會拋出 `ValueError`，而不縮小要求的半徑。指條尖端的兩個角都要放得下，所以半徑必須小於指條寬度的一半。因此，轉角附近的間距可能不同於標稱直線間隙。此幾何設定不代表已通過製程、設計規則或求解器驗證。外輪廓與孔洞輪廓分別圓角化。圓弧依 `curve_sampling` 取樣：製造預設為每整圓 256 點，模擬設定為 16 到 32 點，再量化至 PDK 網格。
 
-半徑須為有限且非負的值。外輪廓與孔洞輪廓分別圓角化；每段弦所對應的圓弧角度不超過 5°，再量化至既有 PDK 網格。
+支援範圍內有三個角落還畫不乾淨，目前也不會被拒絕。1 nm 的長度會畫出短於[建構檢查](../../contributing/construction-checks.md) 2 nm 下限的邊。在製造取樣下，小於約 0.1 µm 的半徑會產生短於 2 nm 的圓弧弦。約 10 nm 或更短的漸變段若接在和預設一樣高的梳旁，會在與梳相接處留下角度接近零的尖刺。
 
 ![預設指叉電容的 DRAW 與 ETCH 版圖。](../../_static/images/components/interdigital_capacitor.svg)
 

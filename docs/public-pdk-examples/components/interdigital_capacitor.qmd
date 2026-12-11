@@ -20,15 +20,26 @@ component = gf.get_component("interdigital_capacitor")
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
-| `fingers` | 20 | Number of interleaved fingers. |
-| `finger_length` | 100 µm | Finger length. |
-| `finger_gap`, `finger_width` | 3.3 µm, 3.3 µm | Nominal finger spacing and width. |
-| `taper_length` | 150 µm | Terminal taper length. |
+| `fingers` | 20 | Fingers of both combs together, at least 1. Counted from the top, the even fingers belong to the input comb and the odd ones to the output comb. |
+| `finger_length` | 100 µm | Length of each finger. |
+| `finger_gap` | 3.3 µm | Gap between neighbouring fingers, and between a finger tip and the opposite comb. |
+| `finger_width` | 3.3 µm | Width of each finger. |
+| `taper_length` | 150 µm | Length of each taper between a comb and its terminal. |
 | `terminal_extension_length_um` | 100 µm | Length of each CPW terminal extension. |
-| `capacitor_ground_gap` | 85 µm | Gap to the ground-mask contour. |
-| `cpw_xs` | `coplanar_waveguide` | CPW cross-section. |
-| `half` | `False` | Selects the full or half geometry. |
+| `capacitor_ground_gap` | 85 µm | Clearance from the outermost fingers to the ground mask. |
+| `cpw_xs` | `coplanar_waveguide` | CPW cross-section of the terminals. |
+| `half` | `False` | `True` draws the input comb only. Its finger tips then touch the output taper, so the terminals are one conductor and the gaps between its fingers are closed holes. |
 | `corner_radius_um` | 0 µm | Fillet radius; zero keeps sharp corners. |
+| `curve_sampling` | `fabrication` | Sampling of the fillet arcs. |
+
+## Supported range
+
+Every length is finite, positive and a whole number of nanometres, the grid
+the PDK stores. The corner radius is finite, nonnegative and on the same grid.
+The comb height, `fingers × finger_width + (fingers − 1) × finger_gap`, is an
+even number of nanometres, so the combs centre on the port axis. Any other
+value raises `ValueError` naming the parameter
+([R15, R16](../../contributing/input-checks.md)).
 
 ## Ports and layers
 
@@ -39,14 +50,23 @@ The factory creates DRAW, GROUND_MASK, and derived ETCH geometry.
 ## Corner radius
 
 The default `corner_radius_um=0` keeps sharp contours. A positive radius rounds
-the merged electrode and ground-mask contours while preserving flat outer cut
-planes, ports, and nominal straight finger/end gaps. Tangent arcs that cannot
-fit raise `ValueError`; the requested radius is not reduced. Corner-local
-clearances can therefore differ from the nominal straight gaps. This geometry
-setting does not certify fabrication, design-rule compliance, or solver results.
-The radius must be finite and nonnegative. Outer and hole contours are rounded
-independently; arcs are sampled at no more than 5° per chord, then quantized to
-the existing PDK grid.
+the merged electrode and ground-mask contours once, after their parts are
+joined, while preserving flat outer cut planes, ports, and nominal straight
+finger/end gaps. Tangent arcs that cannot fit raise `ValueError`; the requested
+radius is not reduced. On a finger tip both corners must fit, so the radius
+stays below half the finger width. Corner-local clearances can therefore differ
+from the nominal straight gaps. This geometry setting does not certify
+fabrication, design-rule compliance, or solver results. Outer and hole contours
+are rounded independently. The arcs are sampled with `curve_sampling`: 256
+points per full circle at the fabrication default, 16 to 32 at the simulation
+profile, then quantized to the PDK grid.
+
+Three corners of the supported range are not drawn clean and are not refused
+yet. A 1 nm length draws an edge under the 2 nm floor of the
+[construction checks](../../contributing/construction-checks.md). At the
+fabrication sampling a radius under about 0.1 µm gives arc chords shorter than
+2 nm. A taper of about 10 nm or less beside a comb as tall as the default one
+leaves a spike of near-zero angle where it meets the comb.
 
 ![Default interdigital capacitor DRAW and ETCH layout.](../../_static/images/components/interdigital_capacitor.svg)
 

@@ -105,7 +105,7 @@ with pytest.raises(ValueError, match="idc_finger_length must be aligned to the a
     PDK.get_component(PURCELL, idc_finger_length=59.92476)
 ```
 
-**如何檢查。** 由 `gf.snap.is_on_grid(value)` 判斷；cell 的測試對每個受檢查的參數，各以一個不在格點上的值斷言這個錯誤。
+**如何檢查。** cell 對每個這類參數呼叫 `orcapen_sc_pdk.helpers.layout` 的 `require_on_grid(name, value)`；它引發這個錯誤，並列出最接近的兩個格點值。不要用 `gf.snap.is_on_grid`：它以浮點數精確比較，會拒絕 3.3 這類其實在格點上的值。cell 的測試對每個受檢查的參數，各以一個不在格點上的值斷言這個錯誤。
 
 ## R17. 修正缺陷的原因，而不是把它補起來 {#r17}
 
