@@ -4,14 +4,17 @@ Each case builds a component with `curve_sampling="simulation"` and runs
 `check_simulation_drc` with the Nets its Palace notebooks bind, once per Palace
 simulation. A pass means the geometry models; it does not certify that a
 drawing defect is absent. Without given Nets, the check binds the declared
-`metadata.physical_net`, or else one Net for every conductor.
+`metadata.physical_net`, with one more Net for the conductors that declare none,
+or else one Net for every conductor.
 """
 
 import gdsfactory as gf
 import pytest
 
 import orcapen_sc_pdk
+from orcapen_sc_pdk.cells.layout.disk_qubit import disk_flip_chip_qubit
 from orcapen_sc_pdk.checks import check_simulation_drc
+from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
 from orcapen_sc_pdk.tech import LAYER
 
 # SCGSim is in the `palace-notebooks` group, which the package job does not install;
@@ -120,3 +123,85 @@ def test_declared_physical_nets_that_touch_are_a_short() -> None:
     orcapen_sc_pdk.activate()
     with pytest.raises(Exception, match="different-Net contact"):
         check_simulation_drc(pier_on_pad("PAD", "PIER"))
+
+
+# The disk qubit's settings that #63 found with 1 DBU edges, beside its defaults.
+DISK_QUBIT_SETTINGS = {
+    "defaults": {},
+    "tc_landing_span=30": {"tc_landing_span": 30.0},
+    "tc_span=tc_landing_span=50": {"tc_span": 50.0, "tc_landing_span": 50.0},
+    "tc_width=90, floating": {"tc_width": 90.0, "tc_grounded_sides": ()},
+    "17.3° lead, 1 µm": {"include_tc": False, "junction_angle": 17.3, "junction_lead_width": 1.0},
+    "17.3° thin lead, 0.5 µm": {
+        "include_tc": False,
+        "junction_angle": 17.3,
+        "junction_lead_width": 0.5,
+    },
+}
+# Lead widths from thin to wide. Near 0.38 µm a side of the junction's
+# simulation sheet crosses each lead within 10 nm of where its cap meets its
+# sides and its fan, closer than SCGSim's meshing stage accepts.
+SHEET_AT_THE_CAP_EDGE = pytest.mark.xfail(
+    strict=True,
+    reason="the sheet's side crosses the lead within 10 nm of the cap's end; open question on #121",
+)
+LEAD_WIDTHS = [
+    0.3,
+    pytest.param(0.4, marks=SHEET_AT_THE_CAP_EDGE),
+    0.5,
+    0.6,
+    0.7,
+    1.0,
+    1.5,
+    2.0,
+]
+
+
+def disk_qubit_assembly(**settings) -> gf.Component:
+    """The site at the simulation sampling inside the common ground-plane assembly."""
+    orcapen_sc_pdk.activate()
+    return gf.container(
+        disk_flip_chip_qubit(curve_sampling="simulation", **settings),
+        function=author_common_flip_chip_ground_planes,
+        copy_ports=False,
+    )
+
+
+@pytest.mark.parametrize("width", LEAD_WIDTHS)
+@pytest.mark.parametrize("junction_angle", [315.0, 17.3])
+def test_disk_qubit_lead_widths_pass_simulation_drc(width, junction_angle) -> None:
+    """Each lead cap keeps a vertex at least 20 nm from where the sheet crosses it."""
+    settings = {"junction_lead_width": width, "junction_angle": junction_angle}
+    if junction_angle % 90 != 45:
+        settings["include_tc"] = False
+    reports = check_simulation_drc(disk_qubit_assembly(**settings))
+    assert [report.passed for report in reports] == [True, True]
+
+
+@pytest.mark.parametrize("settings", DISK_QUBIT_SETTINGS.values(), ids=DISK_QUBIT_SETTINGS)
+def test_disk_qubit_passes_simulation_drc_in_the_ground_plane_assembly(settings) -> None:
+    """SCGSim takes the site's ground only from a parent's die-face ground planes.
+
+    The bumps inside the placed site are registered under it, and with the
+    ground planes they declare no Net, so they share one.
+    """
+    reports = check_simulation_drc(disk_qubit_assembly(**settings))
+    assert [report.passed for report in reports] == [True, True]
+
+
+def test_a_declared_net_named_like_the_fallback_keeps_its_members() -> None:
+    """Regression: the conductors that name no Net replaced a declared Net called "undeclared"."""
+    orcapen_sc_pdk.activate()
+    c = pier_on_pad("undeclared", "undeclared")
+    island = c << gf.components.rectangle(size=(20.0, 20.0), layer=LAYER.D0_TOP_M1_DRAW)
+    island.dmove((150.0, 0.0))
+    c.info["component_semantics"]["conductor_regions"].append(
+        {
+            "semantic_id": "ISLAND",
+            "level": "D0_TOP_M1",
+            "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
+            "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (160.0, 10.0)},
+        }
+    )
+    reports = check_simulation_drc(c)
+    assert [report.passed for report in reports] == [True, True]

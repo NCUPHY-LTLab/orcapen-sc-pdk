@@ -24,6 +24,8 @@ if TYPE_CHECKING:
 
 # The plan's name for the component; the Entity paths of `nets` are below it.
 _ROOT_ID = "chip"
+# The Net of the conductors that declare no `metadata.physical_net` beside those that do.
+_UNDECLARED_NET = "undeclared"
 # The vacuum the SCGSim roster layouts are checked with: air above and below the dies.
 _VACUUM_PADDING_UM = (0.0, 0.0, 1000.0)
 # The PDK stacks a check can use, smallest first.
@@ -46,9 +48,10 @@ def check_simulation_drc(
     smallest PDK layer stack that holds every level its semantics name (one die,
     one die with airbridges, then two dies), with the PDK materials, the
     literature-central MA, MS and SA Surface-EPR films and 1000 µm of vacuum
-    above and below. Each placement in the component whose cell declares its own
-    `component_semantics` is registered under its instance name; SCGSim refuses
-    such a cell nested one level deeper. The check runs once per simulation:
+    above and below. Each placement whose cell declares its own
+    `component_semantics` is registered under its path of instance names below
+    the component, as `"device/bump_01"`; SCGSim refuses an unregistered one at
+    any depth. The check runs once per simulation:
     Palace `EigenmodeSim`, then `ElectrostaticSim`, unless `simulations` names
     others, each on SCGSim's default route.
 
@@ -58,8 +61,9 @@ def check_simulation_drc(
     - `nets`, which maps each Net to the Entity paths it holds below the
       component, for example `{"ground": ("GROUND", "AIRBRIDGE/DECK")}`;
     - the `metadata.physical_net` of the conductor regions, in the component
-      and its registered children: regions that name the same Net share it,
-      and a region that names none is left as SCGSim's own Net;
+      and its registered placements: regions that name the same Net share it,
+      and the regions that name none share one more Net, since they touch as
+      an indium bump touches the ground planes it joins;
     - otherwise one Net for every conductor, since conductors that touch, such
       as an airbridge pier on its ground, must share one. The check then says
       whether the geometry models and meshes, not whether conductors meant to
@@ -94,11 +98,23 @@ def check_simulation_drc(
             "group: run `uv sync --group palace-notebooks`."
         ) from error
 
+    # The placements that declare their own Entities, by their path below the
+    # component. SCGSim registers a path only under its registered parent, so
+    # the list grows as the loop walks it and each placement follows its parent.
+    placements = [
+        (child.name, child) for child in component.insts if "component_semantics" in child.cell.info
+    ]
+    for path, placement in placements:
+        placements.extend(
+            (f"{path}/{child.name}", child)
+            for child in placement.cell.insts
+            if "component_semantics" in child.cell.info
+        )
+
     # The layer stack: the smallest that holds every level the semantics name.
-    children = [child for child in component.insts if "component_semantics" in child.cell.info]
     levels = {
         record["level"]
-        for cell in (component, *(child.cell for child in children))
+        for cell in (component, *(placement.cell for _, placement in placements))
         for kind in ("conductor_regions", "ground_plane_contributions")
         for record in cell.info["component_semantics"].get(kind, ())
     }
@@ -112,7 +128,7 @@ def check_simulation_drc(
             "die, one die with airbridges and two dies."
         )
 
-    # The plan: the component, the children that declare their own Entities, and the Nets.
+    # The plan: the component, the placements that declare their own Entities, and the Nets.
     plan = GeometryPlan(
         component=component,
         root_id=_ROOT_ID,
@@ -120,8 +136,8 @@ def check_simulation_drc(
         material_records=get_material_records(),
         coupon_padding_um=0.0,
     )
-    for child in children:
-        plan.register_instance(f"{_ROOT_ID}/{child.name}", child)
+    for path, placement in placements:
+        plan.register_instance(f"{_ROOT_ID}/{path}", placement)
     conductors = [entity for entity in plan.entities if entity.role == "metal"]
     declared_nets: dict[str, list[str]] = {}
     for entity in conductors:
@@ -134,6 +150,16 @@ def check_simulation_drc(
         )
     elif declared_nets:
         binding = "metadata.physical_net"
+        undeclared = [
+            entity.semantic_id for entity in conductors if "physical_net" not in entity.metadata
+        ]
+        if undeclared:
+            binding += ", and one Net for the conductors that name none"
+            # A declared Net may carry the fallback's name; it keeps its members.
+            fallback = _UNDECLARED_NET
+            while fallback in declared_nets:
+                fallback += "_"
+            declared_nets[fallback] = undeclared
         plan.set_nets(declared_nets)
     else:
         # One Net, so touching conductors such as a pier on its ground are not a short.

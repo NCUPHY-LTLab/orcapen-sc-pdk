@@ -74,6 +74,11 @@ open raise `ValueError`:
   bump sites.
 - `junction_lead_width` stays below the 5.657 µm spacing of the two junction
   contacts, so the round lead caps do not meet.
+- `junction_lead_span` is 0, or wide enough that the ground-side fan, at
+  `junction_ground_lead_end_radius`, covers the ground lead's offset from the
+  fan's axis (0.955° at the defaults). A narrower fan parts from the lead and
+  leaves an island of mask between them
+  ([#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63)).
 - `ro_tip_radius` and `xy_tip_radius` leave at least half the CPW width of
   line before the handoff square.
 
@@ -99,10 +104,42 @@ Signal conductors are the instances `QFace` (disk and junction), `TC_N`,
 `TC_E`, `TC_S`, `TC_W`, `RO` and `XY`. Each die's ground lives in its own
 instances: `QGround` and `CGround` hold the ground metal (site square minus
 mask) and the die domain on `D1_SUBSTRATE_AREA` / `D0_SUBSTRATE_AREA`;
-`QGroundMask` and `CGroundMask` hold the masks. To place several sites under
+`QGroundMask` and `CGroundMask` hold the masks; the claws and lines carry no
+mask of their own. Where a mask or the ground-side junction lead crosses the
+clearance circle, the crossing is a vertex of both outlines, so no merge
+leaves a 1 nm edge there
+([R12](../../contributing/curves.md#r12)). To place several sites under
 one common ground, build each site with `include_ground=False`, which leaves out
 `QGround` and `CGround` and keeps the masks, then draw the ground in the parent
 as the common area minus the masks.
+
+## Check it with Simulation DRC {#simulation-drc}
+
+SCGSim takes a site's ground only from the die-face ground planes of the
+assembly it is placed in, so check the site inside one; the module's
+`__main__` block does the same:
+
+```python
+import gdsfactory as gf
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.checks import check_simulation_drc
+from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
+
+activate()
+site = gf.get_component("disk_flip_chip_qubit", curve_sampling="simulation")
+assembly = gf.container(site, function=author_common_flip_chip_ground_planes, copy_ports=False)
+check_simulation_drc(assembly)
+```
+
+At `curve_sampling="simulation"` the defaults pass, and so do the settings of
+[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) and junction
+leads from 0.3 to 2 µm wide. SCGSim builds the junction's simulation sheet,
+three junction widths wide, into both leads and refuses a wall piece shorter
+than 10 nm, so each lead's round cap is drawn with its vertices on the circle
+and every crossing of a sheet side halfway between two of them, at least
+20 nm from each. One narrow band still fails: near 0.38 µm, at the default
+0.09 µm junction width, a sheet side crosses the lead within 10 nm of where
+its cap meets its sides and its fan.
 
 ## Sources and adaptations
 

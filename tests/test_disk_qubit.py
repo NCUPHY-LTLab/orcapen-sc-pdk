@@ -1,6 +1,9 @@
 """Flattened-geometry checks for the public disk flip-chip qubit."""
 
+import hashlib
+import json
 import math
+from pathlib import Path
 
 import gdsfactory as gf
 import pytest
@@ -11,6 +14,9 @@ from orcapen_sc_pdk.tech import LAYER
 
 HANDOFF = 412.3141121612922
 GROUND_INSTANCES = ("QGround", "CGround", "QGroundMask", "CGroundMask")
+GEOMETRY_FIXTURE = json.loads(
+    (Path(__file__).parent / "fixtures" / "disk_qubit_geometry.json").read_text()
+)
 
 
 def _region(component, layer, instance=None):
@@ -221,8 +227,9 @@ def test_junction_lumped_port_sits_on_the_simulation_sheet(grounded) -> None:
     assert math.hypot(x - 167.938, y + 167.938) < 4.0
 
 
-# Defaults and the corners of the supported range named in #53, at both curve
-# samplings; junction angles off the diagonals need include_tc=False.
+# Defaults and the corners of the supported range named in #53, then the
+# settings #63 found with 1 DBU edges, at both curve samplings; junction angles
+# off the diagonals need include_tc=False.
 CONSTRUCTION_BUILDS = {
     "defaults": {},
     "include_ground=False": {"include_ground": False},
@@ -235,6 +242,15 @@ CONSTRUCTION_BUILDS = {
     "junction_angle=0": {"include_tc": False, "junction_angle": 0.0},
     "junction_angle=17.3": {"include_tc": False, "junction_angle": 17.3},
     "N, W grounded": {"tc_grounded_sides": ("N", "W"), "disk_radius": 115.0},
+    "tc_landing_span=30": {"tc_landing_span": 30.0},
+    "tc_span=tc_landing_span=50": {"tc_span": 50.0, "tc_landing_span": 50.0},
+    "tc_span=5, tc_landing_span=50": {"tc_span": 5.0, "tc_landing_span": 50.0},
+    "tc_width=90, floating": {"tc_width": 90.0, "tc_grounded_sides": ()},
+    "junction_angle=17.3, 0.5 µm lead": {
+        "include_tc": False,
+        "junction_angle": 17.3,
+        "junction_lead_width": 0.5,
+    },
 }
 
 
@@ -261,8 +277,23 @@ def _intended_holes(component, settings) -> dict[tuple[int, int], gf.kdb.Region]
 @pytest.mark.parametrize("build", list(CONSTRUCTION_BUILDS))
 def test_every_polygon_is_drawn_as_meant(build, sampling) -> None:
     """Construction checks (R18) on every flattened polygon and every merged layer."""
+    assert_drawn_as_meant(CONSTRUCTION_BUILDS[build], sampling)
+
+
+@pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
+@pytest.mark.parametrize("width", [0.3, 0.4, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0])
+@pytest.mark.parametrize("junction_angle", [315.0, 17.3])
+def test_every_lead_width_is_drawn_as_meant(width, junction_angle, sampling) -> None:
+    """The redrawn lead caps, at every width, add no short edge, hole or defect."""
+    settings = {"junction_lead_width": width, "junction_angle": junction_angle}
+    if junction_angle % 90 != 45:
+        settings["include_tc"] = False
+    assert_drawn_as_meant(settings, sampling)
+
+
+def assert_drawn_as_meant(settings, sampling) -> None:
+    """Run the construction checks on one build; the holes are the intended openings."""
     PDK.activate()
-    settings = CONSTRUCTION_BUILDS[build]
     component = PDK.get_component("disk_flip_chip_qubit", curve_sampling=sampling, **settings)
     intended = _intended_holes(component, settings)
     # D0: the clearance with the readout mask, and the drive mask. D1: one opening.
@@ -273,7 +304,7 @@ def test_every_polygon_is_drawn_as_meant(build, sampling) -> None:
         assert report.holes.count() == (counts[layer] if layer in intended else 0), layer
         assert (report.holes ^ intended.get(layer, gf.kdb.Region())).is_empty(), layer
         # Reported only; the interior angle has no threshold yet.
-        print(f"{build} [{sampling}] {layer}: min interior angle {report.min_angle_deg}°")
+        print(f"{settings} [{sampling}] {layer}: min interior angle {report.min_angle_deg}°")
 
 
 @pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
@@ -375,6 +406,12 @@ def test_ground_contributions_use_the_scgsim_keys(settings, contributors) -> Non
         ({"indium_bump_size": 120.0}, "bump ring must lie outside the ground clearance"),
         # The two lead caps meet and join the disk to ground around the junction.
         ({"junction_lead_width": 6.0}, "junction_lead_width must be below the 5.657 µm"),
+        # A ground-side fan narrower than the lead's offset parts from the lead
+        # and leaves an island of mask between them (#63).
+        (
+            {"include_tc": False, "junction_lead_span": 1.0, "junction_lead_width": 1.0},
+            r"junction_lead_span must be 0 or at least 1\.114° for a 1\.0 µm lead",
+        ),
         # The round tip leaves no straight line before the handoff.
         ({"ro_tip_radius": 582.0}, "half the RO width inside the handoff square"),
         # A taper landing next to a claw's outer corner leaves no room for the
@@ -387,3 +424,80 @@ def test_settings_outside_the_supported_scope_are_rejected(settings, message) ->
     PDK.activate()
     with pytest.raises(ValueError, match=message):
         PDK.get_component("disk_flip_chip_qubit", **settings)
+
+
+# The builds whose drawn shape is recorded, at both curve samplings.
+# fixtures/disk_qubit_geometry.json holds `layer_hashes` of each, written by this
+# module's `GEOMETRY_BUILDS` and `layer_hashes`. Against origin/develop (2c334db)
+# the Issue #100 refactor changed none of them; the #63 fixes then changed only
+# D1_BOTTOM_M1_DRAW and D1_BOTTOM_GROUND_MASK, at the junction lead caps and,
+# for the #63 settings, in slivers at most 1 DBU wide. PR #121 lists the XOR
+# area of every build. A later change of shape rewrites the fixture and says why.
+EXTENSION = {
+    "tc_outer_extension_start_radius": 350.0,
+    "tc_outer_extension_width": 10.0,
+    "tc_outer_extension_gap": 6.0,
+    "tc_outer_extension_end_clearance": 6.0,
+}
+GEOMETRY_BUILDS = {
+    **CONSTRUCTION_BUILDS,
+    "tc_disk_gap_by_side": {
+        "tc_grounded_sides": (),
+        "disk_radius": 110.0,
+        "tc_disk_gap_by_side": (("E", 40.0),),
+        "tc_landing_span": None,
+    },
+    "outer extension": EXTENSION,
+    "outer extension, no taper": {
+        **EXTENSION,
+        "tc_landing_span": None,
+        "tc_outer_extension_start_radius": 360.0,
+    },
+    "one open lead": {"junction_open_lead_angles": (45.0,)},
+    "three open leads": {"junction_open_lead_angles": (45.0, 135.0, 225.0)},
+    "include_junction=False": {"include_junction": False},
+    "tc_corner_radius=0": {"tc_corner_radius": 0.0},
+    "corner_rounding_points=8": {"corner_rounding_points": 8},
+    "ro_tip_radius=100": {"ro_tip_radius": 100.0},
+}
+
+
+def layer_hashes(component) -> dict[str, str]:
+    """A SHA-256 of each merged layer of the flattened cell, by "layer/datatype".
+
+    Each polygon is written as its hull and holes in DBU, and the polygons are
+    sorted, so two layers have the same hash exactly when they merge to the
+    same polygons, that is, when their XOR is empty.
+    """
+    flat = component.copy()
+    flat.flatten()
+    hashes = {}
+    for index in flat.kcl.layer_indexes():
+        info = flat.kcl.get_info(index)
+        region = flat.get_region((info.layer, info.datatype), merge=True)
+        if region.is_empty():
+            continue
+        polygons = sorted(
+            "|".join(
+                ";".join(f"{point.x},{point.y}" for point in contour)
+                for contour in (
+                    polygon.each_point_hull(),
+                    *(polygon.each_point_hole(hole) for hole in range(polygon.holes())),
+                )
+            )
+            for polygon in region.each()
+        )
+        text = "\n".join(polygons).encode()
+        hashes[f"{info.layer}/{info.datatype}"] = hashlib.sha256(text).hexdigest()
+    return hashes
+
+
+@pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
+@pytest.mark.parametrize("build", list(GEOMETRY_BUILDS))
+def test_the_drawn_shape_matches_the_record(build, sampling) -> None:
+    """Every merged layer matches the recorded one, so its XOR with it is empty."""
+    PDK.activate()
+    settings = GEOMETRY_BUILDS[build]
+    component = PDK.get_component("disk_flip_chip_qubit", curve_sampling=sampling, **settings)
+    key = f"{build} [{sampling}]"
+    assert layer_hashes(component) == GEOMETRY_FIXTURE[key]
