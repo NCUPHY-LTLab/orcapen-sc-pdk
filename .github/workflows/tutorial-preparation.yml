@@ -36,6 +36,10 @@ jobs:
           version: "0.11.33"
           enable-cache: true
 
+      # The Gmsh wheel loads OpenGL libraries that the runner image does not ship.
+      - name: Install Gmsh system libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libglu1-mesa libxrender1 libxcursor1 libxft2 libxinerama1
+
       # The notebook groups pin SCGSim to the revision in uv.lock (v3.0.0rc6).
       - name: Install locked package with the AEDT and Palace notebook groups
         run: uv sync --locked --no-default-groups --group aedt-notebooks --group palace-notebooks --python 3.12

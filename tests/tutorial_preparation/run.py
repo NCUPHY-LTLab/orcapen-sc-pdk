@@ -75,7 +75,6 @@ def prepare(case: str) -> dict:
     handoff = namespace.get("HANDOFF") or namespace.get("handoff")
     assert handoff is not None, f"{relative_path} produced no handoff"
     files = {name: Path(getattr(handoff, name)) for name in HANDOFF_FILES if hasattr(handoff, name)}
-    missing = [name for name, path in files.items() if not path.exists()]
     assert files.get("script_path") and files.get("metadata_path"), (
         "handoff lacks script or metadata"
     )
@@ -83,6 +82,7 @@ def prepare(case: str) -> dict:
         files.update({name: Path(handoff.run_dir) / name for name in PALACE_INPUTS})
     else:
         assert files.get("spec_path"), "AEDT handoff lacks its spec"
+    missing = [name for name, path in files.items() if not path.exists()]
     assert not missing, f"handoff files not written: {missing}"
     return {"files": sorted(path.name for path in files.values())}
 
