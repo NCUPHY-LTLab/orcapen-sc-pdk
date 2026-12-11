@@ -15,6 +15,12 @@ The four grounded or floating claws, the tapered junction leads and the
 control-die readout/drive tips combine those patterns; they are not taken from
 a single paper. Defaults are a layout preset, not a measured or qualified
 device.
+
+The module owns the one cell, ``disk_flip_chip_qubit``. Its parts (the disk
+with its junction and leads, the claws, the readout and drive lines, the
+grounds) are drawn by the functions after it, in the order the cell places
+them. None of them is a cell of its own: each takes its shape or position from
+the site, such as the clearance radius or the handoff square (rule H3).
 """
 
 from __future__ import annotations
@@ -27,12 +33,17 @@ import gdsfactory as gf
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
+
+# The __main__ block checks the site in the assembly that gives it its ground planes.
+from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
 from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
 from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
+from orcapen_sc_pdk.helpers.layout.regions import merge_component_layers
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer, coplanar_waveguide
 
+# Q is the qubit die (D1_BOTTOM), C the control die (D0_TOP).
 QDRAW, QMASK = LAYER.D1_BOTTOM_M1_DRAW, LAYER.D1_BOTTOM_GROUND_MASK
 CDRAW, CMASK = LAYER.D0_TOP_M1_DRAW, LAYER.D0_TOP_GROUND_MASK
 JJ_DRAW = LAYER.D1_BOTTOM_JJ_DRAW
@@ -41,535 +52,7 @@ GROUNDED_PRESET_DISK_RADIUS_UM = 110.5
 FLOATING_PRESET_DISK_RADIUS_UM = 119.83949086316494
 PRESET_HANDOFF_HALF_EXTENT_UM = 412.3141121612922
 _JUNCTION_CROSS_CENTER_UM = (4.0, 4.0)
-
-
-def _layer(layer: Layer) -> tuple[int, int]:
-    return tuple(gf.get_layer_tuple(layer))
-
-
-def _union(component: gf.Component, layer: Layer) -> gf.Component:
-    return gf.boolean(component, component, operation="or", layer=layer, layer1=layer, layer2=layer)
-
-
-def _rounding_points(radius: float, points: int | None, sampling: curves.CurveSampling) -> int:
-    return curves.circle_segments(radius, sampling) if points is None else points
-
-
-def _round_corners(component: gf.Component, layer: Layer, radius: float, points: int):
-    """Round every corner of one layer with KLayout's polygon rounding (DBU radii)."""
-    rounded = gf.Component()
-    flat = component.copy()
-    flat.flatten()
-    radius_dbu = round(radius / flat.kcl.dbu)
-    for polygon in flat.get_polygons(by="tuple").get(_layer(layer), []):
-        rounded.add_polygon(polygon.round_corners(radius_dbu, radius_dbu, points), layer=layer)
-    return rounded
-
-
-def _force_round_hull(points: list, radius_dbu: int, n: int) -> list:
-    """Drop vertices that would stop KLayout reaching the full rounding radius.
-
-    GDSFactory has no forced-radius rounding. Short boundary segments next to a
-    sampled arc limit KLayout's cut length, so this removes or intersects them
-    first. Points stay in database units inside this helper only.
-    """
-    corner_max_cos = math.cos(3 * math.pi / n)
-    index = 0
-    while index < len(points):
-        if len(points) < 3:
-            return []
-        previous_index = index % len(points)
-        corner_index = (index + 1) % len(points)
-        next_index = (index + 2) % len(points)
-        following_index = (index + 3) % len(points)
-        previous_point = points[previous_index]
-        corner_point = points[corner_index]
-        next_point = points[next_index]
-        following_point = points[following_index]
-        previous_vector = corner_point - previous_point
-        corner_vector = next_point - corner_point
-        next_vector = following_point - next_point
-        previous_length = previous_vector.length()
-        corner_length = corner_vector.length()
-        next_length = next_vector.length()
-        if previous_length == 0 or corner_length == 0 or next_length == 0:
-            points = [point for i, point in enumerate(points) if i != corner_index]
-            index -= int(corner_index < index)
-            continue
-        previous_cos = previous_vector.sprod(corner_vector) / (previous_length * corner_length)
-        next_cos = corner_vector.sprod(next_vector) / (corner_length * next_length)
-        if previous_cos > corner_max_cos or next_cos > corner_max_cos:
-            previous_cut = radius_dbu * math.sqrt((1 - previous_cos) / (1 + previous_cos))
-            next_cut = radius_dbu * math.sqrt((1 - next_cos) / (1 + next_cos))
-            if previous_cut + next_cut > corner_length:
-                denominator = previous_vector.vprod(next_vector)
-                previous_intercept = next_vector.vprod(previous_point - following_point)
-                next_intercept = previous_vector.vprod(previous_point - following_point)
-                if (
-                    denominator != 0
-                    and next_intercept * denominator < 0 < previous_intercept * denominator
-                ):
-                    cross_point = (
-                        previous_point + previous_intercept / denominator * previous_vector
-                    )
-                    if cross_point not in (previous_point, following_point):
-                        points[corner_index] = cross_point
-                        points = [point for i, point in enumerate(points) if i != next_index]
-                        index -= 1 + int(next_index < index)
-                        continue
-                points = [
-                    point for i, point in enumerate(points) if i not in (corner_index, next_index)
-                ]
-                index -= 1 + int(corner_index < index) + int(next_index < index)
-                continue
-        index += 1
-    return points
-
-
-def _force_round_corners(component: gf.Component, layer: Layer, radius: float, points: int):
-    """Round one layer to the full radius even next to sampled arcs."""
-    flat = component.copy()
-    flat.flatten()
-    radius_dbu = round(radius / flat.kcl.dbu)
-    rounded_region = gf.kdb.Region()
-    for polygon in flat.get_region(_layer(layer), merge=True).each_merged():
-        hull = _force_round_hull(list(polygon.each_point_hull()), radius_dbu, points)
-        if len(hull) < 3:
-            continue
-        rounded = gf.kdb.Polygon(hull)
-        for hole_index in range(polygon.holes()):
-            hole = _force_round_hull(list(polygon.each_point_hole(hole_index)), radius_dbu, points)
-            if len(hole) >= 3:
-                rounded.insert_hole(hole)
-        rounded_region.insert(rounded.round_corners(radius_dbu, radius_dbu, points))
-    result = gf.Component()
-    if not rounded_region.is_empty():
-        rounded_region.merge()
-        result.add_polygon(points=rounded_region, layer=layer)
-    return result
-
-
-def _rounded_lead(
-    start: tuple[float, float],
-    end: tuple[float, float],
-    width: float,
-    rounding_points: int,
-) -> gf.Component:
-    """Straight lead with full round caps; ``start`` is the junction contact."""
-    radius = width / 2
-    length = math.hypot(end[0] - start[0], end[1] - start[1])
-    if length == 0:
-        raise ValueError("junction lead start and end must differ")
-    ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
-    # Extend behind the contact so the rounded cap is centred on it.
-    extended_start = (start[0] - ux * radius, start[1] - uy * radius)
-    lead = gf.Path([extended_start, end]).extrude(width=width, layer=QDRAW)
-    return _round_corners(lead, QDRAW, radius, rounding_points)
-
-
-def _radial_taper(
-    neck_x: float,
-    neck_y: float,
-    landing_radius: float,
-    landing_span: float,
-    neck_width: float,
-    sampling: curves.CurveSampling,
-) -> gf.Component:
-    """Taper a narrow lead neck to ``±landing_span / 2`` on a circle about the qubit centre.
-
-    Landing outward, on ground metal, the taper ends on a sampled arc. Landing
-    inward, on the disk, its straight sides cross the disk circle there and run
-    on to where they come closest to the centre, so the union meets the disk's
-    own outline instead of a second sampling of its circle. Where a side
-    crosses the disk at one of its vertices, the side passes through that vertex.
-    """
-    taper = gf.Component()
-    half = landing_span / 2
-    if landing_radius >= math.hypot(neck_x, neck_y):
-        segments = curves.arc_points(landing_radius, landing_span, sampling) - 1
-        arc = [
-            polar_point(landing_radius, -half + landing_span * i / segments)
-            for i in range(segments + 1)
-        ]
-        taper.add_polygon(
-            [(neck_x, neck_y - neck_width / 2), *arc, (neck_x, neck_y + neck_width / 2)],
-            layer=QDRAW,
-        )
-        return taper
-    steps = half * curves.circle_segments(landing_radius, sampling) / 360
-    on_vertex = math.isclose(steps, round(steps), abs_tol=1e-9)
-    sides = []
-    for sign in (-1, 1):
-        neck = (neck_x, neck_y + sign * neck_width / 2)
-        landing = polar_point(landing_radius, sign * half)
-        dx, dy = landing[0] - neck[0], landing[1] - neck[1]
-        nearest = -(neck[0] * dx + neck[1] * dy) / (dx**2 + dy**2)
-        inside = (neck[0] + nearest * dx, neck[1] + nearest * dy)
-        sides.append([neck, landing, inside] if on_vertex else [neck, inside])
-    lower, upper = sides
-    taper.add_polygon([*lower, *reversed(upper)], layer=QDRAW)
-    return taper
-
-
-def _circle_x_at_y(radius: float, y: float, layer: Layer, sampling: curves.CurveSampling):
-    """Largest x where the sampled circle boundary crosses height ``y``."""
-    circle = curves.circle(radius=radius, layer=layer, sampling=sampling)
-    crossings = []
-    for polygon in circle.get_polygons_points(by="tuple").get(_layer(layer), []):
-        points = list(polygon)
-        for i, start in enumerate(points):
-            end = points[(i + 1) % len(points)]
-            if start[1] == end[1] or not min(start[1], end[1]) <= y <= max(start[1], end[1]):
-                continue
-            crossings.append(start[0] + (y - start[1]) / (end[1] - start[1]) * (end[0] - start[0]))
-    positive = [x for x in crossings if x > 0]
-    if not positive:
-        raise ValueError("the ground clearance circle does not reach the claw extension mask edge")
-    return max(positive)
-
-
-def _signal_with_mask(source: gf.Component, draw: Layer, mask: Layer) -> gf.Component:
-    """Merge touching signal metal while keeping the mask and the ``out`` port."""
-    merged = gf.Component()
-    merged.add_ref(_union(source, draw))
-    merged.add_ref(source.extract([mask]))
-    merged.add_port(name="out", port=source.ports["out"])
-    return merged
-
-
-def _disk_and_junction(
-    disk_radius: float,
-    ground_lead_end_radius: float,
-    junction_angle: float,
-    open_lead_angles: tuple[float, ...],
-    overlap_radius: float,
-    lead_span: float,
-    lead_width: float,
-    junction_width: float,
-    junction_length: float,
-    include_junction: bool,
-    rounding_points: int,
-    sampling: curves.CurveSampling,
-) -> tuple[gf.Component, gf.Component, tuple[float, float]]:
-    """Return the disk electrode with junction, the ground-side leads and the junction centre."""
-    component = gf.Component()
-    disk = curves.circle(radius=disk_radius, layer=QDRAW, sampling=sampling)
-    authored = manhattan_style_junction(
-        width=junction_width,
-        length=junction_length,
-        cross_center=_JUNCTION_CROSS_CENTER_UM,
-        draw_layer=JJ_DRAW,
-        sim_port_layer=LAYER.D1_BOTTOM_SIM_BOUNDARY,
-        curve_sampling=sampling,
-    )
-    # The fabrication cross plus the straight simulation sheet; the arm ports
-    # locate the two leads.
-    junction_ref = component.add_ref(authored, name="Junction")
-    junction_ref.dmove((overlap_radius, 0.0))
-
-    disk_terminal = tuple(junction_ref.ports["o_arm1"].center)
-    ground_terminal = tuple(junction_ref.ports["o_arm2"].center)
-    # Each lead ends in a round cap of half its width on its contact, so the
-    # caps would join the disk to ground once the width reaches the spacing.
-    contact_spacing = math.dist(disk_terminal, ground_terminal)
-    if lead_width >= contact_spacing:
-        raise ValueError(
-            f"junction_lead_width must be below the {contact_spacing:.3f} µm contact spacing"
-        )
-    disk_edge_y = abs(disk_terminal[1]) + lead_width / 2
-    disk_anchor_x = math.sqrt(disk_radius**2 - disk_edge_y**2) - lead_width / 2
-    disk_lead = _rounded_lead(
-        disk_terminal, (disk_anchor_x, disk_terminal[1]), lead_width, rounding_points
-    )
-    if lead_span:
-        disk_taper = _radial_taper(*disk_terminal, disk_radius, lead_span, lead_width, sampling)
-        disk_lead = gf.boolean(disk_lead, disk_taper, operation="or", layer=QDRAW)
-    disk_lead_holder = gf.Component()
-    disk_lead_holder.add_ref(disk_lead)
-    disk_electrode = gf.Component()
-    disk_electrode.add_ref(gf.boolean(disk, disk_lead_holder, operation="or", layer=QDRAW)).drotate(
-        junction_angle
-    )
-    disk_ref = component.add_ref(disk_electrode, name="Disk")
-
-    ground_end = (
-        math.sqrt(ground_lead_end_radius**2 - ground_terminal[1] ** 2),
-        ground_terminal[1],
-    )
-    ground_lead = _rounded_lead(ground_terminal, ground_end, lead_width, rounding_points)
-    if lead_span:
-        ground_taper = _radial_taper(
-            *ground_terminal, ground_lead_end_radius, lead_span, lead_width, sampling
-        )
-        ground_lead = gf.boolean(ground_lead, ground_taper, operation="or", layer=QDRAW)
-    ground_leads = gf.Component()
-    ground_leads.add_ref(ground_lead).drotate(junction_angle)
-    junction_ref.drotate(junction_angle)
-    if include_junction:
-        component.add_port(name="o_junction_lumped", port=junction_ref.ports["o_junction_lumped"])
-    # The Manhattan cross overlaps at its local origin, at the overlap radius.
-    junction_center = (
-        overlap_radius * math.cos(math.radians(junction_angle)),
-        overlap_radius * math.sin(math.radians(junction_angle)),
-    )
-
-    if len(open_lead_angles) == 3:
-        # Snap the authored electrodes to the grid once before exact quarter-turn
-        # copies, so every copy rounds its half-DBU vertices the same way.
-        snapped_disk = _union(disk_electrode, QDRAW)
-        snapped_ground = _union(ground_leads, QDRAW)
-        disk_parts, ground_parts = gf.Component(), gf.Component()
-        for quarter_turn in range(4):
-            disk_parts.add_ref(snapped_disk).drotate(90 * quarter_turn)
-            ground_parts.add_ref(snapped_ground).drotate(90 * quarter_turn)
-        component.insts.remove(disk_ref)
-        component.add_ref(_union(disk_parts, QDRAW), name="Disk")
-        ground_leads = _union(ground_parts, QDRAW)
-    elif open_lead_angles:
-        disk_parts = gf.Component()
-        disk_parts.add_ref(disk_electrode)
-        for angle in open_lead_angles:
-            disk_parts.add_ref(disk_lead_holder).drotate(angle)
-            ground_leads.add_ref(ground_lead).drotate(angle)
-        component.insts.remove(disk_ref)
-        component.add_ref(_union(disk_parts, QDRAW), name="Disk")
-    if not include_junction:
-        component.insts.remove(junction_ref)
-    return component, ground_leads, junction_center
-
-
-def _claw(
-    center_radius: float,
-    width: float,
-    span: float,
-    landing_span: float | None,
-    taper_end_radius: float,
-    handoff_radius: float,
-    cpw_width: float,
-    cpw_gap: float,
-    extension: tuple[float, float, float, float] | None,
-    clearance_radius: float,
-    grounded: bool,
-    corner_radius: float,
-    rounding_points: int,
-    sampling: curves.CurveSampling,
-) -> gf.Component:
-    """One claw on local +x: arc, optional taper, lead or extension, optional ground tail.
-
-    The arc, the taper and the lead are drawn in this one frame and unioned
-    into one outline, which is rounded once. The lead is drawn past its end and
-    clipped back, so its end stays square.
-    """
-    inner, outer = center_radius - width / 2, center_radius + width / 2
-    # The taper lands on vertices of the outer arc itself, so the two outlines
-    # share them instead of meeting on two samplings of one circle. Both arcs
-    # take their point count from the outer circle.
-    landing = landing_span if landing_span is not None and landing_span < span else span
-    angles = []
-    for start, stop in itertools.pairwise(sorted({-span / 2, -landing / 2, landing / 2, span / 2})):
-        count = curves.arc_points(outer, stop - start, sampling) - 1
-        angles += [start + (stop - start) * i / count for i in range(count)]
-    angles.append(span / 2)
-    outer_arc = [polar_point(outer, angle) for angle in angles]
-    count = curves.arc_points(outer, span, sampling) - 1
-    inner_arc = [polar_point(inner, span * (0.5 - i / count)) for i in range(count + 1)]
-
-    # The claw's own lead ends at the extension start, else at the handoff,
-    # or, when grounded, in a tail of the lead width through the mask end that
-    # overlaps the ground by one lead width.
-    out_width = extension[1] if extension else cpw_width
-    mask_end = handoff_radius + (extension[3] if extension else cpw_gap)
-    tail_end = mask_end + out_width if grounded else handoff_radius
-    lead_end = extension[0] if extension else tail_end
-    overshoot = 2 * corner_radius + cpw_width
-
-    # --- Claw metal: arc, taper and lead as one outline
-    parts = gf.Component()
-    parts.add_polygon(outer_arc + inner_arc, layer=QDRAW)
-    lead = parts << gf.components.rectangle(
-        size=(lead_end + overshoot - center_radius, cpw_width), layer=QDRAW
-    )
-    lead.dmove((center_radius, -cpw_width / 2))
-    if landing_span is not None:
-        if landing_span <= span:
-            lower = outer_arc[angles.index(-landing / 2)]
-            upper = outer_arc[angles.index(landing / 2)]
-        else:
-            upper = polar_point(outer, landing_span / 2)
-            lower = (upper[0], -upper[1])
-        parts.add_polygon(
-            [
-                (taper_end_radius, -cpw_width / 2),
-                lower,
-                upper,
-                (taper_end_radius, cpw_width / 2),
-            ],
-            layer=QDRAW,
-        )
-    if corner_radius:
-        parts = _force_round_corners(parts, QDRAW, corner_radius, rounding_points)
-    kept = gf.components.rectangle(size=(lead_end + outer, 2 * outer), centered=True, layer=QDRAW)
-    end_clip = gf.Component()
-    end_clip.add_ref(kept).dmovex((lead_end - outer) / 2)
-    metal = gf.boolean(parts, end_clip, operation="and", layer=QDRAW)
-
-    # --- Ground mask around the lead and taper
-    masks = gf.Component()
-    cpw = coplanar_waveguide(
-        width=cpw_width, gap=cpw_gap, draw_layer=QDRAW, ground_mask_layer=QMASK
-    )
-    mask_route = gf.path.straight(
-        (extension[0] if extension else mask_end) - center_radius
-    ).extrude(cross_section=cpw)
-    (masks << mask_route.extract([QMASK])).dmovex(center_radius)
-    if landing_span is not None and width / 2 > cpw_width / 2:
-        mask_edge = cpw_width / 2 + cpw_gap
-        side_dx = upper[0] - taper_end_radius
-        side_dy = upper[1] - cpw_width / 2
-        side_length = math.hypot(side_dx, side_dy)
-        offset_x = cpw_gap * side_dy / side_length
-        offset_y = -cpw_gap * side_dx / side_length
-        for sign in (1, -1):
-            masks.add_polygon(
-                [
-                    (taper_end_radius, sign * cpw_width / 2),
-                    (upper[0], sign * upper[1]),
-                    (upper[0] + offset_x, sign * (upper[1] + offset_y)),
-                    (taper_end_radius + offset_x, sign * (cpw_width / 2 + offset_y)),
-                    (taper_end_radius, sign * mask_edge),
-                ],
-                layer=QMASK,
-            )
-
-    # --- Optional extension: a wider CPW from the clearance edge to the handoff
-    if extension:
-        start, ext_width, ext_gap, _ = extension
-        ext = gf.Component()
-        ext.add_ref(metal)
-        strip = ext << gf.components.rectangle(size=(tail_end - start, ext_width), layer=QDRAW)
-        strip.dmove((start, -ext_width / 2))
-        metal = _union(ext, QDRAW)
-        inner_edge = cpw_width / 2 + cpw_gap
-        outer_edge = ext_width / 2 + ext_gap
-        join = _circle_x_at_y(clearance_radius, outer_edge, QMASK, sampling)
-        masks.add_polygon(
-            [
-                (center_radius, -inner_edge),
-                (join, -inner_edge),
-                (join, -outer_edge),
-                (mask_end, -outer_edge),
-                (mask_end, outer_edge),
-                (join, outer_edge),
-                (join, inner_edge),
-                (center_radius, inner_edge),
-            ],
-            layer=QMASK,
-        )
-
-    claw = gf.Component()
-    claw.add_ref(metal)
-    claw.add_ref(_union(masks, QMASK))
-    # The handoff port is the end of the outgoing CPW, as a route would draw it.
-    out_cpw = (
-        coplanar_waveguide(
-            width=extension[1], gap=extension[2], draw_layer=QDRAW, ground_mask_layer=QMASK
-        )
-        if extension
-        else cpw
-    )
-    port_line = gf.Component()
-    route = port_line << gf.path.straight(handoff_radius - center_radius).extrude(
-        cross_section=out_cpw
-    )
-    route.dmovex(center_radius)
-    claw.add_port(name="out", port=route.ports["o2"])
-    return claw
-
-
-def _rounded_tip_line(
-    tip_radius: float,
-    lead_length: float,
-    cpw_width: float,
-    cpw_gap: float,
-    sampling: curves.CurveSampling,
-) -> gf.Component:
-    """Straight D0 CPW on local +x with a round inward tip at ``tip_radius``."""
-    c = gf.Component()
-    cap_radius = cpw_width / 2
-    cap_center = tip_radius + cap_radius
-    (c << curves.circle(radius=cap_radius, layer=CDRAW, sampling=sampling)).dmovex(cap_center)
-    mask_cap = c << curves.circle(radius=cap_radius + cpw_gap, layer=CMASK, sampling=sampling)
-    mask_cap.dmovex(cap_center)
-    cpw = coplanar_waveguide(
-        width=cpw_width, gap=cpw_gap, draw_layer=CDRAW, ground_mask_layer=CMASK
-    )
-    lead = c << gf.path.straight(lead_length - cap_radius).extrude(cross_section=cpw)
-    lead.dmovex(cap_center)
-    out = gf.boolean(c, c, operation="or", layer=CDRAW)
-    # The mask runs one gap past the port so the line end stays cleared.
-    mask_route = gf.path.straight(lead_length - cap_radius + cpw_gap).extrude(cross_section=cpw)
-    mask_lead = gf.Component()
-    (mask_lead << mask_route.extract([CMASK])).dmovex(cap_center)
-    out << gf.boolean(mask_lead, mask_cap, operation="or", layer=CMASK)
-    out.add_port(name="out", port=lead.ports["o2"])
-    return _signal_with_mask(out, CDRAW, CMASK)
-
-
-def _square_edge_radius(half_extent: float, angle: float) -> float:
-    theta = math.radians(angle)
-    return half_extent / max(abs(math.cos(theta)), abs(math.sin(theta)))
-
-
-def _ground(half_extent: float, mask: gf.Component, draw: Layer, mask_layer: Layer, domain: Layer):
-    """Ground metal (site square minus mask) plus the die domain it is derived from."""
-    square = gf.components.rectangle(
-        size=(2 * half_extent, 2 * half_extent), centered=True, layer=draw
-    )
-    ground = gf.Component()
-    ground.add_ref(
-        gf.boolean(square, mask, operation="not", layer=draw, layer1=draw, layer2=mask_layer)
-    )
-    ground.add_ref(
-        gf.components.rectangle(
-            size=(2 * half_extent, 2 * half_extent), centered=True, layer=domain
-        )
-    )
-    return ground
-
-
-def _bump_angles(lattice_count: int, skip_period: int) -> dict[str, float]:
-    """Bump instance names and polar angles; every ``skip_period``-th site stays empty."""
-    return {
-        f"bump_{index:02d}": index * 360.0 / lattice_count
-        for index in range(lattice_count)
-        if index % skip_period
-    }
-
-
-def _check_bump_clearance(
-    bump_angles: dict[str, float],
-    ring_radius: float,
-    bump_size: float,
-    clearance_radius: float,
-    lines: tuple[tuple[str, float, float], ...],
-) -> None:
-    """Reject a bump ring that reaches the clearance or a radial line's mask.
-
-    A bump joins both grounds, so it must sit on ground metal on both dies.
-    Each line is ``(name, angle, half width of its mask)`` and is treated as a
-    ray from the centre. Half the bump diagonal bounds the square's reach in
-    any direction.
-    """
-    reach = bump_size * math.sqrt(2) / 2
-    if ring_radius - reach <= clearance_radius:
-        raise ValueError("the bump ring must lie outside the ground clearance")
-    for bump, bump_angle in bump_angles.items():
-        for line, line_angle, half_clearance in lines:
-            offset = abs((bump_angle - line_angle + 180) % 360 - 180)
-            if offset < 90 and ring_radius * math.sin(math.radians(offset)) - reach <= (
-                half_clearance
-            ):
-                raise ValueError(f"{bump} overlaps the {line} clearance")
+_SITE_DIAGONALS = (45.0, 135.0, 225.0, 315.0)
 
 
 @gf.cell(check_instances=False, tags=["layout", "qubit", "disk", "flip_chip"])
@@ -622,60 +105,125 @@ def disk_flip_chip_qubit(
 
     Qubit die (``D1_BOTTOM``): a disk island inside a circular ground
     clearance, one Manhattan junction from the disk to ground with tapered
-    leads, and optionally four arc claws (``include_tc``) at N/E/S/W. Each
-    claw tapers to a CPW that ends at the ``tc_<side>`` port on the site
-    square of half extent ``handoff_half_extent``. Claws named in
-    ``tc_grounded_sides`` end in a radial tail into the ground; the others are
-    floating, isolated conductors.
+    leads, and optionally four arc claws at N, E, S and W. Each claw tapers to
+    a CPW (coplanar waveguide) that ends at its ``tc_<side>`` port on the
+    handoff square. A grounded claw ends in a radial tail into the ground; a
+    floating claw is an isolated conductor.
 
     Control die (``D0_TOP``): a circular clearance of the same diameter, a
-    readout CPW whose round tip sits at ``ro_tip_radius`` and a drive CPW
-    whose tip sits at ``xy_tip_radius``. Their ports ``ro_out`` and ``xy_out``
-    lie on the same handoff square. Indium bumps sit on a ring between the
-    dies: a lattice of ``bump_lattice_count`` sites with every
-    ``bump_skip_period``-th site left empty.
+    readout CPW (RO) and a drive CPW (XY), each with a round tip on its side
+    of the qubit and its port on the handoff square. Indium bumps on a ring
+    join the two dies' grounds.
 
-    Each die's ground is a separate sub-instance (``QGround`` / ``CGround``:
-    ground metal plus the die domain on ``D1_SUBSTRATE_AREA`` /
-    ``D0_SUBSTRATE_AREA``) beside its mask (``QGroundMask`` / ``CGroundMask``),
-    so a parent can draw one common ground over several sites:
-    ``include_ground=False`` leaves out ``QGround`` and ``CGround`` and keeps
-    the masks. The junction simulation sheet on ``D1_BOTTOM_SIM_BOUNDARY``
-    carries the ``o_junction_lumped`` port. Signal conductors are ``Disk``
-    (inside ``QFace``), ``TC_<side>``, ``RO`` and ``XY``.
+    Each die's ground is its own instance beside its mask, so a parent can
+    draw one common ground over several sites: ``include_ground=False``
+    leaves out ``QGround`` and ``CGround`` and keeps the masks. All defaults
+    are a layout preset, not a measured or qualified device.
 
-    ``disk_radius=None`` selects the preset radius: 110.5 µm when all four
-    claws are grounded, 119.839 µm when none are. A mixed set of grounded
-    claws has no preset and needs an explicit ``disk_radius``. All defaults are a layout
-    preset, not a measured or qualified device.
+    Args:
+        disk_radius: radius of the disk island, in µm. ``None`` selects the
+            preset: 110.5 µm with all four claws grounded, 119.839 µm with
+            none; a mixed set of grounded claws needs a value. Below
+            ``junction_overlap_radius``.
+        include_tc: draw the four claws.
+        tc_grounded_sides: the claws, of ``"N"``, ``"E"``, ``"S"`` and
+            ``"W"``, that end in a tail into the ground; each at most once.
+        tc_disk_gap: gap from the disk's edge to each claw's inner arc, in µm.
+        tc_disk_gap_by_side: per-side overrides of ``tc_disk_gap``, as
+            ``(("E", 40.0),)``; each side at most once. Every claw's outer
+            arc, at ``disk_radius + gap + tc_width``, stays inside the
+            clearance and inside the extension start.
+        tc_width: radial width of each claw's arc, in µm.
+        tc_span: angle the claw's arc spans, in degrees; at most 60°.
+        tc_landing_span: angle over which the claw's taper meets the claw's
+            outer arc, in degrees; ``None`` draws no taper. It equals
+            ``tc_span`` or differs from it by at least the angle that
+            ``2 * tc_corner_radius`` subtends at the claw's outer radius
+            (2.486° at the defaults).
+        tc_cpw_width: centre width of each claw's CPW lead, in µm.
+        tc_cpw_gap: gap of each claw's CPW lead, in µm.
+        tc_corner_radius: radius the claw's corners are rounded to, in µm;
+            0 leaves them sharp.
+        tc_outer_extension_start_radius: radius where the claw's lead widens
+            to the extension CPW, in µm; inside the handoff square, and equal
+            to the clearance radius when the claw has a taper.
+        tc_outer_extension_width: centre width of the extension CPW, in µm.
+        tc_outer_extension_gap: gap of the extension CPW, in µm.
+        tc_outer_extension_end_clearance: how far the extension's mask runs
+            past the handoff square, in µm. The four extension values are
+            given together or not at all.
+        ground_clearance_diameter: diameter of the circular ground opening on
+            both dies, in µm.
+        ground_outer_half_extent: half side of the site square, the extent of
+            each die's ground, in µm.
+        handoff_half_extent: half side of the square the ports sit on, in µm;
+            between the clearance radius and ``ground_outer_half_extent``.
+            With grounded claws, it plus the claw's mask end (``tc_cpw_gap``
+            or ``tc_outer_extension_end_clearance``) plus one CPW width fits
+            in the site.
+        junction_angle: direction of the junction from the disk's centre, in
+            degrees. With claws it lies on a diagonal, 45° + k·90°.
+        junction_open_lead_angles: directions of up to three lead pairs drawn
+            without a junction, in degrees; quarter turns from
+            ``junction_angle`` and distinct.
+        junction_overlap_radius: radius of the junction's overlap point, in
+            µm; between ``disk_radius`` and the clearance radius.
+        junction_lead_span: angle over which each junction lead fans out to
+            the disk and to the ground, in degrees; 0 draws straight leads.
+        junction_lead_width: width of the junction leads, in µm; below the
+            5.657 µm spacing of the junction's two contacts.
+        junction_ground_lead_end_radius: radius where the ground-side lead
+            ends, in µm; beyond the clearance radius.
+        junction_width: width of the junction's fingers, in µm.
+        junction_length: length of the junction's fingers, in µm.
+        include_junction: draw the junction and its ``o_junction_lumped``
+            port; without it the leads stay open.
+        ro_angle: direction of the readout line, in degrees.
+        ro_tip_radius: radius of the readout line's round tip, in µm; at least
+            0 and half the line's width inside the handoff square.
+        ro_cpw_width: centre width of the readout CPW, in µm.
+        ro_cpw_gap: gap of the readout CPW, in µm.
+        xy_angle: direction of the drive line, in degrees.
+        xy_tip_radius: radius of the drive line's round tip, in µm; as
+            ``ro_tip_radius``.
+        xy_cpw_width: centre width of the drive CPW, in µm.
+        xy_cpw_gap: gap of the drive CPW, in µm.
+        bump_center_radius: radius of the bump ring, in µm.
+        bump_lattice_count: number of bump sites on the ring, at least 1.
+        bump_skip_period: every ``bump_skip_period``-th site stays empty, at
+            least 1. Each bump, measured by half the diagonal of its larger
+            square, clears the clearance and the readout, drive and claw
+            masks.
+        indium_bump_size: side of each square indium bump, in µm.
+        under_bump_size: side of each square under-bump pad, in µm.
+        include_ground: draw ``QGround`` and ``CGround``.
+        corner_rounding_points: points per rounded corner, at least 4;
+            ``None`` takes them from ``curve_sampling``.
+        curve_sampling: how circles and arcs are sampled,
+            ``"fabrication"`` or ``"simulation"``.
 
-    ``tc_disk_gap_by_side`` overrides the claw-to-disk gap per side, as
-    ``(("E", 40.0), ...)``. ``tc_landing_span=None`` drops the claw taper. The
-    four ``tc_outer_extension_*`` values, given together, end the claw taper
-    at the clearance edge and continue with a CPW of their width and gap to
-    the handoff, its mask ending ``tc_outer_extension_end_clearance`` past it.
-    ``junction_open_lead_angles`` adds open lead pairs without a junction, at
-    quarter turns from ``junction_angle``. ``corner_rounding_points=None``
-    takes the corner-rounding point count from ``curve_sampling``.
+    Every length is finite and positive unless said otherwise;
+    ``junction_lead_span`` and ``tc_corner_radius`` may also be 0.
 
-    Supported scope: settings outside it would draw a plausible layout with a
-    short or an open, so they raise ``ValueError``. Claws stay inside the
-    ground clearance and span at most 60°; with claws, the junction and open
-    leads sit on diagonals (45° + k·90°); a grounded claw's mask end plus one
-    CPW width fits in the site; the junction leads are narrower than
-    the spacing of the junction contacts; and every bump, measured by half the diagonal
-    of its larger square, clears the ground clearance and the masks of the
-    readout, drive and claw lines. A claw's corners are drawn at
-    ``tc_corner_radius``, so ``tc_landing_span`` equals ``tc_span`` or differs
-    from it by at least the angle that ``2 * tc_corner_radius`` subtends at the
-    claw's outer radius (2.486° at the defaults); a taper landing closer to the
-    claw's outer corner leaves no room for that radius.
+    Returns:
+        The site. Ports: ``tc_N``, ``tc_E``, ``tc_S``, ``tc_W`` (with claws),
+        ``ro_out``, ``xy_out``, ``o_junction_lumped`` (with the junction, on
+        the simulation sheet on ``D1_BOTTOM_SIM_BOUNDARY``) and one Net port
+        per declared conductor. Instances: ``QFace`` (disk and junction),
+        ``TC_<side>``, ``RO``, ``XY``, ``QGroundMask``, ``CGroundMask``,
+        ``QGround`` and ``CGround`` (ground metal plus the die domain on
+        ``D1_SUBSTRATE_AREA`` / ``D0_SUBSTRATE_AREA``) and ``bump_<nn>``.
+
+    Raises:
+        ValueError: a setting outside the supported scope above, which would
+            draw a plausible layout with a short or an open.
 
     Prior art: KQCircuits ``CircularTransmonSingleIsland`` (GPL-3.0, cited
     only, no code used); Braumüller et al., APL 108, 032601 (2016); Kosen et
     al., QST 7, 035018 (2022). The claws, tapered leads and control-die lines
     are OrcaPen's adaptation.
     """
+    # --- Supported scope: the inputs a valid site needs
     grounded_sides = set(tc_grounded_sides)
     if len(grounded_sides) != len(tc_grounded_sides) or grounded_sides - {"N", "E", "S", "W"}:
         raise ValueError("tc_grounded_sides names each of N, E, S, W at most once")
@@ -815,7 +363,12 @@ def disk_flip_chip_qubit(
         )
         if grounded_sides and tail_end > ground_outer_half_extent:
             raise ValueError("a grounded claw's mask end plus one CPW width must fit in the site")
-    bump_angles = _bump_angles(bump_lattice_count, bump_skip_period)
+    # Every bump_skip_period-th site of the lattice stays empty.
+    bump_angles = {
+        f"bump_{index:02d}": index * 360.0 / bump_lattice_count
+        for index in range(bump_lattice_count)
+        if index % bump_skip_period
+    }
     _check_bump_clearance(
         bump_angles,
         bump_center_radius,
@@ -829,10 +382,14 @@ def disk_flip_chip_qubit(
     )
 
     sampling = curve_sampling
-    lead_points = _rounding_points(junction_lead_width / 2, corner_rounding_points, sampling)
-    claw_points = _rounding_points(tc_corner_radius or 1.0, corner_rounding_points, sampling)
-
+    if corner_rounding_points is None:
+        lead_points = curves.circle_segments(junction_lead_width / 2, sampling)
+        claw_points = curves.circle_segments(tc_corner_radius or 1.0, sampling)
+    else:
+        lead_points = claw_points = corner_rounding_points
     c = gf.Component()
+
+    # --- Qubit die: the disk, the junction and its leads
     qface, ground_leads, junction_center = _disk_and_junction(
         disk_radius=disk_radius,
         ground_lead_end_radius=junction_ground_lead_end_radius,
@@ -849,6 +406,8 @@ def disk_flip_chip_qubit(
     )
     qface_ref = c.add_ref(qface, name="QFace")
 
+    # --- Qubit die: the claws. Each is drawn on local +x at its radius and
+    # turned about the origin onto its side, an exact quarter turn.
     q_mask = gf.Component()
     q_mask.add_ref(curves.circle(radius=clearance_radius, layer=QMASK, sampling=sampling))
     if include_tc:
@@ -874,6 +433,9 @@ def disk_flip_chip_qubit(
             q_mask.add_ref(claw.extract([QMASK])).drotate(angle)
             c.add_port(name=f"tc_{side}", port=claw_ref.ports["out"])
 
+    # --- Control die: the readout and drive lines. Each is drawn along local
+    # +x from the qubit's centre, so turning it about the origin puts it on
+    # its ray.
     lines = {}
     for name, angle, tip, width, gap in (
         ("RO", ro_angle, ro_tip_radius, ro_cpw_width, ro_cpw_gap),
@@ -888,9 +450,10 @@ def disk_flip_chip_qubit(
     if include_junction:
         c.add_port(name="o_junction_lumped", port=qface_ref.ports["o_junction_lumped"])
 
-    # The ground-side junction lead stays metal: it is cut out of the mask.
+    # --- Ground masks: each die's clearance with its line masks. The
+    # ground-side junction lead stays metal, so it is cut out of the mask.
     q_ground_mask = gf.boolean(
-        _union(q_mask, QMASK),
+        merge_component_layers([q_mask], layers=[QMASK], include_unmerged_layers=False),
         ground_leads,
         operation="not",
         layer=QMASK,
@@ -901,9 +464,11 @@ def disk_flip_chip_qubit(
     c_mask.add_ref(curves.circle(radius=clearance_radius, layer=CMASK, sampling=sampling))
     for line, angle in lines.values():
         c_mask.add_ref(line.extract([CMASK])).drotate(angle)
-    c_ground_mask = _union(c_mask, CMASK)
+    c_ground_mask = merge_component_layers([c_mask], layers=[CMASK], include_unmerged_layers=False)
     c.add_ref(q_ground_mask, name="QGroundMask")
     c.add_ref(c_ground_mask, name="CGroundMask")
+
+    # --- Grounds: each die's site square minus its mask
     if include_ground:
         c.add_ref(
             _ground(ground_outer_half_extent, q_ground_mask, QDRAW, QMASK, LAYER.D1_SUBSTRATE_AREA),
@@ -914,6 +479,7 @@ def disk_flip_chip_qubit(
             name="CGround",
         )
 
+    # --- Indium bump ring between the dies
     bump = indium_bump(
         indium_bump_size=indium_bump_size,
         under_bump_size=under_bump_size,
@@ -921,12 +487,11 @@ def disk_flip_chip_qubit(
     )
     bump_names = []
     for name, angle in bump_angles.items():
-        theta = math.radians(angle)
         bump_ref = c.add_ref(bump, name=name)
-        bump_ref.dmove((bump_center_radius * math.cos(theta), bump_center_radius * math.sin(theta)))
+        bump_ref.dmove(polar_point(bump_center_radius, angle))
         bump_names.append(bump_ref.name)
 
-    tc_ports = [f"tc_{side}" for side, _ in TC_SIDES] if include_tc else []
+    # --- Annotation: what the drawing is
     claw_sides = [side for side, _ in TC_SIDES] if include_tc else []
     floating_claws = [f"TC_{side}" for side in claw_sides if side not in grounded_sides]
     grounded_claws = [f"TC_{side}" for side in claw_sides if side in grounded_sides]
@@ -947,7 +512,7 @@ def disk_flip_chip_qubit(
     )
     c.info["grounded_tc_sides"] = tuple(claw.removeprefix("TC_") for claw in grounded_claws)
     c.info["ordered_port_names"] = (
-        *tc_ports,
+        *(f"tc_{side}" for side in claw_sides),
         "ro_out",
         "xy_out",
         *(("o_junction_lumped",) if include_junction else ()),
@@ -958,16 +523,19 @@ def disk_flip_chip_qubit(
         "https://doi.org/10.1088/2058-9565/ac734b",
     )
 
-    def on_axis(radius, angle):
-        return (radius * math.cos(math.radians(angle)), radius * math.sin(math.radians(angle)))
-
-    # The claws and their masks run along the axes; the readout and drive
-    # lines are the only other masks that can reach a site corner.
-    ground_corner = max(
-        (45.0, 135.0, 225.0, 315.0),
-        key=lambda corner: min(
-            abs((corner - line + 180) % 360 - 180) for line in (ro_angle, xy_angle)
-        ),
+    # SCGSim selects the connected metal at each selector point. The ground
+    # selector lies between the handoff square and the site edge, on the site
+    # diagonal farthest from the readout and drive lines (the claws and their
+    # masks run along the axes), so it is ground metal on both dies. A
+    # grounded claw's tail joins it to that ground metal, so the claw is
+    # declared on its own only when the cell draws no ground.
+    distance_to_lines = {
+        corner: min(abs((corner - line + 180) % 360 - 180) for line in (ro_angle, xy_angle))
+        for corner in _SITE_DIAGONALS
+    }
+    ground_point = polar_point(
+        math.sqrt(2) * (handoff_half_extent + ground_outer_half_extent) / 2,
+        max(distance_to_lines, key=distance_to_lines.get),
     )
     c.info["component_semantics"] = {
         "schema_version": 2,
@@ -980,7 +548,7 @@ def disk_flip_chip_qubit(
                     f"TC_{side}",
                     "D1_BOTTOM_M1",
                     QDRAW,
-                    on_axis(disk_radius + gaps[side] + tc_width / 2, angle),
+                    polar_point(disk_radius + gaps[side] + tc_width / 2, angle),
                     metadata={"physical_net": f"TC_{side}"},
                 )
                 for side, angle in TC_SIDES
@@ -990,33 +558,25 @@ def disk_flip_chip_qubit(
                 "RO",
                 "D0_TOP_M1",
                 CDRAW,
-                on_axis(ro_tip_radius + ro_cpw_width / 2, ro_angle),
+                polar_point(ro_tip_radius + ro_cpw_width / 2, ro_angle),
                 metadata={"physical_net": "RO"},
             ),
             conductor_region(
                 "XY",
                 "D0_TOP_M1",
                 CDRAW,
-                on_axis(xy_tip_radius + xy_cpw_width / 2, xy_angle),
+                polar_point(xy_tip_radius + xy_cpw_width / 2, xy_angle),
                 metadata={"physical_net": "XY"},
             ),
         ],
-        # SCGSim's documented contribution form. SCGSim selects the connected
-        # metal at each selector point. The ground selector lies between the
-        # handoff square and the site edge, on the site diagonal farthest from
-        # the readout and drive lines, so it is ground metal on both dies. A
-        # grounded claw's tail joins it to that ground metal, so the claw is
-        # declared on its own only when the cell draws no ground.
+        # SCGSim's documented contribution form.
         "ground_plane_contributions": [
             {
                 "local_id": instance,
                 "plane_id": plane,
                 "level": level,
-                "layer": _layer(draw),
-                "selector_point_um": on_axis(
-                    math.sqrt(2) * (handoff_half_extent + ground_outer_half_extent) / 2,
-                    ground_corner,
-                ),
+                "layer": tuple(draw),
+                "selector_point_um": ground_point,
             }
             for instance, plane, level, draw in (
                 ("QGround", "D1_BOTTOM_GROUND_PLANE", "D1_BOTTOM_M1", QDRAW),
@@ -1029,8 +589,8 @@ def disk_flip_chip_qubit(
                 "local_id": claw,
                 "plane_id": "D1_BOTTOM_GROUND_PLANE",
                 "level": "D1_BOTTOM_M1",
-                "layer": _layer(QDRAW),
-                "selector_point_um": on_axis(disk_radius + gaps[side] + tc_width / 2, angle),
+                "layer": tuple(QDRAW),
+                "selector_point_um": polar_point(disk_radius + gaps[side] + tc_width / 2, angle),
             }
             for side, angle in TC_SIDES
             if (claw := f"TC_{side}") in grounded_claws and not include_ground
@@ -1039,7 +599,7 @@ def disk_flip_chip_qubit(
             [
                 {
                     "name": "o_junction_lumped",
-                    "layer": _layer(LAYER.D1_BOTTOM_SIM_BOUNDARY),
+                    "layer": tuple(LAYER.D1_BOTTOM_SIM_BOUNDARY),
                     "target_layer": "D1_BOTTOM_M1",
                 }
             ]
@@ -1052,11 +612,535 @@ def disk_flip_chip_qubit(
     return c
 
 
+def _check_bump_clearance(
+    bump_angles: dict[str, float],
+    ring_radius: float,
+    bump_size: float,
+    clearance_radius: float,
+    lines: tuple[tuple[str, float, float], ...],
+) -> None:
+    """Reject a bump ring that reaches the clearance or a radial line's mask.
+
+    A bump joins both grounds, so it must sit on ground metal on both dies.
+    Each line is ``(name, angle, half width of its mask)`` and is treated as a
+    ray from the centre. Half the bump diagonal bounds the square's reach in
+    any direction.
+    """
+    reach = bump_size * math.sqrt(2) / 2
+    if ring_radius - reach <= clearance_radius:
+        raise ValueError("the bump ring must lie outside the ground clearance")
+    for bump, bump_angle in bump_angles.items():
+        for line, line_angle, half_clearance in lines:
+            offset = abs((bump_angle - line_angle + 180) % 360 - 180)
+            if offset < 90 and ring_radius * math.sin(math.radians(offset)) - reach <= (
+                half_clearance
+            ):
+                raise ValueError(f"{bump} overlaps the {line} clearance")
+
+
+def _square_edge_radius(half_extent: float, angle: float) -> float:
+    """Distance from the centre to the edge of a square of ``half_extent`` along ``angle``."""
+    theta = math.radians(angle)
+    return half_extent / max(abs(math.cos(theta)), abs(math.sin(theta)))
+
+
+def _disk_and_junction(
+    disk_radius: float,
+    ground_lead_end_radius: float,
+    junction_angle: float,
+    open_lead_angles: tuple[float, ...],
+    overlap_radius: float,
+    lead_span: float,
+    lead_width: float,
+    junction_width: float,
+    junction_length: float,
+    include_junction: bool,
+    rounding_points: int,
+    sampling: curves.CurveSampling,
+) -> tuple[gf.Component, gf.Component, tuple[float, float]]:
+    """Return the disk electrode with junction, the ground-side leads and the junction centre."""
+    component = gf.Component()
+    disk = curves.circle(radius=disk_radius, layer=QDRAW, sampling=sampling)
+    authored = manhattan_style_junction(
+        width=junction_width,
+        length=junction_length,
+        cross_center=_JUNCTION_CROSS_CENTER_UM,
+        draw_layer=JJ_DRAW,
+        sim_port_layer=LAYER.D1_BOTTOM_SIM_BOUNDARY,
+        curve_sampling=sampling,
+    )
+    # The fabrication cross plus the straight simulation sheet; the arm ports
+    # locate the two leads.
+    junction_ref = component.add_ref(authored, name="Junction")
+    junction_ref.dmove((overlap_radius, 0.0))
+
+    disk_terminal = tuple(junction_ref.ports["o_arm1"].center)
+    ground_terminal = tuple(junction_ref.ports["o_arm2"].center)
+    # Each lead ends in a round cap of half its width on its contact, so the
+    # caps would join the disk to ground once the width reaches the spacing.
+    contact_spacing = math.dist(disk_terminal, ground_terminal)
+    if lead_width >= contact_spacing:
+        raise ValueError(
+            f"junction_lead_width must be below the {contact_spacing:.3f} µm contact spacing"
+        )
+    disk_edge_y = abs(disk_terminal[1]) + lead_width / 2
+    disk_anchor_x = math.sqrt(disk_radius**2 - disk_edge_y**2) - lead_width / 2
+    disk_lead = _rounded_lead(
+        disk_terminal, (disk_anchor_x, disk_terminal[1]), lead_width, rounding_points
+    )
+    if lead_span:
+        disk_taper = _radial_taper(*disk_terminal, disk_radius, lead_span, lead_width, sampling)
+        disk_lead = gf.boolean(disk_lead, disk_taper, operation="or", layer=QDRAW)
+    disk_lead_holder = gf.Component()
+    disk_lead_holder.add_ref(disk_lead)
+    disk_electrode = gf.Component()
+    disk_electrode.add_ref(gf.boolean(disk, disk_lead_holder, operation="or", layer=QDRAW)).drotate(
+        junction_angle
+    )
+    disk_ref = component.add_ref(disk_electrode, name="Disk")
+
+    ground_end = (
+        math.sqrt(ground_lead_end_radius**2 - ground_terminal[1] ** 2),
+        ground_terminal[1],
+    )
+    ground_lead = _rounded_lead(ground_terminal, ground_end, lead_width, rounding_points)
+    if lead_span:
+        ground_taper = _radial_taper(
+            *ground_terminal, ground_lead_end_radius, lead_span, lead_width, sampling
+        )
+        ground_lead = gf.boolean(ground_lead, ground_taper, operation="or", layer=QDRAW)
+    ground_leads = gf.Component()
+    ground_leads.add_ref(ground_lead).drotate(junction_angle)
+    junction_ref.drotate(junction_angle)
+    if include_junction:
+        component.add_port(name="o_junction_lumped", port=junction_ref.ports["o_junction_lumped"])
+    # The Manhattan cross overlaps at its local origin, at the overlap radius.
+    junction_center = polar_point(overlap_radius, junction_angle)
+
+    if len(open_lead_angles) == 3:
+        # Snap the authored electrodes to the grid once before exact quarter-turn
+        # copies, so every copy rounds its half-DBU vertices the same way.
+        snapped_disk = merge_component_layers(
+            [disk_electrode], layers=[QDRAW], include_unmerged_layers=False
+        )
+        snapped_ground = merge_component_layers(
+            [ground_leads], layers=[QDRAW], include_unmerged_layers=False
+        )
+        disk_parts, ground_parts = gf.Component(), gf.Component()
+        for quarter_turn in range(4):
+            disk_parts.add_ref(snapped_disk).drotate(90 * quarter_turn)
+            ground_parts.add_ref(snapped_ground).drotate(90 * quarter_turn)
+        component.insts.remove(disk_ref)
+        component.add_ref(
+            merge_component_layers([disk_parts], layers=[QDRAW], include_unmerged_layers=False),
+            name="Disk",
+        )
+        ground_leads = merge_component_layers(
+            [ground_parts], layers=[QDRAW], include_unmerged_layers=False
+        )
+    elif open_lead_angles:
+        disk_parts = gf.Component()
+        disk_parts.add_ref(disk_electrode)
+        for angle in open_lead_angles:
+            disk_parts.add_ref(disk_lead_holder).drotate(angle)
+            ground_leads.add_ref(ground_lead).drotate(angle)
+        component.insts.remove(disk_ref)
+        component.add_ref(
+            merge_component_layers([disk_parts], layers=[QDRAW], include_unmerged_layers=False),
+            name="Disk",
+        )
+    if not include_junction:
+        component.insts.remove(junction_ref)
+    return component, ground_leads, junction_center
+
+
+def _rounded_lead(
+    start: tuple[float, float],
+    end: tuple[float, float],
+    width: float,
+    rounding_points: int,
+) -> gf.Component:
+    """Straight lead with full round caps; ``start`` is the junction contact.
+
+    The caps come from KLayout's polygon rounding of the straight lead, at
+    half its width in DBU.
+    """
+    radius = width / 2
+    length = math.hypot(end[0] - start[0], end[1] - start[1])
+    if length == 0:
+        raise ValueError("junction lead start and end must differ")
+    ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
+    # Extend behind the contact so the rounded cap is centred on it.
+    extended_start = (start[0] - ux * radius, start[1] - uy * radius)
+    lead = gf.Path([extended_start, end]).extrude(width=width, layer=QDRAW)
+    radius_dbu = round(radius / lead.kcl.dbu)
+    rounded = gf.Component()
+    for polygon in lead.get_region(QDRAW).each():
+        rounded.add_polygon(
+            polygon.round_corners(radius_dbu, radius_dbu, rounding_points), layer=QDRAW
+        )
+    return rounded
+
+
+def _radial_taper(
+    neck_x: float,
+    neck_y: float,
+    landing_radius: float,
+    landing_span: float,
+    neck_width: float,
+    sampling: curves.CurveSampling,
+) -> gf.Component:
+    """Taper a narrow lead neck to ``±landing_span / 2`` on a circle about the qubit centre.
+
+    Landing outward, on ground metal, the taper ends on a sampled arc. Landing
+    inward, on the disk, its straight sides cross the disk circle there and run
+    on to where they come closest to the centre, so the union meets the disk's
+    own outline instead of a second sampling of its circle. Where a side
+    crosses the disk at one of its vertices, the side passes through that vertex.
+    """
+    taper = gf.Component()
+    half = landing_span / 2
+    if landing_radius >= math.hypot(neck_x, neck_y):
+        segments = curves.arc_points(landing_radius, landing_span, sampling) - 1
+        arc = [
+            polar_point(landing_radius, -half + landing_span * i / segments)
+            for i in range(segments + 1)
+        ]
+        taper.add_polygon(
+            [(neck_x, neck_y - neck_width / 2), *arc, (neck_x, neck_y + neck_width / 2)],
+            layer=QDRAW,
+        )
+        return taper
+    steps = half * curves.circle_segments(landing_radius, sampling) / 360
+    on_vertex = math.isclose(steps, round(steps), abs_tol=1e-9)
+    sides = []
+    for sign in (-1, 1):
+        neck = (neck_x, neck_y + sign * neck_width / 2)
+        landing = polar_point(landing_radius, sign * half)
+        dx, dy = landing[0] - neck[0], landing[1] - neck[1]
+        nearest = -(neck[0] * dx + neck[1] * dy) / (dx**2 + dy**2)
+        inside = (neck[0] + nearest * dx, neck[1] + nearest * dy)
+        sides.append([neck, landing, inside] if on_vertex else [neck, inside])
+    lower, upper = sides
+    taper.add_polygon([*lower, *reversed(upper)], layer=QDRAW)
+    return taper
+
+
+def _claw(
+    center_radius: float,
+    width: float,
+    span: float,
+    landing_span: float | None,
+    taper_end_radius: float,
+    handoff_radius: float,
+    cpw_width: float,
+    cpw_gap: float,
+    extension: tuple[float, float, float, float] | None,
+    clearance_radius: float,
+    grounded: bool,
+    corner_radius: float,
+    rounding_points: int,
+    sampling: curves.CurveSampling,
+) -> gf.Component:
+    """One claw on local +x: arc, optional taper, lead or extension, optional ground tail.
+
+    The arc, the taper and the lead are drawn in this one frame and unioned
+    into one outline, which is rounded once. The lead is drawn past its end and
+    clipped back, so its end stays square.
+    """
+    inner, outer = center_radius - width / 2, center_radius + width / 2
+    # The taper lands on vertices of the outer arc itself, so the two outlines
+    # share them instead of meeting on two samplings of one circle. Both arcs
+    # take their point count from the outer circle.
+    landing = landing_span if landing_span is not None and landing_span < span else span
+    angles = []
+    for start, stop in itertools.pairwise(sorted({-span / 2, -landing / 2, landing / 2, span / 2})):
+        count = curves.arc_points(outer, stop - start, sampling) - 1
+        angles += [start + (stop - start) * i / count for i in range(count)]
+    angles.append(span / 2)
+    outer_arc = [polar_point(outer, angle) for angle in angles]
+    count = curves.arc_points(outer, span, sampling) - 1
+    inner_arc = [polar_point(inner, span * (0.5 - i / count)) for i in range(count + 1)]
+
+    # The claw's own lead ends at the extension start, else at the handoff,
+    # or, when grounded, in a tail of the lead width through the mask end that
+    # overlaps the ground by one lead width.
+    out_width = extension[1] if extension else cpw_width
+    mask_end = handoff_radius + (extension[3] if extension else cpw_gap)
+    tail_end = mask_end + out_width if grounded else handoff_radius
+    lead_end = extension[0] if extension else tail_end
+    overshoot = 2 * corner_radius + cpw_width
+
+    # --- Claw metal: arc, taper and lead as one outline
+    parts = gf.Component()
+    parts.add_polygon(outer_arc + inner_arc, layer=QDRAW)
+    lead = parts << gf.components.rectangle(
+        size=(lead_end + overshoot - center_radius, cpw_width), layer=QDRAW
+    )
+    lead.dmove((center_radius, -cpw_width / 2))
+    if landing_span is not None:
+        if landing_span <= span:
+            lower = outer_arc[angles.index(-landing / 2)]
+            upper = outer_arc[angles.index(landing / 2)]
+        else:
+            upper = polar_point(outer, landing_span / 2)
+            lower = (upper[0], -upper[1])
+        parts.add_polygon(
+            [
+                (taper_end_radius, -cpw_width / 2),
+                lower,
+                upper,
+                (taper_end_radius, cpw_width / 2),
+            ],
+            layer=QDRAW,
+        )
+    if corner_radius:
+        parts = _force_round_corners(parts, QDRAW, corner_radius, rounding_points)
+    kept = gf.components.rectangle(size=(lead_end + outer, 2 * outer), centered=True, layer=QDRAW)
+    end_clip = gf.Component()
+    end_clip.add_ref(kept).dmovex((lead_end - outer) / 2)
+    metal = gf.boolean(parts, end_clip, operation="and", layer=QDRAW)
+
+    # --- Ground mask around the lead and taper
+    masks = gf.Component()
+    cpw = coplanar_waveguide(
+        width=cpw_width, gap=cpw_gap, draw_layer=QDRAW, ground_mask_layer=QMASK
+    )
+    mask_route = gf.path.straight(
+        (extension[0] if extension else mask_end) - center_radius
+    ).extrude(cross_section=cpw)
+    (masks << mask_route.extract([QMASK])).dmovex(center_radius)
+    if landing_span is not None and width / 2 > cpw_width / 2:
+        mask_edge = cpw_width / 2 + cpw_gap
+        side_dx = upper[0] - taper_end_radius
+        side_dy = upper[1] - cpw_width / 2
+        side_length = math.hypot(side_dx, side_dy)
+        offset_x = cpw_gap * side_dy / side_length
+        offset_y = -cpw_gap * side_dx / side_length
+        for sign in (1, -1):
+            masks.add_polygon(
+                [
+                    (taper_end_radius, sign * cpw_width / 2),
+                    (upper[0], sign * upper[1]),
+                    (upper[0] + offset_x, sign * (upper[1] + offset_y)),
+                    (taper_end_radius + offset_x, sign * (cpw_width / 2 + offset_y)),
+                    (taper_end_radius, sign * mask_edge),
+                ],
+                layer=QMASK,
+            )
+
+    # --- Optional extension: a wider CPW from the clearance edge to the handoff
+    if extension:
+        start, ext_width, ext_gap, _ = extension
+        ext = gf.Component()
+        ext.add_ref(metal)
+        strip = ext << gf.components.rectangle(size=(tail_end - start, ext_width), layer=QDRAW)
+        strip.dmove((start, -ext_width / 2))
+        metal = merge_component_layers([ext], layers=[QDRAW], include_unmerged_layers=False)
+        inner_edge = cpw_width / 2 + cpw_gap
+        outer_edge = ext_width / 2 + ext_gap
+        join = _circle_x_at_y(clearance_radius, outer_edge, QMASK, sampling)
+        masks.add_polygon(
+            [
+                (center_radius, -inner_edge),
+                (join, -inner_edge),
+                (join, -outer_edge),
+                (mask_end, -outer_edge),
+                (mask_end, outer_edge),
+                (join, outer_edge),
+                (join, inner_edge),
+                (center_radius, inner_edge),
+            ],
+            layer=QMASK,
+        )
+
+    claw = gf.Component()
+    claw.add_ref(metal)
+    claw.add_ref(merge_component_layers([masks], layers=[QMASK], include_unmerged_layers=False))
+    # The handoff port is the end of the outgoing CPW, as a route would draw it.
+    out_cpw = (
+        coplanar_waveguide(
+            width=extension[1], gap=extension[2], draw_layer=QDRAW, ground_mask_layer=QMASK
+        )
+        if extension
+        else cpw
+    )
+    port_line = gf.Component()
+    route = port_line << gf.path.straight(handoff_radius - center_radius).extrude(
+        cross_section=out_cpw
+    )
+    route.dmovex(center_radius)
+    claw.add_port(name="out", port=route.ports["o2"])
+    return claw
+
+
+def _force_round_corners(component: gf.Component, layer: Layer, radius: float, points: int):
+    """Round one layer to the full radius even next to sampled arcs."""
+    flat = component.copy()
+    flat.flatten()
+    radius_dbu = round(radius / flat.kcl.dbu)
+    rounded_region = gf.kdb.Region()
+    for polygon in flat.get_region(layer, merge=True).each_merged():
+        hull = _force_round_hull(list(polygon.each_point_hull()), radius_dbu, points)
+        if len(hull) < 3:
+            continue
+        rounded = gf.kdb.Polygon(hull)
+        for hole_index in range(polygon.holes()):
+            hole = _force_round_hull(list(polygon.each_point_hole(hole_index)), radius_dbu, points)
+            if len(hole) >= 3:
+                rounded.insert_hole(hole)
+        rounded_region.insert(rounded.round_corners(radius_dbu, radius_dbu, points))
+    result = gf.Component()
+    if not rounded_region.is_empty():
+        rounded_region.merge()
+        result.add_polygon(points=rounded_region, layer=layer)
+    return result
+
+
+def _force_round_hull(points: list, radius_dbu: int, n: int) -> list:
+    """Drop vertices that would stop KLayout reaching the full rounding radius.
+
+    GDSFactory has no forced-radius rounding. Short boundary segments next to a
+    sampled arc limit KLayout's cut length, so this removes or intersects them
+    first. Points stay in database units inside this helper only.
+    """
+    corner_max_cos = math.cos(3 * math.pi / n)
+    index = 0
+    while index < len(points):
+        if len(points) < 3:
+            return []
+        previous_index = index % len(points)
+        corner_index = (index + 1) % len(points)
+        next_index = (index + 2) % len(points)
+        following_index = (index + 3) % len(points)
+        previous_point = points[previous_index]
+        corner_point = points[corner_index]
+        next_point = points[next_index]
+        following_point = points[following_index]
+        previous_vector = corner_point - previous_point
+        corner_vector = next_point - corner_point
+        next_vector = following_point - next_point
+        previous_length = previous_vector.length()
+        corner_length = corner_vector.length()
+        next_length = next_vector.length()
+        if previous_length == 0 or corner_length == 0 or next_length == 0:
+            points = [point for i, point in enumerate(points) if i != corner_index]
+            index -= int(corner_index < index)
+            continue
+        previous_cos = previous_vector.sprod(corner_vector) / (previous_length * corner_length)
+        next_cos = corner_vector.sprod(next_vector) / (corner_length * next_length)
+        if previous_cos > corner_max_cos or next_cos > corner_max_cos:
+            previous_cut = radius_dbu * math.sqrt((1 - previous_cos) / (1 + previous_cos))
+            next_cut = radius_dbu * math.sqrt((1 - next_cos) / (1 + next_cos))
+            if previous_cut + next_cut > corner_length:
+                denominator = previous_vector.vprod(next_vector)
+                previous_intercept = next_vector.vprod(previous_point - following_point)
+                next_intercept = previous_vector.vprod(previous_point - following_point)
+                if (
+                    denominator != 0
+                    and next_intercept * denominator < 0 < previous_intercept * denominator
+                ):
+                    cross_point = (
+                        previous_point + previous_intercept / denominator * previous_vector
+                    )
+                    if cross_point not in (previous_point, following_point):
+                        points[corner_index] = cross_point
+                        points = [point for i, point in enumerate(points) if i != next_index]
+                        index -= 1 + int(next_index < index)
+                        continue
+                points = [
+                    point for i, point in enumerate(points) if i not in (corner_index, next_index)
+                ]
+                index -= 1 + int(corner_index < index) + int(next_index < index)
+                continue
+        index += 1
+    return points
+
+
+def _circle_x_at_y(radius: float, y: float, layer: Layer, sampling: curves.CurveSampling):
+    """Largest x where the sampled circle boundary crosses height ``y``."""
+    circle = curves.circle(radius=radius, layer=layer, sampling=sampling)
+    crossings = []
+    for polygon in circle.get_polygons_points(by="tuple").get(tuple(layer), []):
+        points = list(polygon)
+        for i, start in enumerate(points):
+            end = points[(i + 1) % len(points)]
+            if start[1] == end[1] or not min(start[1], end[1]) <= y <= max(start[1], end[1]):
+                continue
+            crossings.append(start[0] + (y - start[1]) / (end[1] - start[1]) * (end[0] - start[0]))
+    positive = [x for x in crossings if x > 0]
+    if not positive:
+        raise ValueError("the ground clearance circle does not reach the claw extension mask edge")
+    return max(positive)
+
+
+def _rounded_tip_line(
+    tip_radius: float,
+    lead_length: float,
+    cpw_width: float,
+    cpw_gap: float,
+    sampling: curves.CurveSampling,
+) -> gf.Component:
+    """Straight D0 CPW on local +x with a round inward tip at ``tip_radius``.
+
+    The line's metal is one merged outline; its mask runs one gap past the
+    ``out`` port so the line's end stays cleared.
+    """
+    c = gf.Component()
+    cap_radius = cpw_width / 2
+    cap_center = tip_radius + cap_radius
+    (c << curves.circle(radius=cap_radius, layer=CDRAW, sampling=sampling)).dmovex(cap_center)
+    mask_cap = c << curves.circle(radius=cap_radius + cpw_gap, layer=CMASK, sampling=sampling)
+    mask_cap.dmovex(cap_center)
+    cpw = coplanar_waveguide(
+        width=cpw_width, gap=cpw_gap, draw_layer=CDRAW, ground_mask_layer=CMASK
+    )
+    lead = c << gf.path.straight(lead_length - cap_radius).extrude(cross_section=cpw)
+    lead.dmovex(cap_center)
+    line = gf.boolean(c, c, operation="or", layer=CDRAW)
+    mask_route = gf.path.straight(lead_length - cap_radius + cpw_gap).extrude(cross_section=cpw)
+    mask_lead = gf.Component()
+    (mask_lead << mask_route.extract([CMASK])).dmovex(cap_center)
+    line << gf.boolean(mask_lead, mask_cap, operation="or", layer=CMASK)
+    line.add_port(name="out", port=lead.ports["o2"])
+    return line
+
+
+def _ground(half_extent: float, mask: gf.Component, draw: Layer, mask_layer: Layer, domain: Layer):
+    """Ground metal (site square minus mask) plus the die domain it is derived from."""
+    square = gf.components.rectangle(
+        size=(2 * half_extent, 2 * half_extent), centered=True, layer=draw
+    )
+    ground = gf.Component()
+    ground.add_ref(
+        gf.boolean(square, mask, operation="not", layer=draw, layer1=draw, layer2=mask_layer)
+    )
+    ground.add_ref(
+        gf.components.rectangle(
+            size=(2 * half_extent, 2 * half_extent), centered=True, layer=domain
+        )
+    )
+    return ground
+
+
 __all__ = ["disk_flip_chip_qubit"]
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(disk_flip_chip_qubit)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    # SCGSim takes the site's ground only from a parent's die-face ground planes.
+    component = gf.container(
+        disk_flip_chip_qubit(),
+        function=author_common_flip_chip_ground_planes,
+        copy_ports=False,
+    )
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)
