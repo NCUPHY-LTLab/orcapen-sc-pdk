@@ -72,8 +72,11 @@ def flux_trap_holes(
     # Grid steps in nm. The area edges sit at half the width and height, and a
     # triangular lattice shifts odd rows by half the pitch. gf.snap.is_on_grid
     # rejects some on-grid floats such as 5.1, so the check counts DBU here.
-    positions = {**lengths, "lattice_origin[0]": lattice_origin[0]}
-    positions["lattice_origin[1]"] = lattice_origin[1]
+    positions = {
+        **lengths,
+        "lattice_origin[0]": lattice_origin[0],
+        "lattice_origin[1]": lattice_origin[1],
+    }
     steps = dict.fromkeys(positions, 1) | {"width": 2, "height": 2}
     if lattice == "triangular":
         steps["pitch"] = 2
