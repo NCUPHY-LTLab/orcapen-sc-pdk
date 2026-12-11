@@ -121,3 +121,7 @@ Palace 本徵模態結果請下載兩個分卷，並依[Release 說明](https://
 ### 來源紀錄 {#source-records}
 
 各次執行的版本、設定與檔案，請見 [SimplePad 原始執行紀錄](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)。
+
+### 靜電對本徵模態 {#electrostatic-benchmark}
+
+SimplePad 的 Palace 靜電對本徵模態 benchmark，其逐輪資料、腳本與報告產生器都放在本 repository；請見 [SimplePad：靜電對本徵模態](simplepad-electrostatic-benchmark.qmd)。

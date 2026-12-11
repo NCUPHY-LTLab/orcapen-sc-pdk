@@ -1,0 +1,83 @@
+---
+title: "SimplePad：靜電對本徵模態"
+description: "在 SimplePad 上，以 Palace 靜電加單一模態電路對照 Palace 本徵模態：比較什麼、用哪些版本、結果，以及如何重建。"
+sidebar: simulation
+---
+
+在 SimplePad 上，先用 Palace 靜電求解、再接上單一模態的電路，得到的 qubit 模態表面參與率在 Route B 上與 Palace 本徵模態相差都在 0.62 % 以內；所需時間只有約十八分之一，峰值記憶體只有四分之一。本頁說明比較了什麼、用哪些版本、得到什麼結果，以及如何由已記錄的資料重建報告。
+
+## 比較什麼 {#compared}
+
+兩種求解器使用同一個版圖：OrcaPen 的 `square_pad_capacitor`，pad 200 µm、間隙 20 µm、晶片 1000 µm，單晶片堆疊、0.1 µm 鋁。真空邊界外擴 (250, 250, 1000) µm。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜，在距離每條間隙邊緣 0.5 與 1.0 µm 處分出內縮帶區。**band 1** 是 0.5 到 1.0 µm，**band 2** 是 1.0 µm 以外，**band 1+2** 是兩者相加。
+
+- **本徵模態**是基準：使用 [SimplePad 內縮帶區 notebook](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd)，接面為線性 10 nH，兩條 Route 都以協調式自適應網格加密（C-AMR）求解；另列非協調式加密（NC-AMR）作為對照。
+- **靜電**只換求解器。pad 是唯一的端點，接地維持 0 V。求得的電容與接面電感組成電路，得出模態；再以模態電壓算出每層薄膜的參與率（**mode SPR**）。只有一個接地端點時，mode SPR 等於該薄膜佔電容的比例，與電感值無關。
+
+Route A 把金屬畫成薄片，Route B 把金屬畫成實體。靜電共跑了三組：
+
+| Run | Route | 起始網格 | AMR 最多輪數 | 對照 |
+| --- | --- | --- | --- | --- |
+| 04 | B | SCGSim 預設的 `FeatureRecipe` | 10 | 本徵模態 Route B |
+| 05 | A | `band_mesh_size_multiple=8`、`max_size_divisor=10` | 20 | 本徵模態 Route A |
+| 06 | B | 預設，加上 `band_mesh_size_multiple=1` | 10 | 本徵模態 Route B |
+
+所有 run 都使用有限元素階數 2 與協調式 AMR。每一輪加密 0.35 比例的元素（θ），誤差容許值 0.02，每一輪都保留。Palace 在達到容許值或輪數上限時停止。
+
+## 結果 {#results}
+
+每組配對比較一組靜電 run 的最後一輪，與同一條 Route 上本徵模態 C-AMR 的最後一輪；A 與 B 共用 Route B 的基準。差值為（靜電 − 本徵模態）／本徵模態，涵蓋 MA、MS、SA 的 band 1+2、band 1 與 band 2。
+
+| 配對 | 靜電 | 本徵模態 | mode SPR 差值 | Palace 時間 | 峰值記憶體 |
+| --- | --- | --- | --- | --- | --- |
+| A | Run 04，第 6 輪 | Route B，第 6 輪 | 全部在 ±0.62 % 內 | 269 s 對 4,904 s（18.2 倍） | 92 對 368 GiB |
+| B | Run 06，第 6 輪 | Route B，第 6 輪 | 全部在 ±0.81 % 內 | 417 s 對 4,904 s（11.8 倍） | 120 對 368 GiB |
+| C | Run 05，第 7 輪 | Route A，第 7 輪 | −0.73 % 至 +1.61 %；band 1 的 MA +1.61 %、MS +1.04 % | 438 s 對 9,025 s（20.6 倍） | 137 對 417 GiB |
+
+: {tbl-colwidths="[6,14,14,26,24,16]"}
+
+配對 C 的本徵模態尚未達到容許值：最後一輪的誤差指標是 0.0222。Run 04 的靜電電容從第 2 輪起相鄰變化就小於 1 %（Palace 時間 11 s）。
+
+以設計值 10 nH 計算時，靜電得到的模態（C ≈ 95.07 fF）頻率比本徵模態高約 0.33 %。在配對 A 擬合一個電感值 10.06462 nH（多 65 pH），所有配對與本徵模態的頻率差都在 0.4 MHz 內；參與率不因此改變。
+
+**建議用 Route B。** Route A 在兩種求解器下都比較耗時，準確度也沒有比較好。讀取時的 Q2D 修正是對照 Route B 的 0.1 µm 實體導體檢查的；Route A 的薄片在修正紀錄中沒有可對應的厚度。
+
+::: {.callout-note title="這項比較沒有回答的事"}
+時間比較的條件不同。靜電使用 awslabs/palace#1123 的 Palace build，32 個 MPI rank × 1 條執行緒並綁定核心，且不輸出場檔；本徵模態使用 Palace 0.18.1、30 × 2，場檔輸出沒有紀錄。Run 06 沒有自己的本徵模態基準。報告中的 1 % 是量測值，不是驗收門檻。
+:::
+
+## 版本 {#versions}
+
+| 項目 | 版本 |
+| --- | --- |
+| OrcaPen SC PDK，靜電 run | [`957e26f`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/957e26f2136e20e66865b0b977d22dd9028cb7a3) |
+| SCGSim，靜電 run 與 mode SPR | [`b51ce3e`](https://github.com/NCUPHY-LTLab/scgsim/commit/b51ce3e06fe1c7dc2a753850e019527720805697)，`palace` extra |
+| SCNSim，電路模態 | [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
+| Palace，靜電 | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) 的 `1736ad5`，CPU build，Open MPI 5 |
+| 讀取時的 Q2D 修正 | SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4)（[scgsim#330](https://github.com/NCUPHY-LTLab/scgsim/issues/330)），搭配 `orcapen_sc_pdk/surface_epr_corrections/` 中 w = g = 20 µm 與 10 µm 的紀錄 |
+| 本徵模態基準 | OrcaPen [`596779e`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/596779e)、SCGSim 3.0.0rc6、Palace 0.18.1 |
+
+## 重建報告 {#rebuild}
+
+互動報告只由已記錄的資料產生，不需要求解器。它需要 Plotly 6，由 `palace-notebooks` 群組安裝。在 repository 根目錄執行：
+
+```bash
+cd notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/scripts
+uv run --group palace-notebooks python gen_simplepad_benchmark.py
+```
+
+它會在 benchmark 資料夾中寫出單一檔案 `simplepad_es_benchmark.html`。
+
+要重跑整個 benchmark，請依照 [benchmark 資料夾的 README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/077d6b35c408314a4172c46a5112a8cbe9935b26/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark)。順序是：準備、啟動 Palace（Linux）、逐輪表、摘要、mode SPR、Q2D 修正、報告。準備、逐輪表、摘要與報告在 OrcaPen 的環境中執行；mode SPR 需要在另一個環境中安裝上表的 SCGSim 與 SCNSim 版本；修正需要 SCGSim `08fb69e`。
+
+## 資料 {#data}
+
+| 檔案 | 內容 |
+| --- | --- |
+| [`run04_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_per_pass.csv)、[`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_per_pass.csv)、[`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_per_pass.csv) | 靜電每一輪：網格大小、時間與記憶體、誤差指標、各薄膜與帶區的參與率 |
+| [`run04_mode_spr.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_mode_spr.csv)、[`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_mode_spr.csv)、[`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_mode_spr.csv) | 每一輪的 mode SPR（原始值與 Q2D 修正值），以及 C、L、頻率與本徵模態的對應值 |
+| [`run04_simplepad_summary.json`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_simplepad_summary.json)、[`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_simplepad_summary.json)、[`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_simplepad_summary.json) | 每一輪的摘要與里程碑 |
+| [`simplepad_eigenmode_reference_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/simplepad_eigenmode_reference_per_pass.csv) | 本徵模態 C-AMR 每一輪，Route A 與 B |
+| [`eigenmode_nc_amr_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/eigenmode_nc_amr_per_pass.csv) | 本徵模態 NC-AMR 每一輪 |
+| [`corrected_q2d_totals.json`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/corrected_q2d_totals.json) | Q2D 修正後的總量：20 µm 紀錄每一輪，10 µm 紀錄只有最後一輪 |
+
+: {tbl-colwidths="[45,55]"}

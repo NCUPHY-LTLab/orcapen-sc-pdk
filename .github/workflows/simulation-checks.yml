@@ -41,3 +41,4 @@ jobs:
           tests/test_simulation_drc.py
           tests/test_small_airbridge_chip_simulation_drc.py
           tests/test_cell_main_blocks.py
+          tests/test_simplepad_electrostatic_benchmark.py

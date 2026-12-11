@@ -171,6 +171,7 @@ website:
           contents:
             - simulation/run-and-read-results.qmd
             - simulation/downloads.qmd
+            - simulation/simplepad-electrostatic-benchmark.qmd
             - simulation/tsv-model-inspection.qmd
         - section: Example notebooks
           contents:

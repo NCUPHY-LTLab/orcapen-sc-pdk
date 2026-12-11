@@ -1,0 +1,126 @@
+---
+title: "SimplePad: Electrostatic against Eigenmode"
+description: "Palace Electrostatic plus a one-mode circuit against Palace Eigenmode on SimplePad: what was compared, the versions, the results and how to rebuild them."
+sidebar: simulation
+---
+
+On SimplePad, Palace Electrostatic followed by a one-mode circuit gives the
+qubit mode's surface participation within 0.62 % of Palace Eigenmode on
+Route B. It got there 18 times faster and used a quarter of the peak memory.
+This page says what was compared, with which versions, what came out, and how
+to rebuild the report from the recorded data.
+
+## What is compared {#compared}
+
+Both solvers model the same layout: OrcaPen's `square_pad_capacitor` with a
+200 µm pad, a 20 µm gap and a 1000 µm die, on the single-die stack with 0.1 µm
+aluminium. Vacuum padding is (250, 250, 1000) µm. The LiteratureCentral
+metal–air (MA), metal–substrate (MS) and substrate–air (SA) films carry inset
+bands at 0.5 and 1.0 µm from each gap edge. **Band 1** is 0.5 to 1.0 µm,
+**band 2** is beyond 1.0 µm, and **band 1+2** is their sum.
+
+- **Eigenmode** is the reference: the
+  [SimplePad inset-band notebook](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd),
+  with a linear 10 nH junction, run with conforming adaptive mesh refinement
+  (C-AMR) on both routes. A nonconforming run (NC-AMR) is shown beside it.
+- **Electrostatic** changes only the solver. The pad is the one terminal and
+  ground is held at 0 V. Its capacitance goes into a circuit with the junction
+  inductance, which gives the mode, and the mode's voltage gives each film's
+  participation (**mode SPR**). With one grounded terminal the mode SPR equals
+  the film's share of the capacitance, whatever the inductance.
+
+Route A draws the metal as a sheet; Route B draws it as a solid. Three
+Electrostatic runs were made:
+
+| Run | Route | Initial mesh | AMR pass limit | Compared with |
+| --- | --- | --- | --- | --- |
+| 04 | B | SCGSim's default `FeatureRecipe` | 10 | Eigenmode Route B |
+| 05 | A | `band_mesh_size_multiple=8`, `max_size_divisor=10` | 20 | Eigenmode Route A |
+| 06 | B | default, with `band_mesh_size_multiple=1` | 10 | Eigenmode Route B |
+
+All runs use FEM order 2 and conforming AMR. Each pass refines a fraction 0.35
+of the elements (θ), with an error tolerance of 0.02, and every pass is kept.
+Palace stopped each run at the tolerance or the pass limit.
+
+## Results {#results}
+
+Each pair compares the last pass of an Electrostatic run with the last pass of
+the Eigenmode C-AMR run on the same route; pairs A and B share the Route B
+reference. The difference is (Electrostatic − Eigenmode) / Eigenmode over
+band 1+2, band 1 and band 2 of MA, MS and SA.
+
+| Pair | Electrostatic | Eigenmode | Mode SPR difference | Palace time | Peak memory |
+| --- | --- | --- | --- | --- | --- |
+| A | Run 04, pass 6 | Route B, pass 6 | all within ±0.62 % | 269 s against 4,904 s (18.2×) | 92 against 368 GiB |
+| B | Run 06, pass 6 | Route B, pass 6 | all within ±0.81 % | 417 s against 4,904 s (11.8×) | 120 against 368 GiB |
+| C | Run 05, pass 7 | Route A, pass 7 | −0.73 % to +1.61 %; band 1 MA +1.61 %, MS +1.04 % | 438 s against 9,025 s (20.6×) | 137 against 417 GiB |
+
+: {tbl-colwidths="[6,14,14,26,24,16]"}
+
+In pair C the Eigenmode run had not reached its tolerance: its last error
+indicator is 0.0222. On run 04 the Electrostatic capacitance changed by less
+than 1 % from pass 2 (11 s of Palace time).
+
+With the design's 10 nH, the Electrostatic mode (C ≈ 95.07 fF) is about 0.33 %
+above the Eigenmode frequency. One inductance, 10.06462 nH (65 pH more), fitted
+on pair A, puts every pair within 0.4 MHz of Eigenmode. The participation
+does not change with it.
+
+**Use Route B.** Route A costs more in both solvers and is not more accurate
+here. The read-time Q2D correction was checked against Route B's 0.1 µm solid
+conductor; Route A's sheet has no matching thickness in the correction records.
+
+::: {.callout-note title="What the comparison does not settle"}
+The times are not like for like. Electrostatic ran the Palace build of
+awslabs/palace#1123 with 32 MPI ranks × 1 thread, bound to cores, and wrote no
+field files. Eigenmode ran
+Palace 0.18.1 with 30 × 2, and its field output was not recorded. Run 06 has
+no Eigenmode reference of its own. The 1 % levels in the report are
+measurements, not acceptance thresholds.
+:::
+
+## Versions {#versions}
+
+| Part | Version |
+| --- | --- |
+| OrcaPen SC PDK, Electrostatic runs | [`957e26f`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/957e26f2136e20e66865b0b977d22dd9028cb7a3) |
+| SCGSim, Electrostatic runs and mode SPR | [`b51ce3e`](https://github.com/NCUPHY-LTLab/scgsim/commit/b51ce3e06fe1c7dc2a753850e019527720805697), `palace` extra |
+| SCNSim, circuit mode | [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
+| Palace, Electrostatic | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at `1736ad5`, CPU build, Open MPI 5 |
+| Q2D correction at read time | SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4) ([scgsim#330](https://github.com/NCUPHY-LTLab/scgsim/issues/330)), with the w = g = 20 µm and 10 µm records in `orcapen_sc_pdk/surface_epr_corrections/` |
+| Eigenmode reference | OrcaPen [`596779e`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/596779e), SCGSim 3.0.0rc6, Palace 0.18.1 |
+
+## Rebuild the report {#rebuild}
+
+The interactive report is built from the recorded data alone, without a
+solver. It needs Plotly 6, which the `palace-notebooks` group installs. From
+the repository root:
+
+```bash
+cd notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/scripts
+uv run --group palace-notebooks python gen_simplepad_benchmark.py
+```
+
+It writes `simplepad_es_benchmark.html`, one self-contained file, into the
+benchmark folder.
+
+To rerun the benchmark, follow the
+[benchmark folder's README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/077d6b35c408314a4172c46a5112a8cbe9935b26/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark).
+It runs in this order: prepare, launch Palace (Linux), per-pass tables,
+summaries, mode SPR, the Q2D correction, and the report. Preparation, tables,
+summaries and the report run in OrcaPen's environment. Mode SPR needs the
+SCGSim and SCNSim versions above in a separate environment. The correction
+needs SCGSim `08fb69e`.
+
+## Data {#data}
+
+| File | Contents |
+| --- | --- |
+| [`run04_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_per_pass.csv), [`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_per_pass.csv), [`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_per_pass.csv) | Electrostatic per pass: size, time and memory, error indicator, participation per film and band |
+| [`run04_mode_spr.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_mode_spr.csv), [`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_mode_spr.csv), [`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_mode_spr.csv) | Mode SPR per pass, raw and Q2D-corrected, with C, L, frequency and the Eigenmode values |
+| [`run04_simplepad_summary.json`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run04_simplepad_summary.json), [`run05`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run05_simplepad_summary.json), [`run06`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/run06_simplepad_summary.json) | Per-pass summary and milestones |
+| [`simplepad_eigenmode_reference_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/simplepad_eigenmode_reference_per_pass.csv) | Eigenmode C-AMR per pass, Routes A and B |
+| [`eigenmode_nc_amr_per_pass.csv`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/eigenmode_nc_amr_per_pass.csv) | Eigenmode NC-AMR per pass |
+| [`corrected_q2d_totals.json`](../notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/data/corrected_q2d_totals.json) | Q2D-corrected totals: 20 µm record per pass, 10 µm record on the last pass |
+
+: {tbl-colwidths="[45,55]"}
