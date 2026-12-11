@@ -33,20 +33,6 @@ def test_pdk_no_longer_defines_straight() -> None:
     assert "straight" not in pdk_cells.__all__
 
 
-def _astar(straight, obstacle_size: tuple[float, float]) -> gf.Component:
-    """Route one CPW link around an etch obstacle that sits between its stubs."""
-    PDK.activate()
-    c = gf.Component()
-    start = c << gf.components.straight(length=50, cross_section=CPW)
-    end = c << gf.components.straight(length=50, cross_section=CPW)
-    end.drotate(180)
-    end.dmove((400, 180))
-    obstacle = c << gf.components.rectangle(size=obstacle_size, layer=ETCH_OBSTACLE)
-    obstacle.dmove((200, 20))
-    route_astar(c, ports1=[start.ports["o2"]], ports2=[end.ports["o2"]], straight=straight)
-    return c
-
-
 def _bundle_cpw(straight) -> gf.Component:
     PDK.activate()
     c = gf.Component()
@@ -74,24 +60,45 @@ def _xor_area_by_layer(before: gf.Component, after: gf.Component) -> dict[tuple,
     """Area (um^2) that only one of the two components draws, per layer."""
     drawn_before, drawn_after = flat_layers(before), flat_layers(after)
     assert drawn_before, "the before-route drew nothing"
-    assert set(drawn_before) == set(drawn_after)
     areas = {}
-    for layer in drawn_before:
+    for layer in drawn_before.keys() | drawn_after.keys():
         region_before, region_after = gf.kdb.Region(), gf.kdb.Region()
-        for polygon in drawn_before[layer]:
+        for polygon in drawn_before.get(layer, []):
             region_before.insert(polygon)
-        for polygon in drawn_after[layer]:
+        for polygon in drawn_after.get(layer, []):
             region_after.insert(polygon)
         areas[layer] = (region_before ^ region_after).area() * before.kcl.dbu**2
     return areas
 
 
-@pytest.mark.parametrize("obstacle_size", [(40.0, 150.0), (60.0, 90.0)])
-def test_route_astar_geometry_is_unchanged(obstacle_size: tuple[float, float]) -> None:
-    before = _astar(removed_pdk_straight, obstacle_size)
-    after = _astar(route_astar.keywords["straight"], obstacle_size)
+# route_astar hands doroutes only a length, so the straights of its routes are
+# exactly this factory called with a length. doroutes itself needs a GDSFactory+
+# API key that CI does not have, so the proof compares the straights directly.
+ROUTE_ASTAR_LENGTHS = [0.5, 1.0, 201.0, 333.333, 1500.0]
+
+
+def _single(component: gf.Component) -> gf.Component:
+    holder = gf.Component()
+    holder << component
+    return holder
+
+
+@pytest.mark.parametrize("length", ROUTE_ASTAR_LENGTHS)
+def test_route_astar_straight_geometry_is_unchanged(length: float) -> None:
+    PDK.activate()
+    before = _single(removed_pdk_straight(length=length))
+    after = _single(route_astar.keywords["straight"](length=length))
 
     assert set(_xor_area_by_layer(before, after).values()) == {0.0}
+
+
+@pytest.mark.parametrize("length", ROUTE_ASTAR_LENGTHS)
+def test_straight_xor_detects_a_missing_cpw_cross_section(length: float) -> None:
+    PDK.activate()
+    before = _single(removed_pdk_straight(length=length))
+    without_cpw = _single(gf.components.straight(length=length))
+
+    assert any(_xor_area_by_layer(before, without_cpw).values())
 
 
 def test_route_astar_default_straight_is_gdsfactory_with_cpw() -> None:
