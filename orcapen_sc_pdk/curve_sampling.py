@@ -205,11 +205,15 @@ def bend(
         angular_step=kwargs.get("angular_step"),
     )
 
-    # The innermost edge (#117). GF offsets each centre-line chord and mitres the
-    # offsets, so on the inside every chord loses the offset times tan(half the
-    # turn) at each inner vertex, and times sin(its turn from the end direction)
-    # at the bend's two ends, where GF offsets along the end direction's normal.
-    inner_offset = max(abs(section.offset) + section.width / 2 for section in xs.sections)
+    # The innermost edge (#117), of the cross-section GF draws: GF applies the
+    # bend's `layer` and `width` overrides to it, which may move every section.
+    # GF offsets each centre-line chord and mitres the offsets, so on the inside
+    # every chord loses the offset times tan(half the turn) at each inner vertex,
+    # and times sin(its turn from the end direction) at the bend's two ends,
+    # where GF offsets along the end direction's normal.
+    overrides = {key: kwargs[key] for key in ("layer", "width") if kwargs.get(key)}
+    drawn_xs = gf.get_cross_section(cross_section, **overrides) if overrides else xs
+    inner_offset = max(abs(section.offset) + section.width / 2 for section in drawn_xs.sections)
     dx, dy = np.diff(path.points, axis=0).T
     heading = np.concatenate(([path.start_angle], np.degrees(np.arctan2(dy, dx)), [path.end_angle]))
     turns = np.abs(np.diff(np.unwrap(np.radians(heading))))
@@ -218,7 +222,8 @@ def bend(
     min_chord = MIN_CHORD_STEPS * gf.kcl.dbu
     if shortest < min_chord * (1 - _LIMIT_TOLERANCE):
         raise ValueError(
-            f"bend radius {resolved_radius!r} um is too tight for cross-section {xs.name!r} "
+            f"bend radius {resolved_radius!r} um is too tight for cross-section "
+            f"{drawn_xs.name!r} "
             f"at this sampling: its innermost edge, {inner_offset!r} um from the centre line, "
             f"would have a chord of {round(shortest * 1000, 3)} nm, under the "
             f"{round(min_chord * 1000, 3)} nm floor"

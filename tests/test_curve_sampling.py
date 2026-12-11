@@ -3,6 +3,7 @@
 import inspect
 import math
 
+import gdsfactory as gf
 import pytest
 from geometry_checks import construction_report
 
@@ -223,3 +224,27 @@ def test_the_tightest_bend_drawn_keeps_its_inner_edge_at_the_floor(euler, radius
     )
     for layer in (pdk.LAYER.D0_TOP_M1_ETCH, pdk.LAYER.D0_TOP_GROUND_MASK):
         assert shortest_drawn_edge(bend, layer) >= 2
+
+
+# GF draws a bend with its `width` override applied to the cross-section, so the
+# inner edge is checked on that cross-section (#127 review): a 300 µm strip
+# narrowed to 6 µm bends at 100 µm, and cpw_6_7_6 widened to a 30 µm trace
+# reaches 21 µm from its centre line, too far for a 20 µm bend it fits without.
+WIDE_STRIP = {"width": 300.0, "layer": pdk.LAYER.D0_TOP_M1_DRAW, "radius": 100.0}
+
+
+@pytest.mark.parametrize("cell", ["bend_circular", "bend_euler"])
+def test_a_width_override_that_fits_the_bend_is_drawn(cell):
+    pdk.activate()
+    strip = gf.cross_section.cross_section(**WIDE_STRIP)
+    bend = pdk.get_pdk().get_component(cell, radius=100, width=6, cross_section=strip)
+    assert shortest_drawn_edge(bend, pdk.LAYER.D0_TOP_M1_DRAW) >= 2
+    assert bend.ports["o1"].dwidth == 6
+
+
+@pytest.mark.parametrize("cell", ["bend_circular", "bend_euler"])
+def test_a_width_override_too_wide_for_the_bend_is_refused(cell):
+    pdk.activate()
+    pdk.get_pdk().get_component(cell, radius=20, cross_section="cpw_6_7_6")
+    with pytest.raises(ValueError, match="its innermost edge, 21.0 um from the centre line"):
+        pdk.get_pdk().get_component(cell, radius=20, width=30, cross_section="cpw_6_7_6")

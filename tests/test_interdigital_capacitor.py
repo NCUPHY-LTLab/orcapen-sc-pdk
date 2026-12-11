@@ -203,8 +203,10 @@ def test_a_taper_meeting_the_comb_sharper_than_one_degree_is_refused(taper_lengt
         {"half": True, "fingers": 21, "taper_length": 0.01},
         # A comb lower than the CPW narrows into its taper and has no such corner.
         {"fingers": 1, "taper_length": 0.002},
+        # A fillet replaces the corner with an arc (#127 review).
+        {"taper_length": 0.5, "corner_radius_um": 0.01},
     ],
-    ids=["1.036 um", "half, 21 fingers", "comb below the CPW"],
+    ids=["1.036 um", "half, 21 fingers", "comb below the CPW", "0.5 um, rounded"],
 )
 def test_a_taper_with_no_corner_sharper_than_one_degree_is_drawn(settings: dict) -> None:
     PDK.activate()

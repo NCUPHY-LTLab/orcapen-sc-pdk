@@ -63,10 +63,11 @@ def interdigital_capacitor(
     finger_width + (fingers - 1) * finger_gap`` is an even number of grid
     steps, so the combs centre on the port axis. A positive radius fits each
     edge of the merged outlines with both of its corners rounded; on a finger
-    tip that means a radius below ``finger_width / 2``. A taper that widens to
-    the comb is long enough that it meets the comb at no corner sharper than
-    1°, the sharpest SCGSim's Simulation DRC accepts: at least 1.036 µm with
-    the default comb and CPW. Anything else raises ``ValueError``; a radius is
+    tip that means a radius below ``finger_width / 2``. With sharp corners, a
+    taper that widens to the comb is long enough that it meets the comb at no
+    corner sharper than 1°, the sharpest SCGSim's Simulation DRC accepts: at
+    least 1.036 µm with the default comb and CPW; a positive radius rounds that
+    corner instead. Anything else raises ``ValueError``; a radius is
     refused, never reduced. The fillet arcs keep chords of at least 2√2 grid
     steps, so a small radius is drawn with fewer points (``curve_sampling``).
 
@@ -137,9 +138,10 @@ def interdigital_capacitor(
     cpw_gap = xs["cpw_etch_pos"].width
     # A taper that widens to the comb meets the comb's outer edge, where no finger
     # of its own comb runs on, at atan(taper_length / rise). Only the half comb
-    # with an odd number of fingers runs a finger on at every such corner (#117).
+    # with an odd number of fingers runs a finger on at every such corner, and a
+    # positive corner_radius_um replaces the corner by a fillet arc (#117).
     rise = (height - cpw_width) / 2
-    if rise > 0 and not (half and fingers % 2):
+    if rise > 0 and not (half and fingers % 2) and not corner_radius_um:
         if degrees(atan2(taper_length, rise)) < _MIN_WEDGE_ANGLE_DEG:
             steps = ceil(rise * tan(radians(_MIN_WEDGE_ANGLE_DEG)) / gf.kcl.dbu - 1e-9)
             raise ValueError(

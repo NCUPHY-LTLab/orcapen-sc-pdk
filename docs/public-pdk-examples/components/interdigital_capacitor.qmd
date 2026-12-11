@@ -47,8 +47,9 @@ height less half the CPW width. SCGSim's Simulation DRC refuses a corner sharper
 than 1° (class B of its meshing stage, `wedge_angle_deg`), so a taper short
 enough to leave one raises `ValueError`: below 1.036 µm with the default comb
 and CPW. A half comb
-with an odd number of fingers runs a finger on at every such corner and has no
-such limit ([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)).
+with an odd number of fingers runs a finger on at every such corner, and a
+positive `corner_radius_um` replaces the corner with a fillet arc; neither has
+this limit ([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)).
 
 ## Ports and layers
 
