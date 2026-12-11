@@ -110,7 +110,7 @@ Route B 把每個導體都當成實體。Route A 會把 M1 薄膜（`feature_kin
 
 在 `get_layer_stack()` 中，兩個相向 M1 表面之間的距離，也就是金屬面間距（標稱 8 µm），是固定的。M2 至 M4 從 M1 往這個間隙裡長，可以碰到相向的 M1 或相向的 M2 至 M4，這些接觸由 SCGSim 依上述 Net 規則處理。某一面的 M2 至 M4 加上間距，若會越過間隙加上相向 M1、伸進相向的基板，建構函式會報 `ValueError`，因為模擬不會把這種金屬當成錯誤。同一個檢查也涵蓋空橋的支柱與橋面：它們在每一面都高出 M1 3.3 µm，不論是否畫出，因此間距加上相向 M1 必須至少 3.3 µm。
 
-即使 M3 和 M4 上沒有畫任何圖形，它們仍以標稱的 0.1 µm 疊在 M2 上，也要算進去。因此在標稱值下，`D0_TOP_M2` 最多只能到 7.9 µm：7.9 + 0.1 + 0.1 等於 8 µm 間隙加上 0.1 µm 的相向 M1。若要更厚的 M2，請加大間隙：
+即使 M3、M4 和空橋上沒有畫任何圖形，它們仍以標稱大小計入：M3 和 M4 各以 0.1 µm 疊在 M2 上。因此在標稱值下，`D0_TOP_M2` 最多只能到 7.9 µm：7.9 + 0.1 + 0.1 等於 8 µm 間隙加上 0.1 µm 的相向 M1。若要更厚的 M2，請加大間隙：
 
 ```python
 stack = get_layer_stack(
@@ -121,38 +121,45 @@ stack = get_layer_stack(
 )
 ```
 
+不用的層可以改標成不存在（厚度 0）。不存在的層不會出現在堆疊中、不會被網格化，也不計入上述檢查：
+
+```python
+stack = get_layer_stack(
+    overrides={
+        "D0_TOP_M2": {"thickness": 10.0},
+        "D0_TOP_M3": {"thickness": 0},
+        "D0_TOP_M4": {"thickness": 0},
+        "D0_TOP_AIRBRIDGE": {"thickness": 0},
+        "D0_TO_D1_GAP": {"metal_face_gap": 10.0},
+    }
+)
+```
+
+- M2 至 M4 只能從最上面往下標成不存在：M4，或 M3 和 M4，或 M2 至 M4。M3 不存在而 M4 保留會報錯，因為間距是從下一層起算。
+- `D{n}_{BOTTOM|TOP}_AIRBRIDGE` 只接受 0，並同時移除空橋的支柱與橋面。相向那一面的空橋另外計算，所以間距要小於 3.3 µm 時，兩面都要標成不存在。
+- M1 與基板不能不存在。不存在的層不能再設間距。
+- 留下來的層保持原本的 `zmin` 與 `info["physical_layer"]`。在 `get_single_die_layer_stack()` 中，不存在的 M2 至 M4 同樣被省略。
+
 ## 加入 M1–M4 以外的層 {#add-a-level-outside-m1m4}
 
 M2 至 M4 都是 Al，而且依序疊在下一層上。若需要其他材料，或建構函式沒有涵蓋的結構，請在建構函式回傳的堆疊中加入一個 `LayerLevel`：
 
 - 畫在 OrcaPen 沒有使用的 GDS 配對上，例如 `(900, 0)`。
 - 從回傳的堆疊（套用 `overrides` 之後）取得它的 `zmin`。建構函式不認得這一層：既不會移動它，也不會檢查它是否碰到相向的晶粒。
-- 用 SCGSim 的 `PhysicalLayerDeclaration`，以同一組 `zmin` 與厚度建立 `info["physical_layer"]`，讓各項 Z 資訊一致。
+- 用 `custom_layer_level` 建立這一層。它和 M1–M4 一樣，以同一組 `zmin` 與厚度建立 `info["physical_layer"]`，讓各項 Z 資訊一致；厚度不是正數或 `feature_kind` 未知時，會丟出 `ValueError`。
 - 給它一個堆疊中其他層都沒用到的 `mesh_order`。
 - 和 M2 一樣，在 `component_semantics` 中宣告它的多邊形，並放進某個 Net。
 
 ```python
-from gdsfactory.technology import LayerLevel, LogicalLayer
-from scgsim.geometry import PhysicalLayerDeclaration
+from orcapen_sc_pdk.tech import custom_layer_level, get_single_die_layer_stack
 
 stack = get_single_die_layer_stack()
 m1 = stack.layers["D0_TOP_M1"]
-zmin, thickness = m1.zmin + m1.thickness, 2.0
-declaration = PhysicalLayerDeclaration(
-    physical_layer_id="example:D0_TOP_BLOCK",
-    source_level_id="D0_TOP_BLOCK",
-    source_level_and_gds_pair={"positive_or_logical_output_pair": [900, 0]},
-    source_interval_um=(zmin, zmin + thickness),
-    material_id="In",
-    feature_kind="finite_volume",
-    physical_dimensions={"axial_span_um": thickness},
-    source_contact_facts={"layer_attachment_face": None},
-)
-stack.layers["D0_TOP_BLOCK"] = LayerLevel(
-    name="D0_TOP_BLOCK",
-    layer=LogicalLayer(layer=(900, 0)),
-    zmin=zmin,
-    thickness=thickness,
+stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
+    "D0_TOP_BLOCK",
+    gds_pair=(900, 0),
+    zmin=m1.zmin + m1.thickness,
+    thickness=2.0,
     material="In",
     mesh_order=50,
     info={
@@ -160,7 +167,6 @@ stack.layers["D0_TOP_BLOCK"] = LayerLevel(
         "layer_type": "conductor",
         "part_role": "face_metal",
         "geometry": {"geometry_source": "gds_polygon"},
-        "physical_layer": declaration.to_payload(),
     },
 )
 ```

@@ -5,7 +5,7 @@ from math import sqrt
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.ports import add_junction_lumped_port
+from orcapen_sc_pdk.ports import add_junction_lumped_port, add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
@@ -101,6 +101,7 @@ def square_pad_capacitor(
             }
         ],
     }
+    add_net_ports(component)
     component.info["model_source"] = "Synthetic public single-die LC teaching geometry"
     component.info["junction_sheet_overlap_um"] = sheet_overlap_um
     curves.record_sampling(component, curve_sampling)
@@ -265,6 +266,7 @@ def circular_pad_capacitor(
         ],
         "boundary_curves": boundaries,
     }
+    add_net_ports(component)
     component.info["model_source"] = "Synthetic public single-die curved LC geometry"
     component.info["junction_sheet_overlap_um"] = source_overlap
     curves.record_sampling(component, curve_sampling)
@@ -385,6 +387,7 @@ def straight_to_circular_strip(
             }
         ],
     }
+    add_net_ports(component)
     component.info["model_source"] = "Synthetic public straight-to-circular strip"
     curves.record_sampling(component, curve_sampling)
     return component

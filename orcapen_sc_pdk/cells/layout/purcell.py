@@ -9,7 +9,7 @@ import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, Layer
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.cells.layout.primitives import bend_circular, straight
+from orcapen_sc_pdk.cells.layout.primitives import bend_circular
 from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
 from orcapen_sc_pdk.tech import CPW_ETCH_POS, CPW_GROUND_MASK, LAYER, route_bundle_cpw
 
@@ -110,9 +110,9 @@ def _route_once(
         waypoints=waypoints,
         cross_section=route_cross_section,
         radius=cpw_radius,
-        # Route bends and straights are PDK cells, so they take the sampling explicitly.
+        # Route bends are PDK cells, so they take the sampling explicitly.
         bend=partial(bend_circular, curve_sampling=curve_sampling),
-        straight=partial(straight, curve_sampling=curve_sampling),
+        straight=gf.components.straight,
         auto_taper=False,
         raise_on_error=True,
         on_collision="error",

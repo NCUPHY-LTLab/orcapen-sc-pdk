@@ -12,7 +12,7 @@ For path-based cells, choose the widths, gaps, and layer recipe in
 
 | Family | Component guides |
 | --- | --- |
-| CPW and resonators | [straight](components/straight.qmd), [taper](components/taper.qmd), [resonator](components/resonator.qmd), [resonator_hanger](components/resonator_hanger.qmd), [resonator_meander](components/resonator_meander.qmd) |
+| CPW and resonators | [taper](components/taper.qmd), [resonator](components/resonator.qmd), [resonator_hanger](components/resonator_hanger.qmd), [resonator_meander](components/resonator_meander.qmd) |
 | Capacitors | [interdigital_capacitor](components/interdigital_capacitor.qmd), [martinis2022_differential_ribbon_capacitor](components/martinis2022_differential_ribbon_capacitor.qmd) |
 | Connections | [launcher](components/launcher.qmd), [cpw_t_junction](components/cpw_t_junction.qmd), [airbridge](components/airbridge.qmd), [indium_bump](components/indium_bump.qmd), [indium_ground](components/indium_ground.qmd) |
 | Ground plane | [flux_trap_holes](components/flux_trap_holes.qmd) |

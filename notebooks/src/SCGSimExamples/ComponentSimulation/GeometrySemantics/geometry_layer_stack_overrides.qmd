@@ -35,16 +35,15 @@ from copy import deepcopy
 
 import gdsfactory as gf
 import matplotlib.pyplot as plt
-from gdsfactory.technology import LayerLevel, LogicalLayer
 from IPython.display import display
 from matplotlib.patches import Rectangle
-from scgsim.geometry import GeometryPlan, PhysicalLayerDeclaration
+from scgsim.geometry import GeometryPlan
 from scgsim.palace import EigenmodeSim
 
 import orcapen_sc_pdk
 from orcapen_sc_pdk import get_material_records
 from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import finite_ground_cpw_coupon
-from orcapen_sc_pdk.tech import LAYER, get_single_die_layer_stack
+from orcapen_sc_pdk.tech import LAYER, custom_layer_level, get_single_die_layer_stack
 
 display(
     {
@@ -231,7 +230,8 @@ add a level to a stack the builder returned. This example adds a
 2 µm In block on the signal trace, on GDS pair `(900, 0)`, which no OrcaPen
 layer uses. Take its `zmin` from the returned stack: the builder does not know
 this level and does not move it when an override changes the levels below.
-Every Z fact of the level comes from the same `zmin` and `thickness`.
+`custom_layer_level` builds `info["physical_layer"]` from the same `zmin` and
+`thickness`, as for M1–M4, so every Z fact of the level agrees.
 
 ```{python}
 #| id: glso-custom-level
@@ -241,19 +241,9 @@ BLOCK_THICKNESS_UM = 2.0
 block_stack = get_single_die_layer_stack()
 m1 = block_stack.layers["D0_TOP_M1"]
 block_zmin = m1.zmin + m1.thickness
-declaration = PhysicalLayerDeclaration(
-    physical_layer_id="example:D0_TOP_BLOCK",
-    source_level_id="D0_TOP_BLOCK",
-    source_level_and_gds_pair={"positive_or_logical_output_pair": list(BLOCK_LAYER)},
-    source_interval_um=(block_zmin, block_zmin + BLOCK_THICKNESS_UM),
-    material_id="In",
-    feature_kind="finite_volume",
-    physical_dimensions={"axial_span_um": BLOCK_THICKNESS_UM},
-    source_contact_facts={"layer_attachment_face": None},
-)
-block_stack.layers["D0_TOP_BLOCK"] = LayerLevel(
-    name="D0_TOP_BLOCK",
-    layer=LogicalLayer(layer=BLOCK_LAYER),
+block_stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
+    "D0_TOP_BLOCK",
+    gds_pair=BLOCK_LAYER,
     zmin=block_zmin,
     thickness=BLOCK_THICKNESS_UM,
     material="In",
@@ -263,7 +253,6 @@ block_stack.layers["D0_TOP_BLOCK"] = LayerLevel(
         "layer_type": "conductor",
         "part_role": "face_metal",
         "geometry": {"geometry_source": "gds_polygon"},
-        "physical_layer": declaration.to_payload(),
     },
 )
 

@@ -1,0 +1,39 @@
+name: Simulation layout checks
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulation-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation-drc:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      MPLBACKEND: Agg
+      UV_CONCURRENT_DOWNLOADS: "2"
+      UV_CONCURRENT_BUILDS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.33"
+          enable-cache: true
+
+      - name: Install locked package with SCGSim
+        run: uv sync --locked --no-default-groups --group dev --group palace-notebooks --python "3.12"
+
+      # A broken install must fail here rather than let the test skip.
+      - name: SCGSim imports
+        run: uv run --no-sync python -c "import scgsim; print(scgsim.__version__)"
+
+      - name: Simulation components pass simulation_drc
+        run: uv run --no-sync pytest -p no:cacheprovider tests/test_simulation_drc.py

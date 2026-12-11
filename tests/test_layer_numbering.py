@@ -496,9 +496,14 @@ def test_airbridge_past_the_facing_substrate_is_an_error() -> None:
     "overrides, message",
     [
         ({"D2_TOP_M2": {"thickness": 1.0}}, "cannot set level 'D2_TOP_M2'"),
-        ({"D0_TOP_AIRBRIDGE": {"thickness": 1.0}}, "cannot set level"),
+        ({"D0_TOP_AIRBRIDGE": {"thickness": 1.0}}, "only accepts 0"),
+        ({"D0_TOP_AIRBRIDGE_VIA": {"thickness": 0.0}}, "cannot set level"),
         ({"D0_TOP_M1": {"spacing": 1.0}}, "cannot set 'spacing'"),
-        ({"D0_TOP_M2": {"thickness": 0.0}}, "greater than 0"),
+        ({"D0_TOP_M1": {"thickness": 0.0}}, "greater than 0"),
+        ({"D0_SUBSTRATE": {"thickness": 0.0}}, "greater than 0"),
+        ({"D0_TOP_M2": {"thickness": 0.0}}, "mark D0_TOP_M2 absent but keep D0_TOP_M3"),
+        ({"D0_TOP_M3": {"thickness": 0.0}}, "mark D0_TOP_M3 absent but keep D0_TOP_M4"),
+        ({"D0_TOP_M4": {"thickness": 0.0, "spacing": 1.0}}, "spacing on an absent level"),
         ({"D0_TOP_M2": {"spacing": -0.1}}, "at least 0"),
         ({"D0_TO_D1_GAP": {"metal_face_gap": float("nan")}}, "finite"),
     ],
@@ -506,6 +511,84 @@ def test_airbridge_past_the_facing_substrate_is_an_error() -> None:
 def test_invalid_overrides_are_errors(overrides, message) -> None:
     with pytest.raises(ValueError, match=message):
         get_layer_stack(overrides=overrides)
+
+
+FACES = ("BOTTOM", "TOP")
+
+
+def _stack_without_airbridges(stack):
+    return {name for name in stack.layers if "AIRBRIDGE" not in name}
+
+
+def test_absent_airbridge_is_left_out_and_lifts_the_gap_limit() -> None:
+    absent = {f"D{die}_{side}_AIRBRIDGE": {"thickness": 0} for die in (0, 1) for side in FACES}
+    stack = get_layer_stack(overrides={**absent, "D0_TO_D1_GAP": {"metal_face_gap": 1.0}})
+    assert set(stack.layers) == _stack_without_airbridges(get_layer_stack())
+    assert all(level.thickness > 0 for name, level in stack.layers.items() if "SIM" not in name)
+    _assert_physical_facts_match_levels(stack)
+    # One absent face is enough only if the facing face does not count either;
+    # a face that keeps its airbridge still refuses a 1 um gap.
+    one_face = {"D0_TOP_AIRBRIDGE": {"thickness": 0}, "D0_TO_D1_GAP": {"metal_face_gap": 1.0}}
+    with pytest.raises(ValueError, match="D1_BOTTOM airbridge pier and deck extend 3.3 um"):
+        get_layer_stack(overrides=one_face)
+    # Metal that reaches the facing substrate is still refused.
+    with pytest.raises(ValueError, match="D0_TOP M2-M4 with spacings extend 2.2 um"):
+        get_layer_stack(
+            overrides={
+                **absent,
+                "D0_TO_D1_GAP": {"metal_face_gap": 1.0},
+                "D0_TOP_M2": {"thickness": 2.0},
+            }
+        )
+
+
+def test_absent_upper_metals_do_not_count_toward_the_gap() -> None:
+    gap = {"D0_TO_D1_GAP": {"metal_face_gap": 1.0}}
+    absent_ab = {f"D{d}_{s}_AIRBRIDGE": {"thickness": 0} for d in (0, 1) for s in FACES}
+    thick = {"D0_TOP_M2": {"thickness": 2.0}}
+    no_m3_m4 = {"D0_TOP_M3": {"thickness": 0}, "D0_TOP_M4": {"thickness": 0}}
+    with pytest.raises(ValueError, match="D0_TOP M2 with spacings extend 2 um"):
+        get_layer_stack(overrides={**gap, **absent_ab, **thick, **no_m3_m4})
+    # M3 and M4 absent: only M2 counts, and M2 stays under the facing face.
+    thin = {"D0_TOP_M2": {"thickness": 0.5}, "D0_TOP_M3": {"thickness": 0}}
+    stack = get_layer_stack(overrides={**gap, **absent_ab, **thin, "D0_TOP_M4": {"thickness": 0}})
+    assert "D0_TOP_M3" not in stack.layers and "D0_TOP_M4" not in stack.layers
+    assert _interval(stack, "D0_TOP_M2") == pytest.approx((0.1, 0.6))
+    # Levels above an absent M4 or M3 sit where they sat before, and facts match.
+    _assert_physical_facts_match_levels(stack)
+    # The same face with M3 present is refused: M4 cannot hover without M3.
+    with pytest.raises(ValueError, match="mark D0_TOP_M3 absent but keep D0_TOP_M4"):
+        get_layer_stack(overrides={"D0_TOP_M3": {"thickness": 0}})
+
+
+def test_absent_levels_leave_default_and_other_levels_unchanged() -> None:
+    default = get_layer_stack()
+    stack = get_layer_stack(
+        overrides={"D1_TOP_M4": {"thickness": 0}, "D1_TOP_AIRBRIDGE": {"thickness": 0}}
+    )
+    removed = {"D1_TOP_M4", "D1_TOP_AIRBRIDGE", "D1_TOP_AIRBRIDGE_VIA"}
+    assert set(stack.layers) == set(default.layers) - removed
+    for name, level in stack.layers.items():
+        assert (level.zmin, level.thickness) == (
+            default.layers[name].zmin,
+            default.layers[name].thickness,
+        )
+    assert get_layer_stack(overrides={}).layers.keys() == default.layers.keys()
+
+
+def test_single_die_absent_airbridge_and_metals() -> None:
+    stack = get_single_die_layer_stack(
+        include_airbridges=True,
+        overrides={"D0_TOP_AIRBRIDGE": {"thickness": 0}, "D0_TOP_M4": {"thickness": 0}},
+    )
+    assert set(stack.layers) == {
+        "D0_SUBSTRATE",
+        "D0_TOP_M1",
+        "D0_TOP_M2",
+        "D0_TOP_M3",
+        "D0_TOP_SIM_BOUNDARY",
+    }
+    _assert_physical_facts_match_levels(stack)
 
 
 def test_invalid_die_counts_and_single_die_overrides_are_errors() -> None:

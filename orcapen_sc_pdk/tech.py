@@ -668,6 +668,7 @@ class _Face:
     side: str
     z_um: float
     metals: tuple[_Metal, ...]
+    has_airbridge: bool = True
 
     @property
     def name(self) -> str:
@@ -730,6 +731,7 @@ def _override_fields(dies: int) -> dict[str, set[str]]:
             fields[f"D{die}_{side}_M1"] = {"thickness"}
             for level in _METAL_LEVELS[1:]:
                 fields[f"D{die}_{side}_M{level}"] = {"thickness", "spacing"}
+            fields[f"D{die}_{side}_AIRBRIDGE"] = {"thickness"}
     for lower in range(dies - 1):
         fields[f"D{lower}_TO_D{lower + 1}_GAP"] = {"metal_face_gap"}
     return fields
@@ -737,8 +739,20 @@ def _override_fields(dies: int) -> dict[str, set[str]]:
 
 _OVERRIDE_HELP = (
     "D{n}_SUBSTRATE: thickness; D{n}_{BOTTOM|TOP}_M1: thickness; "
-    "D{n}_{BOTTOM|TOP}_M2..M4: thickness, spacing; D{n}_TO_D{n+1}_GAP: metal_face_gap"
+    "D{n}_{BOTTOM|TOP}_M2..M4: thickness, spacing; D{n}_{BOTTOM|TOP}_AIRBRIDGE: thickness "
+    "(0 only); D{n}_TO_D{n+1}_GAP: metal_face_gap"
 )
+
+
+def _is_airbridge(name: str) -> bool:
+    return name.endswith("_AIRBRIDGE")
+
+
+def _can_be_absent(name: str, field: str) -> bool:
+    """Return whether thickness 0 marks ``name`` as a level the user does not use."""
+    return field == "thickness" and (
+        _is_airbridge(name) or not name.endswith(("_M1", "_SUBSTRATE"))
+    )
 
 
 def _override_values(
@@ -760,26 +774,48 @@ def _override_values(
             if isinstance(value, bool) or not isinstance(value, int | float):
                 raise TypeError(f"overrides[{name!r}][{field!r}] must be a number, got {value!r}.")
             number = float(value)
-            # A spacing may be zero (metal on metal); sizes must be positive.
-            in_range = number >= 0 if field == "spacing" else number > 0
+            # A spacing may be zero (metal on metal); sizes must be positive,
+            # except that thickness 0 marks an M2-M4 or airbridge as absent.
+            may_be_zero = field == "spacing" or _can_be_absent(name, field)
+            in_range = number >= 0 if may_be_zero else number > 0
             if not isfinite(number) or not in_range:
-                bound = "at least 0" if field == "spacing" else "greater than 0"
+                bound = "at least 0" if may_be_zero else "greater than 0"
                 raise ValueError(
                     f"overrides[{name!r}][{field!r}] must be finite and {bound} um, got {value!r}."
+                )
+            if _is_airbridge(name) and number != 0:
+                raise ValueError(
+                    f"overrides[{name!r}][{field!r}] only accepts 0, which marks the airbridge "
+                    f"pier and deck absent; their nominal heights are fixed, got {value!r}."
                 )
             values[(name, field)] = number
     return values
 
 
 def _face_metals(face: str, values: dict[tuple[str, str], float]) -> tuple[_Metal, ...]:
-    """Stack M1-M4 outward from the substrate face, each on the one below."""
+    """Stack M1-M4 outward from the substrate face, each on the one below.
+
+    A level with thickness 0 is absent and left out; only the topmost levels
+    may be absent, because a spacing is measured from the level below.
+    """
     metals = []
     offset = 0.0
+    absent: str | None = None
     for level in _METAL_LEVELS:
         name = f"{face}_M{level}"
+        thickness = values.get((name, "thickness"), METAL_THICKNESS_UM)
+        if thickness == 0:
+            if (name, "spacing") in values:
+                raise ValueError(f"overrides[{name!r}] sets a spacing on an absent level.")
+            absent = absent or name
+            continue
+        if absent is not None:
+            raise ValueError(
+                f"overrides mark {absent} absent but keep {name}; only the topmost metal "
+                f"levels can be absent, so mark {name} and every level above it absent too."
+            )
         if level > 1:
             offset += values.get((name, "spacing"), 0.0)
-        thickness = values.get((name, "thickness"), METAL_THICKNESS_UM)
         metals.append(_Metal(level=level, offset_um=offset, thickness_um=thickness))
         offset += thickness
     return tuple(metals)
@@ -794,6 +830,8 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
         thickness = values.get((f"D{die}_SUBSTRATE", "thickness"), SUBSTRATE_THICKNESS_UM)
         bottom_metals = _face_metals(f"D{die}_BOTTOM", values)
         top_metals = _face_metals(f"D{die}_TOP", values)
+        bottom_airbridge = (f"D{die}_BOTTOM_AIRBRIDGE", "thickness") not in values
+        top_airbridge = (f"D{die}_TOP_AIRBRIDGE", "thickness") not in values
         if die == 0:
             zmin = top_face_z - thickness
         else:
@@ -818,8 +856,20 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
                 index=die,
                 zmin_um=zmin,
                 thickness_um=thickness,
-                bottom=_Face(die=die, side="BOTTOM", z_um=zmin, metals=bottom_metals),
-                top=_Face(die=die, side="TOP", z_um=top_face_z, metals=top_metals),
+                bottom=_Face(
+                    die=die,
+                    side="BOTTOM",
+                    z_um=zmin,
+                    metals=bottom_metals,
+                    has_airbridge=bottom_airbridge,
+                ),
+                top=_Face(
+                    die=die,
+                    side="TOP",
+                    z_um=top_face_z,
+                    metals=top_metals,
+                    has_airbridge=top_airbridge,
+                ),
             )
         )
     return _StackPlan(dies=tuple(planned_dies), gaps=tuple(gaps))
@@ -830,15 +880,24 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
 _FLOAT_NOISE_UM = 1e-9
 
 
+def _counted_metals(face: _Face) -> str:
+    """Name the M2-M4 levels a face has, for the gap check's messages."""
+    upper = [metal.level for metal in face.metals[1:]]
+    if not upper:
+        return "no M2-M4"
+    span = f"M{upper[0]}" if len(upper) == 1 else f"M{upper[0]}-M{upper[-1]}"
+    return f"{span} with spacings"
+
+
 def _check_faces_fit_gaps(plan: _StackPlan) -> None:
     """Refuse a face whose M2-M4 or airbridges reach into the facing die's substrate.
 
     A conductor inside the facing substrate is not an SCGSim error, so the
     stack would otherwise simulate a plausible but wrong geometry. Reaching
     the facing M1 or M2-M4 is allowed: SCGSim resolves those overlaps by Net
-    and mesh order. Every face carries airbridge pier and deck levels, which
-    stand on M1 at a fixed height, so they count whether or not a layout
-    draws them.
+    and mesh order. Only levels the stack has count: a level marked absent in
+    the overrides is not checked. Airbridge pier and deck stand on M1 at a
+    fixed height, so a face counts them whether or not a layout draws them.
     """
     airbridge_reach = AIRBRIDGE_VIA_THICKNESS_UM + AIRBRIDGE_THICKNESS_UM
     for gap in plan.gaps:
@@ -848,18 +907,20 @@ def _check_faces_fit_gaps(plan: _StackPlan) -> None:
             metal_reach = face.metal_height_um - face.m1_thickness_um
             if metal_reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
-                    f"{face.name} M2-M4 with spacings extend {metal_reach:g} um beyond its M1, "
-                    f"past the {other.name} substrate face {room:g} um away "
+                    f"{face.name} {_counted_metals(face)} extend {metal_reach:g} um beyond "
+                    f"its M1, past the {other.name} substrate face {room:g} um away "
                     f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
-                    f"reduce a {face.name}_M2..M4 thickness or spacing, or raise "
-                    f"{gap.name} metal_face_gap."
+                    f"reduce a {face.name}_M2..M4 thickness or spacing, raise "
+                    f"{gap.name} metal_face_gap, or mark levels you do not use absent "
+                    f"with thickness 0."
                 )
-            if airbridge_reach > room + _FLOAT_NOISE_UM:
+            if face.has_airbridge and airbridge_reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
                     f"{face.name} airbridge pier and deck extend {airbridge_reach:g} um beyond "
                     f"its M1, past the {other.name} substrate face {room:g} um away "
                     f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
-                    f"raise {gap.name} metal_face_gap."
+                    f"raise {gap.name} metal_face_gap, or mark {face.name}_AIRBRIDGE "
+                    f"absent with thickness 0 if you do not use it."
                 )
 
 
@@ -1004,6 +1065,63 @@ def _with_physical_layer(
     return level
 
 
+_FEATURE_KINDS = frozenset({"finite_volume", "stack_film", "local_film"})
+_ATTACHMENT_FACES = frozenset({"lower", "upper"})
+
+
+def custom_layer_level(
+    name: str,
+    *,
+    gds_pair: Layer,
+    zmin: float,
+    thickness: float,
+    material: str,
+    mesh_order: int,
+    feature_kind: str = "finite_volume",
+    attachment_face: str | None = None,
+    physical_layer_id: str | None = None,
+    info: Mapping[str, Any] | None = None,
+) -> LayerLevel:
+    """Return a user-defined level with the same ``physical_layer`` facts as M1-M4.
+
+    ``zmin`` and ``thickness`` set both the level and
+    ``info["physical_layer"]["source_interval_um"]``, so they cannot disagree.
+    ``info`` carries the other typed fields the level needs (for example
+    ``simulation_role``); it must not contain ``physical_layer``.
+    """
+    if not isfinite(zmin):
+        raise ValueError(f"zmin must be finite, got {zmin!r}.")
+    if not isfinite(thickness) or thickness <= 0:
+        raise ValueError(f"thickness must be a positive finite number, got {thickness!r}.")
+    if feature_kind not in _FEATURE_KINDS:
+        raise ValueError(
+            f"feature_kind must be one of {sorted(_FEATURE_KINDS)}, got {feature_kind!r}."
+        )
+    if attachment_face is not None and attachment_face not in _ATTACHMENT_FACES:
+        raise ValueError(
+            f"attachment_face must be 'lower', 'upper' or None, got {attachment_face!r}."
+        )
+    level_info = dict(info or {})
+    if "physical_layer" in level_info:
+        raise ValueError("info must not contain 'physical_layer'; custom_layer_level builds it.")
+    level = LayerLevel(
+        name=name,
+        layer=LogicalLayer(layer=gds_pair),
+        zmin=zmin,
+        thickness=thickness,
+        material=material,
+        mesh_order=mesh_order,
+        info=level_info,
+    )
+    return _with_physical_layer(
+        level,
+        physical_layer_id=physical_layer_id or f"custom:{name}",
+        gds_pair=gds_pair,
+        feature_kind=feature_kind,
+        attachment_face=attachment_face,
+    )
+
+
 def _volume_level(
     *,
     name: str,
@@ -1120,47 +1238,11 @@ def _face_layer_level(
     )
 
 
-def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
-    """Return a face's M1-M4, airbridge pier and deck, and locator sheet.
-
-    ``gap`` is the cavity the face looks into, or None for an outer face. M1
-    of a face toward another die carries the face-ground-mask recipe; SCGSim
-    reads typed LayerLevel.info, and names are display-only. Ground is the
-    residual identity; terminal selectors override it. Every face's M1 carries
-    the fill spec of its flux-trap holes.
-    """
+def _airbridge_levels(face: _Face) -> dict[str, LayerLevel]:
+    """Return the airbridge pier and deck of a face."""
     prefix = face.name
     m1_thickness = face.m1_thickness_um
     levels: dict[str, LayerLevel] = {}
-    for metal in face.metals:
-        info: dict[str, Any] = {}
-        if metal.level == 1 and gap is not None:
-            info = {
-                "simulation_role": "conductor",
-                "layer_type": "conductor",
-                "part_role": "face_metal",
-                "host_void_semantic_id": gap.name,
-                "geometry": {
-                    "geometry_source": "die_face_minus_ground_mask",
-                    "plane_bounds_ref": f"D{face.die}_SUBSTRATE",
-                    # The pair SCGSim reads the holes from; whether a
-                    # simulation cuts them from the plane is its option.
-                    "flux_trap_hole_layer": tuple(L[f"{prefix}_FLUX_TRAP_HOLE"]),
-                },
-            }
-        elif metal.level > 1:
-            info = {
-                "simulation_role": "conductor",
-                "layer_type": "conductor",
-                "part_role": "face_metal",
-                **({"host_void_semantic_id": gap.name} if gap is not None else {}),
-                "geometry": {"geometry_source": "gds_polygon"},
-            }
-        if metal.level == 1:
-            info["flux_trap_hole_fill_spec"] = _flux_trap_hole_fill_spec(prefix)
-        levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
-
-    # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
     airbridge_process = {
         "model": "nominal_rectangular_prisms",
         "gap_above_base_metal_um": AIRBRIDGE_VIA_THICKNESS_UM,
@@ -1218,6 +1300,52 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
             "airbridge_process": airbridge_process,
         },
     )
+    return levels
+
+
+def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
+    """Return a face's M1-M4, airbridge pier and deck, and locator sheet.
+
+    ``gap`` is the cavity the face looks into, or None for an outer face. M1
+    of a face toward another die carries the face-ground-mask recipe; SCGSim
+    reads typed LayerLevel.info, and names are display-only. Ground is the
+    residual identity; terminal selectors override it. Every face's M1 carries
+    the fill spec of its flux-trap holes.
+    """
+    prefix = face.name
+    m1_thickness = face.m1_thickness_um
+    levels: dict[str, LayerLevel] = {}
+    for metal in face.metals:
+        info: dict[str, Any] = {}
+        if metal.level == 1 and gap is not None:
+            info = {
+                "simulation_role": "conductor",
+                "layer_type": "conductor",
+                "part_role": "face_metal",
+                "host_void_semantic_id": gap.name,
+                "geometry": {
+                    "geometry_source": "die_face_minus_ground_mask",
+                    "plane_bounds_ref": f"D{face.die}_SUBSTRATE",
+                    # The pair SCGSim reads the holes from; whether a
+                    # simulation cuts them from the plane is its option.
+                    "flux_trap_hole_layer": tuple(L[f"{prefix}_FLUX_TRAP_HOLE"]),
+                },
+            }
+        elif metal.level > 1:
+            info = {
+                "simulation_role": "conductor",
+                "layer_type": "conductor",
+                "part_role": "face_metal",
+                **({"host_void_semantic_id": gap.name} if gap is not None else {}),
+                "geometry": {"geometry_source": "gds_polygon"},
+            }
+        if metal.level == 1:
+            info["flux_trap_hole_fill_spec"] = _flux_trap_hole_fill_spec(prefix)
+        levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
+
+    # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
+    if face.has_airbridge:
+        levels.update(_airbridge_levels(face))
     levels[f"{prefix}_SIM_BOUNDARY"] = LayerLevel(
         name=f"{prefix}_SIM_BOUNDARY",
         layer=L[f"{prefix}_SIM_BOUNDARY"],
@@ -1351,9 +1479,12 @@ def get_layer_stack(dies: int = 2, *, overrides: LayerStackOverrides | None = No
     sets thickness (M1-M4, substrate), spacing (M2-M4, above the level below)
     and the M1-to-M1 metal_face_gap of a die pair; the builder moves every
     level above and keeps each level's physical_layer facts consistent.
-    Defaults are the nominal D0/D1 values for every die. A face whose M2-M4
-    reach past the facing substrate face (metal_face_gap plus the facing M1)
-    is an error.
+    Thickness 0 marks an M2-M4 level, or the whole airbridge (pier and deck,
+    key D{n}_{BOTTOM|TOP}_AIRBRIDGE), as absent: it is left out of the stack
+    and of the gap check. M2-M4 can be absent only from the top down (M4, or
+    M3 and M4, or M2-M4). Defaults are the nominal D0/D1 values for every die.
+    A face whose present M2-M4 or airbridge reach past the facing substrate
+    face (metal_face_gap plus the facing M1) is an error.
 
     Example:
         get_layer_stack(3, overrides={"D0_TOP_M2": {"thickness": 4.0}})
@@ -1411,15 +1542,16 @@ def get_single_die_layer_stack(
     fields = {
         name: accepted
         for name, accepted in _override_fields(1).items()
-        if name == "D0_SUBSTRATE" or name in _SINGLE_DIE_METALS
+        if name == "D0_SUBSTRATE" or name in _SINGLE_DIE_METALS or name == "D0_TOP_AIRBRIDGE"
     }
     plan = _stack_plan(2, _override_values(overrides, fields))
     stack_levels = _stack_levels(plan)
-    names = ["D0_SUBSTRATE", *_SINGLE_DIE_METALS, "D0_TOP_SIM_BOUNDARY"]
-    if include_airbridges:
+    metals = [f"D0_TOP_M{metal.level}" for metal in plan.dies[0].top.metals]
+    names = ["D0_SUBSTRATE", *metals, "D0_TOP_SIM_BOUNDARY"]
+    if include_airbridges and plan.dies[0].top.has_airbridge:
         names += ["D0_TOP_AIRBRIDGE_VIA", "D0_TOP_AIRBRIDGE"]
     levels = {name: stack_levels[name] for name in names}
-    for name in _SINGLE_DIE_METALS:
+    for name in metals:
         levels[name].info.pop("host_void_semantic_id", None)
     return LayerStack(layers=levels)
 
@@ -1845,7 +1977,7 @@ route_astar = route_astar_cpw = partial(
     add_bundle_astar,
     layers=["D0_TOP_M1_ETCH"],
     bend="bend_circular",
-    straight="straight",
+    straight=partial(gf.components.straight, cross_section="cpw_6_7_6"),
     grid_unit=500,
     spacing=3,
 )
@@ -1891,6 +2023,7 @@ __all__ = [
     "cpw_6_7_6",
     "cpw",
     "cross_sections",
+    "custom_layer_level",
     "etch",
     "etch_only",
     "get_layer_stack",

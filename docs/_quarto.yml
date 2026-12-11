@@ -249,7 +249,6 @@ website:
               contents:
                 - text: All components
                   href: public-pdk-examples/components/index.qmd
-                - public-pdk-examples/components/straight.qmd
                 - public-pdk-examples/components/taper.qmd
                 - public-pdk-examples/components/resonator.qmd
                 - public-pdk-examples/components/resonator_hanger.qmd

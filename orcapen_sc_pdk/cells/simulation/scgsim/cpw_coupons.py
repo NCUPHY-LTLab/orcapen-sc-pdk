@@ -18,9 +18,9 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk import tech
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.cpw import launcher, n_trace_mtl_section
-from orcapen_sc_pdk.cells.layout.primitives import straight
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
 from orcapen_sc_pdk.materials import get_material_records
+from orcapen_sc_pdk.ports import add_net_ports
 
 _XS = "cpw_6_7_6"
 _BRIDGE_X = (-1600, -1400, -1200, -1000, -800, -600, 800, 1000, 1200, 1400, 1600)
@@ -77,6 +77,7 @@ def finite_ground_cpw_coupon(
             )
         ],
     }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 
@@ -90,7 +91,7 @@ def _shared_core(
         length=500, cross_section=mtl_xs, curve_sampling=curve_sampling
     )
     hook.move((-250, 11))
-    r_lead = body << straight(length=100, cross_section=_XS, curve_sampling=curve_sampling)
+    r_lead = body << gf.components.straight(length=100, cross_section=_XS)
     r_lead.connect("o1", hook.ports["r_o2"])
     meander = body << resonator_meander(
         length=4000,
@@ -103,12 +104,10 @@ def _shared_core(
     meander.mirror()
     meander.connect("o1", r_lead.ports["o2"])
     short_source = gf.Component()
-    short_lead = short_source << straight(
-        length=100, cross_section=_XS, curve_sampling=curve_sampling
-    )
+    short_lead = short_source << gf.components.straight(length=100, cross_section=_XS)
     short_lead.connect("o1", hook.ports["r_o1"])
     for side, terminal in (("left", "p_o1"), ("right", "p_o2")):
-        lead = body << straight(length=1500, cross_section=_XS, curve_sampling=curve_sampling)
+        lead = body << gf.components.straight(length=1500, cross_section=_XS)
         lead.connect("o1", hook.ports[terminal])
         body.add_port(side, port=lead.ports["o2"])
     body.add_port("r_short_anchor", port=short_lead.ports["o2"])
@@ -194,8 +193,8 @@ def _meander_coupon(
             structure.add_port(f"{side}_source_locator", port=endpoint.ports["o_lumped"])
         else:
             x = _DOMAIN[0] if side == "left" else _DOMAIN[2]
-            endpoint = structure << straight(
-                length=abs(x - anchor.center[0]), cross_section=_XS, curve_sampling=curve_sampling
+            endpoint = structure << gf.components.straight(
+                length=abs(x - anchor.center[0]), cross_section=_XS
             )
             endpoint.connect("o1", anchor)
             structure.add_port(f"{side}_wave_cut", port=endpoint.ports["o2"])

@@ -153,10 +153,10 @@ The same check covers the airbridge pier and deck, 3.3 µm above M1 on every
 face whether or not they are drawn, so the gap plus the facing M1 must be at
 least 3.3 µm.
 
-M3 and M4 count even where nothing is drawn on them, at their nominal 0.1 µm
-on top of M2. With nominal values `D0_TOP_M2` can therefore be at most 7.9 µm:
-7.9 + 0.1 + 0.1 equals the 8 µm gap plus the 0.1 µm facing M1. For a thicker
-M2, widen the gap:
+M3, M4 and the airbridges count even where nothing is drawn on them, at their
+nominal sizes: M3 and M4 add 0.1 µm each on top of M2. With nominal values
+`D0_TOP_M2` can therefore be at most 7.9 µm: 7.9 + 0.1 + 0.1 equals the 8 µm
+gap plus the 0.1 µm facing M1. For a thicker M2, widen the gap:
 
 ```python
 stack = get_layer_stack(
@@ -166,6 +166,32 @@ stack = get_layer_stack(
     }
 )
 ```
+
+To drop the levels you do not use instead, mark them absent with thickness 0.
+An absent level is left out of the stack, is not meshed, and does not count in
+the check above:
+
+```python
+stack = get_layer_stack(
+    overrides={
+        "D0_TOP_M2": {"thickness": 10.0},
+        "D0_TOP_M3": {"thickness": 0},
+        "D0_TOP_M4": {"thickness": 0},
+        "D0_TOP_AIRBRIDGE": {"thickness": 0},
+        "D0_TO_D1_GAP": {"metal_face_gap": 10.0},
+    }
+)
+```
+
+- M2 to M4 can be absent only from the top down: M4, or M3 and M4, or M2 to
+  M4. Absent M3 with M4 kept is an error, because a spacing is measured from
+  the level below.
+- `D{n}_{BOTTOM|TOP}_AIRBRIDGE` accepts only 0 and removes the airbridge pier
+  and deck together. The airbridge on the facing face counts separately, so
+  mark it absent too to allow a gap under 3.3 µm.
+- M1 and the substrate cannot be absent. An absent level takes no spacing.
+- Levels that stay keep their `zmin` and `info["physical_layer"]`. In
+  `get_single_die_layer_stack()` an absent M2 to M4 is left out the same way.
 
 ## Add a level outside M1–M4 {#add-a-level-outside-m1m4}
 
@@ -177,34 +203,24 @@ returned:
 - Take its `zmin` from the returned stack, after any overrides. The builder
   does not know this level: it neither moves it nor checks it against a
   facing die.
-- Build `info["physical_layer"]` with SCGSim's `PhysicalLayerDeclaration` from
-  the same `zmin` and thickness, so the Z facts agree.
+- Build the level with `custom_layer_level`. It sets `info["physical_layer"]`
+  from the same `zmin` and thickness, as for M1–M4, so the Z facts agree, and
+  it raises a `ValueError` for a non-positive thickness or an unknown
+  `feature_kind`.
 - Give it a `mesh_order` no other level of the stack uses.
 - Declare its polygons in `component_semantics` and put them in a Net, as for
   M2.
 
 ```python
-from gdsfactory.technology import LayerLevel, LogicalLayer
-from scgsim.geometry import PhysicalLayerDeclaration
+from orcapen_sc_pdk.tech import custom_layer_level, get_single_die_layer_stack
 
 stack = get_single_die_layer_stack()
 m1 = stack.layers["D0_TOP_M1"]
-zmin, thickness = m1.zmin + m1.thickness, 2.0
-declaration = PhysicalLayerDeclaration(
-    physical_layer_id="example:D0_TOP_BLOCK",
-    source_level_id="D0_TOP_BLOCK",
-    source_level_and_gds_pair={"positive_or_logical_output_pair": [900, 0]},
-    source_interval_um=(zmin, zmin + thickness),
-    material_id="In",
-    feature_kind="finite_volume",
-    physical_dimensions={"axial_span_um": thickness},
-    source_contact_facts={"layer_attachment_face": None},
-)
-stack.layers["D0_TOP_BLOCK"] = LayerLevel(
-    name="D0_TOP_BLOCK",
-    layer=LogicalLayer(layer=(900, 0)),
-    zmin=zmin,
-    thickness=thickness,
+stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
+    "D0_TOP_BLOCK",
+    gds_pair=(900, 0),
+    zmin=m1.zmin + m1.thickness,
+    thickness=2.0,
     material="In",
     mesh_order=50,
     info={
@@ -212,7 +228,6 @@ stack.layers["D0_TOP_BLOCK"] = LayerLevel(
         "layer_type": "conductor",
         "part_role": "face_metal",
         "geometry": {"geometry_source": "gds_polygon"},
-        "physical_layer": declaration.to_payload(),
     },
 )
 ```

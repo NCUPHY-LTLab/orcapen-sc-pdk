@@ -23,7 +23,6 @@ from orcapen_sc_pdk.cells.layout.primitives import (
     cpw_handoff,
     rounded_end_metal_segment,
     rounded_rectangle,
-    straight,
     wire_corner,
 )
 from orcapen_sc_pdk.cells.layout.purcell import (
@@ -76,7 +75,6 @@ __all__ = [
     "launcher",
     "manhattan_style_junction",
     "martinis2022_differential_ribbon_capacitor",
-    "straight",
     "cpw_handoff",
     "rounded_end_metal_segment",
     "rounded_rectangle",

@@ -69,7 +69,7 @@ assert circle_segments(50, FABRICATION) > 0  # points per circle for this radius
 
 ```python
 bend = PDK.get_component("bend_euler")  # a cell: its own parameters, its own ports
-host = PDK.get_component("straight", length=40)
+host = gf.components.straight(length=40, cross_section="cpw_6_7_6")
 
 
 def add_open_end(host, port_name, gap=6.0):
