@@ -1876,7 +1876,7 @@ route_astar = route_astar_cpw = partial(
     add_bundle_astar,
     layers=["D0_TOP_M1_ETCH"],
     bend="bend_circular",
-    straight="straight",
+    straight=partial(gf.components.straight, cross_section="cpw_6_7_6"),
     grid_unit=500,
     spacing=3,
 )

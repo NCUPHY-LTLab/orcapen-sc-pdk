@@ -93,7 +93,7 @@ host's port plus its gaps.](../_static/images/contributing/en/h3-helper.svg)
 
 ```python
 bend = PDK.get_component("bend_euler")  # a cell: its own parameters, its own ports
-host = PDK.get_component("straight", length=40)
+host = gf.components.straight(length=40, cross_section="cpw_6_7_6")
 
 
 def add_open_end(host, port_name, gap=6.0):
