@@ -778,25 +778,35 @@ _FLOAT_NOISE_UM = 1e-9
 
 
 def _check_faces_fit_gaps(plan: _StackPlan) -> None:
-    """Refuse a face whose M2-M4 reach into the facing die's substrate.
+    """Refuse a face whose M2-M4 or airbridges reach into the facing die's substrate.
 
     A conductor inside the facing substrate is not an SCGSim error, so the
     stack would otherwise simulate a plausible but wrong geometry. Reaching
     the facing M1 or M2-M4 is allowed: SCGSim resolves those overlaps by Net
-    and mesh order.
+    and mesh order. Every face carries airbridge pier and deck levels, which
+    stand on M1 at a fixed height, so they count whether or not a layout
+    draws them.
     """
+    airbridge_reach = AIRBRIDGE_VIA_THICKNESS_UM + AIRBRIDGE_THICKNESS_UM
     for gap in plan.gaps:
         lower, upper = plan.dies[gap.lower], plan.dies[gap.lower + 1]
         for face, other in ((lower.top, upper.bottom), (upper.bottom, lower.top)):
-            reach = face.metal_height_um - face.m1_thickness_um
             room = gap.metal_face_gap_um + other.m1_thickness_um
-            if reach > room + _FLOAT_NOISE_UM:
+            metal_reach = face.metal_height_um - face.m1_thickness_um
+            if metal_reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
-                    f"{face.name} M2-M4 with spacings extend {reach:g} um beyond its M1, "
+                    f"{face.name} M2-M4 with spacings extend {metal_reach:g} um beyond its M1, "
                     f"past the {other.name} substrate face {room:g} um away "
                     f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
                     f"reduce a {face.name}_M2..M4 thickness or spacing, or raise "
                     f"{gap.name} metal_face_gap."
+                )
+            if airbridge_reach > room + _FLOAT_NOISE_UM:
+                raise ValueError(
+                    f"{face.name} airbridge pier and deck extend {airbridge_reach:g} um beyond "
+                    f"its M1, past the {other.name} substrate face {room:g} um away "
+                    f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
+                    f"raise {gap.name} metal_face_gap."
                 )
 
 
