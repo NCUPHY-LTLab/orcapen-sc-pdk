@@ -21,17 +21,23 @@ component = gf.get_component("resonator_hanger")
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
-| `coupling_length` | 200 µm | Coupling straight length. |
-| `straight_length` | 160 µm | Hanger straight length. |
+| `coupling_length` | 200 µm | Coupling straight length, 0 or more. |
+| `straight_length` | 160 µm | Length of the straight between the two bends, 0 or more. |
 | `cpw_xs` | `cpw_6_10_6` | CPW cross-section. |
-| `cpw_radius` | 100 µm | Bend radius. |
-| `bend_npoints` | 16 | Bend discretization points. |
+| `cpw_radius` | 100 µm | Bend radius, greater than 0. |
+| `bend_npoints` | `None` | Points per bend; `None` takes the count from `curve_sampling`. |
+| `bend_segment2_angle` | `-90` | Turn of the second bend: `-90` points `o_hanger_end` along +x, away from the coupling straight's start; `90` points it back over the coupling straight. |
+
+The three lengths must be whole numbers of nanometres; an off-grid value raises
+`ValueError`, because it would move every part after it off the grid.
 
 ## Ports and layers
 
 The component exposes `o_hanger_start`, `o_hanger_center`, `o_hanger_end`,
 `o_hanger_readout_coupling_start`, and `o_hanger_readout_coupling_end`.
-`o_hanger_center` is a placement anchor, not a route terminus. DRAW, ETCH, and
+`o_hanger_center` is a placement anchor, not a route terminus. The two readout
+coupling ports mark the span along x that faces the readout line: from the
+coupling straight's start to the x where the first bend ends. DRAW, ETCH, and
 GROUND_MASK layers are configurable.
 
 See the [generated API reference](../../reference/cells.resonator_hanger.qmd#orcapen_sc_pdk.cells.resonator_hanger)
