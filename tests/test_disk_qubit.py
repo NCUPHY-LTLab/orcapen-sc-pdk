@@ -426,10 +426,13 @@ def test_settings_outside_the_supported_scope_are_rejected(settings, message) ->
         PDK.get_component("disk_flip_chip_qubit", **settings)
 
 
-# The builds whose drawn shape the Issue #100 refactor keeps, at both curve
-# samplings. fixtures/disk_qubit_geometry.json holds `layer_hashes` of each,
-# built from origin/develop before the refactor (2c334db) by this module's
-# `GEOMETRY_BUILDS` and `layer_hashes`.
+# The builds whose drawn shape is recorded, at both curve samplings.
+# fixtures/disk_qubit_geometry.json holds `layer_hashes` of each, written by this
+# module's `GEOMETRY_BUILDS` and `layer_hashes`. Against origin/develop (2c334db)
+# the Issue #100 refactor changed none of them; the #63 fixes then changed only
+# D1_BOTTOM_M1_DRAW and D1_BOTTOM_GROUND_MASK, at the junction lead caps and,
+# for the #63 settings, in slivers at most 1 DBU wide. PR #121 lists the XOR
+# area of every build. A later change of shape rewrites the fixture and says why.
 EXTENSION = {
     "tc_outer_extension_start_radius": 350.0,
     "tc_outer_extension_width": 10.0,
@@ -456,20 +459,6 @@ GEOMETRY_BUILDS = {
     "tc_corner_radius=0": {"tc_corner_radius": 0.0},
     "corner_rounding_points=8": {"corner_rounding_points": 8},
     "ro_tip_radius=100": {"ro_tip_radius": 100.0},
-}
-# The builds #63 redraws, and the layers they change; every change is a sliver
-# at most 1 DBU wide. The claw builds lose the second copy of each claw's mask,
-# whose merge had left a 1 DBU edge at each taper crossing. The thin lead's
-# side now ends on the clearance circle's vertex, 1 DBU from where the merge
-# had put the crossing.
-MASK = "/".join(str(value) for value in LAYER.D1_BOTTOM_GROUND_MASK)
-GROUND = "/".join(str(value) for value in LAYER.D1_BOTTOM_M1_DRAW)
-CHANGED_BY_63 = {
-    "tc_landing_span=30 [simulation]": {MASK},
-    "tc_span=tc_landing_span=50 [simulation]": {MASK},
-    "tc_span=5, tc_landing_span=50 [simulation]": {MASK},
-    "tc_width=90, floating [simulation]": {MASK},
-    "junction_angle=17.3, 0.5 µm lead [fabrication]": {MASK, GROUND},
 }
 
 
@@ -505,12 +494,10 @@ def layer_hashes(component) -> dict[str, str]:
 
 @pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
 @pytest.mark.parametrize("build", list(GEOMETRY_BUILDS))
-def test_the_refactor_keeps_the_drawn_shape(build, sampling) -> None:
-    """Every merged layer matches origin/develop, except where #63 redraws it."""
+def test_the_drawn_shape_matches_the_record(build, sampling) -> None:
+    """Every merged layer matches the recorded one, so its XOR with it is empty."""
     PDK.activate()
     settings = GEOMETRY_BUILDS[build]
     component = PDK.get_component("disk_flip_chip_qubit", curve_sampling=sampling, **settings)
     key = f"{build} [{sampling}]"
-    before, now = GEOMETRY_FIXTURE[key], layer_hashes(component)
-    changed = {layer for layer in before.keys() | now.keys() if before.get(layer) != now.get(layer)}
-    assert changed == CHANGED_BY_63.get(key, set())
+    assert layer_hashes(component) == GEOMETRY_FIXTURE[key]

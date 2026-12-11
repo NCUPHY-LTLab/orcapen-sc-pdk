@@ -89,7 +89,7 @@ assembly = gf.container(site, function=author_common_flip_chip_ground_planes, co
 check_simulation_drc(assembly)
 ```
 
-以 `curve_sampling="simulation"` 建立時，預設值可以通過，[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定在引線寬度 1 µm 以上時也可以通過。接面引線寬 0.4–0.5 µm 時，引線圓頭的末端離接面指狀電極不到 10 nm，網格階段會拒絕。
+以 `curve_sampling="simulation"` 建立時，預設值、[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定，以及寬 0.3 到 2 µm 的接面引線都可以通過。SCGSim 會把接面的模擬薄片（寬度為接面寬度的三倍）建進兩條引線，並拒絕短於 10 nm 的牆面片段，所以每條引線的圓頭頂點都畫在圓上，薄片側邊與圓頭的每個交點都落在兩個頂點正中間，離兩者至少 20 nm。仍有一個窄範圍無法通過：在預設 0.09 µm 的接面寬度下，引線寬約 0.38 µm 時，薄片側邊與引線的交點離圓頭和側邊、扇形相接處不到 10 nm。
 
 ## 來源與調整 {#sources-and-adaptations}
 

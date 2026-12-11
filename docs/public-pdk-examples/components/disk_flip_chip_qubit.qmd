@@ -132,9 +132,14 @@ check_simulation_drc(assembly)
 ```
 
 At `curve_sampling="simulation"` the defaults pass, and so do the settings of
-[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) with leads of
-1 µm and wider. With 0.4–0.5 µm junction leads the meshing stage refuses the
-lead caps, whose ends lie within 10 nm of the junction's fingers.
+[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) and junction
+leads from 0.3 to 2 µm wide. SCGSim builds the junction's simulation sheet,
+three junction widths wide, into both leads and refuses a wall piece shorter
+than 10 nm, so each lead's round cap is drawn with its vertices on the circle
+and every crossing of a sheet side halfway between two of them, at least
+20 nm from each. One narrow band still fails: near 0.38 µm, at the default
+0.09 µm junction width, a sheet side crosses the lead within 10 nm of where
+its cap meets its sides and its fan.
 
 ## Sources and adaptations
 
