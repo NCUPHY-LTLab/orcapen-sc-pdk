@@ -806,10 +806,11 @@ def _rounded_lead(
     its vertices on the circle at most ``360 / rounding_points`` degrees apart.
     SCGSim builds the junction's simulation sheet into the leads and refuses a
     wall piece shorter than ``_MIN_WALL_DBU``, so wherever an edge of the sheet
-    (``sheet_edges``, in µm) crosses the cap, the crossing is one of its
-    vertices; a crossing that close to a side of the lead takes the side's
-    place. The square end lies inside the disk or beyond the clearance, where
-    it draws nothing of its own.
+    (``sheet_edges``, in µm) crosses the cap, the crossing lies halfway between
+    two vertices, at least twice that from each. A vertex exactly on the
+    crossing would not do: turning the junction rounds the sheet and the lead
+    apart by up to 1 DBU. The square end lies inside the disk or beyond the
+    clearance, where it draws nothing of its own.
     """
     radius = width / 2
     length = math.hypot(end[0] - start[0], end[1] - start[1])
