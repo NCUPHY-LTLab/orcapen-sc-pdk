@@ -11,14 +11,15 @@ class DocsVersioningTests(unittest.TestCase):
         docs = ROOT / "docs"
         config = yaml.safe_load((docs / "_quarto.yml").read_text())
         menus = str(config["website"]["sidebar"])
-        self.assertEqual(menus.count("simulation/recorded-cases.qmd"), 1)
-        self.assertNotIn("simulation/reproducibility.qmd", menus)
+        self.assertEqual(menus.count("simulation/downloads.qmd"), 1)
+        self.assertNotIn("simulation/recorded-cases.qmd", menus)
         for language in ("", "zh-TW"):
-            page = docs / language / "simulation/recorded-cases.qmd"
+            page = docs / language / "simulation/downloads.qmd"
             text = page.read_text()
             metadata = yaml.safe_load(text.split("---", 2)[1])
-            self.assertIn("reproducibility.html", metadata["aliases"])
-            self.assertFalse((page.parent / "reproducibility.qmd").exists())
+            # Retired pages are deleted without redirects (Issue #70).
+            self.assertNotIn("aliases", metadata)
+            self.assertFalse((page.parent / "recorded-cases.qmd").exists())
             rows = [line for line in text.splitlines() if line.startswith("| ")]
             case_rows = [line for line in rows if "/releases/download/data-" in line]
             self.assertEqual(len(case_rows), 4)
@@ -33,7 +34,7 @@ class DocsVersioningTests(unittest.TestCase):
             self.assertIn("100 nm", text)
             self.assertNotIn("/blob/v1.0.0/", text)
             self.assertNotIn("/releases/tag/v1.0.0", text)
-            self.assertEqual(text.count("/evidence/run_set.json)"), 1)
+            self.assertEqual(text.count("SimplePad/evidence/run_set.json)"), 1)
 
     def test_authored_area_pages_are_in_their_page_lists(self):
         docs = ROOT / "docs"
@@ -66,7 +67,7 @@ class DocsVersioningTests(unittest.TestCase):
                 with self.subTest(page=relative, area=area):
                     self.assertIn(relative, menus[area])
 
-    def test_primary_simulation_guides_share_collapsed_tutorial_section(self):
+    def test_solver_guides_share_one_section(self):
         docs = ROOT / "docs"
         config = yaml.safe_load((docs / "_quarto.yml").read_text())
         simulation = next(
@@ -75,14 +76,14 @@ class DocsVersioningTests(unittest.TestCase):
         expected = [
             "simulation/requirements/electrostatic-capacitance.qmd",
             "simulation/requirements/eigenmode.qmd",
+            "simulation/requirements/epr-loss.qmd",
             "simulation/requirements/driven-terminal.qmd",
             "simulation/requirements/q2d-cross-section.qmd",
-            "simulation/requirements/epr-loss.qmd",
         ]
         section = next(
             item
             for item in simulation["contents"]
-            if isinstance(item, dict) and item.get("section") == "Simulation tutorials"
+            if isinstance(item, dict) and item.get("section") == "Solve with SCGSim"
         )
         self.assertEqual(
             (section["contents"], [item for item in simulation["contents"] if item in expected]),

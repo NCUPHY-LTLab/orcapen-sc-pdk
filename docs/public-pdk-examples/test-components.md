@@ -28,6 +28,15 @@ solve.
 | **07 CPW airbridge**<br>[<code>cpw_<wbr>airbridge_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>Positive CPW with the existing deck and two piers crossing above Signal. | ![Airbridge source: CPW crossing and actual pier overlap detail.](../_static/images/test-components/07-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/07-source.png" label="View 07" >}} |
 : {tbl-colwidths="[60,40]"}
 
+## Checked by Simulation DRC {#checked-by-simulation-drc}
+
+The `simulation-drc` CI job checks eight of these cells on every pull request:
+01, 02, 04A, 04B, 04C, 05, 06 and 07. It builds each at
+`curve_sampling="simulation"`, binds the Nets its examples use, and runs
+[Simulation DRC](../simulation/check-layout.qmd) for Palace Eigenmode and
+Palace Electrostatic; the job fails if SCGSim refuses any of them. 03 is 02's
+factory with a hole and is not checked on its own. A pass means SCGSim can
+build and mesh the model, not that a solve has been run.
 
 ## Driven Terminal: Lumped and Wave Port comparison
 
@@ -76,8 +85,10 @@ provides
 `cpw_meander_airbridge_lumped_coupon()` and
 `cpw_meander_airbridge_wave_coupon()`. Both use one shared source implementation
 and expose the complete body, occurrence and neutral support declarations.
-The [Notebook catalog](../simulation/notebooks.qmd) links the concrete RLC and
-Terminal authoring examples. Use the selected tutorial's status when choosing a native calculation.
+[Downloads](../simulation/downloads.qmd#cpw-meander) lists the RLC and
+Terminal examples of this pair. These coupons declare no `component_semantics`,
+so SCGSim 3.0.0rc6 cannot build them yet, and Simulation DRC does not check
+them.
 
 ::: {.callout-note title="Topology does not establish mode equivalence"}
 The short–open topology does not establish a target frequency, exact
@@ -127,9 +138,9 @@ Source contact intent is not native connectivity proof.
 
 ## Simulation scope
 
-The [Notebook catalog](../simulation/notebooks.qmd) connects requirements to
-version-bound pad/CPW authoring and source geometry observations for 04A/B/C,
-06 and 07. Their current clean notebooks have no attached execution output.
+[Downloads](../simulation/downloads.qmd) lists the pad and CPW examples, and
+the geometry notebooks that inspect 04A/B/C, 06 and 07. Their notebooks carry
+no execution output.
 
 05 retains the existing rectangles and substrate. Current 3D examples use the
 PDK Al stack; historical Nb/sheet outputs retain their original model. The

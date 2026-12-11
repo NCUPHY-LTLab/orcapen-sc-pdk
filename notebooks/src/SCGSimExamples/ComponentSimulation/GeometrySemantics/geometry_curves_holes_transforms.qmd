@@ -20,7 +20,7 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 Inspect curved conductor boundaries, holes and placement transforms through
 their authored geometry records. Read the
-[curves, holes and transforms requirements](../../../../simulation/tools/curves-holes-transforms.qmd).
+[curves for simulation](../../../../simulation/curves.qmd).
 OrcaPen owns canonical curve laws and sampled source polygons; SCGSim owns
 their source binding and any later native representation. This notebook owns
 concrete inputs and displays real records rather than a second normalizer.

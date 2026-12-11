@@ -48,7 +48,7 @@ OrcaPen 是以 GDSFactory 設計超導量子與射頻（Radio Frequency，RF）�
 
 先從[常用元件](start/common-cells.qmd)或[元件圖集](public-pdk-examples/index.md#components-layout)選擇幾何，
 再參閱[圖層與堆疊](start/layers.qmd)及[材料與介面](start/materials.qmd)，了解對應的實體模型。
-接著依照想回答的問題選擇[模擬指南](notebooks.qmd)，並搭配[已記錄案例](simulation/recorded-cases.qmd)
+接著依照想回答的問題選擇[模擬指南](notebooks.qmd)，並搭配[已記錄案例](simulation/downloads.qmd#recorded-data)
 及結果解讀說明，理解輸出的意義。
 
 元件參數與連接埠（Port）定義請見[程式介面（API）參考](api.qmd)；

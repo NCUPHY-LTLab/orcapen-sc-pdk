@@ -16,8 +16,8 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 Inspect conductor contacts across film, post, deck and bump levels while
 retaining each material and physical Z interval. Read the
-[multilevel-contact requirements](../../../../simulation/tools/contacts-multilevel.qmd)
-and [material/stack/Z requirements](../../../../simulation/tools/materials-stack-z.qmd).
+[multilevel contacts](../../../../simulation/layouts-for-simulation.qmd#flip-chip-and-multilevel)
+and [Layers & Stack](../../../../start/layers.qmd).
 OrcaPen supplies physical layers and coupon contact intent; callers assign Nets;
 SCGSim owns preparation and all native geometry/assignment/mesh mechanics.
 

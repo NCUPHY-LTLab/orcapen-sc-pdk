@@ -1,0 +1,111 @@
+---
+title: "執行、收斂與判讀結果"
+description: "SCGSim 研究的步驟順序、如何宣告收斂、在哪裡執行，以及如何判讀與檢視回傳的結果。"
+sidebar: simulation
+---
+
+一項 SCGSim 研究的流程是：plan → 網格 → 準備好的執行資料夾 → 求解 → SCGSim 讀回的結果。本頁依序說明 Palace 的步驟、如何宣告一次執行何時算收斂、如何在本機或另一台電腦執行，以及如何判讀與檢視結果；最後一節列出 AEDT 的呼叫方式。每個 OrcaPen 範例都依這個順序進行，具體設定則保留在各自的 notebook 中（見[下載](downloads.qmd)）。
+
+## Palace 研究的步驟 {#order}
+
+1. **Plan。** 建立 `GeometryPlan`，加上 Net、真空區；研究需要時再加上 Surface EPR 與[集總元件](ports-nets-lumped-elements.qmd#lumped-elements)。先[檢查它](check-layout.qmd#check-a-plan)，再凍結：`snapshot = plan.prepare()`。
+2. **模擬。** 從 `scgsim.palace` 取得 `ElectrostaticSim()` 或 `EigenmodeSim()`；呼叫 `sim.set_plan(snapshot)`，設定輸出資料夾與問題本身：電容要設端點與接地，本徵模態要設模態搜尋。
+3. **數值與收斂。** `sim.set_numerical(...)` 與 `sim.set_convergence(...)`，見[下文](#declare-convergence)。
+4. **網格與輸入檔。** `sim.mesh()`，接著 `sim.write_config()`。
+5. **執行。** `sim.prepare_handoff(...)` 寫出含有腳本的執行資料夾；執行該腳本（見[執行](#run)）。
+6. **判讀。** `resolve_palace_result(...)` 與它的檢視（見[判讀結果](#read-the-result)）。
+
+版圖、Net、真空區、集總元件或 Surface EPR 有任何變更，都會改變 plan：請重新呼叫 `prepare()`，並從第 2 步重做。
+
+## 網格與加密 {#mesh-and-refinement}
+
+Palace 在網格上計算場：網格是把模型切成的四面體，每個四面體上用一個多項式近似場，多項式的次數就是 FEM 階數（`set_numerical(order=...)`）。Palace 以自適應方式加密：求解、估計誤差最大的位置、在那裡加密網格，再求解一次。每次求解稱為一個回合（pass）；第 1 回合求解 `mesh()` 寫出的網格；沒有設定回合上限（`amr_max_passes`）時，Palace 完全不加密。加密只改變計算，不改變模型：路線、材料與真空區都維持 plan 的設定。各項控制的意義請見 SCGSim 的 [Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/model-and-numerics.qmd)（英文）。
+
+## 宣告收斂 {#declare-convergence}
+
+收斂宣告說明哪些數值在相鄰回合之間必須停止變化、變化多少以內、要連續幾個回合。SCGSim 會在這些條件成立的第一個回合停止 Palace，最昂貴的回合因此不必求解：
+
+```python
+from scgsim.palace import Capacitance
+
+sim.set_numerical(order=2, amr_max_passes=6)
+sim.set_convergence(
+    Capacitance.diagonal().within(percent=0.5),
+    minimum_converged_passes=2,
+)
+```
+
+這個例子要求每個對角電容連續兩個回合的變化都不超過 0.5 %，最多七個回合。這些門檻只是範例：SCGSim 不設預設值，合適的門檻取決於你要拿這個數值做什麼。條件也可以指定單一矩陣元素、模態頻率、Surface EPR 或 Palace 的誤差估計。所有條件與逐回合收斂的實例，請見 SCGSim 的 [Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/convergence-and-reports.qmd)（英文）。
+
+## 執行 {#run}
+
+`sim.prepare_handoff(profile=..., executable=..., resources=...)` 會寫出一個執行資料夾，裡面有求解器需要的一切，以及執行它的腳本。請在裝有求解器的電腦上執行該腳本：
+
+| 設定檔（profile） | 指令（在執行資料夾內） |
+| --- | --- |
+| `direct-local`：在這台電腦執行 Palace | `bash run_palace.sh` |
+| `slurm-single-node`、`slurm-multi-node`：在 Slurm 下執行 Palace | `sbatch run_palace.sbatch` |
+| AEDT：HFSS、Q3D | `bash run_aedt.sh` |
+
+要在另一台電腦執行時，把資料夾複製過去、執行，再以原本的名稱複製回來，放在 `prepare_handoff()` 寫在它旁邊的 `.tar.gz` 封存檔旁。準備時請把 `handoff.handoff_id` 記錄下來：讀取結果需要它，而且不能從你要檢查的資料夾裡取得。各設定檔的指令列請見 SCGSim 的 [Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/run-elsewhere.qmd)（英文）。
+
+## 判讀結果 {#read-the-result}
+
+```python
+from scgsim.palace import resolve_palace_result
+
+result = resolve_palace_result(run_dir, expected_handoff_id=handoff_id)
+result.show_all_results()
+```
+
+`resolve_palace_result` 只在資料夾確實是你準備的那次執行、而且已經完成時才會開啟。它顯示三個檢視，每個也可以單獨呼叫：
+
+| 呼叫 | 回答 |
+| --- | --- |
+| `result.show_run_trustworthiness()` | 這是哪一次執行？收斂了嗎？ |
+| `result.show_physics_quantities()` | 數值是多少？ |
+| `result.show_simulation_benchmark()` | 花了多少資源？ |
+
+每個檢視都接受 `theme="light"` 或 `"dark"`。執行失敗或只回傳部分結果時，請改用 `inspect_run_trustworthiness(run_dir)` 開啟；它會顯示資料夾中有的回合，以及失敗原因。含 Surface EPR 的本徵模態執行，`result.epr_result()` 會回傳參與率，你可以不重新求解就換用其他損耗假設計算。
+
+SCGSim 3.0.0rc6 會拒絕較舊格式（schema）的 Palace 執行資料夾，例如 SCGSim 3.0.0rc1 或更早版本寫出的資料夾，並在錯誤訊息中寫出它們的格式版本。要再次讀取這類研究，請用目前的 SCGSim 重新準備並執行。
+
+使用任何數值時，都要把該次執行的狀態、收斂條件與每個回合的數值一起保留：「已收斂」只表示你的條件成立，不表示這個數值回答了你的問題。
+
+## 檢視準備好的模型 {#inspect-the-model}
+
+`mesh()` 與 `write_config()` 之後、執行之前，可以先看求解器將收到的模型：
+
+```python
+from scgsim.visualization import inspect_palace_geometry
+
+preview = inspect_palace_geometry(sim.output_dir)
+preview.show_materials()
+preview.show_boundaries()
+preview.show_surface_epr()
+preview.show_mesh()
+```
+
+每個呼叫顯示附圖例的十二個模型視圖，並存進執行資料夾。它需要 SCGSim 的 `visualization` extra，`palace-notebooks` 相依套件群組已經安裝。
+
+## AEDT {#aedt}
+
+AEDT 使用同一份 plan。每個請求都要指定 `modeling="solid"` 或 `"thin_film"`（沒有預設值），以及 `aedt_version`（`"2023.2"` 或 `"2024.2"`）：
+
+| 計算 | 準備方式 |
+| --- | --- |
+| HFSS Eigenmode | `scgsim.aedt.EigenmodeSim(modeling=..., aedt_version=...)`，接著 `set_plan(snapshot)` 與 `prepare_handoff()` |
+| HFSS Driven Terminal | `prepare_hfss_driven_from_geometry(snapshot, modeling=..., ...)` |
+| Q3D，C 與 G | `prepare_q3d_from_geometry(snapshot, modeling=..., ...)` |
+
+以 `bash run_aedt.sh` 執行資料夾，再讀取：
+
+```python
+from scgsim.aedt import resolve_results
+
+resolved = resolve_results(run_dir)
+resolved.show_all_results()
+rows = resolved.physics_results()
+```
+
+`physics_results()` 回傳 S 參數、模態頻率與 Q，或 C/G 矩陣，單位與導體、連接埠的順序都依 AEDT；使用這些資料列時請保留該順序。HFSS 執行所保存場的 EPR 另外計算，做法見 [SimplePad HFSS 分析 notebook](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb)。

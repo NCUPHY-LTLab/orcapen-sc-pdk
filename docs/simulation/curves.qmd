@@ -1,0 +1,96 @@
+---
+title: "Curves: fabrication and simulation"
+description: "Build curved cells with fine sampling for fabrication and coarse sampling for simulation, and what SCGSim does with each kind of curve."
+sidebar: simulation
+---
+
+Build the GDS you fabricate at the default curve sampling, and build the cell
+you simulate with `curve_sampling="simulation"`. The simulation setting draws
+each curve with fewer, longer edges, so the mesher can use larger elements
+along it; the price is an outline that lies a known distance inside the true
+curve.
+
+## Choose the sampling
+
+Every OrcaPen cell with curves takes `curve_sampling` and passes it on to the
+cells it places:
+
+| Setting | Segments per full circle | Use |
+| --- | --- | --- |
+| `"fabrication"` (default) | 256 | The GDS you fabricate |
+| `"simulation"` | By the circle's diameter D: 16 for D < 20 µm, 24 for 20 ≤ D < 100 µm, 32 for D ≥ 100 µm | The cell you simulate |
+| `(points, max_sagitta_um)` | At least `points`, more where the sagitta limit needs them | A setting of your own |
+
+An arc gets the share of its full circle's segments that its angle covers.
+
+```python
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.cells import circular_pad_capacitor
+
+activate()
+
+for_fabrication = circular_pad_capacitor(outer_radius_um=100)
+for_simulation = circular_pad_capacitor(outer_radius_um=100, curve_sampling="simulation")
+print(for_simulation.info["curve_sampling"])
+```
+
+A cell of your own that places OrcaPen cells passes its own `curve_sampling`
+to them; otherwise they use the fabrication default.
+[Curve sampling](../usage/curve-sampling.md) gives every rule, including which
+curves keep their own point counts.
+
+## What the sampling changes {#what-sampling-changes}
+
+Each edge of the drawn polygon becomes an edge of the 3D model, and the mesher
+needs elements no longer than an edge around that edge, so short edges force
+small elements. The sampled polygon
+is inscribed: its vertices lie on the true curve and its edges inside it, by at
+most the sagitta.
+
+| Circle | Setting | Edge length | Sagitta |
+| --- | --- | --- | --- |
+| Radius 5 µm | fabrication, 256 segments | 0.12 µm | 0.0004 µm |
+| Radius 5 µm | simulation, 16 segments | 1.95 µm | 0.096 µm |
+| Radius 100 µm | fabrication, 256 segments | 2.45 µm | 0.0075 µm |
+| Radius 100 µm | simulation, 32 segments | 19.6 µm | 0.48 µm |
+
+For N segments on radius R, the edge is 2R·sin(π/N) and the sagitta
+R·(1 − cos(π/N)).
+
+How much the simulation setting shortens meshing, and how much its coarser
+outline moves a computed quantity, has not been measured. When a result depends
+on a curved edge, compute it at two settings and keep the setting with the
+result.
+
+## What SCGSim does with curves {#scgsim-curves}
+
+SCGSim 3.0.0rc6 builds straight edges and circular arcs exactly:
+
+- **A curve drawn as a polygon** builds with any number of points. SCGSim sets
+  no maximum number of points per circle, so the fabrication setting builds
+  too; it only costs the mesher more.
+- **A circular arc declared as an arc** in the cell's `component_semantics`
+  is built as the true arc rather than the drawn chords; Palace meshes it and
+  AEDT imports it as an arc. `circular_pad_capacitor()` declares its pad and
+  its ground opening this way.
+- **A spline declared as a spline** stops the build with
+  `UnsupportedCurveError`, because the offset of a spline has no exact form.
+  Draw it as a polygon. OrcaPen's `interpolation_spline_strip()` and
+  `bspline_strip()` declare their spline curves only at the fabrication
+  setting; at `"simulation"` they are plain polygons.
+
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/known-geometry-problems.qmd)
+shows the spline case, and
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-geometry.qmd)
+lists the polygon circles and strips SCGSim has built.
+
+Where a straight edge meets or crosses a sampled curve, draw the join as the
+curve rules [R11](../contributing/curves.md#r11) and
+[R12](../contributing/curves.md#r12) say; a second arc sampled on the same
+radius leaves slivers and holes along the join.
+
+## Check at the simulation setting
+
+[Simulation DRC](check-layout.qmd) checks a curved cell at
+`curve_sampling="simulation"`. Its fabrication build need not pass, as a spline
+strip that declares its spline curves cannot.

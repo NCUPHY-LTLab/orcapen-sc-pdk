@@ -1,0 +1,63 @@
+---
+title: "曲線：製程用與模擬用"
+description: "製程用細取樣、模擬用粗取樣建立曲線 cell，以及 SCGSim 怎麼處理各種曲線。"
+sidebar: simulation
+---
+
+要送去製作的 GDS 用預設的曲線取樣建立；要模擬的 cell 則用 `curve_sampling="simulation"` 建立。模擬用設定以較少、較長的邊畫出每條曲線，網格產生器沿著曲線就能用較大的元素；代價是輪廓會落在真實曲線內側一段已知的距離。
+
+## 選擇取樣設定
+
+每個有曲線的 OrcaPen cell 都接收 `curve_sampling`，並傳給它放置的 cell：
+
+| 設定 | 完整圓的線段數 | 用途 |
+| --- | --- | --- |
+| `"fabrication"`（預設） | 256 | 送去製作的 GDS |
+| `"simulation"` | 依圓的直徑 D：D < 20 µm 為 16，20 ≤ D < 100 µm 為 24，D ≥ 100 µm 為 32 | 要模擬的 cell |
+| `(points, max_sagitta_um)` | 至少 `points` 段，弦高限制需要時再增加 | 自訂設定 |
+
+圓弧依它所占的角度，分得所屬完整圓線段數中的對應比例。
+
+```python
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.cells import circular_pad_capacitor
+
+activate()
+
+for_fabrication = circular_pad_capacitor(outer_radius_um=100)
+for_simulation = circular_pad_capacitor(outer_radius_um=100, curve_sampling="simulation")
+print(for_simulation.info["curve_sampling"])
+```
+
+自己寫的 cell 若放置 OrcaPen cell，要把自己的 `curve_sampling` 傳下去，否則子 cell 會使用製程預設值。完整規則，包括哪些曲線保留自己的點數，請見[曲線取樣](../usage/curve-sampling.md)。
+
+## 取樣改變了什麼 {#what-sampling-changes}
+
+多邊形的每條邊都會成為 3D 模型的一條邊；網格產生器在一條邊周圍需要不長於該邊的元素，所以短邊會迫使元素變小。取樣出的多邊形是內接多邊形：頂點落在真實曲線上，邊在曲線內側，最多偏離一個弦高（sagitta）。
+
+| 圓 | 設定 | 邊長 | 弦高 |
+| --- | --- | --- | --- |
+| 半徑 5 µm | fabrication，256 段 | 0.12 µm | 0.0004 µm |
+| 半徑 5 µm | simulation，16 段 | 1.95 µm | 0.096 µm |
+| 半徑 100 µm | fabrication，256 段 | 2.45 µm | 0.0075 µm |
+| 半徑 100 µm | simulation，32 段 | 19.6 µm | 0.48 µm |
+
+半徑 R、N 段時，邊長為 2R·sin(π/N)，弦高為 R·(1 − cos(π/N))。
+
+模擬用設定能縮短多少網格時間、較粗的輪廓會讓計算結果移動多少，目前都還沒有量測。結果取決於曲線邊時，請用兩種設定各算一次，並把所用的設定和結果一起記錄。
+
+## SCGSim 怎麼處理曲線 {#scgsim-curves}
+
+SCGSim 3.0.0rc6 精確建出直線邊與圓弧：
+
+- **畫成多邊形的曲線**，點數多少都能建模。SCGSim 不限制每圈的點數，所以製程用設定也能建模，只是網格產生器的負擔較重。
+- **在 cell 的 `component_semantics` 中宣告為圓弧的圓弧**，會建成真正的圓弧，而不是畫出的弦；Palace 對它產生網格，AEDT 也以圓弧匯入。`circular_pad_capacitor()` 就是這樣宣告它的焊墊與接地開口。
+- **宣告為樣條的樣條**會以 `UnsupportedCurveError` 中止建模，因為樣條的偏移沒有精確形式。請把它畫成多邊形。OrcaPen 的 `interpolation_spline_strip()` 與 `bspline_strip()` 只在製程用設定下宣告樣條曲線；在 `"simulation"` 下它們就是一般的多邊形。
+
+樣條的情形請見 SCGSim 的 [Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/known-geometry-problems.qmd)；SCGSim 建過的多邊形圓與金屬帶，列在 [Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-geometry.qmd)（皆為英文）。
+
+直邊與取樣曲線相接或相交時，請依曲線規則 [R11](../contributing/curves.md#r11) 與 [R12](../contributing/curves.md#r12) 畫接合處；在同一半徑上另外取樣第二條圓弧，會在接合處留下細縫與孔洞。
+
+## 用模擬用設定檢查
+
+[Simulation DRC](check-layout.qmd) 以 `curve_sampling="simulation"` 檢查有曲線的 cell。製程用的建構不必通過，例如宣告了樣條曲線的樣條金屬帶就無法通過。

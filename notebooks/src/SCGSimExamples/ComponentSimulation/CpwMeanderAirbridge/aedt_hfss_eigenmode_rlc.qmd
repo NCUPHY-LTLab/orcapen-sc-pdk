@@ -17,7 +17,7 @@ Use the launcher variant to observe modes with two explicit linear resistive
 loads. The same nonmetal supports are reused by the
 [Lumped Terminal notebook](aedt_hfss_driven_terminal_lumped.ipynb); geometry
 does not irrevocably select a solver treatment. Read the
-[Lumped RLC requirement](../../../../simulation/requirements/lumped-rlc-eigenmode.qmd)
+[Loaded modes](../../../../simulation/requirements/eigenmode.qmd#loaded-modes)
 for the system and expected outputs.
 
 Fresh construction requires the shared SCGSim source environment associated

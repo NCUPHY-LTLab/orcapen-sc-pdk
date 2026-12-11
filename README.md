@@ -57,7 +57,7 @@ upgrading a 1.x project, read the upgrade notes in
 ## Documentation and downloads
 
 - [Documentation site](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/)
-- [Simulation cases and downloads](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/simulation/recorded-cases.html)
+- [Simulation cases and downloads](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/simulation/downloads.html)
 - [SimplePad simulation data](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1)
 - [GitHub repository](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk)
 

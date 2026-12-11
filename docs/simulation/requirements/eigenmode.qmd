@@ -9,18 +9,27 @@ physical system you want to calculate.
 
 ## Choose the model
 
-| Model | Tutorial | Downloads |
-| --- | --- | --- |
-| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| Pad with an explicit linear inductive branch | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| Pad with an explicit linear inductive branch | [SimplePad HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | — |
-| Curved pad boundary | [CircularPad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> |
-| Closed TSV model | [TSV HFSS Eigenmode](../tsv-model-inspection.qmd) | — |
+| Model | Tutorial | Downloads | Runs on 3.0.0rc6 |
+| --- | --- | --- | --- |
+| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Pad with an explicit linear inductive branch | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Pad with an explicit linear inductive branch | [SimplePad HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | [Below](#simplepad-hfss-handoff-sequence) | Yes |
+| Curved pad boundary | [CircularPad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Yes |
+| Closed TSV model | [TSV HFSS Eigenmode](../tsv-model-inspection.qmd) | — | No ([TSV](../tsv-model-inspection.qmd)) |
 
 Use the selected tutorial's solver environment, conductor connectivity, stack,
 and exterior. Its search frequency and requested mode count select the
 calculation; mesh and adaptation settings control its discretization.
+
+A junction or other linear load is a [lumped
+element](../ports-nets-lumped-elements.qmd#lumped-elements) declared once on
+the plan by the name of its sheet, for example
+`plan.set_lumped_elements([LumpedElement("chip/o_junction_lumped", inductance_h=10e-9)])`.
+Palace Eigenmode makes it a lumped port with its R, L and C; HFSS Eigenmode
+makes an inductance without resistance a junction and any other element a
+Lumped RLC.
 
 For SimplePad HFSS, choose a separated Prepare Handoff → Run prepared package
 route, or prepare and execute in one Run Directly notebook. Both routes can
@@ -45,11 +54,20 @@ adds explicit linear loading on the selected assembly. Preserve its support
 sheet, enabled branches, topology, and contact directions.
 This model does not add Josephson nonlinearity automatically.
 
+::: {.callout-warning title="Does not run on SCGSim 3.0.0rc6"}
+The CPW–meander coupon declares no `component_semantics`, so SCGSim cannot
+build it, and the notebook still uses an earlier SCGSim API. Read it for its
+model until the coupon and notebook are moved
+([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)).
+:::
+
 ## Read the modes
 
 Identify modes using their actual fields, not frequency order alone.
 Read frequency and adaptive history together; report native Q only when
 the selected loss model and returned output provide it.
+[Run, converge and read results](../run-and-read-results.qmd) shows how to
+declare when a mode frequency has converged.
 
 For interface or junction energy analysis, continue with
 [Participation & Surface Loss](epr-loss.qmd).

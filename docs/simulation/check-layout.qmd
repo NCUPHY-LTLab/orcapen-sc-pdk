@@ -1,0 +1,153 @@
+---
+title: "Check the layout: Simulation DRC"
+description: "Run SCGSim's Simulation DRC on a cell, a plan or a cell module before you mesh, and read what it reports."
+sidebar: simulation
+---
+
+Simulation DRC is SCGSim's `simulation_drc`. Before any mesh or solve, it
+builds the 3D model the simulation would build and finds what the mesher cannot
+use. Each finding names the object, the layer, the place in µm and who has to
+fix it. It meshes and solves nothing and takes seconds, so run it whenever the
+layout changes.
+
+OrcaPen gives you three ways to run it, and CI runs it on every pull request:
+
+| Where | What it checks | Use it when |
+| --- | --- | --- |
+| [`check_simulation_drc(component)`](#check-a-component) | A cell, set up as the Palace examples set one up | You draw or change a cell |
+| [`simulation_drc(plan)`](#check-a-plan) of the simulation class | The exact plan you will simulate, with its lumped elements and route | You prepare a study |
+| [The cell module's `__main__` block](#cell-main-block) | The module's main cell, through `check_simulation_drc` | You run a cell file |
+| [The `simulation-drc` CI job](#in-ci) | The PDK's simulation cells | Every pull request |
+
+The check needs SCGSim, from the `palace-notebooks` dependency group:
+`uv sync --group palace-notebooks`. It needs no solver and no licence.
+
+## Check a component {#check-a-component}
+
+```python
+import gdsfactory as gf
+
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.checks import check_simulation_drc
+
+activate()
+component = gf.get_component("square_pad_capacitor", curve_sampling="simulation")
+check_simulation_drc(component, nets={"pad": ("PAD",), "ground": ("GROUND",)})
+```
+
+`check_simulation_drc` hands the component to SCGSim as the Palace examples
+do, then runs the check and prints each report:
+
+- **Stack and materials.** The smallest PDK stack that holds every level the
+  cell's `component_semantics` names: one die, one die with airbridges, then
+  two dies. The PDK materials, the literature-central MA, MS and SA Surface-EPR
+  films, and 1000 µm of vacuum above and below.
+- **Placed cells.** Each placement whose cell declares its own
+  `component_semantics` is registered under its instance name. A cell with
+  semantics nested one level deeper is refused.
+- **Nets**, from the first source that applies, which each printed report
+  names: the `nets` you pass, as Entity paths below the component; else the
+  `metadata.physical_net` the conductor regions declare; else one Net for every
+  conductor. With one Net the check still finds what keeps the model from
+  building and meshing, but not two conductors meant to be apart that touch.
+  Pass `nets` to check that too.
+- **Simulations.** Palace `EigenmodeSim`, then `ElectrostaticSim`, each on
+  SCGSim's default route, Route B; pass `simulations=` to choose others.
+
+A refusal raises SCGSim's own error, which says where the layout fails and how
+to fix it. A cell without `component_semantics` is refused with a
+`ValueError` before SCGSim runs: it is a [layout-only
+cell](layouts-for-simulation.qmd). Check a curved cell at
+`curve_sampling="simulation"`; see [Curves](curves.qmd).
+
+## Check the plan you will simulate {#check-a-plan}
+
+`check_simulation_drc` declares no lumped elements and checks only Route B in
+Palace. To check the study itself, build its plan and call the check of each
+simulation the plan is meant for:
+
+```python
+from scgsim.palace import EigenmodeSim, ElectrostaticSim
+
+print(ElectrostaticSim.simulation_drc(plan).render_text())
+print(EigenmodeSim.simulation_drc(plan, route="B").render_text())
+```
+
+The check takes the `GeometryPlan` before `prepare()` and uses its Nets, vacuum
+region, Surface-EPR request, lumped elements and padding as the simulation
+will. AEDT HFSS Eigenmode has its own check,
+`scgsim.aedt.EigenmodeSim.simulation_drc(plan, modeling="solid")` or
+`"thin_film"`; HFSS Driven Terminal and Q3D run the same steps when they
+prepare. A pass on one route, modeling or solver says nothing about another.
+SCGSim's [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/check-a-layout.qmd)
+gives every call.
+
+## From a cell module {#cell-main-block}
+
+A cell module ends with the fixed `__main__` block of rule
+[H5](../contributing/what-is-a-cell.md#h5). Running the file activates the PDK,
+builds the module's main cell and shows it. Its switch,
+`RUN_SIMULATION_DRC`, stays `False` in the repository; set it to `True` in your
+checkout and the same run also calls `check_simulation_drc` on that cell.
+[Preview and check a cell](../developing-features.md#preview-a-component)
+shows the block.
+
+## In CI {#in-ci}
+
+The `simulation-drc` job of the *Simulation layout checks* workflow runs on
+every pull request and on each push to `develop` and `main`. It fails when any
+of these is refused:
+
+- The eight [Model Gallery](../public-pdk-examples/test-components.md#checked-by-simulation-drc)
+  cells, at `curve_sampling="simulation"` with the Nets their examples bind,
+  each for Palace Eigenmode and Palace Electrostatic.
+- `small_airbridge_chip()` with both lumped ports, for Palace Eigenmode.
+- The `__main__` blocks of the cell modules `tests/test_cell_main_blocks.py`
+  lists, each run in a fresh Python process and then checked.
+
+## Read a report {#read-a-report}
+
+The check runs in two stages. The **geometry stage** builds the model; a
+layout that cannot be built stops here with the build's own error, such as two
+Nets that touch. The **meshing stage** measures every edge and face of the
+built model and lists those too small for the mesher. A passing report reads:
+
+```text
+geometry stage: passed
+meshing stage: passed (0 refusing, 0 warning)
+```
+
+A meshing-stage refusal raises `SimulationDrcError`, whose `report` lists one
+line per finding. For a 200 µm pad drawn with a 5 nm gap, the first line begins
+`meshing stage, refuse B: face width 2A/P 0.00498753 um (4.99 grid steps) < 10 grid steps`
+and goes on with:
+
+| Part | What it says |
+| --- | --- |
+| `refuse` or `warn` | A refusal stops the layout; a warning does not. |
+| Class A, B or C | A wall face too narrow (A), a face too narrow or a corner too sharp (B), an edge too short (C, a warning). |
+| Size against the limit | In µm and in grid steps; on the PDK's 1 nm grid, 10 grid steps are 0.01 µm. |
+| `at (x, y, z) um` | Where it is, in layout coordinates. |
+| `in …`, `on layer …` | The object in the model, and the layer it was drawn on. |
+| `from …` | The drawn edges that bound it. |
+| `owner` | Who acts: `layout` (you, the drawing), `erosion` (you, the Surface-EPR margins against a conductor's width) or `sgb` (SCGSim; report it with the finding). |
+| `Fix:` | What to change. |
+
+::: {.callout-note title="What a pass means"}
+A pass means the model of this plan, on the route or modeling checked, builds
+and has no edge or face the meshing stage refuses. It does not promise a clean
+mesh: `mesh()` can still stop and say where.
+:::
+
+SCGSim's [layout check reference](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/specs/layout-check.qmd)
+gives the limits of each class, and its
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-scope.qmd)
+the next step for each error.
+
+## Other checks
+
+Simulation DRC asks whether SCGSim can model the layout. Whether the code drew
+what it meant, such as a 1 nm gap left by rounding, is the
+[construction checks](../contributing/construction-checks.md)' question;
+[Three kinds of check](../contributing/checks-and-process-rules.md) compares
+them.

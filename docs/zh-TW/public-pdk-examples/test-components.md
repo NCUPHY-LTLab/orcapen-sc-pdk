@@ -23,6 +23,10 @@ sidebar: simulation
 
 : {tbl-colwidths="[60,40]"}
 
+## 由 Simulation DRC 檢查 {#checked-by-simulation-drc}
+
+`simulation-drc` CI job 在每個 PR 檢查其中八個 cell：01、02、04A、04B、04C、05、06 與 07。它以 `curve_sampling="simulation"` 建立每個 cell、綁定範例使用的 Net，並對 Palace Eigenmode 與 Palace Electrostatic 執行 [Simulation DRC](../simulation/check-layout.qmd)；SCGSim 拒絕其中任何一個，job 就會失敗。03 是 02 的工廠函式加上孔洞，沒有單獨檢查。通過代表 SCGSim 能建出模型並產生網格，不代表已經求解。
+
 ## 端點驅動（Driven Terminal）：集總埠（Lumped Port）與波埠（Wave Port）比較 {#driven-terminal-lumped-and-wave-port-comparison}
 
 這組來源版圖使用相同的貫通 CPW、多導體傳輸線（multiconductor transmission line，MTL）直線耦合段，以及一端短路、一端開路的蛇形共振器。讀者可在固定共振器、接地與空氣橋的條件下，比較激發幾何形狀。這些圖用於檢視來源幾何形狀，不是原生連接埠指定或求解器結果。
@@ -49,7 +53,7 @@ sidebar: simulation
 
 這些組件採用寬 12 µm 的中央橋面，兩端具有 **14 × 14 µm 完整落腳區**，覆蓋既有的 14 × 14 µm 支柱。橋面總跨距為 98 µm。此組件專用形狀與上方未變更的第 07 類不同；第 07 類的標準橋面僅部分覆蓋各支柱。共用來源堆疊為 100 nm 基底 M1、M1 上方 3 µm 高支柱及 0.3 µm 橋面：支柱 Z = 0.1–3.1 µm，橋面 Z = 3.1–3.4 µm。實體圖層與堆疊請見[圖層與堆疊](../start/layers.qmd)。
 
-選定的[公開 PDK 原始碼（英文）](https://github.com/OrPenStrike/orcapen-sc-pdk/tree/7f89c3381097ac894705e8c54434ebfbfc758693)提供 `cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`。兩者共用同一來源實作，並提供完整的本體、實例與中性支撐宣告。[Notebook 目錄](../simulation/notebooks.qmd)連結具體的 RLC 與端點建模範例，選擇原生計算時請依各教學標示的狀態操作。
+選定的[公開 PDK 原始碼（英文）](https://github.com/OrPenStrike/orcapen-sc-pdk/tree/7f89c3381097ac894705e8c54434ebfbfc758693)提供 `cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`。兩者共用同一來源實作，並提供完整的本體、實例與中性支撐宣告。這一組的 RLC 與端點範例列在[下載](../simulation/downloads.qmd#cpw-meander)。這些試片沒有宣告 `component_semantics`，所以 SCGSim 3.0.0rc6 目前還不能建出它們，Simulation DRC 也不檢查它們。
 
 ::: {.callout-note title="拓撲不代表模態等價"}
 一端短路、一端開路的拓撲不代表已確立目標頻率、精確四分之一波長設計、原生連通性，或集總埠／波埠等價性。
@@ -79,6 +83,6 @@ sidebar: simulation
 
 ## 模擬適用範圍 {#simulation-scope}
 
-[Notebook 目錄](../simulation/notebooks.qmd)將需求連結至指定版本的墊片／CPW 建模，以及 04A/B/C、06 與 07 的來源幾何觀察。目前乾淨的 Notebook 未附執行輸出。
+[下載](../simulation/downloads.qmd)列出墊片與 CPW 範例，以及檢視 04A/B/C、06 與 07 的幾何 notebook。這些 notebook 不附執行輸出。
 
 05 保留既有矩形與基板。目前 3D 範例使用 PDK 鋁堆疊，歷史 Nb／薄片輸出維持原本模型。Q2D CPW 範例採用 10 µm 間隙與 40 µm 接地寬度，不同於此 3D 試片的 6 µm 間隙與 80 µm 接地寬度，不能自動視為等價切片。歷史 200 nm M1 紀錄仍保留原始身分，不改標為目前的 100 nm 預設值。

@@ -16,7 +16,7 @@ The preview's package metadata reports `1.0.0`, but it was never tagged or
 released, and its documentation is not kept as a separate edition. The version
 menu lists released editions only.
 
-See [simulation cases and downloads](../simulation/recorded-cases.qmd) for version-bound simulation inputs and results.
+See [simulation cases and downloads](../simulation/downloads.qmd) for version-bound simulation inputs and results.
 
 ## Upgrading from 1.x {#upgrading-from-1x}
 

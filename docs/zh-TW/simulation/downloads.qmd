@@ -1,0 +1,123 @@
+---
+title: "下載與已記錄資料"
+description: "每個模擬範例的檢視、下載與能否在鎖定的 SCGSim 上執行，以及已記錄的 SimplePad 資料。"
+sidebar: simulation
+---
+
+本頁把每個模擬範例各列一次：它的檢視頁、notebook（IPYNB）、可編輯的原始檔（QMD），以及能否在本儲存庫鎖定的 SCGSim 3.0.0rc6 上執行。接著提供 2026-11-01 記錄的 SimplePad 資料。哪個範例回答哪個問題，請見[選擇模擬](../notebooks.qmd)。
+
+範例使用該版本的 API，並搭配原版 Palace 0.18.1 或 AEDT 2024.2 時，稱為**能在 3.0.0rc6 執行**。不能執行的範例會寫出原因與追蹤的 Issue；它的頁面與下載都保留，讓你仍能閱讀它的模型。QMD 是原始檔，IPYNB 由它產生。
+
+## 範例 {#examples}
+
+### SimplePad {#simplepad}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| Palace 靜電 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Palace 本徵模態與表面 EPR | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態：流程導覽與選用分析 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態：準備交接（Prepare Handoff） | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態：執行既有交接包（Run） | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態：分析回傳結果（Analyze） | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態：直接執行（Run Directly） | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Q3D 電容 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 可以 |
+
+### SimplePad 表面帶區 {#simplepad-surface-bands}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| Palace 內縮帶區：準備與執行 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Palace 內縮帶區：分析 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Q2D 局部介面：場與因子 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | 不能：它所供應的 Q2D 修正不在 SCGSim 3.0.0rc6 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)） |
+
+### CircularPad {#circularpad}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| Palace 本徵模態與表面 EPR | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+
+### 有限接地 CPW {#finite-ground-cpw}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| Palace 本徵模態與表面 EPR | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| HFSS 本徵模態 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Q3D AC/RL 與電容 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 不能：它還要求 AC R/L，而 SCGSim 的 Q3D 只萃取 C 與 G（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)） |
+| HFSS Driven Modal 設定說明 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.qmd" data-noresolveinput download>QMD</a> | 不能：這是設定說明，不是範例；HFSS Driven Modal 會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)） |
+| Q2D 截面 | [檢視](../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb) · <a href="../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.qmd" data-noresolveinput download>QMD</a> | 不能：它使用較早的 SCGSim API，等待移到目前版本（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| 較早的 HFSS Driven Terminal | [檢視](../notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb) · <a href="../notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb" data-noresolveinput download>IPYNB</a> | 不能：較早 SCGSim 的原始碼，保留作為歷史紀錄 |
+
+### 含空橋的 CPW 蜿蜒線 {#cpw-meander}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| HFSS 集總 RLC 本徵模態 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> | 不能：試片沒有宣告 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| HFSS Driven Terminal，集總連接埠 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.qmd" data-noresolveinput download>QMD</a> | 不能：試片沒有宣告 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| HFSS Driven Terminal，波連接埠 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.qmd" data-noresolveinput download>QMD</a> | 不能：試片沒有宣告 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），且波連接埠會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)） |
+
+### Kosen2024 Xmon {#kosen2024-xmon}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| Palace Route A 靜電 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Palace Route B 靜電 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Palace Route A 本徵模態 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Palace Route B 本徵模態 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| Q3D 邊界對齊 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 不能：它使用較早的 SCGSim API，等待移到目前版本（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| 靜電邊界對齊紀錄 | [檢視](../notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.qmd" data-noresolveinput download>QMD</a> | 不能：它讀取四次已保存的執行，只有寫出它們的 SCGSim 1.0.0.dev15 能開啟 |
+
+### 幾何語意 {#geometry-semantics}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| 來源歸屬與分離快照 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.qmd" data-noresolveinput download>QMD</a> | 可以，不需求解器 |
+| 曲線、孔洞與剛體配置 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.qmd" data-noresolveinput download>QMD</a> | 可以，不需求解器 |
+| 多層接觸與高度 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.qmd" data-noresolveinput download>QMD</a> | 可以，不需求解器 |
+| 單次執行的 LayerStack 變更 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.qmd" data-noresolveinput download>QMD</a> | 可以，不需求解器 |
+
+### TSV {#tsv}
+
+| 範例 | 檢視與下載 | 能否在 3.0.0rc6 執行 |
+| --- | --- | --- |
+| 同心 Q3D C/G | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 不能：TSV cell 宣告的是較早版本的 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| 同心 HFSS 本徵模態 | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 不能：TSV cell 宣告的是較早版本的 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
+| TSV 接地 CPW Driven Terminal | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.qmd" data-noresolveinput download>QMD</a> | 不能：TSV cell 宣告的是較早版本的 `component_semantics`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），且波連接埠會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)） |
+
+CPW 蜿蜒線與 TSV 的 QMD 還需要把來源輸入附檔放在旁邊：<a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/_source_input.qmd" data-noresolveinput download>CPW 蜿蜒線</a>與 <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/_source_input.qmd" data-noresolveinput download>TSV</a>。產生的 IPYNB 已包含這些儲存格。請把<a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>模型 JSON</a>放在 Q2D 局部介面 notebook 或 QMD 旁邊；該範例的幾何與數值設定都在這個檔案裡。三種 TSV 模型的說明請見 [TSV 工作流程與模型檢視](tsv-model-inspection.qmd)。
+
+Kosen2024 Xmon 的邊界對齊比較保留了它的[執行集清單](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/run_set.json)、[結果表](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/results.csv)與[比較圖](../notebooks/ComponentSimulation/Kosen2024_Xmon/evidence/comparison.png)。比較數值時，請一併閱讀各次執行的狀態與模型定義。
+
+[公開元件清單](../notebooks/Public_Docs/component_gallery.ipynb)展示 PDK 的版圖，不進行模擬。
+
+## 已記錄的 SimplePad 資料 {#recorded-data}
+
+資料快照 `data-2026.11.01-r1` 中的四個 SimplePad 案例，含輸入與結果。
+
+::: {.callout-warning title="歷史資料"}
+這些案例以 SCGSim 1.0.1、Palace 0.16.0 與 AEDT 2024.2 記錄，使用 500 µm 矽基板上的 **200 nm 鋁層**。目前 PDK 預設值為 **100 nm** 鋁層；SCGSim 3.0.0rc6 會拒絕較舊格式的 Palace 執行資料夾，它能否讀取這些資料尚未確認。請把它們當作那幾次執行的紀錄，而不是目前 PDK 的結果。
+:::
+
+| 計算 | 輸入 | 結果 |
+| --- | --- | --- |
+| Palace 靜電（Electrostatic） | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_electrostatic_20261006_02--inputs.tar.gz) | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_electrostatic_20261006_02--results.tar.gz) |
+| Palace 本徵模態（Eigenmode） | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--inputs.tar.gz) | [第 1 卷](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--results.tar.gz.part001) · [第 2 卷](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_palace_eigenmode_20261006_02--results.tar.gz.part002) |
+| AEDT Q3D 電容萃取 | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_q3d_20261006_02--inputs.tar.gz) | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_q3d_20261006_02--results.tar.gz) |
+| AEDT HFSS 本徵模態 | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_hfss_eigenmode_20261006_02--inputs.tar.gz) | [下載](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/download/data-2026.11.01-r1/orcapen-examples--simple_pad_aedt_hfss_eigenmode_20261006_02--results.tar.gz) |
+
+: {tbl-colwidths="[50,20,30]"}
+
+- **輸入**包含原始網格與設定，可供重跑或效能分析。
+- **結果**包含已保存的輸出，可供分析。
+
+從[資料發布頁](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1)下載各壓縮檔與 `SHA256SUMS`，解壓前先核對：
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+```
+
+Palace 本徵模態結果請下載兩個分卷，並依[Release 說明](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1)重組與核對。將已核對的檔案解壓至全新資料夾。
+
+### 來源紀錄 {#source-records}
+
+各次執行的版本、設定與檔案，請見 [SimplePad 原始執行紀錄](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)。

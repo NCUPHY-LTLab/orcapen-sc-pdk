@@ -1,8 +1,0 @@
----
-title: "Lumped RLC eigenmode"
-sidebar: simulation
----
-
-Use the loaded-mode section for the existing CPW–meander example and its linear load choices.
-
-Continue with [the main guide](eigenmode.qmd#loaded-modes).

@@ -99,5 +99,5 @@ successful documentation render do not prove an AEDT model, solve or physics
 result. The current examples remain CONVERGING.
 
 Public notebooks contain no private layouts, private run paths or private
-native evidence. See the [Simulation catalog](../docs/simulation/notebooks.qmd)
-for requirements, example pages and downloads. Build the docs with `just docs`.
+native evidence. See [Downloads](../docs/simulation/downloads.qmd) for each
+example's downloads and whether it runs on the pinned SCGSim. Build the docs with `just docs`.

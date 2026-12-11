@@ -1,0 +1,172 @@
+---
+title: "Run, converge and read results"
+description: "The order of a SCGSim study, how to declare convergence, where to run it, and how to read and inspect what comes back."
+sidebar: simulation
+---
+
+A SCGSim study goes from plan to mesh, to a prepared run folder, to a solve,
+to a result SCGSim reads back. This page gives that order for Palace, how to
+say when a run has converged, how to run it here or on another computer, and
+how to read and inspect the result; the last section gives the AEDT calls.
+Every OrcaPen example follows this order and keeps its own settings in its
+notebook ([Downloads](downloads.qmd)).
+
+## The order of a Palace study {#order}
+
+1. **Plan.** Build the `GeometryPlan` with its Nets, vacuum region and, when
+   the study needs them, Surface EPR and [lumped
+   elements](ports-nets-lumped-elements.qmd#lumped-elements).
+   [Check it](check-layout.qmd#check-a-plan), then freeze it:
+   `snapshot = plan.prepare()`.
+2. **Simulation.** `ElectrostaticSim()` or `EigenmodeSim()` from
+   `scgsim.palace`; `sim.set_plan(snapshot)`, an output folder, and the
+   problem: terminals and a ground for capacitance, or the mode search for
+   eigenmodes.
+3. **Numerics and convergence.** `sim.set_numerical(...)` and
+   `sim.set_convergence(...)`; see [below](#declare-convergence).
+4. **Mesh and input.** `sim.mesh()`, then `sim.write_config()`.
+5. **Run.** `sim.prepare_handoff(...)` writes a run folder with a script; run
+   the script ([Run](#run)).
+6. **Read.** `resolve_palace_result(...)` and its views ([Read the
+   result](#read-the-result)).
+
+A change to the layout, a Net, the vacuum, a lumped element or Surface EPR
+changes the plan: call `prepare()` again and repeat from step 2.
+
+## Mesh and refinement {#mesh-and-refinement}
+
+Palace computes the field on a mesh, the model cut into tetrahedra, with a
+polynomial on each whose degree is the FEM order
+(`set_numerical(order=...)`). It refines adaptively: it solves, estimates
+where its error is largest, refines the mesh there and solves again. Each
+solve is a pass; pass 1 solves the mesh `mesh()` wrote, and without a pass
+limit (`amr_max_passes`) Palace does not refine at all. Refining changes the
+calculation, never the model: the route, the materials and the vacuum stay as
+the plan set them. SCGSim's
+[Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/model-and-numerics.qmd)
+explains each control.
+
+## Declare convergence {#declare-convergence}
+
+A convergence declaration says which numbers must stop changing from one pass
+to the next, by how much, and for how many passes in a row. SCGSim then stops
+Palace at the first pass where they have, so the most expensive passes are
+never solved:
+
+```python
+from scgsim.palace import Capacitance
+
+sim.set_numerical(order=2, amr_max_passes=6)
+sim.set_convergence(
+    Capacitance.diagonal().within(percent=0.5),
+    minimum_converged_passes=2,
+)
+```
+
+Here every diagonal capacitance must change by at most 0.5 % for two passes in
+a row, within at most seven passes. These thresholds are an example: SCGSim
+sets no default, and the right ones depend on what you use the number for. A
+criterion can also name one matrix entry, a mode frequency, Surface EPR or
+Palace's error estimate. SCGSim's
+[Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/convergence-and-reports.qmd)
+lists them and shows a run converging pass by pass.
+
+## Run {#run}
+
+`sim.prepare_handoff(profile=..., executable=..., resources=...)` writes a run
+folder that holds everything the solver needs, with a script that runs it. Run
+the script on the computer that has the solver:
+
+| Profile | Command, from inside the run folder |
+| --- | --- |
+| `direct-local`: Palace on this computer | `bash run_palace.sh` |
+| `slurm-single-node`, `slurm-multi-node`: Palace under Slurm | `sbatch run_palace.sbatch` |
+| AEDT: HFSS, Q3D | `bash run_aedt.sh` |
+
+To run on another computer, copy the folder there, run it, and copy it back
+under its own name, beside the `.tar.gz` archive `prepare_handoff()` wrote next
+to it. Keep `handoff.handoff_id` in a note when you prepare: reading the result
+needs it, and it must not come from the folder you are checking. SCGSim's
+[Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/run-elsewhere.qmd)
+gives the command line of each profile.
+
+## Read the result {#read-the-result}
+
+```python
+from scgsim.palace import resolve_palace_result
+
+result = resolve_palace_result(run_dir, expected_handoff_id=handoff_id)
+result.show_all_results()
+```
+
+`resolve_palace_result` opens the folder only when it is the run you prepared
+and it finished. It shows three views, each also callable on its own:
+
+| Call | Answers |
+| --- | --- |
+| `result.show_run_trustworthiness()` | Which run is this, and has it converged? |
+| `result.show_physics_quantities()` | What are the numbers? |
+| `result.show_simulation_benchmark()` | What did it cost? |
+
+Every view takes `theme="light"` or `"dark"`. For a run that failed or came
+back partly, open it with `inspect_run_trustworthiness(run_dir)` instead; it
+shows the passes the folder holds and why the run failed. For an Eigenmode run
+with Surface EPR, `result.epr_result()` returns the participations, which you
+can evaluate with other loss assumptions without solving again.
+
+SCGSim 3.0.0rc6 refuses Palace run folders of older schemas, such as those
+written by SCGSim 3.0.0rc1 or earlier, with an error that names their schema
+version. To read such a study again, prepare it with the current SCGSim and run
+it again.
+
+Keep the run's status, its convergence criteria and the value at every pass
+with any number you use: "converged" says that your criteria held, not that the
+number answers your question.
+
+## Inspect the prepared model {#inspect-the-model}
+
+After `mesh()` and `write_config()`, you can look at the model the solver will
+get before you run it:
+
+```python
+from scgsim.visualization import inspect_palace_geometry
+
+preview = inspect_palace_geometry(sim.output_dir)
+preview.show_materials()
+preview.show_boundaries()
+preview.show_surface_epr()
+preview.show_mesh()
+```
+
+Each call shows twelve views of the model with a legend, and saves them in the
+run folder. It needs SCGSim's `visualization` extra, which the
+`palace-notebooks` dependency group installs.
+
+## AEDT {#aedt}
+
+AEDT takes the same plan. Each request names `modeling="solid"` or
+`"thin_film"`, which has no default, and `aedt_version`, `"2023.2"` or
+`"2024.2"`:
+
+| Calculation | Prepare |
+| --- | --- |
+| HFSS Eigenmode | `scgsim.aedt.EigenmodeSim(modeling=..., aedt_version=...)`, then `set_plan(snapshot)` and `prepare_handoff()` |
+| HFSS Driven Terminal | `prepare_hfss_driven_from_geometry(snapshot, modeling=..., ...)` |
+| Q3D, C and G | `prepare_q3d_from_geometry(snapshot, modeling=..., ...)` |
+
+Run the folder with `bash run_aedt.sh`, then read it:
+
+```python
+from scgsim.aedt import resolve_results
+
+resolved = resolve_results(run_dir)
+resolved.show_all_results()
+rows = resolved.physics_results()
+```
+
+`physics_results()` returns S-parameters, mode frequencies and Q, or the C/G
+matrices, in AEDT's units and AEDT's order of conductors and ports; keep that
+order when you use the rows. The EPR of the fields an HFSS run saved is
+computed in a separate step, which the
+[SimplePad HFSS Analyze notebook](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb)
+shows.

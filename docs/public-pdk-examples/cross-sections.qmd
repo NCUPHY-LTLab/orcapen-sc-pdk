@@ -399,9 +399,9 @@ The example returns a GDSFactory `straight` component (its name starts with
 
 `optical` is the registered GDSFactory connection-port type used by this straight
 factory. Select simulation excitation separately in
-[Simulation ports](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals).
+[Simulation ports](../simulation/ports-nets-lumped-elements.qmd#geometric-ports-simulation-locators-and-terminals).
 
 For placement and connecting these geometric ports, use the
 [GDSFactory instances and ports guide](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/).
 For excitation sheets, conductor references and electrical terminals, continue
-with [S-parameters & Ports](../simulation/requirements/driven-terminal.qmd).
+with [Ports, Nets and lumped elements](../simulation/ports-nets-lumped-elements.qmd).

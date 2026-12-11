@@ -17,7 +17,7 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 Inspect conductor ownership, final Nets and the physical stack in detached
 geometry snapshots. OrcaPen supplies the components and physical source facts;
 the caller assigns final Nets, and SCGSim prepares the geometry.
-Read the [source-ownership tool requirements](../../../../simulation/tools/source-ownership.qmd).
+Read the [conductors and Nets](../../../../simulation/layouts-for-simulation.qmd#conductors-and-nets).
 This notebook owns the concrete case settings, not a second semantic schema.
 
 These cells use SCGSim [`v3.0.0rc6`][scgsim-rc6] (`4c3edca`), the revision this

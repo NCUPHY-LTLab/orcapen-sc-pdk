@@ -7,6 +7,19 @@ Use a uniform two-dimensional cross-section when you need per-unit-length
 line parameters or a local straight-edge field model. Finite launchers,
 bends, and device corners need their own three-dimensional interpretation.
 
+::: {.callout-warning title="Neither example runs on SCGSim 3.0.0rc6"}
+The finite-ground CPW example uses an earlier SCGSim API and is being moved to
+the current version
+([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). The
+SimplePad local-interface example feeds a correction stage that is not in
+SCGSim 3.0.0rc6
+([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). Both pages
+stay for their models. SCGSim 3.0.0rc6 does extract line parameters with
+Q2D: its
+[Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/line-parameters-q2d.qmd)
+guide shows the calls.
+:::
+
 ## AEDT Q2D
 
 The [finite-ground CPW Q2D tutorial](../../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb) · <a href="../../notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.qmd" data-noresolveinput download>QMD</a>
@@ -28,11 +41,13 @@ and <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad
 together.
 
 Its finite truncation and straight-edge model are explicit assumptions;
-use [Participation & Surface Loss](epr-loss.qmd) when applying the returned factors.
+use [Participation & Surface Loss](epr-loss.qmd#local-interface-correction)
+when applying the returned factors.
 
 ## Palace
 
-⏳ **Pending SCGSim development.**
+SCGSim 3.0.0rc6 has no Palace cross-section calculation
+([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
 
 ## SurfaceBands downloads
 
