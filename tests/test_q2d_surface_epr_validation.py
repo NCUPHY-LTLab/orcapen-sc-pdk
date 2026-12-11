@@ -25,6 +25,9 @@ ROOT = Path(__file__).parents[1]
 RECORD = files("orcapen_sc_pdk").joinpath(
     "surface_epr_corrections", "literature_central_w10um_g10um.json"
 )
+VALIDATION = files("orcapen_sc_pdk").joinpath(
+    "surface_epr_corrections", "validation", "literature_central_w10um_g10um.json"
+)
 
 
 def load_script(name: str) -> ModuleType:
@@ -157,6 +160,20 @@ def test_validation_payload_sums_every_object_once(
     assert payload["record_factors"] == {
         factor["interface_type"]: factor["factor"] for factor in record["factors"]
     }
+
+
+def test_packaged_validation_belongs_to_the_w10_record(record: dict[str, Any]) -> None:
+    """The docs point to this file; it must hold the w10 record's variant and the record's F."""
+    packaged = json.loads(VALIDATION.read_text(encoding="utf-8"))
+    capacitance = packaged["capacitance_per_length"]
+
+    assert packaged["record"] == "literature_central_w10um_g10um.json"
+    assert packaged["design"] == f"{record['cross_sections'][0]['record_variant']}_outer_edge_bands"
+    assert packaged["record_factors"] == {
+        factor["interface_type"]: factor["factor"] for factor in record["factors"]
+    }
+    assert capacitance["unit"] == "pF"
+    assert packaged["total_energy_J_per_m"] == pytest.approx(0.5 * capacitance["value"] * 1e-12)
 
 
 def synthetic_solve(rectangles: list[Any], films: dict[str, Any]) -> dict[str, Any]:
