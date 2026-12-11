@@ -2,10 +2,13 @@
 
 Three kinds of test:
 
-- The Issue #100 refactor changed no shape: each build in `BUILDS` has the
-  layers, ports and `info` recorded in `fixtures/resonator_cells_develop.json`,
-  which `scripts/record_resonator_builds.py`-style recording made from
-  `origin/develop` at 2c334db before the refactor (see the fixture's `source`).
+- The Issue #100 refactor changed no shape. `fixtures/resonator_cells.json`
+  holds, for each build in `BUILDS`, the layers, ports and `info` that
+  `build_record` read from develop before the refactor, and for each build in
+  `ROUTE_BUILDS` the same from develop before #103; each section's `source`
+  names the commit. To record a section, extract that commit's package
+  (`git archive <commit> orcapen_sc_pdk`), put it first on `PYTHONPATH` and
+  call `build_record` on each build of the table.
 - Every build the cells support passes the construction checks (R18).
 - Each cell refuses the inputs its docstring excludes (R15, R16).
 """
@@ -20,7 +23,7 @@ import pytest
 from orcapen_sc_pdk.pdk import PDK
 from orcapen_sc_pdk.tech import LAYER
 
-FIXTURE = Path(__file__).parent / "fixtures" / "resonator_cells_develop.json"
+FIXTURE = Path(__file__).parent / "fixtures" / "resonator_cells.json"
 D1_LAYERS = {
     "draw_layer": LAYER.D1_BOTTOM_M1_DRAW,
     "etch_layer": LAYER.D1_BOTTOM_M1_ETCH,
@@ -159,6 +162,28 @@ BUILDS = {
     ),
 }
 
+ROUTE = {
+    "length": 6000.0,
+    "qubit_resonator_segment_reference_point": (-600.0, 1300.0),
+    "qubit_resonator_segment_length": 100.0,
+    "route_to_qubit_resonator_segment": True,
+}
+# Builds with the route to the qubit segment. They raise on develop since #103 removed
+# the PDK straight the route used, so their record comes from develop before #103.
+ROUTE_BUILDS = {
+    "resonator-route": ("resonator", ROUTE),
+    "resonator-route-simulation": ("resonator", {**ROUTE, "curve_sampling": "simulation"}),
+    "resonator-route-after-tail": (
+        "resonator",
+        {
+            **ROUTE,
+            "tail_straight_length": 50.0,
+            "qubit_resonator_segment_reference_point": (-700.0, 1250.0),
+            "qubit_resonator_segment_length": 80.0,
+        },
+    ),
+}
+
 
 def layer_fingerprints(component: gf.Component) -> dict[str, dict[str, object]]:
     """Per layer of the flattened cell: polygon count, area and a hash of the merged polygons.
@@ -218,11 +243,29 @@ def active_pdk() -> None:
 
 
 @pytest.fixture(scope="module")
-def develop_builds() -> dict[str, dict[str, object]]:
-    return json.loads(FIXTURE.read_text(encoding="utf-8"))["builds"]
+def recorded() -> dict[str, dict[str, object]]:
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("build_id", BUILDS)
-def test_build_is_unchanged_from_develop(build_id: str, develop_builds) -> None:
+def test_build_is_unchanged_from_develop(build_id: str, recorded) -> None:
     cell, settings = BUILDS[build_id]
-    assert build_record(gf.get_component(cell, **settings)) == develop_builds[build_id]
+    built = build_record(gf.get_component(cell, **settings))
+    assert built == recorded["develop"]["builds"][build_id]
+
+
+@pytest.mark.parametrize("build_id", ROUTE_BUILDS)
+def test_route_to_the_qubit_segment_builds_as_before_103(build_id: str, recorded) -> None:
+    """Regression: since #103 every route raised, as the PDK no longer had a straight."""
+    cell, settings = ROUTE_BUILDS[build_id]
+    built = build_record(gf.get_component(cell, **settings))
+    before = recorded["before_103"]["builds"][build_id]
+    assert built["layers"] == before["layers"]
+    assert built["ports"] == before["ports"]
+    # The route length is now read as DBU times kcl.dbu rather than DBU / 1e3,
+    # which can differ in the last bit.
+    assert built["info"].keys() == before["info"].keys()
+    for key, value in before["info"].items():
+        assert built["info"][key] == (
+            pytest.approx(value, rel=1e-12) if isinstance(value, float) else value
+        )

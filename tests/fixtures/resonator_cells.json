@@ -1,0 +1,3131 @@
+{
+ "develop": {
+  "source": "origin/develop before the Issue #100 group D refactor, 2c334db: each build in tests/test_resonator_cells.py BUILDS made with that tree's orcapen_sc_pdk on PYTHONPATH and recorded by build_record.",
+  "builds": {
+   "hanger-default": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 6927331986,
+      "sha256": "55a45189082b1e3ebb3fd8019721b893da8d15f2f0f05389993f47b16b5f85b7"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 8312845180,
+      "sha256": "1f9be284a2618a1283eca057b4fb244fde8c19b49122f4a2c3fbb363e3ba5388"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 15240177166,
+      "sha256": "38ed2e1443275d618ad9c7a47cdbb4031f563f0bd490c0ca88e9619fdd75d42b"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      300.0,
+      360.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      200.0,
+      180.0,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 692.7370696828166,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "hanger-simulation": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 6924856694,
+      "sha256": "5e584d71f1e83f3d26767ebc9255520e10829cb8adb45f5c052947e0101be3b2"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 8309694592,
+      "sha256": "73abccc4babd41090dd4372f6ce4eea4fe94ad6f9266105bf068f0a4e0898b37"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 15234551286,
+      "sha256": "c3a5e06a1a68ac9620103731816e03442bffad53038da36db6702246f349b0d0"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      300.0,
+      360.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      200.0,
+      180.0,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 692.7370696828166,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "hanger-end-facing-back": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 6927331986,
+      "sha256": "3250cba6cbe2fcf5eb711a437e487eea5b4439f8eb45ff417ac445c8979df4e9"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 8312845180,
+      "sha256": "36f5e7590295e7102a258338e682b69cc3ed4c2cec0c9bf11a51ea0b24cbab93"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 15240177166,
+      "sha256": "dc7181a23140d74ca219045820f52349b492847ca1fc7c72fb84fa5f74aecf50"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      200.0,
+      180.0,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 692.7370696828166,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "hanger-zero-lengths": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 3324856694,
+      "sha256": "46ade15ec40d0339e291226cf97e446a0e935665ee00175b82aa8ab5817309f4"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 3989694592,
+      "sha256": "ed88a883f40a3df167b6e38c7df91aaa911cde77e1539f89cadf021704d1dbdc"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 7314551286,
+      "sha256": "a41542126948529c938c38b2b5d0d2793c4ba3b5fdb9b9d611d7696b0386eefd"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      0.0,
+      200.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      100.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      0.0,
+      0.0,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 332.73706968281664,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "hanger-cpw-6-7-6": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 3193292034,
+      "sha256": "ce221e5f1cd2495802b51d4b609593f611cb880da94bd763c9381f7aad19a35a"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 5474227984,
+      "sha256": "5fe041fc671ed10fb358fdeed0b4a708b34f59e31c8547da57716bdeb39f39c1"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 8667520018,
+      "sha256": "9df8ac57cfbe76d131ef4195fecd161a687c9c17df19feb74ae863d7cd47a1bd"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      -75.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      7.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      235.0,
+      200.0,
+      7.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -75.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      155.0,
+      0.0,
+      7.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      0.0,
+      0.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      155.0,
+      100.0,
+      7.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 456.18965574625327,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "hanger-odd-coupling-length": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 6927341986,
+      "sha256": "909328d75a4592bfa3aeafb893c8158fee9ec4c3d12d0ac28801292f4b289db9"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 8312857180,
+      "sha256": "bb62b32bde6246a648d7233d796ab64f58c0a72f9284d29126bb156debb13fe0"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 15240199166,
+      "sha256": "33c64fb435d1f3856641183b5059c7f8090afe72711c3d19309937165a239669"
+     }
+    },
+    "ports": [
+     [
+      "o_hanger_start",
+      -100.001,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      -0.001,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      300.0,
+      360.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.001,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_coupling",
+      -0.001,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_hanger_straight",
+      200.0,
+      180.0,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 692.7380696828166,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-default": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999816922,
+      "sha256": "cd2d96c453c707799b857b1bbbbc890a6f4472c68ee432dd6316595b8b34d286"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47999761176,
+      "sha256": "05529b4a2a1f94c5f2603c5b0b9967477713224be757485def736e3383e693b0"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87999578098,
+      "sha256": "14ec2e9461c931a2a8f3d387fee9823ed2527b0103855c422d77930efb544b50"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      204.421,
+      -1200.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      102.211,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      102.211,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      102.211,
+      -400.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      102.211,
+      -600.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      102.211,
+      -800.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      102.211,
+      -1000.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      102.211,
+      -1200.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-simulation": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39985027852,
+      "sha256": "40ca2ce8a02c2f0b3a45d4b904cdd50f653073ffedb436853a00ffe09652dfa2"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47982681300,
+      "sha256": "87afca6138d974eaaf8ff6551e269d7fed1801ff4a637ab84b36b630c1cc803d"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87967709152,
+      "sha256": "57361791ad4b71cb1aef473d019712f69b7bb1c68213effec3278dd3f48cda02"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      204.421,
+      -1200.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      102.211,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      102.211,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      102.211,
+      -400.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      102.211,
+      -600.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      102.211,
+      -800.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      102.211,
+      -1000.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      102.211,
+      -1200.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "meander-open-ends": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999816922,
+      "sha256": "cd2d96c453c707799b857b1bbbbc890a6f4472c68ee432dd6316595b8b34d286"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48263761176,
+      "sha256": "6f434e4c8f72a956d93e01085460f7237ecf16b3d7756cb342198bec4ee167af"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88263578098,
+      "sha256": "5e12e546bf5d4defe2255a03a8d84d8b0891f5f6d7d1935c98c6953685797e37"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      210.421,
+      -1200.0,
+      22.0,
+      0.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ],
+     [
+      "o1",
+      -6.0,
+      0.0,
+      22.0,
+      180.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      102.211,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      102.211,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      102.211,
+      -400.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      102.211,
+      -600.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      102.211,
+      -800.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      102.211,
+      -1000.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      102.211,
+      -1200.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-start-with-bend": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999806922,
+      "sha256": "6e3d1c02d37de99954b5e1c608c96e2fe900b8db92d36fb554e3c2b3d3d9a56a"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47999749176,
+      "sha256": "bfe29ca8bdbe4882ab6d8ff02ff801197b6b7062e755d4176b74cef5d0fcd4b3"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87999556098,
+      "sha256": "997e8103aa7e25cd8eee162788ef7288ba6287b3c33897d7afeaff882e774821"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      -1200.0,
+      0.0,
+      10.0,
+      270.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      -200.0,
+      119.24600000000001,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      -400.0,
+      119.24600000000001,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      -600.0,
+      119.24600000000001,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      -800.0,
+      119.24600000000001,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      -1000.0,
+      119.24600000000001,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      -1200.0,
+      119.24600000000001,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-end-with-bend": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39985017852,
+      "sha256": "47b8a3aeabe8fbbd376690556a5374fc75ab8be77a386d90ca49314957840091"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47982669300,
+      "sha256": "14afb586d5f7c6759ed914e83b883710e2862bded24183982e312b6043f6646d"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87967687152,
+      "sha256": "cf8fc13cd0f3f003ded367fef1424e06d01087f5c312a382e74cecf28ee9b81f"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      0.0,
+      -1200.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      119.24600000000001,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      119.24600000000001,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      119.24600000000001,
+      -400.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      119.24600000000001,
+      -600.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      119.24600000000001,
+      -800.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      119.24600000000001,
+      -1000.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253,
+      238.49065877144253
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "meander-both-bends-weighted": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999822435,
+      "sha256": "8d80467a9f74932034d6ec4524c30a139ba8a3c5c3eb51d77ce2a64a0eef5692"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47999770980,
+      "sha256": "81961076bbcc6968cdd87ca4129a692266dcd16e18b3fdd7e1c0d76b9bef3541"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87999593415,
+      "sha256": "452049ec783e7b0ecb911416a53506165ba7b27c6e56e18f7597b5b55f4ab59f"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      -1000.0,
+      -371.824,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      -200.0,
+      92.956,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      -400.0,
+      0.0,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      -600.0,
+      92.956,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      -800.0,
+      0.0,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      185.91199605238793,
+      371.82399210477587,
+      557.7359881571638,
+      743.6479842095517
+     ],
+     "meanders": 5,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-weighted-open-end": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999893461,
+      "sha256": "54829337b16c4d776043df078db7ec1960e6c592116d95e5f7d53022bd5c2819"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48131862588,
+      "sha256": "39b11567b810f7be065bd4f526b2e1f3165b595989bc035f29222655bb8fde46"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88131756049,
+      "sha256": "c3a2998d2b95cd8da2db9730889fa37e171b977d2b133ebde1e9f3f586481745"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      -549.094,
+      -600.0,
+      22.0,
+      180.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      135.774,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      0.0,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      135.774,
+      -400.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      0.0,
+      -600.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      271.54719763143277,
+      543.0943952628655,
+      814.6415928942982,
+      1086.188790525731
+     ],
+     "meanders": 3,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-no-bends": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 40000000000,
+      "sha256": "8c4d55fa6c003cf349db3ebf734a38cc03cc752a54956494db90407d120528f2"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 48000000000,
+      "sha256": "18b6f89852c0a86dd52dd248011417a97396bd2788957fbd3be8e129391e5a33"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88000000000,
+      "sha256": "5a7bf921c2209b7d67ac32b5a9b10544bded9a1172867a05d1fe7a802bd5b68f"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      4000.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      2000.0,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      4000
+     ],
+     "meanders": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-one-bend": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 9999964487,
+      "sha256": "2296b3b6e886fced9564eb01463ba424948f559ace0c8b9c267b6afe561be79b"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 11999954196,
+      "sha256": "01473e88fbf37b26bcab681992ff089522fdc42b4ae0d9fd1891d6728f4fb1e4"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 21999918683,
+      "sha256": "1f892377e3767b0dcf1410061d41e8af6ea22d1c2765cd27d9af9b0c61b44876"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      0.0,
+      -200.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      142.956,
+      0.0,
+      10.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      142.956,
+      -200.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 1000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      285.91199605238796,
+      285.91199605238796
+     ],
+     "meanders": 1,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-odd-open-start": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 49999771409,
+      "sha256": "31eb6db4ac784c5e42848dfde54715334a1b31450aa1c6820fac0c0678c18bfb"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 60131703372,
+      "sha256": "fc89bf5f5790f98b667173e188ab1fc08bcfea6585ef572c4a557fb6d235be82"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 110131474781,
+      "sha256": "af0205697a56b73d2efa2d5df59240c9705c37f44f57879df0f40facf48ad38f"
+     }
+    },
+    "ports": [
+     [
+      "o1",
+      0.0,
+      6.0,
+      22.0,
+      90.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ],
+     [
+      "o2",
+      -1400.0,
+      286.11,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      -200.0,
+      143.055,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      -400.0,
+      143.055,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      -600.0,
+      143.055,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      -800.0,
+      143.055,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      -1000.0,
+      143.055,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      -1200.0,
+      143.055,
+      10.0,
+      90.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      -1400.0,
+      143.055,
+      10.0,
+      270.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 5000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      286.1097063904902,
+      286.1097063904902,
+      286.1097063904902,
+      286.1097063904902,
+      286.1097063904902,
+      286.1097063904902,
+      286.1097063904902
+     ],
+     "meanders": 7,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-circular": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 27998944036,
+      "sha256": "7d07e9e371aff6f0233c44261832e3de2ff4aa3325728e3068a1c210c774dab7"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47997851178,
+      "sha256": "0d78609521163659323b7915768c229d32494bcb393b00efea5b24c7c428ddeb"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 75996795214,
+      "sha256": "cfa0ee8ce987ec6f6429c35cb74f8fa1fef126b572e308e6b89b5eed9e3748bc"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      356.005,
+      -960.0,
+      7.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      178.00300000000001,
+      0.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      178.00300000000001,
+      -160.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      178.00300000000001,
+      -320.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      178.00300000000001,
+      -480.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      178.00300000000001,
+      -640.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      178.00300000000001,
+      -800.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      178.00300000000001,
+      -960.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 251.32741228718345,
+     "straight_lengths": [
+      356.0050751824142,
+      356.0050751824142,
+      356.0050751824142,
+      356.0050751824142,
+      356.0050751824142,
+      356.0050751824142,
+      356.0050751824142
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "meander-cpw-coupon": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 27989581582,
+      "sha256": "df860844167ef932ff2a6c88d3b814425a23a32ab484b95d84247d5aee4075ec"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48096751758,
+      "sha256": "13cdd221e17ae77f174a25a5f019b1e3e6277ddbe2877e5d49f9980358e41002"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 76086333340,
+      "sha256": "17f791b630dd2d03f1fd0557c3fa99b2b89a1b98a1d4d322e2cf577425e59ef5"
+     }
+    },
+    "ports": [
+     [
+      "o2",
+      210.421,
+      -1200.0,
+      19.0,
+      0.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ],
+     [
+      "o1",
+      0.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_0",
+      102.211,
+      0.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_1",
+      102.211,
+      -200.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_2",
+      102.211,
+      -400.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_3",
+      102.211,
+      -600.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_4",
+      102.211,
+      -800.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_5",
+      102.211,
+      -1000.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_mesh_meander_straight_6",
+      102.211,
+      -1200.0,
+      7.0,
+      180.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "bend_length": 428.17600789522413,
+     "straight_lengths": [
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645,
+      204.42056466123645
+     ],
+     "meanders": 6,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "resonator-default": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999738908,
+      "sha256": "98f311fefe248370f30729fd5679fe3728a5113afe81705dd90343d66275eff9"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48131714356,
+      "sha256": "7b9f074682e260d26c510746e30e63029693485f8aa98587f440497bd4605888"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88131453264,
+      "sha256": "fce0ba55405b9b54d2a2954306b22c90fbd6275d5f7f86a15830278e893b5d66"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -11.458,
+      1560.0,
+      22.0,
+      180.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 3307.2629303171834,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-simulation": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39982474546,
+      "sha256": "7d6eb5d1e6e2dbf73724a66a0672a72e3f82671608e9e55b164e156b8a3459d4"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48111483892,
+      "sha256": "a34501653305f32cf7ca8f59e9090504725d5119847927cfa9ef2319c7687f28"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88093958438,
+      "sha256": "1808574f494c53e15d1e8c7bc9ee7128a403ed4baea8f94728835029b8c0698a"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -11.458,
+      1560.0,
+      22.0,
+      180.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 3307.2629303171834,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "resonator-indium-bumps-chip": {
+    "layers": {
+     "2101/0": {
+      "polygons": 1,
+      "area_dbu2": 27999830244,
+      "sha256": "01e20646377532441f6e4901be57ac193c839bb366d649676990ede281257a2c"
+     },
+     "2101/1": {
+      "polygons": 1,
+      "area_dbu2": 48113891362,
+      "sha256": "e2a9fa5a32267b7a1e3aa4b0d01ded7a682fb984902ab233a7589b729416eb21"
+     },
+     "2145/0": {
+      "polygons": 1,
+      "area_dbu2": 76113721606,
+      "sha256": "6b07e0a98d56e8da70b3882da2d69b7bc4a0430b9347e3a19c56a6c1c8e093ed"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      7.0,
+      0.0,
+      "sim_mesh",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      7.0,
+      0.0,
+      "optical",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      7.0,
+      180.0,
+      "optical",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      7.0,
+      180.0,
+      "optical",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      7.0,
+      0.0,
+      "optical",
+      "D1_BOTTOM_M1_DRAW"
+     ],
+     [
+      "o2",
+      -84.86,
+      1320.0,
+      19.0,
+      180.0,
+      "placement",
+      "D1_BOTTOM_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 3307.2629303171834,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-tail-left": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39999754901,
+      "sha256": "b0ddeefd2acbe218f03af362722f38aedca028f522c025c5767cb512d2cc2986"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 48131756946,
+      "sha256": "ec34109214a40e60e671c9f23c18188fb0fedd18e1af9e153af6bb0fe3a07b4c"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 88131511847,
+      "sha256": "806351ef42c202b6256796a641ec14397e9a569c66c7b39536585250c1233a11"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -160.263,
+      1404.0,
+      22.0,
+      270.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 2990.894395475775,
+     "tail_length": 316.3685348414083,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-tail-right-not-open": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39981252893,
+      "sha256": "fe65f17ced7d8c3e70cbfec8fd5e7f97054523bf03f78370a508d6a4c1209c2e"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 47977951188,
+      "sha256": "46d5c57ac2b231cea855844393d1543eb4fc9951c78f30f15e0f9a17326e51ed"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 87959204081,
+      "sha256": "897232ee292bfb0aa6ab13df8a9d7476f96aa96da49b5f186872ee2b4068d345"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -160.263,
+      1710.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 2990.894395475775,
+     "tail_length": 316.3685348414083,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "resonator-radii-and-bends": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 39734380746,
+      "sha256": "305a27be3ea05e170db32652c25f6ac691f61ca3e69c2412fd2fa0044cf2f8a7"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 47658856315,
+      "sha256": "0166ac5107e946400f8c87cac307ba0513504402b7c71bda6684b98b7d61a16c"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 86725136715,
+      "sha256": "2efcc1aabb933866141131eaae73bfa132930957895f99175090cc18d0bd6a03"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      220.0,
+      280.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      160.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      534.836,
+      -624.0,
+      22.0,
+      90.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 559.64224180969,
+     "meander_length": 3361.817941850565,
+     "tail_length": 78.53981633974483,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-meander-options": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 49999794421,
+      "sha256": "a603f61efa07d85e7eb55920f34067d059f3a4b0f7b67b2588af1f1c20a878ee"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 60131784160,
+      "sha256": "4dc833dd6c309bfb7dfee0c15c71cf44a99530c4938c3c5e3c8195d5ea9a0382"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 110131578581,
+      "sha256": "6063c21f5d978e9173474a488a9482f0f964aaa4d7908df7ca40691ea74f888b"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      106.0,
+      1360.0,
+      22.0,
+      0.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 5000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 4307.262930317183,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 0,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-qubit-segment": {
+    "layers": {
+     "2051/0": {
+      "polygons": 2,
+      "area_dbu2": 39988984556,
+      "sha256": "53d26691630dc476047a3446c32065eb33a3e38d002c2ea6d74636f6fbbc531a"
+     },
+     "2051/1": {
+      "polygons": 2,
+      "area_dbu2": 49445855041,
+      "sha256": "dc2d98a979f91b66ab53d09e1e726aa9a228ba0b4e3977389a84337cdddf7a48"
+     },
+     "2095/0": {
+      "polygons": 2,
+      "area_dbu2": 89434839597,
+      "sha256": "1a823f12c1701b8eae3190a9b5f62eb46093ddfd9c4daee02274298822182bab"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_qubit_resonator_segment",
+      -500.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      2.828,
+      1560.0,
+      22.0,
+      180.0,
+      "placement",
+      "D0_TOP_M1_ETCH"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 3207.2629303171834,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 100,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-qubit-segment-not-open": {
+    "layers": {
+     "2051/0": {
+      "polygons": 2,
+      "area_dbu2": 39970771378,
+      "sha256": "7a8742fd13fc3e5a1753c6a1fb695484928173c4c2659e87e6e6ae7cf463a291"
+     },
+     "2051/1": {
+      "polygons": 3,
+      "area_dbu2": 48202379514,
+      "sha256": "c7736d58673db85123aee5552fe5f9cf2dc247fe63c5bd4b530a08825516bdf7"
+     },
+     "2095/0": {
+      "polygons": 2,
+      "area_dbu2": 88173150892,
+      "sha256": "e386e81b7f017cea76c1596d6c06a894231bc0f76aa834fff286a92d592fb5a2"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_qubit_resonator_segment",
+      -500.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      3.113,
+      1560.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 4000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 3247.2629303171834,
+     "tail_length": 0,
+     "qubit_route_length": 0,
+     "qubit_resonator_segment_length": 60,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "before_103": {
+  "source": "develop before #103 removed the PDK straight, 93e314f: each build in tests/test_resonator_cells.py ROUTE_BUILDS made with that tree's orcapen_sc_pdk on PYTHONPATH and recorded by build_record.",
+  "builds": {
+   "resonator-route": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 59989030549,
+      "sha256": "b40d0891c9fb0ae4a1ed0ffc8ed4b4132f07a80014a78535281059871b579013"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 73193933631,
+      "sha256": "553674b9eda9d1767812ae67f75bdf4645987b4f117adb6d74d29fb031d545fc"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 133082964180,
+      "sha256": "ea0cd7b387a8577e07e270dce054a55728ea620135906a09237bbb26a8b39635"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_qubit_resonator_segment",
+      -600.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -600.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 6000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 4566.203331017184,
+     "tail_length": 0,
+     "qubit_route_length": 641.0595993,
+     "qubit_resonator_segment_length": 100,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   },
+   "resonator-route-simulation": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 59970767371,
+      "sha256": "e5fc31e7d83f38eccac0fd6c51521045a9a1a7cd0b6b6267c63feb27b6bdc3f2"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 73174541736,
+      "sha256": "fbdb90b46f0cec1e951433591ad9448fedd4f569f2248c401b13e8385cb78e5e"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 133045309107,
+      "sha256": "77d6f2c12612357be48fe68cef441beb9af82fd781e438cd216a76c61b42eab1"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_qubit_resonator_segment",
+      -600.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -600.0,
+      1300.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 6000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 4566.203331017184,
+     "tail_length": 0,
+     "qubit_route_length": 641.0595993,
+     "qubit_resonator_segment_length": 100,
+     "curve_sampling": {
+      "points_per_circle": null,
+      "max_sagitta_um": null,
+      "diameter_tiers_um": [
+       {
+        "below": 20,
+        "points": 16
+       },
+       {
+        "below": 100,
+        "points": 24
+       },
+       {
+        "below": null,
+        "points": 32
+       }
+      ]
+     }
+    }
+   },
+   "resonator-route-after-tail": {
+    "layers": {
+     "2051/0": {
+      "polygons": 1,
+      "area_dbu2": 59989010549,
+      "sha256": "3422d1eb14d9727c75a61788d73c167dcc006bbadf09c74aee963804750f3af3"
+     },
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 73033909631,
+      "sha256": "63c8f8e1c6a65faa70f6fa6c4da15f2acc9a2ad5a796d2d33cb5f9b4278c1af0"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 132922920180,
+      "sha256": "d93426eb7115d12842f133cfe3328b6692deaf66429944dbeffc63d7b657175f"
+     }
+    },
+    "ports": [
+     [
+      "o_mesh_resonator",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "sim_mesh",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o1",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_center",
+      0.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_end",
+      100.0,
+      360.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_start",
+      -100.0,
+      0.0,
+      10.0,
+      180.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_hanger_readout_coupling_end",
+      200.0,
+      0.0,
+      10.0,
+      0.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o_qubit_resonator_segment",
+      -700.0,
+      1250.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ],
+     [
+      "o2",
+      -700.0,
+      1250.0,
+      10.0,
+      90.0,
+      "optical",
+      "D0_TOP_M1_DRAW"
+     ]
+    ],
+    "info": {
+     "length": 6000,
+     "hanger_length": 692.7370696828166,
+     "meander_length": 4414.536331017183,
+     "tail_length": 50,
+     "qubit_route_length": 762.7265993,
+     "qubit_resonator_segment_length": 80,
+     "curve_sampling": {
+      "points_per_circle": 256,
+      "max_sagitta_um": null
+     }
+    }
+   }
+  }
+ }
+}

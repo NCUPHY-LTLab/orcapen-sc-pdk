@@ -256,6 +256,8 @@ def resonator(
         gf.routing.route_bundle,
         cross_section=tail_xs,
         radius=tail_radius,
+        # The PDK has no straight cell since #103; route_bundle's default names one.
+        straight=gf.components.straight,
         allow_width_mismatch=True,
         allow_layer_mismatch=True,
         raise_on_error=True,
