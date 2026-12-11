@@ -2380,18 +2380,18 @@
     "layers": {
      "2051/0": {
       "polygons": 1,
-      "area_dbu2": 39734380746,
-      "sha256": "305a27be3ea05e170db32652c25f6ac691f61ca3e69c2412fd2fa0044cf2f8a7"
+      "area_dbu2": 39996911612,
+      "sha256": "61e72c4b571c25aea7f31dd242ade7bc2aa49389a31d6e1a5e08bbe6f6cbb7e6"
      },
      "2051/1": {
       "polygons": 1,
-      "area_dbu2": 47658856315,
-      "sha256": "0166ac5107e946400f8c87cac307ba0513504402b7c71bda6684b98b7d61a16c"
+      "area_dbu2": 48128619487,
+      "sha256": "1e02450a10f2e297213decc84274ffd84d402c44d1fb601367204c4e37e707df"
      },
      "2095/0": {
       "polygons": 1,
-      "area_dbu2": 86725136715,
-      "sha256": "2efcc1aabb933866141131eaae73bfa132930957895f99175090cc18d0bd6a03"
+      "area_dbu2": 88125531099,
+      "sha256": "6b428c2a2fd16d1306ecfd090ec417d2b0050d644c9d807207320e26feec2b2b"
      }
     },
     "ports": [
@@ -2424,10 +2424,10 @@
      ],
      [
       "o_hanger_end",
-      220.0,
+      100.0,
       280.0,
       10.0,
-      0.0,
+      180.0,
       "optical",
       "D0_TOP_M1_DRAW"
      ],
@@ -2451,10 +2451,10 @@
      ],
      [
       "o2",
-      534.836,
-      -624.0,
+      -214.836,
+      1184.0,
       22.0,
-      90.0,
+      270.0,
       "placement",
       "D0_TOP_M1_ETCH"
      ]
