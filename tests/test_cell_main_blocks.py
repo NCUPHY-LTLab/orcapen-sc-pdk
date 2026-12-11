@@ -38,7 +38,6 @@ NOT_YET_CONVERTED = (
     "orcapen_sc_pdk.cells.layout.martinis",
     "orcapen_sc_pdk.cells.layout.taper",
     # B. Primitives
-    "orcapen_sc_pdk.cells.layout.primitives",
     # C. CPW
     "orcapen_sc_pdk.cells.layout.cpw",
     # D. Resonators
