@@ -248,3 +248,43 @@ def test_a_width_override_too_wide_for_the_bend_is_refused(cell):
     pdk.get_pdk().get_component(cell, radius=20, cross_section="cpw_6_7_6")
     with pytest.raises(ValueError, match="its innermost edge, 21.0 um from the centre line"):
         pdk.get_pdk().get_component(cell, radius=20, width=30, cross_section="cpw_6_7_6")
+
+
+# GF puts a positive section offset on the outside of a positive-angle turn (and
+# a negative one on its inside), so the innermost edge depends on the turn
+# direction (#127 review). A second 6 µm strip 200 µm to the outside of a 100 µm
+# bend has ample clearance; 200 µm to the inside it lies past the centre of
+# curvature.
+def _centred_strip_with_a_side_strip(offset):
+    side = gf.Section(width=6.0, offset=offset, layer=pdk.LAYER.D0_TOP_M1_DRAW, name="side")
+    return gf.cross_section.cross_section(
+        width=6.0, layer=pdk.LAYER.D0_TOP_M1_DRAW, radius=100.0, sections=(side,)
+    )
+
+
+@pytest.mark.parametrize(
+    ("euler", "angle", "outside_offset"),
+    [(False, 90.0, 200.0), (False, -90.0, -200.0), (True, 90.0, 200.0)],
+)
+def test_a_strip_outside_the_turn_does_not_limit_the_bend(euler, angle, outside_offset):
+    pdk.activate()
+    xs = _centred_strip_with_a_side_strip(outside_offset)
+    bend = curves.bend(
+        euler=euler, radius=100.0, angle=angle, cross_section=xs, sampling="fabrication"
+    )
+    assert bend.ports["o1"].dwidth == 6
+
+
+@pytest.mark.parametrize(
+    ("euler", "angle", "inside_offset"),
+    [(False, 90.0, -200.0), (False, -90.0, 200.0), (True, 90.0, -200.0)],
+)
+def test_a_strip_inside_the_turn_past_the_centre_of_curvature_is_refused(
+    euler, angle, inside_offset
+):
+    pdk.activate()
+    xs = _centred_strip_with_a_side_strip(inside_offset)
+    with pytest.raises(ValueError, match="its innermost edge, 203.0 um from the centre line"):
+        curves.bend(
+            euler=euler, radius=100.0, angle=angle, cross_section=xs, sampling="fabrication"
+        )

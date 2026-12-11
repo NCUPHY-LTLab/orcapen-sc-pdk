@@ -180,8 +180,8 @@ def bend(
     For Euler curves this is a sampling budget, not a circular-sagitta bound.
     GF retains the native bend algorithm, ports and floorplan behavior.
 
-    The bend's innermost edge, the outer side of the cross-section's widest
-    section on the inside of the turn, must keep the chord floor of
+    The bend's innermost edge, the edge of any cross-section section nearest
+    the centre of curvature, must keep the chord floor of
     `circle_segments` too (#117). A bend too tight for that is refused rather
     than drawn with fewer points: the coarser the turns, the deeper GF's
     mitred offset cuts into the inner edge. Every bend whose inner edge would
@@ -213,7 +213,14 @@ def bend(
     # where GF offsets along the end direction's normal.
     overrides = {key: kwargs[key] for key in ("layer", "width") if kwargs.get(key)}
     drawn_xs = gf.get_cross_section(cross_section, **overrides) if overrides else xs
-    inner_offset = max(abs(section.offset) + section.width / 2 for section in drawn_xs.sections)
+    # GF puts a positive section offset on the outside of a positive `angle`
+    # (left) turn, measured on the drawn polygons, so toward the centre of
+    # curvature it is `-offset` for angle > 0 and `+offset` for angle < 0. A
+    # section wholly outside the turn gives a negative value: no inner edge.
+    toward_centre = -1.0 if angle > 0 else 1.0
+    inner_offset = max(
+        toward_centre * section.offset + section.width / 2 for section in drawn_xs.sections
+    )
     dx, dy = np.diff(path.points, axis=0).T
     heading = np.concatenate(([path.start_angle], np.degrees(np.arctan2(dy, dx)), [path.end_angle]))
     turns = np.abs(np.diff(np.unwrap(np.radians(heading))))
@@ -224,7 +231,8 @@ def bend(
         raise ValueError(
             f"bend radius {resolved_radius!r} um is too tight for cross-section "
             f"{drawn_xs.name!r} "
-            f"at this sampling: its innermost edge, {inner_offset!r} um from the centre line, "
+            f"at this sampling: its innermost edge, {inner_offset!r} um from the centre line "
+            f"toward the centre of curvature, "
             f"would have a chord of {round(shortest * 1000, 3)} nm, under the "
             f"{round(min_chord * 1000, 3)} nm floor"
         )
