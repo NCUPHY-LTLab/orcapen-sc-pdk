@@ -20,16 +20,23 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     uses: ./.github/workflows/docs-build.yml
 
+  tutorials:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: ./.github/workflows/tutorial-preparation.yml
+
   orcapen-ci:
     if: ${{ always() && !github.event.pull_request.draft }}
-    needs: [package, docs]
+    needs: [package, docs, tutorials]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require package and documentation success
+      - name: Require package, documentation and tutorial preparation success
         env:
           PACKAGE_RESULT: ${{ needs.package.result }}
           DOCS_RESULT: ${{ needs.docs.result }}
+          TUTORIALS_RESULT: ${{ needs.tutorials.result }}
         run: |
-          printf 'Package: %s\nDocumentation: %s\n' "$PACKAGE_RESULT" "$DOCS_RESULT"
-          test "$PACKAGE_RESULT" = success && test "$DOCS_RESULT" = success
+          printf 'Package: %s\nDocumentation: %s\nTutorial preparation: %s\n' \
+            "$PACKAGE_RESULT" "$DOCS_RESULT" "$TUTORIALS_RESULT"
+          test "$PACKAGE_RESULT" = success && test "$DOCS_RESULT" = success \
+            && test "$TUTORIALS_RESULT" = success

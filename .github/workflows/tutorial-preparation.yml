@@ -1,0 +1,44 @@
+name: Tutorial preparation
+
+# Runs the public simulation tutorials through handoff preparation only. No solver
+# starts and no AEDT license is needed: AEDT tutorials stop after their handoff
+# package is written, Palace tutorials after Gmsh meshing, config and handoff script.
+
+on:
+  workflow_call:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tutorial-preparation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tutorial-preparation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      MPLBACKEND: Agg
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      NUMEXPR_NUM_THREADS: "1"
+      UV_CONCURRENT_DOWNLOADS: "2"
+      UV_CONCURRENT_BUILDS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          version: "0.11.33"
+          enable-cache: true
+
+      # The notebook groups pin SCGSim to the revision in uv.lock (v3.0.0rc6).
+      - name: Install locked package with the AEDT and Palace notebook groups
+        run: uv sync --locked --no-default-groups --group aedt-notebooks --group palace-notebooks --python 3.12
+
+      - name: Prepare tutorials through handoff
+        run: uv run --no-sync python tests/tutorial_preparation/run.py
