@@ -53,8 +53,9 @@ def flux_trap_holes(
     Lengths are positive, in um and on the 1 nm grid; ``width``, ``height``
     and, on a triangular lattice, ``pitch`` are whole numbers of 2 nm so the
     area edges and shifted rows stay on the grid. The nearest-neighbour
-    distance must exceed ``hole_diameter`` so holes do not touch. The defaults
-    are the PDK's preview example, not a process value.
+    distance must exceed ``hole_diameter``, and the holes as drawn, with their
+    vertices on the grid, must stay at least 1 nm apart. The defaults are the
+    PDK's preview example, not a process value.
     """
 
     # Inputs
@@ -102,16 +103,33 @@ def flux_trap_holes(
     # One hole, which every site places
     hole = curves.circle(radius=hole_diameter / 2, layer=hole_layer, sampling=curve_sampling)
     # KLayout regions count DBU; the cell's own lengths are um.
-    dbu = gf.kcl.dbu
+    dbu, to_dbu = gf.kcl.dbu, gf.kcl.to_dbu
     hole_box = hole.dbbox().to_itype(dbu)
+    pitch_dbu, row_pitch_dbu = to_dbu(pitch), to_dbu(row_pitch)
+
+    # Holes as drawn: snapping the circle's vertices to the grid can close a gap
+    # the nominal check allows, so each nearby site's hole must stay 1 nm away.
+    hole_shape = hole.get_region(hole_layer, merge=True)
+    for row in (0, 1, 2):
+        row_shift = pitch_dbu // 2 if lattice == "triangular" and row % 2 == 1 else 0
+        for column in range(-2, 3):
+            if row == 0 and column <= 0:
+                continue
+            offset = (column * pitch_dbu + row_shift, row * row_pitch_dbu)
+            neighbour = hole_shape.moved(*offset)
+            touching = not hole_shape.interacting(neighbour).is_empty()
+            if touching or not hole_shape.separation_check(neighbour, 1).is_empty():
+                raise ValueError(
+                    f"holes {hole_diameter:g} um wide, drawn on the 1 nm grid, come closer "
+                    f"than 1 nm to the hole at ({offset[0] * dbu:g}, {offset[1] * dbu:g}) um; "
+                    "raise pitch or row_pitch, or lower hole_diameter."
+                )
 
     # Lattice sites whose centers lie in the area, as hole bounding boxes in DBU
-    to_dbu = gf.kcl.to_dbu
     area = gf.kdb.Box(
         -to_dbu(width / 2), -to_dbu(height / 2), to_dbu(width / 2), to_dbu(height / 2)
     )
     origin_x, origin_y = to_dbu(lattice_origin[0]), to_dbu(lattice_origin[1])
-    pitch_dbu, row_pitch_dbu = to_dbu(pitch), to_dbu(row_pitch)
     site_boxes = gf.kdb.Region()
     # Judge each box on its own, even where two boxes touch.
     site_boxes.merged_semantics = False
@@ -145,7 +163,15 @@ def flux_trap_holes(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(flux_trap_holes)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = flux_trap_holes()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

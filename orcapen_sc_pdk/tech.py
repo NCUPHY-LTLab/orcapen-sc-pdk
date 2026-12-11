@@ -931,11 +931,13 @@ def _centered_square(size_um: float) -> tuple[tuple[float, float], ...]:
 
 # Who stays out of each keepout class, by layer-name suffix. Indium ground
 # bumps take a face's ground plane first, so flux-trap holes also stay out of
-# the placed bumps and of the bump pair's INDIUM_GROUND_KEEPOUT.
+# the placed bump bodies and contact pads, exactly as drawn. INDIUM_GROUND_KEEPOUT
+# only marks where bumps must not go; a design that wants holes further from a
+# bump draws FLUX_TRAP_KEEPOUT.
 _KEEPOUT_CONSUMERS = {
     "DEVICE_KEEPOUT": ("routing", "indium_ground_bump", "flux_trap_hole"),
     "ROUTING_KEEPOUT": ("routing",),
-    "INDIUM_GROUND_KEEPOUT": ("indium_ground_bump", "flux_trap_hole"),
+    "INDIUM_GROUND_KEEPOUT": ("indium_ground_bump",),
     "FLUX_TRAP_KEEPOUT": ("flux_trap_hole",),
     "INDIUM_BUMP": ("flux_trap_hole",),
     "UNDER_BUMP": ("flux_trap_hole",),
@@ -971,11 +973,7 @@ def _ground_fill_spec(fill: str, face: str, pair: str | None) -> dict[str, Any]:
         }
         keepouts = ["DEVICE_KEEPOUT", f"{face}_FLUX_TRAP_KEEPOUT"]
         if pair is not None:
-            keepouts += [
-                f"{pair}_INDIUM_GROUND_KEEPOUT",
-                f"{pair}_INDIUM_BUMP",
-                f"{pair}_UNDER_BUMP",
-            ]
+            keepouts += [f"{pair}_INDIUM_BUMP", f"{pair}_UNDER_BUMP"]
     else:
         raise ValueError(f"fill must be 'indium_ground_bump' or 'flux_trap_hole', got {fill!r}.")
     records = []

@@ -8,6 +8,10 @@ import gdsfactory as gf
 import pytest
 from gdsfactory.technology.layer_stack import DerivedLayer, LogicalLayer
 from geometry_checks import construction_report
+from test_cell_main_blocks import test_main_block_has_the_fixed_form as check_fixed_main_block
+from test_cell_main_blocks import (
+    test_main_block_previews_in_a_fresh_process as check_main_block_previews,
+)
 
 from orcapen_sc_pdk import get_sample_functions
 from orcapen_sc_pdk.cells import flux_trap_holes, ground_fill, indium_ground
@@ -187,12 +191,7 @@ def test_fill_spec_gives_hole_shape_lattice_and_keepout_classes() -> None:
                 "layer": (2094, 1),
                 "consumers": ("flux_trap_hole",),
             },
-            # Bumps come first: holes also keep out of their keepout and the bumps.
-            {
-                "name": "D0_D1_INDIUM_GROUND_KEEPOUT",
-                "layer": (2085, 2),
-                "consumers": ("indium_ground_bump", "flux_trap_hole"),
-            },
+            # Bumps come first: holes also keep out of the placed bumps, as drawn.
             {"name": "D0_D1_INDIUM_BUMP", "layer": (2085, 0), "consumers": ("flux_trap_hole",)},
             {"name": "D0_D1_UNDER_BUMP", "layer": (2085, 1), "consumers": ("flux_trap_hole",)},
         ),
@@ -201,7 +200,8 @@ def test_fill_spec_gives_hole_shape_lattice_and_keepout_classes() -> None:
         "keepout_records"
     ]
     assert bump_records[0] == spec["keepout_records"][0]
-    assert bump_records[2] == spec["keepout_records"][2]
+    # INDIUM_GROUND_KEEPOUT marks where bumps must not go; it does not keep holes out.
+    assert bump_records[2]["consumers"] == ("indium_ground_bump",)
 
 
 def test_every_face_has_a_hole_spec_that_avoids_the_bumps_on_it() -> None:
@@ -214,11 +214,7 @@ def test_every_face_has_a_hole_spec_that_avoids_the_bumps_on_it() -> None:
             expected = ["DEVICE_KEEPOUT", f"{face}_FLUX_TRAP_KEEPOUT"]
             if face not in OUTER_FACES:
                 pair = f"D{lower}_D{lower + 1}"
-                expected += [
-                    f"{pair}_INDIUM_GROUND_KEEPOUT",
-                    f"{pair}_INDIUM_BUMP",
-                    f"{pair}_UNDER_BUMP",
-                ]
+                expected += [f"{pair}_INDIUM_BUMP", f"{pair}_UNDER_BUMP"]
             assert names == expected, face
             for record in spec["keepout_records"]:
                 assert record["layer"] == _pair(LAYER[record["name"]])
@@ -263,7 +259,7 @@ def _develop_ground_bump_fill_spec(lower: int) -> dict:
 
 
 def test_shared_builder_keeps_the_bump_spec_of_develop() -> None:
-    """The bump spec is develop's; its keepouts only add the hole fill as a consumer."""
+    """The bump spec is develop's; DEVICE_KEEPOUT only adds the hole fill as a consumer."""
     stack = get_layer_stack(11)
     for lower in range(10):
         spec = stack.layers[f"D{lower}_D{lower + 1}_INDIUM_BUMP"].info["ground_bump_fill_spec"]
@@ -272,7 +268,7 @@ def test_shared_builder_keeps_the_bump_spec_of_develop() -> None:
         expected["keepout_records"] = (
             {**device, "consumers": (*device["consumers"], "flux_trap_hole")},
             routing,
-            {**indium_ground, "consumers": (*indium_ground["consumers"], "flux_trap_hole")},
+            indium_ground,
         )
         assert spec == expected, lower
 
@@ -365,12 +361,29 @@ def test_lattice_origin_and_triangular_rows_move_the_sites() -> None:
             {"lattice": "triangular", "pitch": 10.0, "row_pitch": 1.0, "hole_diameter": 3.0},
             "neighbouring holes 2 um apart would touch",
         ),
+        # Nominally 1 nm apart, but each 2.003 um hole spans 2.004 um once its
+        # vertices snap to the grid: along a row, and two triangular rows apart.
+        (
+            {"hole_diameter": 2.003, "pitch": 2.004},
+            r"come closer than 1 nm to the hole at \(2.004, 0\) um",
+        ),
+        (
+            {"lattice": "triangular", "pitch": 10.0, "row_pitch": 1.002, "hole_diameter": 2.003},
+            r"come closer than 1 nm to the hole at \(0, 2.004\) um",
+        ),
     ],
 )
 def test_invalid_inputs_are_errors(settings, message) -> None:
     PDK.activate()
     with pytest.raises(ValueError, match=message):
         flux_trap_holes(**settings)
+
+
+def test_holes_one_nm_apart_after_snapping_are_accepted_and_separate() -> None:
+    PDK.activate()
+    component = flux_trap_holes(width=40, height=40, hole_diameter=2.003, pitch=2.005)
+    holes = component.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE, merge=True)
+    assert holes.count() == len(component.insts) > 0
 
 
 def test_accepted_triangular_holes_stay_apart() -> None:
@@ -462,6 +475,19 @@ def test_ground_fill_turns_each_fill_off_on_its_own() -> None:
     )
     neither = ground_fill(include_indium_bumps=False, include_flux_trap_holes=False)
     assert not neither.insts
+
+
+# Cell modules end in the fixed __main__ block (H5)
+
+
+@pytest.mark.parametrize(
+    "module_name",
+    ["orcapen_sc_pdk.cells.layout.flux_trap", "orcapen_sc_pdk.cells.layout.ground_fill"],
+)
+def test_main_block_is_the_fixed_one_and_previews(module_name, tmp_path) -> None:
+    """Layout-only cells: no component_semantics, so no Simulation DRC run here."""
+    check_fixed_main_block(module_name)
+    check_main_block_previews(module_name, tmp_path)
 
 
 # Fabrication etch

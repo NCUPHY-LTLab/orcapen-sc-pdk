@@ -30,7 +30,7 @@ component = gf.get_component("flux_trap_holes")
 | `hole_layer` | `LAYER.D0_TOP_FLUX_TRAP_HOLE` | 該表面的 hole 圖層。 |
 | `curve_sampling` | `FABRICATION` | 每個圓的點數；見[曲線取樣](../../usage/curve-sampling.md)。 |
 
-預設值是 PDK 的預覽範例，不是製程值，也不是文獻值；請傳入設計自己的直徑與間距。孔的外框完全在區域內、且不碰到任何禁佈多邊形（連單一角點都不行）的位置才會放孔。長度須在 1 nm 格點上；`width`、`height`，以及三角晶格的 `pitch`，須是 2 nm 的整數倍。`row_pitch` 取格點上的 `pitch · √3 / 2` 時，得到接近正三角形的晶格。相鄰的孔不可相碰，因此最近鄰距離必須大於 `hole_diameter`。
+預設值是 PDK 的預覽範例，不是製程值，也不是文獻值；請傳入設計自己的直徑與間距。孔的外框完全在區域內、且不碰到任何禁佈多邊形（連單一角點都不行）的位置才會放孔。長度須在 1 nm 格點上；`width`、`height`，以及三角晶格的 `pitch`，須是 2 nm 的整數倍。`row_pitch` 取格點上的 `pitch · √3 / 2` 時，得到接近正三角形的晶格。相鄰的孔不可相碰：最近鄰距離必須大於 `hole_diameter`，而且頂點對齊格點後實際畫出的孔，彼此至少相距 1 nm。2.003 µm 的孔對齊格點後寬 2.004 µm，因此 pitch 至少要 2.005 µm。
 
 ## 讓孔避開元件 {#keep-the-holes-clear-of-devices}
 
@@ -53,7 +53,7 @@ chip << gf.get_component(
 
 ## 先放 bump，再放孔 {#fill-bumps-first-then-holes}
 
-`ground_fill` 在置中的區域內放一整面的接地鋪設：先放 `indium_ground` 的 indium ground bump，再把這些孔放在 bump 留下的空間。孔的外框碰到已放的 bump 本體或接觸墊，或碰到 `hole_keepout_region` 的孔位不放；bump 只看 `bump_keepout_region`，結果和單獨使用 `indium_ground` 相同。關閉 `include_indium_bumps` 或 `include_flux_trap_holes`，就只放孔或只放 bump。
+`ground_fill` 在置中的區域內放一整面的接地鋪設：先放 `indium_ground` 的 indium ground bump，再把這些孔放在 bump 留下的空間。孔的外框碰到已放的 bump 本體或接觸墊（依實際畫出的範圍），或碰到 `hole_keepout_region` 的孔位不放；要讓孔離 bump 更遠，就在 bump 周圍畫 `FLUX_TRAP_KEEPOUT`。Bump 只看 `bump_keepout_region`，結果和單獨使用 `indium_ground` 相同。關閉 `include_indium_bumps` 或 `include_flux_trap_holes`，就只放孔或只放 bump。
 
 ~~~python
 fill = gf.get_component("ground_fill")  # 400 × 400 µm preview: 9 bumps, 1296 holes

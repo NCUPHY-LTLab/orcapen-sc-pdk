@@ -262,19 +262,21 @@ where the fill goes.
 | Belongs to | A die pair, `D{n}_D{n+1}` | A face, `D{n}_{FACE}` |
 | Drawn on | `_INDIUM_BUMP` and `_UNDER_BUMP`, code 35 | `_FLUX_TRAP_HOLE`, code 44 |
 | Own keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
-| Also keeps out of | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`, and the bumps on the face with their `INDIUM_GROUND_KEEPOUT` |
+| Also keeps out of | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`, and the bump bodies and contact pads placed on the face |
 | Fill specification | `ground_bump_fill_spec` in the `D{n}_D{n+1}_INDIUM_BUMP` level's `info` | `flux_trap_hole_fill_spec` in every `<prefix>_M1` level's `info` |
 | Fill cell | `indium_ground` | `flux_trap_holes`; `ground_fill` places both |
 | Effect on the stack | Adds a conductor between the facing M1 surfaces | Removes M1 metal |
 
 Bumps take the ground plane first; holes go only in the room left. The
 hole fill specification therefore lists, after `DEVICE_KEEPOUT` and the face's
-`FLUX_TRAP_KEEPOUT`, the `INDIUM_GROUND_KEEPOUT`, `INDIUM_BUMP` and
-`UNDER_BUMP` layers of the die pair whose bumps stand on the face; an outer
-face has none. Each keepout record names the fills that consume it:
-`DEVICE_KEEPOUT` lists `routing`, `indium_ground_bump` and `flux_trap_hole`,
-and `INDIUM_GROUND_KEEPOUT` lists both fills. The bump specification is
-otherwise unchanged.
+`FLUX_TRAP_KEEPOUT`, the `INDIUM_BUMP` and `UNDER_BUMP` layers of the die pair
+whose bumps stand on the face; an outer face has none. Holes keep out of the
+bump bodies and contact pads exactly as drawn, with no added clearance; to keep
+holes further from a bump, draw `FLUX_TRAP_KEEPOUT` around it.
+`INDIUM_GROUND_KEEPOUT` marks only where bumps must not go, so holes may fill
+it. Each keepout record names the fills that consume it: `DEVICE_KEEPOUT`
+lists `routing`, `indium_ground_bump` and `flux_trap_hole`. The bump
+specification is otherwise unchanged.
 
 The hole specification also gives the hole shape (a circle, its diameter and
 its curve sampling) and the lattice (`square` or `triangular`, pitch, row
@@ -313,7 +315,7 @@ Where each output gets the holes:
 | --- | --- |
 | `D{n}_D{n+1}_INDIUM_BUMP` | Same-named finite In bump body between the facing M1 surfaces. |
 | `D{n}_D{n+1}_UNDER_BUMP` | Same-named In under-bump metallization (UBM) level; excluded from simulation. |
-| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | No physical level; ground-bump-fill and flux-trap-hole exclusion. |
+| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | No physical level; ground-bump-fill exclusion. |
 | `D{n}_SUBSTRATE_AREA` | XY footprint for `D{n}_SUBSTRATE`. |
 | `D{n}_TO_D{n+1}_GAP_AREA` | XY footprint for `D{n}_TO_D{n+1}_GAP`. |
 

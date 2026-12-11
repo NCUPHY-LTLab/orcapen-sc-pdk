@@ -185,12 +185,12 @@ Flux-trap hole 是表面 M1 地平面上的小孔，用來釘住磁通渦旋（v
 | 屬於 | 一對晶粒，`D{n}_D{n+1}` | 一個表面，`D{n}_{FACE}` |
 | 畫在 | `_INDIUM_BUMP` 與 `_UNDER_BUMP`，功能碼 35 | `_FLUX_TRAP_HOLE`，功能碼 44 |
 | 自己的 keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
-| 另外避開 | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`，以及該面上的 bump 和它們的 `INDIUM_GROUND_KEEPOUT` |
+| 另外避開 | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`，以及該面上已放的 bump 本體與接觸墊 |
 | 鋪設規格 | `D{n}_D{n+1}_INDIUM_BUMP` 層 `info` 中的 `ground_bump_fill_spec` | 每個 `<prefix>_M1` 層 `info` 中的 `flux_trap_hole_fill_spec` |
 | 鋪設元件 | `indium_ground` | `flux_trap_holes`；`ground_fill` 兩者都放 |
 | 對堆疊的作用 | 在相向的 M1 表面之間加入導體 | 移除 M1 金屬 |
 
-Bump 先佔用地平面，孔只放在剩下的空間。因此孔的鋪設規格在 `DEVICE_KEEPOUT` 與該面的 `FLUX_TRAP_KEEPOUT` 之後，還列出站在這一面上的那對晶粒的 `INDIUM_GROUND_KEEPOUT`、`INDIUM_BUMP` 與 `UNDER_BUMP`；外側表面沒有這些。每筆 keepout 紀錄都寫明使用它的鋪設：`DEVICE_KEEPOUT` 列出 `routing`、`indium_ground_bump` 與 `flux_trap_hole`，`INDIUM_GROUND_KEEPOUT` 列出兩種鋪設。Bump 的鋪設規格其餘不變。
+Bump 先佔用地平面，孔只放在剩下的空間。因此孔的鋪設規格在 `DEVICE_KEEPOUT` 與該面的 `FLUX_TRAP_KEEPOUT` 之後，還列出站在這一面上的那對晶粒的 `INDIUM_BUMP` 與 `UNDER_BUMP`；外側表面沒有這些。孔只避開 bump 本體與接觸墊實際畫出的範圍，不另外加距離；若要讓孔離 bump 更遠，就在 bump 周圍畫 `FLUX_TRAP_KEEPOUT`。`INDIUM_GROUND_KEEPOUT` 只標示 bump 不可放的地方，孔可以放進去。每筆 keepout 紀錄都寫明使用它的鋪設：`DEVICE_KEEPOUT` 列出 `routing`、`indium_ground_bump` 與 `flux_trap_hole`。Bump 的鋪設規格其餘不變。
 
 孔的鋪設規格也包含孔的形狀（圓、直徑與曲線取樣）與晶格（`square` 或 `triangular`、pitch、列距與原點）。尺寸是 10 µm 方形晶格上 2 µm 的孔，屬於預覽用的中性範例（`value_source="preview_example"`），不是製程值，也不是文獻值；設計要傳入自己的數值。
 
@@ -208,7 +208,7 @@ Bump 先佔用地平面，孔只放在剩下的空間。因此孔的鋪設規格
 | --- | --- |
 | `D{n}_D{n+1}_INDIUM_BUMP` | 同名有限尺寸 In 凸塊本體，位於相向的 M1 表面之間。 |
 | `D{n}_D{n+1}_UNDER_BUMP` | 同名 In 凸塊下金屬層（UBM）；模擬排除此層。 |
-| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | 無實體層；排除接地凸塊填充及 flux-trap hole。 |
+| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | 無實體層；排除接地凸塊填充。 |
 | `D{n}_SUBSTRATE_AREA` | `D{n}_SUBSTRATE` 的 XY 範圍。 |
 | `D{n}_TO_D{n+1}_GAP_AREA` | `D{n}_TO_D{n+1}_GAP` 的 XY 範圍。 |
 

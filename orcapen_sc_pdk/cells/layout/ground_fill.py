@@ -55,10 +55,12 @@ def ground_fill(
 
     The bumps are ``indium_ground`` with the bump settings and
     ``bump_keepout_region``, unchanged by the holes. The holes are
-    ``flux_trap_holes`` with the hole settings; a site is skipped when its hole
-    touches a placed bump body or contact pad, or ``hole_keepout_region``.
-    Build each keepout region from the records of the fill spec whose
-    consumers name that fill, grown by the clearance the design chooses.
+    ``flux_trap_holes`` with the hole settings; a site is skipped when its hole's
+    bounding box touches a placed bump body or contact pad, as drawn and with no
+    added clearance, or ``hole_keepout_region``. Build each keepout region from
+    the records of the fill spec whose consumers name that fill, grown by the
+    clearance the design chooses; FLUX_TRAP_KEEPOUT drawn around a bump keeps
+    holes further from it.
 
     Turn ``include_indium_bumps`` or ``include_flux_trap_holes`` off to leave
     that fill out. The defaults are a preview; the bump and hole settings follow
@@ -110,7 +112,15 @@ def ground_fill(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(ground_fill)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = ground_fill()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

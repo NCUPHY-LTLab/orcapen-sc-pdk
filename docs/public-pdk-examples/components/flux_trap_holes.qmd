@@ -40,8 +40,10 @@ hole's bounding box lies inside the area and touches no keepout polygon, even
 at a single corner. Lengths are on the 1 nm grid; `width`, `height` and, on a
 triangular lattice, `pitch` are whole numbers of 2 nm. A `row_pitch` of
 `pitch · √3 / 2` on the grid gives near-equilateral triangles. Neighbouring
-holes must not touch, so the nearest-neighbour distance must exceed
-`hole_diameter`.
+holes must not touch: the nearest-neighbour distance must exceed
+`hole_diameter`, and the holes as drawn, with their vertices snapped to the
+grid, must stay at least 1 nm apart. A 2.003 µm hole spans 2.004 µm once
+snapped, so it needs a pitch of at least 2.005 µm.
 
 ## Keep the holes clear of devices
 
@@ -69,8 +71,9 @@ chip << gf.get_component(
 `ground_fill` places a face's whole ground fill in a centered area: the
 indium ground bumps of `indium_ground`, then these holes in the room the bumps
 leave. A hole site is skipped when its bounding box touches a placed bump body
-or contact pad, or `hole_keepout_region`; the bumps see only
-`bump_keepout_region` and are the same as `indium_ground` alone. Turn
+or contact pad, exactly as drawn, or `hole_keepout_region`; draw
+`FLUX_TRAP_KEEPOUT` around the bumps to keep holes further away. The bumps see
+only `bump_keepout_region` and are the same as `indium_ground` alone. Turn
 `include_indium_bumps` or `include_flux_trap_holes` off for holes only or
 bumps only.
 
