@@ -114,7 +114,10 @@ def cpw_airbridge_coupon(
     c.info["inspection_source_intent"] = {
         "stack_selection": "get_single_die_layer_stack(include_airbridges=True)",
         "final_electrical_nets": "caller-owned, not assigned",
-        "ports": "none; no GF or native port invented",
+        "ports": (
+            "no simulation or native port invented; the only ports are net_label "
+            "annotation ports from add_net_ports"
+        ),
     }
     curves.record_sampling(c, curve_sampling)
     return c
