@@ -105,7 +105,7 @@ It writes `simplepad_es_benchmark.html`, one self-contained file, into the
 benchmark folder.
 
 To rerun the benchmark, follow the
-[benchmark folder's README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/b9e5937949b45d41013fe809e716b2823568deb4/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark).
+[benchmark folder's README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/077d6b35c408314a4172c46a5112a8cbe9935b26/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark).
 It runs in this order: prepare, launch Palace (Linux), per-pass tables,
 summaries, mode SPR, the Q2D correction, and the report. Preparation, tables,
 summaries and the report run in OrcaPen's environment. Mode SPR needs the
