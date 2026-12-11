@@ -42,17 +42,21 @@ or `uv.lock`, keep those edits in your local checkout.
 
 See [Preview Cells](start/preview-cells.qmd) for viewer setup and usage. End
 every cell module with this block ([H5](contributing/what-is-a-cell.md#h5)).
-Running the file then shows its main cell and, with the switch on, checks that
-SCGSim can model and mesh it.
+Running the file then activates the PDK, shows its main cell and, with the
+switch on, checks that SCGSim can model and mesh it. The cell is built after
+`activate()`, because a cell looks up other cells and cross-sections by name in
+the active PDK.
 
 ```python
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
     from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
     RUN_SIMULATION_DRC = False
 
+    activate()
     component = my_cell()
     show(component)
     if RUN_SIMULATION_DRC:
@@ -69,11 +73,16 @@ if __name__ == "__main__":
   for the Palace Eigenmode and Electrostatic simulations and prints each
   report. When a stage refuses, it raises SCGSim's error, which says where the
   layout fails and how to fix it.
-- **Nets.** Without `nets`, every conductor is in one Net, so the check finds
-  what keeps the geometry from modeling and meshing, but not two conductors
-  meant to be apart that touch. To check that too, pass the Nets your
-  simulation binds, for example
+- **Nets.** The check binds the Nets it is given, for example
   `check_simulation_drc(component, nets={"signal": ("SIGNAL",), "ground": ("GROUND",)})`.
+  Without them it binds the `metadata.physical_net` that conductor regions
+  declare: regions naming the same Net share it, and a region naming none is a
+  Net of its own. A cell that declares none gets one Net for every conductor,
+  so the check finds what keeps the geometry from modeling and meshing, but not
+  two conductors meant to be apart that touch. Each printed report says which
+  of the three it used.
+- **Curves.** A cell with curves is checked at `curve_sampling="simulation"`;
+  its fabrication default need not pass ([H5](contributing/what-is-a-cell.md#h5)).
 - **A layout-only cell.** A cell without `component_semantics` is refused with
   the reason, so its block only shows the cell.
 
@@ -158,9 +167,9 @@ parent.add_ports(
 - Lay out each cell module the same way: the geometry, then the
   [annotation block](#annotate-conductors), then the
   [`__main__` block](#preview-a-component) ([H5](contributing/what-is-a-cell.md#h5)).
-- Add no private helper functions to a cell file. Build with the shared
-  helpers, and list a new shared one on the Issue for the repository owner's
-  approval ([H2](contributing/what-is-a-cell.md#h2)).
+- Prefer an existing shared helper. A new helper function, private or shared,
+  is listed on the Issue with why no existing one fits, for the repository
+  owner's approval ([H2](contributing/what-is-a-cell.md#h2)).
 - Use SCGSim for simulation preparation, solver integration, and returned results.
 - Keep private layouts, parameters, and run directories in the consuming project.
 

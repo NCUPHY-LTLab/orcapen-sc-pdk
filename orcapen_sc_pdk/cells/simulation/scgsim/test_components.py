@@ -124,12 +124,14 @@ def cpw_airbridge_coupon(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
     from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
     RUN_SIMULATION_DRC = False
 
+    activate()
     component = cpw_airbridge_coupon()
     show(component)
     if RUN_SIMULATION_DRC:

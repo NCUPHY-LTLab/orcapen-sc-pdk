@@ -52,17 +52,24 @@ def check_simulation_drc(
     Palace `EigenmodeSim`, then `ElectrostaticSim`, unless `simulations` names
     others, each on SCGSim's default route.
 
-    `nets` maps each Net to the Entity paths it holds below the component, for
-    example `{"ground": ("GROUND", "AIRBRIDGE/DECK")}`. Without it every
-    conductor is in one Net, since conductors that touch, such as an airbridge
-    pier on its ground, must share one. The check then says whether the geometry
-    models and meshes, not whether conductors meant to be apart touch; pass the
-    Nets your simulation binds to check that too.
+    The Nets come from the first of these that applies, and each printed report
+    says which:
+
+    - `nets`, which maps each Net to the Entity paths it holds below the
+      component, for example `{"ground": ("GROUND", "AIRBRIDGE/DECK")}`;
+    - the `metadata.physical_net` of the conductor regions, in the component
+      and its registered children: regions that name the same Net share it,
+      and a region that names none is left as SCGSim's own Net;
+    - otherwise one Net for every conductor, since conductors that touch, such
+      as an airbridge pier on its ground, must share one. The check then says
+      whether the geometry models and meshes, not whether conductors meant to
+      be apart touch; pass `nets` to check that too.
 
     A refusal raises SCGSim's own error, which says where the layout fails and
     how to fix it.
 
     Example:
+        orcapen_sc_pdk.activate()
         component = small_airbridge_chip()
         check_simulation_drc(component)
 
@@ -115,14 +122,23 @@ def check_simulation_drc(
     )
     for child in children:
         plan.register_instance(f"{_ROOT_ID}/{child.name}", child)
-    if nets is None:
-        # One Net, so touching conductors such as a pier on its ground are not a short.
-        conductors = [entity.semantic_id for entity in plan.entities if entity.role == "metal"]
-        plan.set_nets({"conductors": conductors})
-    else:
+    conductors = [entity for entity in plan.entities if entity.role == "metal"]
+    declared_nets: dict[str, list[str]] = {}
+    for entity in conductors:
+        if "physical_net" in entity.metadata:
+            declared_nets.setdefault(entity.metadata["physical_net"], []).append(entity.semantic_id)
+    if nets is not None:
+        binding = "the nets argument"
         plan.set_nets(
             {net: [f"{_ROOT_ID}/{path}" for path in paths] for net, paths in nets.items()}
         )
+    elif declared_nets:
+        binding = "metadata.physical_net"
+        plan.set_nets(declared_nets)
+    else:
+        # One Net, so touching conductors such as a pier on its ground are not a short.
+        binding = "one Net for every conductor (no metadata.physical_net declared)"
+        plan.set_nets({"conductors": [entity.semantic_id for entity in conductors]})
 
     # The surroundings: vacuum, and the films the Palace Eigenmode notebooks use.
     plan.set_vacuum_region(padding=_VACUUM_PADDING_UM)
@@ -142,7 +158,11 @@ def check_simulation_drc(
     reports = []
     for simulation in simulations:
         report = simulation.simulation_drc(plan)
-        print(f"{component.name}, {simulation.__name__}:\n{report.render_text()}", flush=True)
+        print(
+            f"{component.name}, {simulation.__name__}, Nets from {binding}:\n"
+            f"{report.render_text()}",
+            flush=True,
+        )
         reports.append(report)
     return reports
 

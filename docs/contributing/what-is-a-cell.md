@@ -48,20 +48,18 @@ assert gf.kcl.to_dbu(1.5) == 1500  # 1 DBU is 1 nm
 assert circle_segments(50, FABRICATION) > 0  # points per circle for this radius and sampling
 ```
 
-## H2. Add no private helpers to a cell file; list new shared helpers for one approval {#h2}
+## H2. List new helper functions on the Issue for one approval by the repository owner {#h2}
 
-**Rule.** Do not add a private helper function to a cell file: build with the
-shared helpers (H1), and propose a shared one when none fits. List every new
-function that is not a `@gf.cell` once on the Issue, and wait until the
-repository owner approves the list.
+**Rule.** List every new function that is not a `@gf.cell` once on the Issue,
+and wait until the repository owner approves the list.
 
-Helpers are added under this rule so that they do not multiply, and so that
-every cell is written the same way. The list says, for each function, what it
-does and why no existing one fits (H1). The repository owner approves the
-whole list once.
+The list says, for each function, what it does and why no existing one fits
+(H1). The repository owner approves the whole list once. Prefer an existing
+shared helper; a new private helper needs this justification.
 
 | Needs the repository owner's approval | Needs none |
 |---|---|
+| A new function private to one cell file | A small file-local wrapper of one expression |
 | A new shared function under `orcapen_sc_pdk/helpers/` | A test helper |
 
 Existing private functions are reviewed when their cell is next rewritten.
@@ -164,17 +162,21 @@ set to `False`.
   sets `c.info["component_semantics"]` and calls `add_net_ports(c)`; see
   [Annotate conductors after the geometry](../developing-features.md#annotate-conductors).
   A layout-only cell has no annotation block.
-- **`__main__`.** Running the module builds its main cell, shows it, and runs
-  `check_simulation_drc` on it when `RUN_SIMULATION_DRC` is `True`; see
-  [Preview and check a cell](../developing-features.md#preview-a-component).
+- **`__main__`.** Running the module activates the PDK, builds its main cell,
+  shows it, and runs `check_simulation_drc` on it when `RUN_SIMULATION_DRC` is
+  `True`; see [Preview and check a cell](../developing-features.md#preview-a-component).
   The switch stays `False` in the repository. A module with several cells
   builds its main cell.
 
-A cell without `component_semantics` cannot be checked, so its block only shows
-the cell. A cell that SCGSim can model only inside an assembly, such as one
-that relies on its parent for the ground plane, is placed in that assembly
-before the check. `tests/test_cell_main_blocks.py` holds each module to this
-block.
+A cell with curves must pass Simulation DRC at the simulation sampling,
+`curve_sampling="simulation"`, not at its fabrication default. When the default
+build cannot go to SCGSim, as a spline strip that declares its spline curves
+cannot, the block builds the cell at the simulation sampling. A cell without
+`component_semantics` cannot be checked, so its block only shows the cell. A
+cell that SCGSim can model only inside an assembly, such as one that relies on
+its parent for the ground plane, is placed in that assembly before the check.
+`tests/test_cell_main_blocks.py` holds each module to this block and runs it in
+a fresh Python process.
 
 ```python
 from orcapen_sc_pdk.ports import add_net_ports
@@ -203,12 +205,14 @@ def square_pad(size: float = 100.0) -> gf.Component:
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
     from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
     RUN_SIMULATION_DRC = False
 
+    activate()
     component = square_pad()
     show(component)
     if RUN_SIMULATION_DRC:
