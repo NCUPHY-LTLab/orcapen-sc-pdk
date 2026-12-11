@@ -7,6 +7,7 @@ from typing import TypedDict
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import (
     INDIUM_BUMP_SIZE_UM,
     LAYER,
@@ -133,6 +134,7 @@ def indium_bump(
                 }
             ],
         }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 

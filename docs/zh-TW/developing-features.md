@@ -37,6 +37,62 @@ if __name__ == "__main__":
     show(my_cell)
 ```
 
+## 先畫幾何，再寫標註 {#annotate-conductors}
+
+cell 分成兩段來寫：先畫幾何，最後用一段標註區塊描述它。標註區塊先設定 `c.info["component_semantics"]`，這份紀錄為每塊導體命名，並給出選取它的點；接著呼叫 `add_net_ports(c)`。讀程式的人因此能分清楚 cell 畫了什麼，以及關於這些圖形的說明。
+
+```python
+import gdsfactory as gf
+
+from orcapen_sc_pdk.ports import add_net_ports
+from orcapen_sc_pdk.tech import LAYER
+
+
+@gf.cell
+def pad(size: float = 100.0) -> gf.Component:
+    c = gf.Component()
+    c << gf.components.rectangle(size=(size, size), centered=True, layer=LAYER.D0_TOP_M1_DRAW)
+
+    c.info["component_semantics"] = {
+        "schema_version": 2,
+        "conductor_regions": [
+            {
+                "semantic_id": "PAD",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
+                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+            }
+        ],
+    }
+    add_net_ports(c)
+    return c
+```
+
+請在 cell 函式內呼叫 `add_net_ports`：函式回傳後，`@gf.cell` 會鎖定元件。
+
+### Net 連接埠 {#net-ports}
+
+Net 連接埠標出它下方導體所屬的 Net。在 KLayout 按 **Show Ports**，就能看到每塊導體屬於哪個 Net，位置正是 SCGSim 選取該導體的點。`add_net_ports` 由 `component_semantics` 產生這些連接埠，所以這份紀錄仍是唯一的來源。
+
+| 選取點 | 連接埠名稱 | 圖層 |
+| --- | --- | --- |
+| `conductor_regions[*].geometry.selector_point_um` | `net:<semantic_id>` | 該區域的 `gds_layer` |
+| `conductor_regions[*].geometry.include_selector_points_um` 的每個點 | `net:<semantic_id>` | 該區域的 `geometry.include_layer` |
+| `ground_plane_contributions[*].selector_point_um` | `net:<plane_id>` | 該筆貢獻的 `layer` |
+
+- 每個連接埠的型別為 `net_label`，寬 1 µm，方向 0°，位於選取點捨入到 1 nm 資料庫格點後的位置。沒有選取點的紀錄不放連接埠。
+- 同一個 cell 裡重複的名稱，依宣告順序加上 `#2`、`#3`……，例如 `net:D1_BOTTOM_GROUND_PLANE#2`。
+- 每個 cell 只顯示自己的 Net。上層重複使用子元件時，不複製子元件的 Net 連接埠；上層在自己的 `component_semantics` 裡為各個複本命名（例如 `Q1_Disk`、`Q2_Disk`），再對自己呼叫 `add_net_ports`。
+- `NON_SIMULATION_PORT_TYPES` 列出只做標註的連接埠型別，其中包含 `net_label`。複製子元件連接埠，或逐一讀取 cell 所有連接埠的程式，要略過這些型別：
+
+```python
+from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES
+
+parent.add_ports(
+    port for port in child_ref.ports if port.port_type not in NON_SIMULATION_PORT_TYPES
+)
+```
+
 ## 讓變更聚焦
 
 - 在 OrcaPen 放置可重複利用的佈局與製程定義。
