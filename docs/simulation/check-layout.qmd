@@ -43,14 +43,15 @@ do, then runs the check and prints each report:
   two dies. The PDK materials, the literature-central MA, MS and SA Surface-EPR
   films, and 1000 µm of vacuum above and below.
 - **Placed cells.** Each placement whose cell declares its own
-  `component_semantics` is registered under its instance name. A cell with
-  semantics nested one level deeper is refused.
+  `component_semantics` is registered under its path of instance names, such
+  as `device/bump_01` for a bump inside a placed qubit, at any depth.
 - **Nets**, from the first source that applies, which each printed report
   names: the `nets` you pass, as Entity paths below the component; else the
-  `metadata.physical_net` the conductor regions declare; else one Net for every
-  conductor. With one Net the check still finds what keeps the model from
-  building and meshing, but not two conductors meant to be apart that touch.
-  Pass `nets` to check that too.
+  `metadata.physical_net` the conductor regions declare, with one more Net for
+  the regions that declare none, as an indium bump and the ground planes it
+  joins; else one Net for every conductor. With one Net the check still finds
+  what keeps the model from building and meshing, but not two conductors meant
+  to be apart that touch. Pass `nets` to check that too.
 - **Simulations.** Palace `EigenmodeSim`, then `ElectrostaticSim`, each on
   SCGSim's default route, Route B; pass `simulations=` to choose others.
 
@@ -102,6 +103,9 @@ of these is refused:
   cells, at `curve_sampling="simulation"` with the Nets their examples bind,
   each for Palace Eigenmode and Palace Electrostatic.
 - `small_airbridge_chip()` with both lumped ports, for Palace Eigenmode.
+- `disk_flip_chip_qubit` inside the common ground-plane assembly, at
+  `curve_sampling="simulation"`, at its defaults and at the settings of
+  [#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63).
 - Each cell module's `__main__` block that has the switch, run in a fresh
   Python process and then checked. `tests/test_cell_main_blocks.py` finds the
   modules itself and leaves out those it lists as not converted yet.

@@ -4,14 +4,17 @@ Each case builds a component with `curve_sampling="simulation"` and runs
 `check_simulation_drc` with the Nets its Palace notebooks bind, once per Palace
 simulation. A pass means the geometry models; it does not certify that a
 drawing defect is absent. Without given Nets, the check binds the declared
-`metadata.physical_net`, or else one Net for every conductor.
+`metadata.physical_net`, with one more Net for the conductors that declare none,
+or else one Net for every conductor.
 """
 
 import gdsfactory as gf
 import pytest
 
 import orcapen_sc_pdk
+from orcapen_sc_pdk.cells.layout.disk_qubit import disk_flip_chip_qubit
 from orcapen_sc_pdk.checks import check_simulation_drc
+from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
 from orcapen_sc_pdk.tech import LAYER
 
 # SCGSim is in the `palace-notebooks` group, which the package job does not install;
@@ -120,3 +123,38 @@ def test_declared_physical_nets_that_touch_are_a_short() -> None:
     orcapen_sc_pdk.activate()
     with pytest.raises(Exception, match="different-Net contact"):
         check_simulation_drc(pier_on_pad("PAD", "PIER"))
+
+
+# The disk qubit's settings that #63 found with 1 DBU edges, beside its defaults.
+DISK_QUBIT_SETTINGS = {
+    "defaults": {},
+    "tc_landing_span=30": {"tc_landing_span": 30.0},
+    "tc_span=tc_landing_span=50": {"tc_span": 50.0, "tc_landing_span": 50.0},
+    "tc_width=90, floating": {"tc_width": 90.0, "tc_grounded_sides": ()},
+    "17.3° lead, 1 µm": {"include_tc": False, "junction_angle": 17.3, "junction_lead_width": 1.0},
+    "17.3° thin lead, 0.5 µm": pytest.param(
+        {"include_tc": False, "junction_angle": 17.3, "junction_lead_width": 0.5},
+        marks=pytest.mark.xfail(
+            strict=True,
+            reason="the 0.5 µm lead caps end 5 nm from the junction's 90 nm fingers, under"
+            " SCGSim's 10-step meshing limit; open question on the Issue #100 exemplar 1 PR",
+        ),
+    ),
+}
+
+
+@pytest.mark.parametrize("settings", DISK_QUBIT_SETTINGS.values(), ids=DISK_QUBIT_SETTINGS)
+def test_disk_qubit_passes_simulation_drc_in_the_ground_plane_assembly(settings) -> None:
+    """SCGSim takes the site's ground only from a parent's die-face ground planes.
+
+    The bumps inside the placed site are registered under it, and with the
+    ground planes they declare no Net, so they share one.
+    """
+    orcapen_sc_pdk.activate()
+    component = gf.container(
+        disk_flip_chip_qubit(curve_sampling="simulation", **settings),
+        function=author_common_flip_chip_ground_planes,
+        copy_ports=False,
+    )
+    reports = check_simulation_drc(component)
+    assert [report.passed for report in reports] == [True, True]

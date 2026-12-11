@@ -33,8 +33,8 @@ check_simulation_drc(component, nets={"pad": ("PAD",), "ground": ("GROUND",)})
 `check_simulation_drc` 依 Palace 範例的方式把元件交給 SCGSim，接著執行檢查並印出每份報告：
 
 - **堆疊與材料。** 使用能容納 cell 的 `component_semantics` 所列各層級的最小 PDK 堆疊：單晶片、含空橋的單晶片，最後是雙晶片。材料用 PDK 的材料，Surface-EPR 薄膜用文獻中央值的 MA、MS、SA，上下各加 1000 µm 真空。
-- **放置的 cell。** 每個自己宣告了 `component_semantics` 的放置，會以實例名稱註冊。再往下一層、帶有語意的 cell 會被拒絕。
-- **Net**，取第一個適用的來源，每份印出的報告都會註明：你傳入的 `nets`（元件之下的 Entity 路徑）；否則用導體區域宣告的 `metadata.physical_net`；再否則把所有導體當成一個 Net。只有一個 Net 時，檢查仍會找出讓模型無法建立或產生網格的地方，但找不出本該分開卻相碰的兩個導體；要檢查這點，請傳入 `nets`。
+- **放置的 cell。** 每個自己宣告了 `component_semantics` 的放置，不論在第幾層，都以實例名稱組成的路徑註冊，例如放置的 qubit 裡的 bump 是 `device/bump_01`。
+- **Net**，取第一個適用的來源，每份印出的報告都會註明：你傳入的 `nets`（元件之下的 Entity 路徑）；否則用導體區域宣告的 `metadata.physical_net`，沒有宣告的區域另成一個 Net，例如 indium bump 和它連接的接地平面；再否則把所有導體當成一個 Net。只有一個 Net 時，檢查仍會找出讓模型無法建立或產生網格的地方，但找不出本該分開卻相碰的兩個導體；要檢查這點，請傳入 `nets`。
 - **模擬。** 依序為 Palace `EigenmodeSim` 與 `ElectrostaticSim`，都用 SCGSim 的預設路線 Route B；要改用其他模擬，傳入 `simulations=`。
 
 被拒絕時會拋出 SCGSim 自己的錯誤，說明版圖哪裡有問題、該怎麼修。沒有 `component_semantics` 的 cell 會在 SCGSim 執行前以 `ValueError` 拒絕：它是[只供版圖使用的 cell](layouts-for-simulation.qmd)。有曲線的 cell 請以 `curve_sampling="simulation"` 檢查，見[曲線](curves.qmd)。
@@ -62,6 +62,7 @@ cell 模組以規則 [H5](../contributing/what-is-a-cell.md#h5) 規定的固定 
 
 - 八個[模型圖集](../public-pdk-examples/test-components.md#checked-by-simulation-drc) cell，以 `curve_sampling="simulation"` 建立、綁定範例所用的 Net，分別檢查 Palace Eigenmode 與 Palace Electrostatic。
 - `small_airbridge_chip()` 連同兩個集總連接埠，檢查 Palace Eigenmode。
+- `disk_flip_chip_qubit` 放在共用接地平面的組裝裡，以 `curve_sampling="simulation"` 建立，檢查預設值與 [#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定。
 - 每個 cell 模組中帶有開關的 `__main__` 區塊，各在全新的 Python 程序中執行後再檢查。`tests/test_cell_main_blocks.py` 會自己找出這些模組，並略過列為尚未轉換的模組。
 
 ## 讀懂報告 {#read-a-report}
