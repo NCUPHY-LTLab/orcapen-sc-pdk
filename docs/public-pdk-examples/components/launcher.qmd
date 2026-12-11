@@ -27,9 +27,12 @@ component = gf.get_component("launcher")
 
 ## Ports and layers
 
-`o_neck` and `o_pad` are DRAW route ports. `o_lumped` marks the simulation
-boundary; it is not a solver result. The factory creates DRAW, ETCH,
-GROUND_MASK, and SIM_BOUNDARY geometry.
+`o_neck` and `o_pad` are DRAW route ports. `o_lumped` locates the
+SIM_BOUNDARY lumped-port sheet across the end gap; it is not a solver result.
+The sheet lands 1 nm on the pad and on the ground beyond the gap, so it joins
+exactly those two conductors, and it is 1 µm narrower than the pad on each
+side, so its edges meet the pad's back edge rather than its corners. The
+factory creates DRAW, ETCH, GROUND_MASK, and SIM_BOUNDARY geometry.
 
 ![Default launcher DRAW and ETCH layout.](../../_static/images/components/launcher.svg)
 
