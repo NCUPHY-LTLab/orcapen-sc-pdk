@@ -56,6 +56,8 @@ _SITE_DIAGONALS = (45.0, 135.0, 225.0, 315.0)
 # The shortest edge the construction checks accept, in DBU (1 nm); see
 # docs/contributing/construction-checks.md.
 _MIN_EDGE_DBU = 2
+# The shortest wall piece SCGSim's meshing stage accepts, in DBU: 10 grid steps.
+_MIN_WALL_DBU = 10
 
 
 @gf.cell(check_instances=False, tags=["layout", "qubit", "disk", "flip_chip"])
@@ -694,6 +696,12 @@ def _disk_and_junction(
 
     disk_terminal = tuple(junction_ref.ports["o_arm1"].center)
     ground_terminal = tuple(junction_ref.ports["o_arm2"].center)
+    # The simulation sheet runs from one contact to the other across both caps.
+    dbu = component.kcl.dbu
+    sheet_edges = [
+        ((edge.p1.x * dbu, edge.p1.y * dbu), (edge.p2.x * dbu, edge.p2.y * dbu))
+        for edge in component.get_region(LAYER.D1_BOTTOM_SIM_BOUNDARY).edges().each()
+    ]
     # Each lead ends in a round cap of half its width on its contact, so the
     # caps would join the disk to ground once the width reaches the spacing.
     contact_spacing = math.dist(disk_terminal, ground_terminal)
@@ -715,7 +723,7 @@ def _disk_and_junction(
     disk_edge_y = abs(disk_terminal[1]) + lead_width / 2
     disk_anchor_x = math.sqrt(disk_radius**2 - disk_edge_y**2) - lead_width / 2
     disk_lead = _rounded_lead(
-        disk_terminal, (disk_anchor_x, disk_terminal[1]), lead_width, rounding_points
+        disk_terminal, (disk_anchor_x, disk_terminal[1]), lead_width, rounding_points, sheet_edges
     )
     if lead_span:
         disk_taper = _radial_taper(*disk_terminal, disk_radius, lead_span, lead_width, sampling)
@@ -732,7 +740,9 @@ def _disk_and_junction(
         math.sqrt(ground_lead_end_radius**2 - ground_terminal[1] ** 2),
         ground_terminal[1],
     )
-    ground_lead = _rounded_lead(ground_terminal, ground_end, lead_width, rounding_points)
+    ground_lead = _rounded_lead(
+        ground_terminal, ground_end, lead_width, rounding_points, sheet_edges
+    )
     if lead_span:
         ground_taper = _radial_taper(
             *ground_terminal, ground_lead_end_radius, lead_span, lead_width, sampling
@@ -788,27 +798,83 @@ def _rounded_lead(
     end: tuple[float, float],
     width: float,
     rounding_points: int,
+    sheet_edges: list[tuple[tuple[float, float], tuple[float, float]]],
 ) -> gf.Component:
-    """Straight lead with full round caps; ``start`` is the junction contact.
+    """Straight lead with a round cap on the junction contact ``start``; ``end`` is square.
 
-    The caps come from KLayout's polygon rounding of the straight lead, at
-    half its width in DBU.
+    The cap is a half circle of half the lead's width about the contact, with
+    its vertices on the circle at most ``360 / rounding_points`` degrees apart.
+    SCGSim builds the junction's simulation sheet into the leads and refuses a
+    wall piece shorter than ``_MIN_WALL_DBU``, so wherever an edge of the sheet
+    (``sheet_edges``, in µm) crosses the cap, the crossing is one of its
+    vertices; a crossing that close to a side of the lead takes the side's
+    place. The square end lies inside the disk or beyond the clearance, where
+    it draws nothing of its own.
     """
     radius = width / 2
     length = math.hypot(end[0] - start[0], end[1] - start[1])
     if length == 0:
         raise ValueError("junction lead start and end must differ")
     ux, uy = (end[0] - start[0]) / length, (end[1] - start[1]) / length
-    # Extend behind the contact so the rounded cap is centred on it.
-    extended_start = (start[0] - ux * radius, start[1] - uy * radius)
-    lead = gf.Path([extended_start, end]).extrude(width=width, layer=QDRAW)
-    radius_dbu = round(radius / lead.kcl.dbu)
-    rounded = gf.Component()
-    for polygon in lead.get_region(QDRAW).each():
-        rounded.add_polygon(
-            polygon.round_corners(radius_dbu, radius_dbu, rounding_points), layer=QDRAW
+    nx, ny = -uy, ux
+
+    # Cap angles from the +n side (90) through the back of the contact (0) to
+    # the -n side (-90); a point is start + radius * (-u cos + n sin).
+    crossings = []
+    for (ax, ay), (bx, by) in sheet_edges:
+        dx, dy = bx - ax, by - ay
+        fx, fy = ax - start[0], ay - start[1]
+        a, b, c = dx**2 + dy**2, 2 * (fx * dx + fy * dy), fx**2 + fy**2 - radius**2
+        discriminant = b**2 - 4 * a * c
+        if discriminant <= 0:
+            continue
+        for t in (
+            (-b - math.sqrt(discriminant)) / (2 * a),
+            (-b + math.sqrt(discriminant)) / (2 * a),
+        ):
+            px, py = fx + t * dx, fy + t * dy
+            if 0 <= t <= 1 and px * ux + py * uy < 0:
+                crossings.append(math.degrees(math.atan2(px * nx + py * ny, -(px * ux + py * uy))))
+    # Each crossing lies halfway between two vertices, at least twice the
+    # shortest wall piece from each, so rounding after the junction is turned
+    # cannot bring a vertex close to it.
+    step = 360 / rounding_points
+    clear = math.degrees(2 * _MIN_WALL_DBU * gf.kcl.dbu / radius)
+    margin = max(step / 2, clear)
+    fixed = [-90.0, 90.0]
+    for crossing in crossings:
+        fixed += [
+            angle
+            for angle in (crossing - margin, crossing + margin)
+            if all(abs(angle - side) >= clear for side in (-90.0, 90.0))
+        ]
+    fixed = sorted(angle for angle in fixed if -90 <= angle <= 90)
+    angles = []
+    for low, high in itertools.pairwise(fixed):
+        # No vertex between the two that keep a crossing at their middle.
+        straddled = any(low < crossing < high for crossing in crossings)
+        count = 1 if straddled else max(1, math.ceil((high - low) / step))
+        angles += [low + (high - low) * i / count for i in range(count)]
+    angles.append(fixed[-1])
+    cap = [
+        (
+            start[0]
+            + radius * (-ux * math.cos(math.radians(angle)) + nx * math.sin(math.radians(angle))),
+            start[1]
+            + radius * (-uy * math.cos(math.radians(angle)) + ny * math.sin(math.radians(angle))),
         )
-    return rounded
+        for angle in reversed(angles)
+    ]
+    lead = gf.Component()
+    lead.add_polygon(
+        [
+            (end[0] - radius * nx, end[1] - radius * ny),
+            (end[0] + radius * nx, end[1] + radius * ny),
+            *cap,
+        ],
+        layer=QDRAW,
+    )
+    return lead
 
 
 def _radial_taper(

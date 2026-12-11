@@ -277,8 +277,23 @@ def _intended_holes(component, settings) -> dict[tuple[int, int], gf.kdb.Region]
 @pytest.mark.parametrize("build", list(CONSTRUCTION_BUILDS))
 def test_every_polygon_is_drawn_as_meant(build, sampling) -> None:
     """Construction checks (R18) on every flattened polygon and every merged layer."""
+    assert_drawn_as_meant(CONSTRUCTION_BUILDS[build], sampling)
+
+
+@pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
+@pytest.mark.parametrize("width", [0.3, 0.4, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0])
+@pytest.mark.parametrize("junction_angle", [315.0, 17.3])
+def test_every_lead_width_is_drawn_as_meant(width, junction_angle, sampling) -> None:
+    """The redrawn lead caps, at every width, add no short edge, hole or defect."""
+    settings = {"junction_lead_width": width, "junction_angle": junction_angle}
+    if junction_angle % 90 != 45:
+        settings["include_tc"] = False
+    assert_drawn_as_meant(settings, sampling)
+
+
+def assert_drawn_as_meant(settings, sampling) -> None:
+    """Run the construction checks on one build; the holes are the intended openings."""
     PDK.activate()
-    settings = CONSTRUCTION_BUILDS[build]
     component = PDK.get_component("disk_flip_chip_qubit", curve_sampling=sampling, **settings)
     intended = _intended_holes(component, settings)
     # D0: the clearance with the readout mask, and the drive mask. D1: one opening.
@@ -289,7 +304,7 @@ def test_every_polygon_is_drawn_as_meant(build, sampling) -> None:
         assert report.holes.count() == (counts[layer] if layer in intended else 0), layer
         assert (report.holes ^ intended.get(layer, gf.kdb.Region())).is_empty(), layer
         # Reported only; the interior angle has no threshold yet.
-        print(f"{build} [{sampling}] {layer}: min interior angle {report.min_angle_deg}°")
+        print(f"{settings} [{sampling}] {layer}: min interior angle {report.min_angle_deg}°")
 
 
 @pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
