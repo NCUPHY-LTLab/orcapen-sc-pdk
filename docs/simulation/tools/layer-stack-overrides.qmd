@@ -1,0 +1,232 @@
+---
+title: "Change the LayerStack for one simulation"
+sidebar: simulation
+---
+
+Pass `overrides` to the stack builder to change a thickness, spacing or gap for
+one simulation; the PDK defaults stay as they are. This page covers two cases on
+a coplanar waveguide (CPW): thickening the whole M1 level, which thickens the
+signal and the ground together, and thickening only the signal trace with M2.
+The [example notebook](#run-the-example) prepares both on SCGSim Route B.
+
+[Layers & Stack](../../start/layers.qmd) defines the levels, Z frame and mesh
+orders used here. Lengths are in micrometres (µm); 4 µm is an example value,
+not a process value.
+
+## Change a whole level {#change-a-whole-level}
+
+Build the stack with an override and give it to the simulation in place of the
+default stack, for example as `GeometryPlan(layer_stack=...)`:
+
+```python
+from orcapen_sc_pdk.tech import get_layer_stack, get_single_die_layer_stack
+
+single_die = get_single_die_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
+flip_chip = get_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
+```
+
+M1 of a face holds everything drawn on its `M1_DRAW`, the signal and the ground
+alike. Setting M1 to 4 µm therefore makes **both the signal and the ground**
+4 µm thick. To thicken only the signal, use M2 as in
+[Thicken only the signal trace](#thicken-only-the-signal-trace).
+
+The builder moves M2 to M4 onto the new M1 surface and keeps the Z facts of
+every level consistent. Change a thickness through `overrides` rather than by
+editing `LayerLevel.thickness` of a returned stack: four fields must change
+together,
+
+- the level's `thickness`,
+- the `zmin` of every level above it,
+- `info["physical_layer"]["source_interval_um"]`, and
+- `info["physical_layer"]["physical_dimensions"]`,
+
+and a missed one makes Route A refuse the stack or report a wrong thickness.
+[Change thicknesses, spacings, and gaps](../../start/layers.qmd#change-thicknesses-spacings-and-gaps)
+lists every key the builder accepts.
+
+In a flip-chip stack, a thicker M1 also moves the facing die outward: the
+distance between the facing M1 surfaces stays at the metal-face gap, and the
+indium bump still spans it. Airbridges stand on the M1 surface, so they rise
+with M1.
+
+## Thicken only the signal trace {#thicken-only-the-signal-trace}
+
+M2 lies directly on M1 of the same face. Where M2 covers the signal trace, the
+trace is as thick as M1 and M2 together; the ground, with no M2, keeps the M1
+thickness.
+
+1. Draw M2 on `D0_TOP_M2_DRAW`, `(2052, 0)`, inside the signal trace. M2 has
+   one `zmin`, the M1 surface, so M2 drawn over the gap would hang above the
+   substrate rather than fill the gap.
+2. Declare the M2 polygon as a conductor on level `D0_TOP_M2` in the
+   component's `component_semantics`, and put it in the signal Net together
+   with the M1 trace.
+3. Set the M2 thickness with an override. M1 keeps 100 nm, so the ground stays
+   at 100 nm.
+
+```python
+from copy import deepcopy
+
+import gdsfactory as gf
+from scgsim.geometry import GeometryPlan
+
+import orcapen_sc_pdk
+from orcapen_sc_pdk import get_material_records
+from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import finite_ground_cpw_coupon
+from orcapen_sc_pdk.tech import LAYER, get_single_die_layer_stack
+
+orcapen_sc_pdk.activate()
+coupon = finite_ground_cpw_coupon()  # 500 µm long, 10 µm signal, 6 µm gaps
+component = coupon.dup()  # an editable copy; the cached coupon stays unchanged
+component << gf.components.rectangle(
+    size=(500.0, 10.0), centered=True, layer=LAYER.D0_TOP_M2_DRAW
+)
+semantics = deepcopy(coupon.info["component_semantics"])
+semantics["conductor_regions"].append(
+    {
+        "semantic_id": "SIGNAL_M2",
+        "level": "D0_TOP_M2",
+        "gds_layer": tuple(LAYER.D0_TOP_M2_DRAW),
+        "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+    }
+)
+component.info["component_semantics"] = semantics
+
+plan = GeometryPlan(
+    component=component,
+    root_id="chip",
+    layer_stack=get_single_die_layer_stack(overrides={"D0_TOP_M2": {"thickness": 4.0}}),
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+plan.set_nets(
+    {
+        "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
+        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+    }
+)
+```
+
+The prepared Route B geometry then has these conductors:
+
+| Conductor | Net | Z (µm) | Thickness (µm) |
+| --- | --- | --- | ---: |
+| `chip/SIGNAL` (M1) | signal | 0 to 0.1 | 0.1 |
+| `chip/SIGNAL_M2` | signal | 0.1 to 4.1 | 4 |
+| `chip/GROUND_PLUS`, `chip/GROUND_MINUS` (M1) | ground | 0 to 0.1 | 0.1 |
+
+### Overlaps follow the Nets {#overlaps-follow-the-nets}
+
+SCGSim decides what touching or overlapping conductors mean from their Nets
+([Overlapping levels](../../start/layers.qmd#overlapping-levels) has the
+details):
+
+- **Same Net:** the conductors merge. In an overlapping region the level with
+  the lower `mesh_order` owns the metal; M2 to M4 have the lowest mesh orders.
+- **Different Nets:** touching or overlapping conductors are an SCGSim error,
+  `ContactError` or `OverlapError`. M2 put in the ground Net on the signal
+  trace, or an M2 wider than the trace that reaches the ground, is refused.
+- **An intended short:** declare the conductors in one Net.
+
+### Route A keeps the M2 thickness {#route-a-keeps-the-m2-thickness}
+
+Route B models every conductor as a volume. Route A collapses the M1 film
+(`feature_kind="stack_film"`) to a zero-thickness sheet. M2 to M4 are
+`finite_volume` levels, so both routes keep their thickness: on Route A the
+4 µm M2 stands on the M1 sheet, from z = 0 to 4.
+
+### Airbridges start on M1 {#airbridges-start-on-m1}
+
+Airbridge heights are measured from the M1 surface, not from M2 to M4. A pier
+that lands on M2 is partly buried in it, and the deck does not rise. Within one
+Net the buried part belongs to M2, which has the lower mesh order.
+
+### Flip-chip stacks keep the metal-face gap {#flip-chip-stacks-keep-the-metal-face-gap}
+
+In `get_layer_stack()`, the distance between the facing M1 surfaces, the
+metal-face gap (8 µm nominal), is fixed. M2 to M4 grow from M1 into that gap.
+They may reach the facing M1 or the facing M2 to M4, which SCGSim resolves by
+Net as above. When one face's M2 to M4 and their spacings would reach past the
+gap plus the facing M1, into the facing substrate, the builder raises a
+`ValueError`, because a simulation would not report that metal as an error.
+The same check covers the airbridge pier and deck, 3.3 µm above M1 on every
+face whether or not they are drawn, so the gap plus the facing M1 must be at
+least 3.3 µm.
+
+M3 and M4 count even where nothing is drawn on them, at their nominal 0.1 µm
+on top of M2. With nominal values `D0_TOP_M2` can therefore be at most 7.9 µm:
+7.9 + 0.1 + 0.1 equals the 8 µm gap plus the 0.1 µm facing M1. For a thicker
+M2, widen the gap:
+
+```python
+stack = get_layer_stack(
+    overrides={
+        "D0_TOP_M2": {"thickness": 10.0},
+        "D0_TO_D1_GAP": {"metal_face_gap": 12.0},
+    }
+)
+```
+
+## Add a level outside M1–M4 {#add-a-level-outside-m1m4}
+
+M2 to M4 are Al and stack on the level below. For another material or a
+structure the builder does not model, add a `LayerLevel` to a stack the builder
+returned:
+
+- Draw it on a GDS pair that no OrcaPen layer uses, for example `(900, 0)`.
+- Take its `zmin` from the returned stack, after any overrides. The builder
+  does not know this level: it neither moves it nor checks it against a
+  facing die.
+- Build `info["physical_layer"]` with SCGSim's `PhysicalLayerDeclaration` from
+  the same `zmin` and thickness, so the Z facts agree.
+- Give it a `mesh_order` no other level of the stack uses.
+- Declare its polygons in `component_semantics` and put them in a Net, as for
+  M2.
+
+```python
+from gdsfactory.technology import LayerLevel, LogicalLayer
+from scgsim.geometry import PhysicalLayerDeclaration
+
+stack = get_single_die_layer_stack()
+m1 = stack.layers["D0_TOP_M1"]
+zmin, thickness = m1.zmin + m1.thickness, 2.0
+declaration = PhysicalLayerDeclaration(
+    physical_layer_id="example:D0_TOP_BLOCK",
+    source_level_id="D0_TOP_BLOCK",
+    source_level_and_gds_pair={"positive_or_logical_output_pair": [900, 0]},
+    source_interval_um=(zmin, zmin + thickness),
+    material_id="In",
+    feature_kind="finite_volume",
+    physical_dimensions={"axial_span_um": thickness},
+    source_contact_facts={"layer_attachment_face": None},
+)
+stack.layers["D0_TOP_BLOCK"] = LayerLevel(
+    name="D0_TOP_BLOCK",
+    layer=LogicalLayer(layer=(900, 0)),
+    zmin=zmin,
+    thickness=thickness,
+    material="In",
+    mesh_order=50,
+    info={
+        "simulation_role": "conductor",
+        "layer_type": "conductor",
+        "part_role": "face_metal",
+        "geometry": {"geometry_source": "gds_polygon"},
+        "physical_layer": declaration.to_payload(),
+    },
+)
+```
+
+## Run the example {#run-the-example}
+
+[LayerStack overrides](../../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb)
+· <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb" data-noresolveinput download>IPYNB</a>
+· <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.qmd" data-noresolveinput download>QMD</a>
+
+The notebook builds the finite-ground CPW coupon and prepares it on Route B
+with M1 at 4 µm and with M2 at 4 µm on the signal. For each case it lists every
+conductor's Net and Z interval and draws them in a side view. It then prepares
+the M2 case on Route A and adds the 2 µm In level above. It builds the geometry
+but does not mesh or solve. It uses SCGSim
+[v3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6); in a
+checkout of this repository, `uv sync --group palace-notebooks` installs it.

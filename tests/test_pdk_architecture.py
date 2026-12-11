@@ -25,8 +25,8 @@ def test_orpen_style_public_import_surface() -> None:
     assert cells.martinis2022_differential_ribbon_capacitor
     assert cells.resonator
     assert cells.taper
-    assert (LAYER.D0_TOP_M1_DRAW.layer, LAYER.D0_TOP_M1_DRAW.datatype) == (1, 0)
-    assert (LAYER.D1_D2_UNDER_BUMP.layer, LAYER.D1_D2_UNDER_BUMP.datatype) == (41, 1)
+    assert (LAYER.D0_TOP_M1_DRAW.layer, LAYER.D0_TOP_M1_DRAW.datatype) == (2051, 0)
+    assert (LAYER.D1_D2_UNDER_BUMP.layer, LAYER.D1_D2_UNDER_BUMP.datatype) == (2185, 1)
     assert model_exports == []
     assert {"helper", "logger", "models"}.isdisjoint(package.__all__)
 
@@ -103,11 +103,13 @@ def test_pdk_registry_does_not_publish_generic_gf_cells() -> None:
         "add_frame",
         "align_wafer",
         "awg",
-        "rounded_rectangle",
     }
 
     assert PDK.base_pdks == []
     assert generic_cells.isdisjoint(PDK.cells)
+    # OrcaPen publishes its own rounded_rectangle, not the GDSFactory generic one.
+    rounded_rectangle = PDK.cells["rounded_rectangle"]
+    assert rounded_rectangle.__module__ == "orcapen_sc_pdk.cells.layout.primitives"
 
 
 def test_q2d_fixture_module_is_retired() -> None:

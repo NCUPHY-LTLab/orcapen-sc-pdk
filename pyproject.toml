@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "orcapen-sc-pdk"
-version = "1.0.0"
+version = "2.0.0"
 description = "OrcaPen superconducting quantum/RF public PDK for GDSFactory"
 readme = "README.md"
 license = "MIT"
@@ -35,13 +35,13 @@ documentation = "https://ncuphy-ltlab.github.io/orcapen-sc-pdk/"
 repository = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/"
 
 [project.optional-dependencies]
+circuit-runtime = ["superconducting-circuits-runtime"]
+
+[dependency-groups]
 dev = [
   "pytest>=9.0.0",
   "ruff>=0.15.11",
 ]
-circuit-runtime = ["superconducting-circuits-runtime"]
-
-[dependency-groups]
 docs = [
   "griffe<2",
   "ipykernel",
@@ -58,7 +58,7 @@ ecosystem-dev = [
 ]
 
 [tool.uv.sources]
-scgsim = { git = "https://github.com/OrPenStrike/scgsim.git", rev = "0051d6e8924d8e79c0e03b560592ec65fe5659a1" }
+scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "4c3edcabf20964a3e8045634bffcf7b6078eea8c" }
 superconducting-circuits-runtime = { git = "https://github.com/arfiligol/superconducting-circuits-research-workbench.git", rev = "f3430cb3c4b3a72d6b60bc99929475f3d0c41f57", subdirectory = "core/python/runtime" }
 
 [tool.ruff]

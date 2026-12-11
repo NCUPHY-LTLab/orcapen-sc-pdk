@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from functools import partial
 from math import isfinite
 
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, Layer
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.tech import LAYER, route_bundle_cpw
+from orcapen_sc_pdk.cells.layout.primitives import bend_circular, straight
+from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
+from orcapen_sc_pdk.tech import CPW_ETCH_POS, CPW_GROUND_MASK, LAYER, route_bundle_cpw
 
 
 def _opposite_orientation(orientation: float) -> float:
@@ -98,6 +101,7 @@ def _route_once(
     waypoints: tuple[tuple[float, float], ...],
     route_cross_section: CrossSectionSpec,
     cpw_radius: float,
+    curve_sampling: curves.CurveSampling,
 ) -> object:
     routes = route_bundle_cpw(
         component=component,
@@ -106,6 +110,9 @@ def _route_once(
         waypoints=waypoints,
         cross_section=route_cross_section,
         radius=cpw_radius,
+        # Route bends and straights are PDK cells, so they take the sampling explicitly.
+        bend=partial(bend_circular, curve_sampling=curve_sampling),
+        straight=partial(straight, curve_sampling=curve_sampling),
         auto_taper=False,
         raise_on_error=True,
         on_collision="error",
@@ -182,6 +189,7 @@ def _route_arm_with_length(
     mtl_center: tuple[float, float],
     cpw_radius: float,
     route_cross_section: CrossSectionSpec,
+    curve_sampling: curves.CurveSampling,
 ) -> dict[str, object]:
     dbu = float(component.kcl.dbu)
     target_length_um = round(requested_length_um / dbu) * dbu
@@ -212,6 +220,7 @@ def _route_arm_with_length(
             waypoints=route_waypoints,
             route_cross_section=route_cross_section,
             cpw_radius=cpw_radius,
+            curve_sampling=curve_sampling,
         )
 
     base_route = _scratch_route(supplied_waypoints)
@@ -328,6 +337,7 @@ def _route_arm_with_length(
         waypoints=routed_waypoints,
         route_cross_section=route_cross_section,
         cpw_radius=cpw_radius,
+        curve_sampling=curve_sampling,
     )
     route_length_um = _route_length_um(route, dbu)
     if abs(round(route_length_um / dbu) - round(target_length_um / dbu)) > 1:
@@ -365,59 +375,45 @@ def _route_arm_with_length(
     }
 
 
-def _add_open_end_cap(
+def _require_cross_section_layers(
+    cross_section: gf.CrossSection,
+    etch_layer: Layer,
+    ground_mask_layer: Layer,
+) -> None:
+    """Refuse a cross-section whose ETCH or GROUND_MASK layer differs from the arguments.
+
+    The CPW line follows the cross-section while the open-end termination follows
+    its sections too, so a mismatch would split one cell over two layer sets.
+    """
+
+    for section_name, argument_name, argument_layer in (
+        (CPW_ETCH_POS, "etch_layer", etch_layer),
+        (CPW_GROUND_MASK, "ground_mask_layer", ground_mask_layer),
+    ):
+        section_layer = tuple(int(value) for value in cross_section[section_name].layer)
+        if section_layer != tuple(int(value) for value in argument_layer):
+            raise ValueError(
+                f"single_cpw_xs section {section_name!r} is on layer {section_layer}, "
+                f"but {argument_name} is {tuple(argument_layer)}; they must match."
+            )
+
+
+def _add_readout_open_end(
     component: gf.Component,
     end_port: gf.Port,
-    etch_width: float,
-    cpw_width: float,
-    etch_layer: Layer,
-    mask_layer: Layer,
-    ground_mask_width: float,
-) -> tuple[gf.ComponentReference, str]:
-    """Add OrcaPen-style open-end CPW cap aligned to ``end_port``."""
+    cross_section: gf.CrossSection,
+) -> gf.Port:
+    """Terminate the readout CPW at ``end_port`` and return the outer port."""
 
-    open_etch_comp = gf.components.rectangle(
-        size=(etch_width, cpw_width + 2 * etch_width),
-        layer=etch_layer,
-        centered=True,
-        port_type="optical",
-        port_orientations=(0, 180),
-    )
-    open_mask_comp = gf.components.rectangle(
-        size=(etch_width, ground_mask_width),
-        layer=mask_layer,
-        centered=True,
-        port_type="optical",
-        port_orientations=(0, 180),
-    )
-    open_etch_ref = component << open_etch_comp
-    open_mask_ref = component << open_mask_comp
     orientation = float(end_port.orientation) % 360
-    if orientation == 180.0:
-        connected_port_name = "o2"
-    elif orientation in {0.0, 90.0, 270.0}:
-        connected_port_name = "o1"
-    else:
+    if orientation not in {0.0, 90.0, 180.0, 270.0}:
         raise ValueError(
             f"readout_open end port orientation must be cardinal, got {orientation!r}."
         )
-    open_cap_port_name = "o1" if connected_port_name == "o2" else "o2"
-    open_etch_ref.connect(
-        connected_port_name,
-        end_port,
-        allow_width_mismatch=True,
-        allow_layer_mismatch=True,
-    )
-    open_mask_ref.connect(
-        connected_port_name,
-        end_port,
-        allow_width_mismatch=True,
-        allow_layer_mismatch=True,
-    )
-    return open_etch_ref, open_cap_port_name
+    return add_cpw_open_end(component, end_port, cross_section)
 
 
-@curves.sampled_cell(tags=["layout", "resonator", "intrinsic_purcell"])
+@gf.cell(tags=["layout", "resonator", "intrinsic_purcell"])
 def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
     readout_open_length: float = 2539.512388,
     shared_short_length: float = 2270.302789,
@@ -430,7 +426,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
     draw_layer: Layer = LAYER.D0_TOP_M1_DRAW,
     etch_layer: Layer = LAYER.D0_TOP_M1_ETCH,
     ground_mask_layer: Layer = LAYER.D0_TOP_GROUND_MASK,
-    idc_finger_length: float = 59.924760,
+    idc_finger_length: float = 59.925,
     mtl_center: tuple[float, float] = (0.0, 0.0),
     mtl_orientation: float = 0.0,
     filter_open_anchor: tuple[float, float, float] = (-355.628, -1011.0, 270.0),
@@ -467,13 +463,17 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         (355.628, -500.0),
         (1922.771, -500.0),
     ),
+    curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
     """Return an individual readout/coupled Purcell-filter topology sharing one coupled MTL section.
 
     Public preview defaults:
     readout_open_length=2539.512388, shared_short_length=2270.302789,
     coupled_length=311.256590,
-    filter_open_length=2319.359517, idc_finger_length=59.924760.
+    filter_open_length=2319.359517, idc_finger_length=59.925.
+
+    ``idc_finger_length`` must lie on the manufacturing grid, like the anchors
+    and waypoints; an off-grid length raises ValueError.
     """
 
     for name, value in (
@@ -540,6 +540,8 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         radius=cpw_radius,
     )
 
+    _require_cross_section_layers(single_xs, etch_layer, ground_mask_layer)
+
     c = gf.Component()
     c.info["topology"] = (
         "capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators"
@@ -574,6 +576,8 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         raise ValueError(f"mtl_center coordinates must be finite, got {mtl_center!r}.")
     _is_grid_aligned(mtl_center[0], dbu, name="mtl_center[0]")
     _is_grid_aligned(mtl_center[1], dbu, name="mtl_center[1]")
+    # An off-grid finger cannot be drawn at its requested length.
+    _is_grid_aligned(idc_finger_length, dbu, name="idc_finger_length")
 
     filter_open_anchor = _coerce_anchor("filter_open_anchor", filter_open_anchor, dbu=dbu)
     readout_open_anchor = _coerce_anchor("readout_open_anchor", readout_open_anchor, dbu=dbu)
@@ -597,6 +601,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         "n_trace_mtl_section",
         length=shared_coupled_length,
         cross_section=coupled_xs,
+        curve_sampling=curve_sampling,
     )
     coupled.dmove((-shared_coupled_length / 2.0, 0.0))
     if mtl_orientation != 0:
@@ -644,6 +649,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         mtl_center=mtl_center,
         cpw_radius=cpw_radius,
         route_cross_section=single_xs,
+        curve_sampling=curve_sampling,
     )
     filter_short_info = _route_arm_with_length(
         component=c,
@@ -655,6 +661,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         mtl_center=mtl_center,
         cpw_radius=cpw_radius,
         route_cross_section=single_xs,
+        curve_sampling=curve_sampling,
     )
 
     capacitor_component = gf.get_component(
@@ -664,6 +671,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         draw_layer=draw_layer,
         etch_layer=etch_layer,
         ground_mask_layer=ground_mask_layer,
+        curve_sampling=curve_sampling,
     )
     filter_open_cap_in_target_orientation = _opposite_orientation(filter_open_anchor[2])
     capacitor = c << capacitor_component
@@ -701,6 +709,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         mtl_center=mtl_center,
         cpw_radius=cpw_radius,
         route_cross_section=single_xs,
+        curve_sampling=curve_sampling,
     )
 
     readout_open_info = _route_arm_with_length(
@@ -713,6 +722,7 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         mtl_center=mtl_center,
         cpw_radius=cpw_radius,
         route_cross_section=single_xs,
+        curve_sampling=curve_sampling,
     )
 
     c.info["short_termination"] = "cpw_gap_stop"
@@ -795,14 +805,10 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         "filter_open": filter_open_info,
     }
 
-    readout_open_cap, readout_open_cap_port_name = _add_open_end_cap(
+    readout_open_outer_port = _add_readout_open_end(
         component=c,
         end_port=readout_open_cap_anchor_port,
-        etch_width=float(etch_section.width),
-        cpw_width=cpw_width,
-        etch_layer=etch_layer,
-        mask_layer=ground_mask_layer,
-        ground_mask_width=float(ground_mask_section.width),
+        cross_section=single_xs,
     )
 
     c.info["filter_capacitor_instance"] = "interdigital_capacitor"
@@ -817,12 +823,12 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         "center_um": tuple(capacitor.ports["o_capacitor_in"].center),
     }
     c.info["path_geometry"]["readout_open"]["cap_outer_port"] = {
-        "name": readout_open_cap_port_name,
-        "orientation": float(readout_open_cap.ports[readout_open_cap_port_name].orientation),
-        "center_um": tuple(readout_open_cap.ports[readout_open_cap_port_name].center),
+        "name": str(readout_open_outer_port.name),
+        "orientation": float(readout_open_outer_port.orientation),
+        "center_um": tuple(readout_open_outer_port.center),
     }
 
-    c.add_port(port=readout_open_cap.ports[readout_open_cap_port_name], name="o_readout_open")
+    c.add_port(port=readout_open_outer_port, name="o_readout_open")
     c.add_port(port=capacitor.ports["o_capacitor_out"], name="o_feedline_coupling")
 
     pair_bbox = c.bbox()
@@ -831,9 +837,17 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         "height": float(pair_bbox.height()),
     }
 
+    curves.record_sampling(c, curve_sampling)
     return c
 
 
 __all__ = [
     "capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators",
 ]
+
+
+if __name__ == "__main__":
+    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.preview import show
+
+    show(capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators)

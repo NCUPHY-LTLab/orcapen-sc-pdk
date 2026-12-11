@@ -6,12 +6,14 @@ project:
     - "*.md"
     - "home/*.md"
     - "start/*.qmd"
+    - "start/cells/*.qmd"
     - "features/scgsim-integration.md"
     - "features/docs-theme.md"
     - "public-pdk-examples/*.md"
     - "public-pdk-examples/*.qmd"
     - "public-pdk-examples/components/**/*.qmd"
     - "usage/*.md"
+    - "contributing/*.md"
     - "simulation/**/*.qmd"
     - "papers/*.md"
     - "notebooks/Public_Docs/component_gallery.ipynb"
@@ -26,7 +28,8 @@ project:
     - "notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb"
     # Render these canonical sources beside their companion-relative resources.
     - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd"
-    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands.qmd"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb"
@@ -44,6 +47,7 @@ project:
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb"
@@ -122,7 +126,14 @@ website:
       title: Get Started
       contents:
         - getting-started.md
-        - start/common-cells.qmd
+        - href: start/common-cells.qmd
+          contents:
+            - start/cells/qubits.qmd
+            - start/cells/resonators-readout.qmd
+            - start/cells/capacitors-couplers.qmd
+            - start/cells/lines-connections.qmd
+            - start/cells/flip-chip-packaging.qmd
+        - start/preview-cells.qmd
         - start/layers.qmd
         - start/materials.qmd
         - section: Layout guides
@@ -134,6 +145,7 @@ website:
           contents:
             - materials-and-technology.md
             - simulation/tools/materials-stack-z.qmd
+            - simulation/tools/layer-stack-overrides.qmd
             - start/cross-sections-ports.qmd
     - id: simulation
       collapse-level: 1
@@ -148,6 +160,58 @@ website:
             - simulation/requirements/q2d-cross-section.qmd
             - simulation/requirements/epr-loss.qmd
         - public-pdk-examples/test-components.md
+        - section: Example notebooks
+          contents:
+            - section: SimplePad
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb
+            - section: SimplePad surface bands
+              contents:
+                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd
+                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd
+                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd
+            - section: CircularPad
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb
+            - section: CPW with finite ground
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb
+                - notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb
+                - notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb
+            - section: CPW meander with airbridges
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb
+            - section: Kosen 2024 Xmon
+              contents:
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb
+            - section: Geometry semantics
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb
+            - section: TSV
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb
         - section: Reproduce and download
           contents:
             - simulation/recorded-cases.qmd
@@ -163,6 +227,7 @@ website:
             - simulation/tools/mesh-fem-amr.qmd
             - simulation/tools/curves-holes-transforms.qmd
             - simulation/tools/contacts-multilevel.qmd
+            - simulation/tools/layer-stack-overrides.qmd
     - id: api
       collapse-level: 1
       title: API
@@ -191,6 +256,7 @@ website:
                 - public-pdk-examples/components/resonator_meander.qmd
                 - public-pdk-examples/components/interdigital_capacitor.qmd
                 - public-pdk-examples/components/martinis2022_differential_ribbon_capacitor.qmd
+                - public-pdk-examples/components/disk_flip_chip_qubit.qmd
                 - public-pdk-examples/components/launcher.qmd
                 - public-pdk-examples/components/cpw_t_junction.qmd
                 - public-pdk-examples/components/airbridge.qmd
@@ -215,6 +281,13 @@ website:
                 - reference/cells.cpw_meander_airbridge_lumped_coupon.qmd
                 - reference/cells.cpw_meander_airbridge_wave_coupon.qmd
                 - reference/cells.martinis2022_differential_ribbon_capacitor.qmd
+                - reference/cells.kosen2024_flip_chip_xmon_qubit.qmd
+                - reference/cells.manhattan_style_junction.qmd
+                - reference/cells.capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators.qmd
+                - reference/cells.mtl_straight_bend_coupling_section.qmd
+                - reference/cells.mtl_straight_bend_transition.qmd
+                - reference/cells.mtl_bend_bend_transition.qmd
+                - reference/cells.dicing_edge.qmd
         - section: Materials & Interfaces
           contents:
             - reference/materials.get_material_records.qmd
@@ -228,7 +301,21 @@ website:
       collapse-level: 1
       title: Development
       contents:
-        - developing-features.md
+        - section: Contributing
+          contents:
+            - developing-features.md
+            - section: Write a component
+              contents:
+                - contributing/what-is-a-cell.md
+                - contributing/rules.md
+                - contributing/grid-and-polygons.md
+                - contributing/one-outline.md
+                - contributing/placement.md
+                - contributing/curves.md
+                - contributing/companion-layers.md
+                - contributing/input-checks.md
+                - contributing/construction-checks.md
+            - contributing/checks-and-process-rules.md
         - section: References
           contents:
             - paper-review.md
@@ -291,6 +378,13 @@ quartodoc:
         - cells.cpw_meander_airbridge_lumped_coupon
         - cells.cpw_meander_airbridge_wave_coupon
         - cells.martinis2022_differential_ribbon_capacitor
+        - cells.kosen2024_flip_chip_xmon_qubit
+        - cells.manhattan_style_junction
+        - cells.capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators
+        - cells.mtl_straight_bend_coupling_section
+        - cells.mtl_straight_bend_transition
+        - cells.mtl_bend_bend_transition
+        - cells.dicing_edge
     - title: Materials
       desc: Copy-returning public material and interface records.
       contents:

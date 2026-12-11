@@ -39,7 +39,6 @@ notebooks/
   ComponentSimulation/        # separately retained historical examples/evidence
   Public_Docs/                # layout catalog
   Tools/                      # general inspection tools
-  Research/                   # separately scoped research
 ```
 
 Source layout families do not define a solver matrix: one layout can serve
@@ -67,8 +66,16 @@ Code cells have stable IDs, null execution counts and empty outputs. Retain
 executed notebooks separately with their source, input, runtime and run identity;
 never copy historical output into a changed source as proof of execution.
 
-The current solver examples use the fixed
-[SCGSim v2 RC1 checkpoint](https://github.com/OrPenStrike/scgsim/tree/c9270c7e76e0b2df187dddde462079e00d410dd0).
+The repository pins
+[SCGSim v3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6)
+(`4c3edca`). The Palace and geometry examples (SimplePad, CircularPad and
+CpwFiniteGround Palace, Kosen2024 Xmon Palace, GeometrySemantics, and the
+SimplePad Palace inset-band example) use its API and run on stock Palace
+0.18.1. So do these AEDT examples, which run with AEDT 2024.2: SimplePad HFSS
+Eigenmode (Prepare Handoff, Run, Run Directly and Analyze) and Q3D, and
+CpwFiniteGround HFSS Eigenmode. The other AEDT and Q2D
+examples still carry the API of their earlier checkpoints and do not run on
+this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66).
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own
 declared checkpoints. Ordinary project dependencies and pins are not silently
@@ -91,7 +98,3 @@ result. The current examples remain CONVERGING.
 Public notebooks contain no private layouts, private run paths or private
 native evidence. See the [Simulation catalog](../docs/simulation/notebooks.qmd)
 for requirements, example pages and downloads. Build the docs with `just docs`.
-
-The FieldCalculator research notebook remains separately scoped under
-`src/Research/FieldCalculator/`; its actual execution/evidence does not become
-SCGSim example evidence through this organization change.

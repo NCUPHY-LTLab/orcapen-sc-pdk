@@ -73,6 +73,6 @@ provides the CPW launcher layout.
 ### Bump geometry
 
 [Factory source: `indium_ground`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/layout/indium.py)
-provides indium bump `40/0` and UBM `40/1` footprints, without M1 DRAW/ETCH.
+provides indium bump `2085/0` and UBM `2085/1` footprints, without M1 DRAW/ETCH.
 See the [Test Set's flip-chip view](test-components.md#reading-the-multi-level-views)
 for layer-separated bump geometry.

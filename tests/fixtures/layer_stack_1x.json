@@ -1,0 +1,1191 @@
+{
+  "D0_SUBSTRATE": {
+    "layer": [
+      201,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": -500.0,
+    "thickness": 500.0,
+    "material": "Si",
+    "info": {
+      "simulation_role": "solution_region",
+      "include_in_component_simulation": true,
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_SUBSTRATE",
+        "source_level_id": "D0_SUBSTRATE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            201,
+            0
+          ]
+        },
+        "source_interval_um": [
+          -500.0,
+          0.0
+        ],
+        "material_id": "Si",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 500.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_SUBSTRATE": {
+    "layer": [
+      201,
+      2
+    ],
+    "derived_layer": null,
+    "zmin": 8.2,
+    "thickness": 500.0,
+    "material": "Si",
+    "info": {
+      "simulation_role": "solution_region",
+      "include_in_component_simulation": true,
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_SUBSTRATE",
+        "source_level_id": "D1_SUBSTRATE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            201,
+            2
+          ]
+        },
+        "source_interval_um": [
+          8.2,
+          508.2
+        ],
+        "material_id": "Si",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 500.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_TO_D1_GAP": {
+    "layer": [
+      201,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 0.0,
+    "thickness": 8.2,
+    "material": "vacuum",
+    "info": {
+      "simulation_role": "solution_region",
+      "include_in_component_simulation": true,
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_TO_D1_GAP",
+        "source_level_id": "D0_TO_D1_GAP",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            201,
+            1
+          ]
+        },
+        "source_interval_um": [
+          0.0,
+          8.2
+        ],
+        "material_id": "vacuum",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 8.2
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "OUTER_VACUUM": {
+    "layer": [
+      201,
+      3
+    ],
+    "derived_layer": null,
+    "zmin": 508.2,
+    "thickness": 1000.0,
+    "material": "vacuum",
+    "info": {
+      "simulation_role": "solution_region",
+      "include_in_component_simulation": false,
+      "is_airbox": true,
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:OUTER_VACUUM",
+        "source_level_id": "OUTER_VACUUM",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            201,
+            3
+          ]
+        },
+        "source_interval_um": [
+          508.2,
+          1508.2
+        ],
+        "material_id": "vacuum",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 1000.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_BOTTOM_M1": {
+    "layer": [
+      "not",
+      [
+        200,
+        0
+      ],
+      [
+        "not",
+        [
+          3,
+          1
+        ],
+        [
+          3,
+          0
+        ]
+      ]
+    ],
+    "derived_layer": [
+      3,
+      0
+    ],
+    "zmin": -500.1,
+    "thickness": 0.1,
+    "material": "Al",
+    "info": {
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_M1",
+        "source_level_id": "D0_BOTTOM_M1",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            3,
+            0
+          ]
+        },
+        "source_interval_um": [
+          -500.1,
+          -500.0
+        ],
+        "material_id": "Al",
+        "feature_kind": "stack_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.1,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "upper",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ],
+          "plane_endpoint": "source_interval_um[1]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_BOTTOM_AIRBRIDGE_VIA": {
+    "layer": [
+      12,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": -503.1,
+    "thickness": 3.0,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "part_role": "airbridge_post",
+      "airbridge_part": "pier",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D0",
+        "face": "BOTTOM",
+        "outward": -1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_AIRBRIDGE_VIA",
+        "source_level_id": "D0_BOTTOM_AIRBRIDGE_VIA",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            12,
+            1
+          ]
+        },
+        "source_interval_um": [
+          -503.1,
+          -500.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 3.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_BOTTOM_AIRBRIDGE": {
+    "layer": [
+      12,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": -503.40000000000003,
+    "thickness": 0.3,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "airbridge_deck",
+      "airbridge_part": "deck",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D0",
+        "face": "BOTTOM",
+        "outward": -1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_AIRBRIDGE",
+        "source_level_id": "D0_BOTTOM_AIRBRIDGE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            12,
+            0
+          ]
+        },
+        "source_interval_um": [
+          -503.40000000000003,
+          -503.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "local_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.3,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "upper",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ],
+          "plane_endpoint": "source_interval_um[1]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_BOTTOM_SIM_BOUNDARY": {
+    "layer": [
+      202,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": -500.05,
+    "thickness": 0.0,
+    "material": "vacuum",
+    "info": {}
+  },
+  "D0_TOP_M1": {
+    "layer": [
+      "not",
+      [
+        200,
+        1
+      ],
+      [
+        "not",
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          0
+        ]
+      ]
+    ],
+    "derived_layer": [
+      1,
+      0
+    ],
+    "zmin": 0.0,
+    "thickness": 0.1,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "face_metal",
+      "host_void_semantic_id": "D0_TO_D1_GAP",
+      "geometry": {
+        "geometry_source": "die_face_minus_ground_mask",
+        "plane_bounds_ref": "D0_SUBSTRATE"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M1",
+        "source_level_id": "D0_TOP_M1",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            1,
+            0
+          ]
+        },
+        "source_interval_um": [
+          0.0,
+          0.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "stack_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.1,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "lower",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            -1
+          ],
+          "plane_endpoint": "source_interval_um[0]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_TOP_AIRBRIDGE_VIA": {
+    "layer": [
+      10,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 0.1,
+    "thickness": 3.0,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "part_role": "airbridge_post",
+      "airbridge_part": "pier",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D0",
+        "face": "TOP",
+        "outward": 1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_TOP_AIRBRIDGE_VIA",
+        "source_level_id": "D0_TOP_AIRBRIDGE_VIA",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            10,
+            1
+          ]
+        },
+        "source_interval_um": [
+          0.1,
+          3.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 3.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_TOP_AIRBRIDGE": {
+    "layer": [
+      10,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": 3.1,
+    "thickness": 0.3,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "airbridge_deck",
+      "airbridge_part": "deck",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D0",
+        "face": "TOP",
+        "outward": 1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_TOP_AIRBRIDGE",
+        "source_level_id": "D0_TOP_AIRBRIDGE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            10,
+            0
+          ]
+        },
+        "source_interval_um": [
+          3.1,
+          3.4
+        ],
+        "material_id": "Al",
+        "feature_kind": "local_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.3,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "lower",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            -1
+          ],
+          "plane_endpoint": "source_interval_um[0]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_TOP_SIM_BOUNDARY": {
+    "layer": [
+      202,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 0.05,
+    "thickness": 0.0,
+    "material": "vacuum",
+    "info": {}
+  },
+  "D1_BOTTOM_M1": {
+    "layer": [
+      "not",
+      [
+        200,
+        2
+      ],
+      [
+        "not",
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    ],
+    "derived_layer": [
+      2,
+      0
+    ],
+    "zmin": 8.1,
+    "thickness": 0.1,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "face_metal",
+      "host_void_semantic_id": "D0_TO_D1_GAP",
+      "geometry": {
+        "geometry_source": "die_face_minus_ground_mask",
+        "plane_bounds_ref": "D1_SUBSTRATE"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_M1",
+        "source_level_id": "D1_BOTTOM_M1",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            2,
+            0
+          ]
+        },
+        "source_interval_um": [
+          8.1,
+          8.2
+        ],
+        "material_id": "Al",
+        "feature_kind": "stack_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.1,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "upper",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ],
+          "plane_endpoint": "source_interval_um[1]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_BOTTOM_AIRBRIDGE_VIA": {
+    "layer": [
+      11,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 5.1,
+    "thickness": 3.0,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "part_role": "airbridge_post",
+      "airbridge_part": "pier",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D1",
+        "face": "BOTTOM",
+        "outward": -1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_AIRBRIDGE_VIA",
+        "source_level_id": "D1_BOTTOM_AIRBRIDGE_VIA",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            11,
+            1
+          ]
+        },
+        "source_interval_um": [
+          5.1,
+          8.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 3.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_BOTTOM_AIRBRIDGE": {
+    "layer": [
+      11,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": 4.8,
+    "thickness": 0.3,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "airbridge_deck",
+      "airbridge_part": "deck",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D1",
+        "face": "BOTTOM",
+        "outward": -1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_AIRBRIDGE",
+        "source_level_id": "D1_BOTTOM_AIRBRIDGE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            11,
+            0
+          ]
+        },
+        "source_interval_um": [
+          4.8,
+          5.1
+        ],
+        "material_id": "Al",
+        "feature_kind": "local_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.3,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "upper",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ],
+          "plane_endpoint": "source_interval_um[1]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_BOTTOM_SIM_BOUNDARY": {
+    "layer": [
+      202,
+      2
+    ],
+    "derived_layer": null,
+    "zmin": 8.149999999999999,
+    "thickness": 0.0,
+    "material": "vacuum",
+    "info": {}
+  },
+  "D1_TOP_M1": {
+    "layer": [
+      "not",
+      [
+        200,
+        3
+      ],
+      [
+        "not",
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          0
+        ]
+      ]
+    ],
+    "derived_layer": [
+      4,
+      0
+    ],
+    "zmin": 508.2,
+    "thickness": 0.1,
+    "material": "Al",
+    "info": {
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_TOP_M1",
+        "source_level_id": "D1_TOP_M1",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            4,
+            0
+          ]
+        },
+        "source_interval_um": [
+          508.2,
+          508.3
+        ],
+        "material_id": "Al",
+        "feature_kind": "stack_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.1,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "lower",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            -1
+          ],
+          "plane_endpoint": "source_interval_um[0]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_TOP_AIRBRIDGE_VIA": {
+    "layer": [
+      13,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 508.3,
+    "thickness": 3.0,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "part_role": "airbridge_post",
+      "airbridge_part": "pier",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D1",
+        "face": "TOP",
+        "outward": 1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_TOP_AIRBRIDGE_VIA",
+        "source_level_id": "D1_TOP_AIRBRIDGE_VIA",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            13,
+            1
+          ]
+        },
+        "source_interval_um": [
+          508.3,
+          511.3
+        ],
+        "material_id": "Al",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 3.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_TOP_AIRBRIDGE": {
+    "layer": [
+      13,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": 511.3,
+    "thickness": 0.3,
+    "material": "Al",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "conductor",
+      "part_role": "airbridge_deck",
+      "airbridge_part": "deck",
+      "geometry": {
+        "geometry_source": "gds_polygon"
+      },
+      "airbridge_process": {
+        "model": "nominal_rectangular_prisms",
+        "gap_above_base_metal_um": 3.0,
+        "deck_thickness_um": 0.3,
+        "base_metal_thickness_um": 0.1,
+        "material_id": "Al",
+        "die": "D1",
+        "face": "TOP",
+        "outward": 1,
+        "placement_authority": "human_selected_nominal_gap_above_base_metal",
+        "source_doi": "10.1063/1.4863745",
+        "source_url": "https://clelandlab.uchicago.edu/pdf/chen%20airbridges%20apl%202014.pdf",
+        "supplement_url": "https://web.physics.ucsb.edu/~martinisgroup/papers/Chen2013supp.pdf",
+        "source_scope": "3 um scaffold/separation and 300 nm Al; not footprint or arch geometry"
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_TOP_AIRBRIDGE",
+        "source_level_id": "D1_TOP_AIRBRIDGE",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            13,
+            0
+          ]
+        },
+        "source_interval_um": [
+          511.3,
+          511.6
+        ],
+        "material_id": "Al",
+        "feature_kind": "local_film",
+        "physical_dimensions": {
+          "normal_thickness_um": 0.3,
+          "axis_in_layer_stack_frame": [
+            0,
+            0,
+            1
+          ]
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": "lower",
+          "geometric_face_normal_in_layer_stack_frame": [
+            0,
+            0,
+            -1
+          ],
+          "plane_endpoint": "source_interval_um[0]"
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_TOP_SIM_BOUNDARY": {
+    "layer": [
+      202,
+      3
+    ],
+    "derived_layer": null,
+    "zmin": 508.25,
+    "thickness": 0.0,
+    "material": "vacuum",
+    "info": {}
+  },
+  "D0_TOP_TSV": {
+    "layer": [
+      31,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": -500.0,
+    "thickness": 500.0,
+    "material": "TiN",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "die": "D0",
+      "substrate_level_id": "D0_SUBSTRATE",
+      "contact_level_ids": [
+        "D0_BOTTOM_M1",
+        "D0_TOP_M1"
+      ],
+      "physical_model": "finite_through_substrate_solid",
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_TOP_TSV",
+        "source_level_id": "D0_TOP_TSV",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            31,
+            0
+          ]
+        },
+        "source_interval_um": [
+          -500.0,
+          0.0
+        ],
+        "material_id": "TiN",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 500.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D1_BOTTOM_TSV": {
+    "layer": [
+      31,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 8.2,
+    "thickness": 500.0,
+    "material": "TiN",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "die": "D1",
+      "substrate_level_id": "D1_SUBSTRATE",
+      "contact_level_ids": [
+        "D1_BOTTOM_M1",
+        "D1_TOP_M1"
+      ],
+      "physical_model": "finite_through_substrate_solid",
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_TSV",
+        "source_level_id": "D1_BOTTOM_TSV",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            31,
+            1
+          ]
+        },
+        "source_interval_um": [
+          8.2,
+          508.2
+        ],
+        "material_id": "TiN",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 500.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_D1_INDIUM_BUMP": {
+    "layer": [
+      40,
+      0
+    ],
+    "derived_layer": null,
+    "zmin": 0.1,
+    "thickness": 8.0,
+    "material": "In",
+    "info": {
+      "simulation_role": "conductor",
+      "layer_type": "via",
+      "part_role": "bump_body",
+      "host_void_semantic_id": "D0_TO_D1_GAP",
+      "geometry": {
+        "geometry_source": "gds_polygon",
+        "split_polygons_as_entities": true
+      },
+      "ground_bump_fill_spec": {
+        "schema_version": 1,
+        "body_layer": [
+          40,
+          0
+        ],
+        "body_polygon_um": [
+          [
+            -10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            -10.0
+          ],
+          [
+            10.0,
+            10.0
+          ],
+          [
+            -10.0,
+            10.0
+          ]
+        ],
+        "contact_layer": [
+          40,
+          1
+        ],
+        "contact_polygon_um": [
+          [
+            -20.0,
+            -20.0
+          ],
+          [
+            20.0,
+            -20.0
+          ],
+          [
+            20.0,
+            20.0
+          ],
+          [
+            -20.0,
+            20.0
+          ]
+        ],
+        "lattice_origin_um": [
+          0.0,
+          0.0
+        ],
+        "keepout_records": [
+          {
+            "name": "DEVICE_KEEPOUT",
+            "layer": [
+              120,
+              0
+            ],
+            "consumers": [
+              "routing",
+              "indium_ground_bump"
+            ]
+          },
+          {
+            "name": "ROUTING_KEEPOUT",
+            "layer": [
+              120,
+              1
+            ],
+            "consumers": [
+              "routing"
+            ]
+          },
+          {
+            "name": "D0_D1_INDIUM_GROUND_KEEPOUT",
+            "layer": [
+              120,
+              2
+            ],
+            "consumers": [
+              "indium_ground_bump"
+            ]
+          }
+        ]
+      },
+      "physical_layer": {
+        "physical_layer_id": "orcapen_sc_pdk:D0_D1_INDIUM_BUMP",
+        "source_level_id": "D0_D1_INDIUM_BUMP",
+        "source_level_and_gds_pair": {
+          "positive_or_logical_output_pair": [
+            40,
+            0
+          ]
+        },
+        "source_interval_um": [
+          0.1,
+          8.1
+        ],
+        "material_id": "In",
+        "feature_kind": "finite_volume",
+        "physical_dimensions": {
+          "axial_span_um": 8.0
+        },
+        "source_contact_facts": {
+          "layer_attachment_face": null
+        },
+        "actual_entity_contact_graph": null
+      }
+    }
+  },
+  "D0_D1_UNDER_BUMP": {
+    "layer": [
+      40,
+      1
+    ],
+    "derived_layer": null,
+    "zmin": 0.0,
+    "thickness": 0.1,
+    "material": "In",
+    "info": {
+      "exclude_from_simulation": true
+    }
+  }
+}

@@ -1,313 +1,2411 @@
 LayerViews:
-  Metal:
+  D0:
     group_members:
       D0_BOTTOM_M1_DRAW:
-        layer: [3, 0]
+        layer: [2001, 0]
         layer_in_name: true
         transparent: true
         width: 1
         hatch_pattern: solid
         color: "#BDB3FF"
       D0_BOTTOM_M1_ETCH:
-        layer: [3, 1]
+        layer: [2001, 1]
         layer_in_name: true
         width: 1
         hatch_pattern: dotted
         color: "#6A5EDB"
+      D0_BOTTOM_M2_DRAW:
+        layer: [2002, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D0_BOTTOM_M2_ETCH:
+        layer: [2002, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D0_BOTTOM_M3_DRAW:
+        layer: [2003, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D0_BOTTOM_M3_ETCH:
+        layer: [2003, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D0_BOTTOM_M4_DRAW:
+        layer: [2004, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D0_BOTTOM_M4_ETCH:
+        layer: [2004, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D0_BOTTOM_AB_DRAW:
+        layer: [2010, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D0_BOTTOM_AB_VIA:
+        layer: [2010, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D0_BOTTOM_JJ_DRAW:
+        layer: [2020, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D0_BOTTOM_TSV:
+        layer: [2030, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D0_BOTTOM_ALN:
+        layer: [2040, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D0_BOTTOM_GROUND_MASK:
+        layer: [2045, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D0_BOTTOM_M1_DOMAIN:
+        layer: [2046, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D0_BOTTOM_SIM_BOUNDARY:
+        layer: [2047, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D0_SUBSTRATE_AREA:
+        layer: [2048, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
       D0_TOP_M1_DRAW:
-        layer: [1, 0]
+        layer: [2051, 0]
         layer_in_name: true
         transparent: true
         width: 1
         hatch_pattern: solid
         color: "#88E6DA"
       D0_TOP_M1_ETCH:
-        layer: [1, 1]
+        layer: [2051, 1]
         layer_in_name: true
         width: 1
         hatch_pattern: dotted
         color: "#1FAF9A"
+      D0_TOP_M2_DRAW:
+        layer: [2052, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D0_TOP_M2_ETCH:
+        layer: [2052, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D0_TOP_M3_DRAW:
+        layer: [2053, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D0_TOP_M3_ETCH:
+        layer: [2053, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D0_TOP_M4_DRAW:
+        layer: [2054, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D0_TOP_M4_ETCH:
+        layer: [2054, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D0_TOP_AB_DRAW:
+        layer: [2060, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D0_TOP_AB_VIA:
+        layer: [2060, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D0_TOP_JJ_DRAW:
+        layer: [2070, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D0_TOP_TSV:
+        layer: [2080, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D0_D1_INDIUM_BUMP:
+        layer: [2085, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#88E6DA"
+      D0_D1_UNDER_BUMP:
+        layer: [2085, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#88E6DA"
+      D0_D1_INDIUM_GROUND_KEEPOUT:
+        layer: [2085, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D0_TOP_ALN:
+        layer: [2090, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D0_TOP_GROUND_MASK:
+        layer: [2095, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D0_TOP_M1_DOMAIN:
+        layer: [2096, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D0_TOP_SIM_BOUNDARY:
+        layer: [2097, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+      D0_TO_D1_GAP_AREA:
+        layer: [2098, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#67C7C0"
+
+  D1:
+    group_members:
       D1_BOTTOM_M1_DRAW:
-        layer: [2, 0]
+        layer: [2101, 0]
         layer_in_name: true
         transparent: true
         width: 1
         hatch_pattern: solid
         color: "#FFB29F"
       D1_BOTTOM_M1_ETCH:
-        layer: [2, 1]
+        layer: [2101, 1]
         layer_in_name: true
         width: 1
         hatch_pattern: dotted
         color: "#E46D5D"
+      D1_BOTTOM_M2_DRAW:
+        layer: [2102, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF8677"
+      D1_BOTTOM_M2_ETCH:
+        layer: [2102, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#AB5246"
+      D1_BOTTOM_M3_DRAW:
+        layer: [2103, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C6257"
+      D1_BOTTOM_M3_ETCH:
+        layer: [2103, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#7D3C33"
+      D1_BOTTOM_M4_DRAW:
+        layer: [2104, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#664740"
+      D1_BOTTOM_M4_ETCH:
+        layer: [2104, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5B2C25"
+      D1_BOTTOM_AB_DRAW:
+        layer: [2110, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FF8A65"
+      D1_BOTTOM_AB_VIA:
+        layer: [2110, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFB49A"
+      D1_BOTTOM_JJ_DRAW:
+        layer: [2120, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#E66AA5"
+      D1_BOTTOM_TSV:
+        layer: [2130, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D1_BOTTOM_ALN:
+        layer: [2140, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#4FD1E0"
+      D1_BOTTOM_GROUND_MASK:
+        layer: [2145, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#8F6D75"
+      D1_BOTTOM_M1_DOMAIN:
+        layer: [2146, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A96B63"
+      D1_BOTTOM_SIM_BOUNDARY:
+        layer: [2147, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#C03A7D"
+      D1_SUBSTRATE_AREA:
+        layer: [2148, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5E9B2E"
       D1_TOP_M1_DRAW:
-        layer: [4, 0]
+        layer: [2151, 0]
         layer_in_name: true
         transparent: true
         width: 1
         hatch_pattern: solid
         color: "#FFD36F"
       D1_TOP_M1_ETCH:
-        layer: [4, 1]
+        layer: [2151, 1]
         layer_in_name: true
         width: 1
         hatch_pattern: dotted
         color: "#D69A1C"
-
-  Airbridge:
-    hatch_pattern: lightly right-hatched
-    group_members:
-      D0_BOTTOM_AB_DRAW:
-        layer: [12, 0]
+      D1_TOP_M2_DRAW:
+        layer: [2152, 0]
         layer_in_name: true
         transparent: true
         width: 1
-        color: "#8E9CFF"
-      D0_BOTTOM_AB_VIA:
-        layer: [12, 1]
+        hatch_pattern: left-hatched
+        color: "#BF9E53"
+      D1_TOP_M2_ETCH:
+        layer: [2152, 1]
         layer_in_name: true
-        color: "#C2C9FF"
-      D0_TOP_AB_DRAW:
-        layer: [10, 0]
+        width: 1
+        hatch_pattern: dotted
+        color: "#A07415"
+      D1_TOP_M3_DRAW:
+        layer: [2153, 0]
         layer_in_name: true
         transparent: true
         width: 1
-        color: "#FFB44D"
-      D0_TOP_AB_VIA:
-        layer: [10, 1]
+        hatch_pattern: right-hatched
+        color: "#8C743D"
+      D1_TOP_M3_ETCH:
+        layer: [2153, 1]
         layer_in_name: true
-        color: "#FFD18E"
-      D1_BOTTOM_AB_DRAW:
-        layer: [11, 0]
+        width: 1
+        hatch_pattern: dotted
+        color: "#76550F"
+      D1_TOP_M4_DRAW:
+        layer: [2154, 0]
         layer_in_name: true
         transparent: true
         width: 1
-        color: "#FF8A65"
-      D1_BOTTOM_AB_VIA:
-        layer: [11, 1]
+        hatch_pattern: cross-hatched
+        color: "#66542C"
+      D1_TOP_M4_ETCH:
+        layer: [2154, 1]
         layer_in_name: true
-        color: "#FFB49A"
+        width: 1
+        hatch_pattern: dotted
+        color: "#563E0B"
       D1_TOP_AB_DRAW:
-        layer: [13, 0]
+        layer: [2160, 0]
         layer_in_name: true
         transparent: true
         width: 1
+        hatch_pattern: lightly right-hatched
         color: "#FFC857"
       D1_TOP_AB_VIA:
-        layer: [13, 1]
+        layer: [2160, 1]
         layer_in_name: true
+        hatch_pattern: lightly right-hatched
         color: "#FFE39F"
-
-  Junction:
-    hatch_pattern: lightly right-hatched
-    group_members:
-      D0_BOTTOM_JJ_DRAW:
-        layer: [20, 0]
-        layer_in_name: true
-        color: "#8FA8FF"
-      D0_TOP_JJ_DRAW:
-        layer: [21, 0]
-        layer_in_name: true
-        color: "#9B72D8"
-      D1_BOTTOM_JJ_DRAW:
-        layer: [22, 0]
-        layer_in_name: true
-        color: "#E66AA5"
       D1_TOP_JJ_DRAW:
-        layer: [23, 0]
+        layer: [2170, 0]
         layer_in_name: true
+        hatch_pattern: lightly right-hatched
         color: "#F5A742"
-
-  DesignIntent:
-    group_members:
-      D0_BOTTOM_GROUND_MASK:
-        layer: [111, 0]
+      D1_TOP_TSV:
+        layer: [2180, 0]
         layer_in_name: true
-        hatch_pattern: strongly cross-hatched sparse
-        color: "#716A96"
-      D0_TOP_GROUND_MASK:
-        layer: [110, 0]
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D1_D2_INDIUM_BUMP:
+        layer: [2185, 0]
         layer_in_name: true
-        hatch_pattern: strongly cross-hatched sparse
-        color: "#5F748B"
-      D1_BOTTOM_GROUND_MASK:
-        layer: [110, 1]
+        hatch_pattern: lightly right-hatched
+        color: "#FFD36F"
+      D1_D2_UNDER_BUMP:
+        layer: [2185, 1]
         layer_in_name: true
-        hatch_pattern: strongly cross-hatched sparse
-        color: "#8F6D75"
+        hatch_pattern: lightly left-hatched
+        color: "#D69A1C"
+      D1_D2_INDIUM_GROUND_KEEPOUT:
+        layer: [2185, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D1_TOP_ALN:
+        layer: [2190, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#FFB347"
       D1_TOP_GROUND_MASK:
-        layer: [111, 1]
+        layer: [2195, 0]
         layer_in_name: true
         hatch_pattern: strongly cross-hatched sparse
         color: "#97815B"
+      D1_TOP_M1_DOMAIN:
+        layer: [2196, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A98839"
+      D1_TOP_SIM_BOUNDARY:
+        layer: [2197, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#E07A2B"
+      D1_TO_D2_GAP_AREA:
+        layer: [2198, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4FA7A1"
+
+  D2:
+    group_members:
+      D2_BOTTOM_M1_DRAW:
+        layer: [2201, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#BDB3FF"
+      D2_BOTTOM_M1_ETCH:
+        layer: [2201, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#6A5EDB"
+      D2_BOTTOM_M2_DRAW:
+        layer: [2202, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D2_BOTTOM_M2_ETCH:
+        layer: [2202, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D2_BOTTOM_M3_DRAW:
+        layer: [2203, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D2_BOTTOM_M3_ETCH:
+        layer: [2203, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D2_BOTTOM_M4_DRAW:
+        layer: [2204, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D2_BOTTOM_M4_ETCH:
+        layer: [2204, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D2_BOTTOM_AB_DRAW:
+        layer: [2210, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D2_BOTTOM_AB_VIA:
+        layer: [2210, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D2_BOTTOM_JJ_DRAW:
+        layer: [2220, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D2_BOTTOM_TSV:
+        layer: [2230, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D2_BOTTOM_ALN:
+        layer: [2240, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D2_BOTTOM_GROUND_MASK:
+        layer: [2245, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D2_BOTTOM_M1_DOMAIN:
+        layer: [2246, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D2_BOTTOM_SIM_BOUNDARY:
+        layer: [2247, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D2_SUBSTRATE_AREA:
+        layer: [2248, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
+      D2_TOP_M1_DRAW:
+        layer: [2251, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#88E6DA"
+      D2_TOP_M1_ETCH:
+        layer: [2251, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#1FAF9A"
+      D2_TOP_M2_DRAW:
+        layer: [2252, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D2_TOP_M2_ETCH:
+        layer: [2252, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D2_TOP_M3_DRAW:
+        layer: [2253, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D2_TOP_M3_ETCH:
+        layer: [2253, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D2_TOP_M4_DRAW:
+        layer: [2254, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D2_TOP_M4_ETCH:
+        layer: [2254, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D2_TOP_AB_DRAW:
+        layer: [2260, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D2_TOP_AB_VIA:
+        layer: [2260, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D2_TOP_JJ_DRAW:
+        layer: [2270, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D2_TOP_TSV:
+        layer: [2280, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D2_D3_INDIUM_BUMP:
+        layer: [2285, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#88E6DA"
+      D2_D3_UNDER_BUMP:
+        layer: [2285, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#88E6DA"
+      D2_D3_INDIUM_GROUND_KEEPOUT:
+        layer: [2285, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D2_TOP_ALN:
+        layer: [2290, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D2_TOP_GROUND_MASK:
+        layer: [2295, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D2_TOP_M1_DOMAIN:
+        layer: [2296, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D2_TOP_SIM_BOUNDARY:
+        layer: [2297, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+      D2_TO_D3_GAP_AREA:
+        layer: [2298, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#67C7C0"
+
+  D3:
+    group_members:
+      D3_BOTTOM_M1_DRAW:
+        layer: [2301, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFB29F"
+      D3_BOTTOM_M1_ETCH:
+        layer: [2301, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#E46D5D"
+      D3_BOTTOM_M2_DRAW:
+        layer: [2302, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF8677"
+      D3_BOTTOM_M2_ETCH:
+        layer: [2302, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#AB5246"
+      D3_BOTTOM_M3_DRAW:
+        layer: [2303, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C6257"
+      D3_BOTTOM_M3_ETCH:
+        layer: [2303, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#7D3C33"
+      D3_BOTTOM_M4_DRAW:
+        layer: [2304, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#664740"
+      D3_BOTTOM_M4_ETCH:
+        layer: [2304, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5B2C25"
+      D3_BOTTOM_AB_DRAW:
+        layer: [2310, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FF8A65"
+      D3_BOTTOM_AB_VIA:
+        layer: [2310, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFB49A"
+      D3_BOTTOM_JJ_DRAW:
+        layer: [2320, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#E66AA5"
+      D3_BOTTOM_TSV:
+        layer: [2330, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D3_BOTTOM_ALN:
+        layer: [2340, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#4FD1E0"
+      D3_BOTTOM_GROUND_MASK:
+        layer: [2345, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#8F6D75"
+      D3_BOTTOM_M1_DOMAIN:
+        layer: [2346, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A96B63"
+      D3_BOTTOM_SIM_BOUNDARY:
+        layer: [2347, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#C03A7D"
+      D3_SUBSTRATE_AREA:
+        layer: [2348, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5E9B2E"
+      D3_TOP_M1_DRAW:
+        layer: [2351, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFD36F"
+      D3_TOP_M1_ETCH:
+        layer: [2351, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#D69A1C"
+      D3_TOP_M2_DRAW:
+        layer: [2352, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF9E53"
+      D3_TOP_M2_ETCH:
+        layer: [2352, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#A07415"
+      D3_TOP_M3_DRAW:
+        layer: [2353, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C743D"
+      D3_TOP_M3_ETCH:
+        layer: [2353, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#76550F"
+      D3_TOP_M4_DRAW:
+        layer: [2354, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#66542C"
+      D3_TOP_M4_ETCH:
+        layer: [2354, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#563E0B"
+      D3_TOP_AB_DRAW:
+        layer: [2360, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFC857"
+      D3_TOP_AB_VIA:
+        layer: [2360, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFE39F"
+      D3_TOP_JJ_DRAW:
+        layer: [2370, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#F5A742"
+      D3_TOP_TSV:
+        layer: [2380, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D3_D4_INDIUM_BUMP:
+        layer: [2385, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD36F"
+      D3_D4_UNDER_BUMP:
+        layer: [2385, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D69A1C"
+      D3_D4_INDIUM_GROUND_KEEPOUT:
+        layer: [2385, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D3_TOP_ALN:
+        layer: [2390, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#FFB347"
+      D3_TOP_GROUND_MASK:
+        layer: [2395, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#97815B"
+      D3_TOP_M1_DOMAIN:
+        layer: [2396, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A98839"
+      D3_TOP_SIM_BOUNDARY:
+        layer: [2397, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#E07A2B"
+      D3_TO_D4_GAP_AREA:
+        layer: [2398, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4FA7A1"
+
+  D4:
+    group_members:
+      D4_BOTTOM_M1_DRAW:
+        layer: [2401, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#BDB3FF"
+      D4_BOTTOM_M1_ETCH:
+        layer: [2401, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#6A5EDB"
+      D4_BOTTOM_M2_DRAW:
+        layer: [2402, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D4_BOTTOM_M2_ETCH:
+        layer: [2402, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D4_BOTTOM_M3_DRAW:
+        layer: [2403, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D4_BOTTOM_M3_ETCH:
+        layer: [2403, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D4_BOTTOM_M4_DRAW:
+        layer: [2404, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D4_BOTTOM_M4_ETCH:
+        layer: [2404, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D4_BOTTOM_AB_DRAW:
+        layer: [2410, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D4_BOTTOM_AB_VIA:
+        layer: [2410, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D4_BOTTOM_JJ_DRAW:
+        layer: [2420, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D4_BOTTOM_TSV:
+        layer: [2430, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D4_BOTTOM_ALN:
+        layer: [2440, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D4_BOTTOM_GROUND_MASK:
+        layer: [2445, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D4_BOTTOM_M1_DOMAIN:
+        layer: [2446, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D4_BOTTOM_SIM_BOUNDARY:
+        layer: [2447, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D4_SUBSTRATE_AREA:
+        layer: [2448, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
+      D4_TOP_M1_DRAW:
+        layer: [2451, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#88E6DA"
+      D4_TOP_M1_ETCH:
+        layer: [2451, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#1FAF9A"
+      D4_TOP_M2_DRAW:
+        layer: [2452, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D4_TOP_M2_ETCH:
+        layer: [2452, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D4_TOP_M3_DRAW:
+        layer: [2453, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D4_TOP_M3_ETCH:
+        layer: [2453, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D4_TOP_M4_DRAW:
+        layer: [2454, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D4_TOP_M4_ETCH:
+        layer: [2454, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D4_TOP_AB_DRAW:
+        layer: [2460, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D4_TOP_AB_VIA:
+        layer: [2460, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D4_TOP_JJ_DRAW:
+        layer: [2470, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D4_TOP_TSV:
+        layer: [2480, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D4_D5_INDIUM_BUMP:
+        layer: [2485, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#88E6DA"
+      D4_D5_UNDER_BUMP:
+        layer: [2485, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#88E6DA"
+      D4_D5_INDIUM_GROUND_KEEPOUT:
+        layer: [2485, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D4_TOP_ALN:
+        layer: [2490, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D4_TOP_GROUND_MASK:
+        layer: [2495, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D4_TOP_M1_DOMAIN:
+        layer: [2496, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D4_TOP_SIM_BOUNDARY:
+        layer: [2497, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+      D4_TO_D5_GAP_AREA:
+        layer: [2498, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#67C7C0"
+
+  D5:
+    group_members:
+      D5_BOTTOM_M1_DRAW:
+        layer: [2501, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFB29F"
+      D5_BOTTOM_M1_ETCH:
+        layer: [2501, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#E46D5D"
+      D5_BOTTOM_M2_DRAW:
+        layer: [2502, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF8677"
+      D5_BOTTOM_M2_ETCH:
+        layer: [2502, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#AB5246"
+      D5_BOTTOM_M3_DRAW:
+        layer: [2503, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C6257"
+      D5_BOTTOM_M3_ETCH:
+        layer: [2503, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#7D3C33"
+      D5_BOTTOM_M4_DRAW:
+        layer: [2504, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#664740"
+      D5_BOTTOM_M4_ETCH:
+        layer: [2504, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5B2C25"
+      D5_BOTTOM_AB_DRAW:
+        layer: [2510, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FF8A65"
+      D5_BOTTOM_AB_VIA:
+        layer: [2510, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFB49A"
+      D5_BOTTOM_JJ_DRAW:
+        layer: [2520, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#E66AA5"
+      D5_BOTTOM_TSV:
+        layer: [2530, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D5_BOTTOM_ALN:
+        layer: [2540, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#4FD1E0"
+      D5_BOTTOM_GROUND_MASK:
+        layer: [2545, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#8F6D75"
+      D5_BOTTOM_M1_DOMAIN:
+        layer: [2546, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A96B63"
+      D5_BOTTOM_SIM_BOUNDARY:
+        layer: [2547, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#C03A7D"
+      D5_SUBSTRATE_AREA:
+        layer: [2548, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5E9B2E"
+      D5_TOP_M1_DRAW:
+        layer: [2551, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFD36F"
+      D5_TOP_M1_ETCH:
+        layer: [2551, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#D69A1C"
+      D5_TOP_M2_DRAW:
+        layer: [2552, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF9E53"
+      D5_TOP_M2_ETCH:
+        layer: [2552, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#A07415"
+      D5_TOP_M3_DRAW:
+        layer: [2553, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C743D"
+      D5_TOP_M3_ETCH:
+        layer: [2553, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#76550F"
+      D5_TOP_M4_DRAW:
+        layer: [2554, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#66542C"
+      D5_TOP_M4_ETCH:
+        layer: [2554, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#563E0B"
+      D5_TOP_AB_DRAW:
+        layer: [2560, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFC857"
+      D5_TOP_AB_VIA:
+        layer: [2560, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFE39F"
+      D5_TOP_JJ_DRAW:
+        layer: [2570, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#F5A742"
+      D5_TOP_TSV:
+        layer: [2580, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D5_D6_INDIUM_BUMP:
+        layer: [2585, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD36F"
+      D5_D6_UNDER_BUMP:
+        layer: [2585, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D69A1C"
+      D5_D6_INDIUM_GROUND_KEEPOUT:
+        layer: [2585, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D5_TOP_ALN:
+        layer: [2590, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#FFB347"
+      D5_TOP_GROUND_MASK:
+        layer: [2595, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#97815B"
+      D5_TOP_M1_DOMAIN:
+        layer: [2596, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A98839"
+      D5_TOP_SIM_BOUNDARY:
+        layer: [2597, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#E07A2B"
+      D5_TO_D6_GAP_AREA:
+        layer: [2598, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4FA7A1"
+
+  D6:
+    group_members:
+      D6_BOTTOM_M1_DRAW:
+        layer: [2601, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#BDB3FF"
+      D6_BOTTOM_M1_ETCH:
+        layer: [2601, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#6A5EDB"
+      D6_BOTTOM_M2_DRAW:
+        layer: [2602, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D6_BOTTOM_M2_ETCH:
+        layer: [2602, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D6_BOTTOM_M3_DRAW:
+        layer: [2603, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D6_BOTTOM_M3_ETCH:
+        layer: [2603, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D6_BOTTOM_M4_DRAW:
+        layer: [2604, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D6_BOTTOM_M4_ETCH:
+        layer: [2604, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D6_BOTTOM_AB_DRAW:
+        layer: [2610, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D6_BOTTOM_AB_VIA:
+        layer: [2610, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D6_BOTTOM_JJ_DRAW:
+        layer: [2620, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D6_BOTTOM_TSV:
+        layer: [2630, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D6_BOTTOM_ALN:
+        layer: [2640, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D6_BOTTOM_GROUND_MASK:
+        layer: [2645, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D6_BOTTOM_M1_DOMAIN:
+        layer: [2646, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D6_BOTTOM_SIM_BOUNDARY:
+        layer: [2647, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D6_SUBSTRATE_AREA:
+        layer: [2648, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
+      D6_TOP_M1_DRAW:
+        layer: [2651, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#88E6DA"
+      D6_TOP_M1_ETCH:
+        layer: [2651, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#1FAF9A"
+      D6_TOP_M2_DRAW:
+        layer: [2652, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D6_TOP_M2_ETCH:
+        layer: [2652, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D6_TOP_M3_DRAW:
+        layer: [2653, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D6_TOP_M3_ETCH:
+        layer: [2653, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D6_TOP_M4_DRAW:
+        layer: [2654, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D6_TOP_M4_ETCH:
+        layer: [2654, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D6_TOP_AB_DRAW:
+        layer: [2660, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D6_TOP_AB_VIA:
+        layer: [2660, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D6_TOP_JJ_DRAW:
+        layer: [2670, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D6_TOP_TSV:
+        layer: [2680, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D6_D7_INDIUM_BUMP:
+        layer: [2685, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#88E6DA"
+      D6_D7_UNDER_BUMP:
+        layer: [2685, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#88E6DA"
+      D6_D7_INDIUM_GROUND_KEEPOUT:
+        layer: [2685, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D6_TOP_ALN:
+        layer: [2690, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D6_TOP_GROUND_MASK:
+        layer: [2695, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D6_TOP_M1_DOMAIN:
+        layer: [2696, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D6_TOP_SIM_BOUNDARY:
+        layer: [2697, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+      D6_TO_D7_GAP_AREA:
+        layer: [2698, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#67C7C0"
+
+  D7:
+    group_members:
+      D7_BOTTOM_M1_DRAW:
+        layer: [2701, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFB29F"
+      D7_BOTTOM_M1_ETCH:
+        layer: [2701, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#E46D5D"
+      D7_BOTTOM_M2_DRAW:
+        layer: [2702, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF8677"
+      D7_BOTTOM_M2_ETCH:
+        layer: [2702, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#AB5246"
+      D7_BOTTOM_M3_DRAW:
+        layer: [2703, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C6257"
+      D7_BOTTOM_M3_ETCH:
+        layer: [2703, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#7D3C33"
+      D7_BOTTOM_M4_DRAW:
+        layer: [2704, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#664740"
+      D7_BOTTOM_M4_ETCH:
+        layer: [2704, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5B2C25"
+      D7_BOTTOM_AB_DRAW:
+        layer: [2710, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FF8A65"
+      D7_BOTTOM_AB_VIA:
+        layer: [2710, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFB49A"
+      D7_BOTTOM_JJ_DRAW:
+        layer: [2720, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#E66AA5"
+      D7_BOTTOM_TSV:
+        layer: [2730, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D7_BOTTOM_ALN:
+        layer: [2740, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#4FD1E0"
+      D7_BOTTOM_GROUND_MASK:
+        layer: [2745, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#8F6D75"
+      D7_BOTTOM_M1_DOMAIN:
+        layer: [2746, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A96B63"
+      D7_BOTTOM_SIM_BOUNDARY:
+        layer: [2747, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#C03A7D"
+      D7_SUBSTRATE_AREA:
+        layer: [2748, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5E9B2E"
+      D7_TOP_M1_DRAW:
+        layer: [2751, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFD36F"
+      D7_TOP_M1_ETCH:
+        layer: [2751, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#D69A1C"
+      D7_TOP_M2_DRAW:
+        layer: [2752, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF9E53"
+      D7_TOP_M2_ETCH:
+        layer: [2752, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#A07415"
+      D7_TOP_M3_DRAW:
+        layer: [2753, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C743D"
+      D7_TOP_M3_ETCH:
+        layer: [2753, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#76550F"
+      D7_TOP_M4_DRAW:
+        layer: [2754, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#66542C"
+      D7_TOP_M4_ETCH:
+        layer: [2754, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#563E0B"
+      D7_TOP_AB_DRAW:
+        layer: [2760, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFC857"
+      D7_TOP_AB_VIA:
+        layer: [2760, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFE39F"
+      D7_TOP_JJ_DRAW:
+        layer: [2770, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#F5A742"
+      D7_TOP_TSV:
+        layer: [2780, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D7_D8_INDIUM_BUMP:
+        layer: [2785, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD36F"
+      D7_D8_UNDER_BUMP:
+        layer: [2785, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D69A1C"
+      D7_D8_INDIUM_GROUND_KEEPOUT:
+        layer: [2785, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D7_TOP_ALN:
+        layer: [2790, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#FFB347"
+      D7_TOP_GROUND_MASK:
+        layer: [2795, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#97815B"
+      D7_TOP_M1_DOMAIN:
+        layer: [2796, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A98839"
+      D7_TOP_SIM_BOUNDARY:
+        layer: [2797, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#E07A2B"
+      D7_TO_D8_GAP_AREA:
+        layer: [2798, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4FA7A1"
+
+  D8:
+    group_members:
+      D8_BOTTOM_M1_DRAW:
+        layer: [2801, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#BDB3FF"
+      D8_BOTTOM_M1_ETCH:
+        layer: [2801, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#6A5EDB"
+      D8_BOTTOM_M2_DRAW:
+        layer: [2802, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D8_BOTTOM_M2_ETCH:
+        layer: [2802, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D8_BOTTOM_M3_DRAW:
+        layer: [2803, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D8_BOTTOM_M3_ETCH:
+        layer: [2803, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D8_BOTTOM_M4_DRAW:
+        layer: [2804, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D8_BOTTOM_M4_ETCH:
+        layer: [2804, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D8_BOTTOM_AB_DRAW:
+        layer: [2810, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D8_BOTTOM_AB_VIA:
+        layer: [2810, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D8_BOTTOM_JJ_DRAW:
+        layer: [2820, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D8_BOTTOM_TSV:
+        layer: [2830, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D8_BOTTOM_ALN:
+        layer: [2840, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D8_BOTTOM_GROUND_MASK:
+        layer: [2845, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D8_BOTTOM_M1_DOMAIN:
+        layer: [2846, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D8_BOTTOM_SIM_BOUNDARY:
+        layer: [2847, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D8_SUBSTRATE_AREA:
+        layer: [2848, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
+      D8_TOP_M1_DRAW:
+        layer: [2851, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#88E6DA"
+      D8_TOP_M1_ETCH:
+        layer: [2851, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#1FAF9A"
+      D8_TOP_M2_DRAW:
+        layer: [2852, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D8_TOP_M2_ETCH:
+        layer: [2852, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D8_TOP_M3_DRAW:
+        layer: [2853, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D8_TOP_M3_ETCH:
+        layer: [2853, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D8_TOP_M4_DRAW:
+        layer: [2854, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D8_TOP_M4_ETCH:
+        layer: [2854, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D8_TOP_AB_DRAW:
+        layer: [2860, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D8_TOP_AB_VIA:
+        layer: [2860, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D8_TOP_JJ_DRAW:
+        layer: [2870, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D8_TOP_TSV:
+        layer: [2880, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D8_D9_INDIUM_BUMP:
+        layer: [2885, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#88E6DA"
+      D8_D9_UNDER_BUMP:
+        layer: [2885, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#88E6DA"
+      D8_D9_INDIUM_GROUND_KEEPOUT:
+        layer: [2885, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D8_TOP_ALN:
+        layer: [2890, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D8_TOP_GROUND_MASK:
+        layer: [2895, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D8_TOP_M1_DOMAIN:
+        layer: [2896, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D8_TOP_SIM_BOUNDARY:
+        layer: [2897, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+      D8_TO_D9_GAP_AREA:
+        layer: [2898, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#67C7C0"
+
+  D9:
+    group_members:
+      D9_BOTTOM_M1_DRAW:
+        layer: [2901, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFB29F"
+      D9_BOTTOM_M1_ETCH:
+        layer: [2901, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#E46D5D"
+      D9_BOTTOM_M2_DRAW:
+        layer: [2902, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF8677"
+      D9_BOTTOM_M2_ETCH:
+        layer: [2902, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#AB5246"
+      D9_BOTTOM_M3_DRAW:
+        layer: [2903, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C6257"
+      D9_BOTTOM_M3_ETCH:
+        layer: [2903, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#7D3C33"
+      D9_BOTTOM_M4_DRAW:
+        layer: [2904, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#664740"
+      D9_BOTTOM_M4_ETCH:
+        layer: [2904, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5B2C25"
+      D9_BOTTOM_AB_DRAW:
+        layer: [2910, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FF8A65"
+      D9_BOTTOM_AB_VIA:
+        layer: [2910, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFB49A"
+      D9_BOTTOM_JJ_DRAW:
+        layer: [2920, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#E66AA5"
+      D9_BOTTOM_TSV:
+        layer: [2930, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D9_BOTTOM_ALN:
+        layer: [2940, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#4FD1E0"
+      D9_BOTTOM_GROUND_MASK:
+        layer: [2945, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#8F6D75"
+      D9_BOTTOM_M1_DOMAIN:
+        layer: [2946, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A96B63"
+      D9_BOTTOM_SIM_BOUNDARY:
+        layer: [2947, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#C03A7D"
+      D9_SUBSTRATE_AREA:
+        layer: [2948, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5E9B2E"
+      D9_TOP_M1_DRAW:
+        layer: [2951, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#FFD36F"
+      D9_TOP_M1_ETCH:
+        layer: [2951, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#D69A1C"
+      D9_TOP_M2_DRAW:
+        layer: [2952, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#BF9E53"
+      D9_TOP_M2_ETCH:
+        layer: [2952, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#A07415"
+      D9_TOP_M3_DRAW:
+        layer: [2953, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#8C743D"
+      D9_TOP_M3_ETCH:
+        layer: [2953, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#76550F"
+      D9_TOP_M4_DRAW:
+        layer: [2954, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#66542C"
+      D9_TOP_M4_ETCH:
+        layer: [2954, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#563E0B"
+      D9_TOP_AB_DRAW:
+        layer: [2960, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFC857"
+      D9_TOP_AB_VIA:
+        layer: [2960, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFE39F"
+      D9_TOP_JJ_DRAW:
+        layer: [2970, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#F5A742"
+      D9_TOP_TSV:
+        layer: [2980, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#C218A8"
+      D9_D10_INDIUM_BUMP:
+        layer: [2985, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD36F"
+      D9_D10_UNDER_BUMP:
+        layer: [2985, 1]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D69A1C"
+      D9_D10_INDIUM_GROUND_KEEPOUT:
+        layer: [2985, 2]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#00C8A2"
+      D9_TOP_ALN:
+        layer: [2990, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#FFB347"
+      D9_TOP_GROUND_MASK:
+        layer: [2995, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#97815B"
+      D9_TOP_M1_DOMAIN:
+        layer: [2996, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#A98839"
+      D9_TOP_SIM_BOUNDARY:
+        layer: [2997, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#E07A2B"
+      D9_TO_D10_GAP_AREA:
+        layer: [2998, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4FA7A1"
+
+  D10:
+    group_members:
+      D10_BOTTOM_M1_DRAW:
+        layer: [3001, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#BDB3FF"
+      D10_BOTTOM_M1_ETCH:
+        layer: [3001, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#6A5EDB"
+      D10_BOTTOM_M2_DRAW:
+        layer: [3002, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#8E86BF"
+      D10_BOTTOM_M2_ETCH:
+        layer: [3002, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#5046A4"
+      D10_BOTTOM_M3_DRAW:
+        layer: [3003, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#68628C"
+      D10_BOTTOM_M3_ETCH:
+        layer: [3003, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#3A3478"
+      D10_BOTTOM_M4_DRAW:
+        layer: [3004, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#4C4866"
+      D10_BOTTOM_M4_ETCH:
+        layer: [3004, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#2A2658"
+      D10_BOTTOM_AB_DRAW:
+        layer: [3010, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#8E9CFF"
+      D10_BOTTOM_AB_VIA:
+        layer: [3010, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#C2C9FF"
+      D10_BOTTOM_JJ_DRAW:
+        layer: [3020, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#8FA8FF"
+      D10_BOTTOM_TSV:
+        layer: [3030, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D10_BOTTOM_ALN:
+        layer: [3040, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#E66BD0"
+      D10_BOTTOM_GROUND_MASK:
+        layer: [3045, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#716A96"
+      D10_BOTTOM_M1_DOMAIN:
+        layer: [3046, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#5C5AA8"
+      D10_BOTTOM_SIM_BOUNDARY:
+        layer: [3047, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#8A56D8"
+      D10_SUBSTRATE_AREA:
+        layer: [3048, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#7CB342"
+      D10_TOP_M1_DRAW:
+        layer: [3051, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: solid
+        color: "#88E6DA"
+      D10_TOP_M1_ETCH:
+        layer: [3051, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#1FAF9A"
+      D10_TOP_M2_DRAW:
+        layer: [3052, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: left-hatched
+        color: "#66ACA4"
+      D10_TOP_M2_ETCH:
+        layer: [3052, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#178374"
+      D10_TOP_M3_DRAW:
+        layer: [3053, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: right-hatched
+        color: "#4B7F78"
+      D10_TOP_M3_ETCH:
+        layer: [3053, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#116055"
+      D10_TOP_M4_DRAW:
+        layer: [3054, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: cross-hatched
+        color: "#365C57"
+      D10_TOP_M4_ETCH:
+        layer: [3054, 1]
+        layer_in_name: true
+        width: 1
+        hatch_pattern: dotted
+        color: "#0C463E"
+      D10_TOP_AB_DRAW:
+        layer: [3060, 0]
+        layer_in_name: true
+        transparent: true
+        width: 1
+        hatch_pattern: lightly right-hatched
+        color: "#FFB44D"
+      D10_TOP_AB_VIA:
+        layer: [3060, 1]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#FFD18E"
+      D10_TOP_JJ_DRAW:
+        layer: [3070, 0]
+        layer_in_name: true
+        hatch_pattern: lightly right-hatched
+        color: "#9B72D8"
+      D10_TOP_TSV:
+        layer: [3080, 0]
+        layer_in_name: true
+        hatch_pattern: dotted
+        color: "#E052CF"
+      D10_TOP_ALN:
+        layer: [3090, 0]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#F7E733"
+      D10_TOP_GROUND_MASK:
+        layer: [3095, 0]
+        layer_in_name: true
+        hatch_pattern: strongly cross-hatched sparse
+        color: "#5F748B"
+      D10_TOP_M1_DOMAIN:
+        layer: [3096, 0]
+        layer_in_name: true
+        hatch_pattern: hollow bubbles
+        color: "#4C8E89"
+      D10_TOP_SIM_BOUNDARY:
+        layer: [3097, 0]
+        layer_in_name: true
+        hatch_pattern: lightly left-hatched
+        color: "#D44D9D"
+
+  Shared:
+    group_members:
       DEVICE_KEEPOUT:
         layer: [120, 0]
         layer_in_name: true
-        color: "#7B68EE"
         hatch_pattern: strongly cross-hatched sparse
+        color: "#7B68EE"
       ROUTING_KEEPOUT:
         layer: [120, 1]
         layer_in_name: true
+        hatch_pattern: dotted
         color: "#00A5FF"
-        hatch_pattern: dotted
-      D0_D1_INDIUM_GROUND_KEEPOUT:
-        layer: [120, 2]
+      OUTER_VACUUM_AREA:
+        layer: [201, 3]
         layer_in_name: true
-        color: "#00C8A2"
-        hatch_pattern: coarsely dotted
-
-  Integration:
-    group_members:
-      D0_TOP_TSV:
-        layer: [31, 0]
-        layer_in_name: true
-        color: "#E052CF"
-        hatch_pattern: dotted
-      D1_BOTTOM_TSV:
-        layer: [31, 1]
-        layer_in_name: true
-        color: "#C218A8"
-        hatch_pattern: dotted
-      D0_D1_INDIUM_BUMP:
-        layer: [40, 0]
-        layer_in_name: true
-        color: "#88E6DA"
-        hatch_pattern: lightly right-hatched
-      D0_D1_UNDER_BUMP:
-        layer: [40, 1]
-        layer_in_name: true
-        color: "#88E6DA"
-        hatch_pattern: lightly left-hatched
-      D1_D2_INDIUM_BUMP:
-        layer: [41, 0]
-        layer_in_name: true
-        color: "#FFD36F"
-        hatch_pattern: lightly right-hatched
-      D1_D2_UNDER_BUMP:
-        layer: [41, 1]
-        layer_in_name: true
-        color: "#D69A1C"
-        hatch_pattern: lightly left-hatched
-
-  Alignment:
-    group_members:
-      D0_BOTTOM_ALN:
-        layer: [81, 0]
-        layer_in_name: true
-        color: "#E66BD0"
-        hatch_pattern: coarsely dotted
-      D0_TOP_ALN:
-        layer: [80, 0]
-        layer_in_name: true
-        color: "#F7E733"
-        hatch_pattern: coarsely dotted
-      D1_BOTTOM_ALN:
-        layer: [83, 0]
-        layer_in_name: true
-        color: "#4FD1E0"
-        hatch_pattern: coarsely dotted
-      D1_TOP_ALN:
-        layer: [82, 0]
-        layer_in_name: true
-        color: "#FFB347"
-        hatch_pattern: coarsely dotted
+        hatch_pattern: hollow bubbles
+        color: "#8FD3FF"
 
   Admin:
     group_members:
       DICE:
         layer: [70, 0]
         layer_in_name: true
-        color: "#FF4D4D"
         hatch_pattern: coarsely dotted
+        color: "#FF4D4D"
       TEXT:
         layer: [90, 0]
         layer_in_name: true
-        color: "#111111"
         hatch_pattern: checkerboard 2px
+        color: "#111111"
       ERROR_PATH:
         layer: [1000, 0]
         layer_in_name: true
-        color: "#FF006E"
         hatch_pattern: strongly left-hatched dense
+        color: "#FF006E"
 
   gdsfactory:
     group_members:
       LABEL_SETTINGS:
         layer: [100, 0]
         layer_in_name: true
-        color: "#4FD1E0"
         hatch_pattern: hollow
+        color: "#4FD1E0"
       LABEL_INSTANCE:
         layer: [101, 0]
         layer_in_name: true
-        color: "#4FD1E0"
         hatch_pattern: hollow
+        color: "#4FD1E0"
       WG:
         layer: [102, 0]
         layer_in_name: true
-        color: "#535353"
         visible: false
         hatch_pattern: 22.5 degree down
-
-  Simulation:
-    group_members:
-      D0_BOTTOM_M1_DOMAIN:
-        layer: [200, 0]
-        layer_in_name: true
-        color: "#5C5AA8"
-        hatch_pattern: hollow bubbles
-      D0_TOP_M1_DOMAIN:
-        layer: [200, 1]
-        layer_in_name: true
-        color: "#4C8E89"
-        hatch_pattern: hollow bubbles
-      D1_BOTTOM_M1_DOMAIN:
-        layer: [200, 2]
-        layer_in_name: true
-        color: "#A96B63"
-        hatch_pattern: hollow bubbles
-      D1_TOP_M1_DOMAIN:
-        layer: [200, 3]
-        layer_in_name: true
-        color: "#A98839"
-        hatch_pattern: hollow bubbles
-      D0_SUBSTRATE_AREA:
-        layer: [201, 0]
-        layer_in_name: true
-        color: "#7CB342"
-        hatch_pattern: hollow bubbles
-      D0_TO_D1_GAP_AREA:
-        layer: [201, 1]
-        layer_in_name: true
-        color: "#67C7C0"
-        hatch_pattern: hollow bubbles
-      D1_SUBSTRATE_AREA:
-        layer: [201, 2]
-        layer_in_name: true
-        color: "#5E9B2E"
-        hatch_pattern: hollow bubbles
-      OUTER_VACUUM_AREA:
-        layer: [201, 3]
-        layer_in_name: true
-        color: "#8FD3FF"
-        hatch_pattern: hollow bubbles
-      D0_BOTTOM_SIM_BOUNDARY:
-        layer: [202, 0]
-        layer_in_name: true
-        color: "#8A56D8"
-        hatch_pattern: lightly left-hatched
-      D0_TOP_SIM_BOUNDARY:
-        layer: [202, 1]
-        layer_in_name: true
-        color: "#D44D9D"
-        hatch_pattern: lightly left-hatched
-      D1_BOTTOM_SIM_BOUNDARY:
-        layer: [202, 2]
-        layer_in_name: true
-        color: "#C03A7D"
-        hatch_pattern: lightly left-hatched
-      D1_TOP_SIM_BOUNDARY:
-        layer: [202, 3]
-        layer_in_name: true
-        color: "#E07A2B"
-        hatch_pattern: lightly left-hatched
+        color: "#535353"

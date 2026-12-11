@@ -3,31 +3,74 @@ title: "圖層（Layer）與堆疊（Layer Stack）"
 sidebar: get-started
 ---
 
-OrcaPen 將 XY 圖層（Layer）名稱與實體高度、材料、顯示方式及連通性分開。先用圖層對照識別多邊形，再選擇符合單晶粒或雙晶粒覆晶（Flip-chip）組裝的堆疊（Layer Stack）。
+OrcaPen 將 XY 圖層（Layer）名稱與實體高度、材料、顯示方式及連通性分開。先用圖層對照識別多邊形，再建立符合單晶粒，或最多十一顆晶粒（`D0` 至 `D10`）覆晶（Flip-chip）組裝的堆疊（Layer Stack）。每個晶粒表面都有 M1 至 M4 四層金屬。
 
 ## 四種技術定義
 
 | 定義 | 用途 |
 | --- | --- |
 | `LAYER`（亦稱 `L`） | `LayerMapOrpenSCPDK` 中具名的 GDS `(layer, datatype)` 配對，用來識別 XY 幾何，不會指定高度或材料。 |
-| `LAYER_STACK` | 實體 `LayerLevel` 紀錄，包含來源幾何、`zmin`、厚度、材料與層級模擬中繼資料。M1 使用衍生幾何，而非單一原始多邊形圖層。 |
+| `LAYER_STACK` | 實體 `LayerLevel` 紀錄，包含來源幾何、`zmin`、厚度、材料、網格順序（mesh order）與層級模擬中繼資料。M1 至 M4 使用衍生幾何，而非單一原始多邊形圖層。 |
 | `LAYER_VIEWS` | 來自 `layers.yaml` 的顯示群組、顏色、填充線與可見性；顯示設定不會改變實體幾何。 |
 | `LAYER_CONNECTIVITY` | 宣告透過 TSV、凸塊與空橋連接的圖層；這與元件選定的 Nets 及端點不同。 |
 
-現有 LayerViews 顯示群組為 `Metal`、`Airbridge`、`Junction`、`DesignIntent`、`Integration`、`Alignment`、`Admin`、`gdsfactory` 與 `Simulation`。下表依用途整理圖層；群組名稱只控制顯示分類，不代表實體材料。完整定義請見[技術來源](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/tech.py)及[圖層視圖](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/layers.yaml)。以下座標與厚度皆為微米（µm）；圖層配對表示為 `(layer, datatype)`。
+LayerViews 顯示群組為 `D0` 至 `D10`，每顆晶粒一組，列出該晶粒兩個表面的全部圖層；另有 `Shared`、`Admin` 與 `gdsfactory` 三組。群組名稱只控制顯示分類，不代表實體材料。完整定義請見[技術來源](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/tech.py)及[圖層視圖](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/layers.yaml)。以下座標與厚度皆為微米（µm）；圖層配對表示為 `(layer, datatype)`。
 
-先依模型選擇單晶粒堆疊，或包含完整雙晶粒組裝的雙晶粒覆晶堆疊。選擇會決定元件模擬使用哪些實體層；不會替你選擇 Nets、端點、激發或求解器邊界。
+所選堆疊決定元件模擬使用哪些實體層；不會替你選擇 Nets、端點、激發或求解器邊界。
 
-## 選擇堆疊
+## 在 KLayout 檢視圖層 {#view-layers-in-klayout}
+
+KLayout 從圖層屬性檔（`.lyp`）讀取圖層名稱、顏色與群組；OrcaPen 由 `layers.yaml` 產生這個檔案。在儲存庫工作目錄中執行 `pdk.py`：
+
+```bash
+uv run python orcapen_sc_pdk/pdk.py              # 更新 orcapen_sc_pdk/klayout/layers.lyp
+uv run python orcapen_sc_pdk/pdk.py orcapen.lyp  # 寫到你指定的路徑
+```
+
+在已安裝 `orcapen-sc-pdk` 的專案中，直接由圖層視圖寫出：
+
+```bash
+uv run python -c "from orcapen_sc_pdk import LAYER_VIEWS; print(LAYER_VIEWS.to_lyp('orcapen.lyp'))"
+```
+
+在 KLayout 選擇 **File → Load Layer Properties**，再選取該檔案。若要自動載入，先執行一次 `uv run python -m orcapen_sc_pdk.install_tech`，把 `orcapen_sc_pdk` technology 連結到 KLayout，再為版圖選擇這個 technology。之後 Layers 面板會依晶粒分組；展開你正在繪製的晶粒群組即可。
+
+## 選擇堆疊 {#select-a-stack}
 
 | 取得器 | 回傳層級 |
 | --- | --- |
-| `get_layer_stack()` | 完整雙晶粒堆疊：下方列出的全部 24 層。 |
-| `get_two_die_flip_chip_layer_stack()` | 完整 `LAYER_STACK`。 |
-| `get_single_die_layer_stack()` | `D0_SUBSTRATE`、`D0_TOP_M1` 與 `D0_TOP_SIM_BOUNDARY` 的分離副本。這是預設單晶粒選擇。 |
-| `get_single_die_layer_stack(include_airbridges=True)` | 三個單晶粒層，加上 `D0_TOP_AIRBRIDGE_VIA` 與 `D0_TOP_AIRBRIDGE`。 |
+| `get_layer_stack()` | 雙晶粒覆晶堆疊（`D0` 與 `D1`）：下方列出的 36 層。 |
+| `get_layer_stack(dies)` | `D0` 至 `D(dies − 1)` 的堆疊，可為 2 至 11 顆晶粒；每顆晶粒、每個表面與每對晶粒的層級都相同。 |
+| `get_two_die_flip_chip_layer_stack()` | 雙晶粒的 `LAYER_STACK`。 |
+| `get_single_die_layer_stack()` | `D0_SUBSTRATE`、`D0_TOP_M1` 至 `D0_TOP_M4` 與 `D0_TOP_SIM_BOUNDARY`。這是預設單晶粒選擇。 |
+| `get_single_die_layer_stack(include_airbridges=True)` | 單晶粒層級，加上 `D0_TOP_AIRBRIDGE_VIA` 與 `D0_TOP_AIRBRIDGE`。 |
 
-單晶粒取得器會移除頂部 M1 的晶粒間宿主空隙參考。它保留 PDK 實體尺寸與材料，但不含上層晶粒或晶粒間空腔；該模型的周圍真空區域由 SCGSim 提供。
+`get_layer_stack()` 與 `get_single_die_layer_stack()` 每次呼叫都回傳新的層級物件。單晶粒取得器會移除 D0 TOP 各金屬層的晶粒間宿主空隙參考。它保留 PDK 實體尺寸與材料，但不含上層晶粒或晶粒間空腔；該模型的周圍真空區域由 SCGSim 提供。
+
+### 調整厚度、間距與晶粒間隙 {#change-thicknesses-spacings-and-gaps}
+
+以 `overrides` 調整標稱尺寸。建構函式會移動變更處以上的所有層級，並讓每一層的 `zmin`、厚度，以及 `physical_layer` 的區間與尺寸保持一致，不必手動修改。
+
+```python
+from orcapen_sc_pdk.tech import get_layer_stack, get_single_die_layer_stack
+
+stack = get_layer_stack(overrides={"D0_TOP_M2": {"thickness": 4.0}})
+single = get_single_die_layer_stack(overrides={"D0_TOP_M2": {"thickness": 4.0}})
+```
+
+| 鍵 | 欄位 | 意義 |
+| --- | --- | --- |
+| `D{n}_{FACE}_M1` | `thickness` | M1 厚度。 |
+| `D{n}_{FACE}_M2` 至 `_M4` | `thickness`、`spacing` | 厚度，以及此層與下一層外側表面之間的間距（預設為 0）。 |
+| `D{n}_SUBSTRATE` | `thickness` | 晶粒 `n` 的基板厚度。 |
+| `D{n}_TO_D{n+1}_GAP` | `metal_face_gap` | 兩顆晶粒相向 M1 表面之間的距離。 |
+
+`{n}` 是晶粒編號，`{FACE}` 是 `BOTTOM` 或 `TOP`。厚度與間隙必須大於 0；間距可以為 0。未設定的值一律沿用 D0/D1 的標稱值：基板 500 µm、金屬 0.1 µm、間距 0、金屬面間距 8 µm。`get_single_die_layer_stack()` 只接受 `D0_SUBSTRATE` 與 `D0_TOP_M1` 至 `D0_TOP_M4` 這些鍵。
+
+金屬面間距固定，因此有兩條規則：
+
+- M1 加厚時，相向的晶粒會往外移，使 M1 到 M1 的距離仍等於間距；凸塊仍跨越這段距離。
+- M2 至 M4 從 M1 往間隙裡長。它們可以碰到相向的 M1 或相向的 M2 至 M4；這些重疊由 SCGSim 依 Net 處理（見[重疊的層級](#overlapping-levels)）。某一面的 M2 至 M4 厚度加上間距，超過金屬面間距加上相向 M1 厚度時，金屬會伸進相向晶粒的基板，而模擬不會把它當成錯誤，因此建構函式會報錯。請減少金屬，或加大間距。每一面都有空橋的支柱與橋面（高出 M1 3.3 µm），不論是否畫出，因此間距加上相向 M1 也必須至少 3.3 µm。外側表面與單晶粒堆疊沒有相向晶粒，因此不受此限制。
 
 ## 從圖層名稱到模擬輸入
 
@@ -44,7 +87,7 @@ flowchart TB
 
 ## 晶粒、表面與 Z 座標系
 
-`D0` 與 `D1` 分別代表下層及上層晶粒。`TOP` 與 `BOTTOM` 是共用堆疊座標系中的晶粒表面。預設堆疊將 D0 頂部基板表面設於 `z = 0`；這是選定的原點，不是所有堆疊都必須採用的原點。
+`D0` 是最下層晶粒；編號越大的晶粒位於前一顆之上。`TOP` 與 `BOTTOM` 是共用堆疊座標系中的晶粒表面。堆疊將 D0 頂部基板表面設於 `z = 0`；這是選定的原點，不是所有堆疊都必須採用的原點。預設雙晶粒堆疊如下：
 
 | 表面前綴 | 基板表面 Z | 朝外方向 | 組裝位置 |
 | --- | ---: | --- | --- |
@@ -53,116 +96,99 @@ flowchart TB
 | `D1_BOTTOM` | 8.2 | −Z | 晶粒間隙的上表面 |
 | `D1_TOP` | 508.2 | +Z | 上方外側表面 |
 
-目前預設 M1 層的偏移為零、厚度為 0.1 µm。TOP 金屬從其基板表面朝 +Z 延伸；BOTTOM 金屬朝 −Z 延伸。
+使用標稱值時，每多一顆晶粒就往上 508.2 µm：晶粒 `n` 位於 `−500 + 508.2·n` 至 `508.2·n`。最上層晶粒的 TOP 表面是上方外側表面。
 
-| M1 層 | 表面 Z (µm) | 偏移 (µm) | 厚度 (µm) | Z 下界至上界 (µm) |
-| --- | ---: | ---: | ---: | --- |
-| `D0_BOTTOM_M1` | −500 | 0 | 0.1 | −500.1 至 −500 |
-| `D0_TOP_M1` | 0 | 0 | 0.1 | 0 至 0.1 |
-| `D1_BOTTOM_M1` | 8.2 | 0 | 0.1 | 8.1 至 8.2 |
-| `D1_TOP_M1` | 508.2 | 0 | 0.1 | 508.2 至 508.3 |
+金屬從基板表面往外疊：TOP 金屬朝 +Z 延伸，BOTTOM 金屬朝 −Z 延伸。M1 從基板表面開始；M(k) 從 M(k − 1) 的外側表面加上間距處開始。使用標稱值時：
 
-相向 M1 表面位於 `z = 0.1` 與 `z = 8.1`：金屬間隙為 8 µm，兩基板表面的間距則為 8.2 µm。
-
-## 完整圖層對照
-
-### 表面 M1 幾何 {#face-m1-geometry}
-
-將各欄後綴接到列前綴，即可組成完整圖層名稱；例如 `D0_TOP` 加 `_M1_DRAW` 即為 `LAYER.D0_TOP_M1_DRAW`。
-
-| 前綴 | `_M1_DRAW` | `_M1_ETCH` | `_M1_DOMAIN` | `_GROUND_MASK` |
+| 層 | `D0_BOTTOM` | `D0_TOP` | `D1_BOTTOM` | `D1_TOP` |
 | --- | --- | --- | --- | --- |
-| `D0_BOTTOM` | `(3, 0)` | `(3, 1)` | `(200, 0)` | `(111, 0)` |
-| `D0_TOP` | `(1, 0)` | `(1, 1)` | `(200, 1)` | `(110, 0)` |
-| `D1_BOTTOM` | `(2, 0)` | `(2, 1)` | `(200, 2)` | `(110, 1)` |
-| `D1_TOP` | `(4, 0)` | `(4, 1)` | `(200, 3)` | `(111, 1)` |
+| M1 | −500.1 至 −500 | 0 至 0.1 | 8.1 至 8.2 | 508.2 至 508.3 |
+| M2 | −500.2 至 −500.1 | 0.1 至 0.2 | 8.0 至 8.1 | 508.3 至 508.4 |
+| M3 | −500.3 至 −500.2 | 0.2 至 0.3 | 7.9 至 8.0 | 508.4 至 508.5 |
+| M4 | −500.4 至 −500.3 | 0.3 至 0.4 | 7.8 至 7.9 | 508.5 至 508.6 |
 
-四個來源圖層共同構成各表面的 M1 幾何，不是四層獨立實體薄膜。實體堆疊層名稱為 `<prefix>_M1`。以下三種操作用途不同：
+相向 M1 表面位於 `z = 0.1` 與 `z = 8.1`：金屬面間距為 8 µm，兩基板表面的間距則為 8.2 µm。
+
+每個堆疊層只有一個 `zmin`。因此在 M1 被蝕刻掉的位置畫 M2，M2 仍停在 M1 表面的高度，不會落到基板上。
+
+## 圖層編號 {#complete-layer-map}
+
+每個晶粒表面圖層的配對，由晶粒、表面與功能算出：
+
+```text
+layer    = 2000 + 100·n + 50·[TOP] + code
+datatype = 子功能
+```
+
+`n` 是晶粒編號（0 至 10）；`[TOP]` 在 TOP 表面為 1，在 BOTTOM 表面為 0。因此每個表面擁有一段 50 個 layer 編號：D0 BOTTOM 從 2000 開始，D0 TOP 從 2050，D1 BOTTOM 從 2100，D10 TOP 從 3050。
+
+| 功能碼 | 圖層名稱 | Datatype |
+| ---: | --- | --- |
+| 1–4 | `D{n}_{FACE}_M1_*` 至 `_M4_*` | 0 `_DRAW`、1 `_ETCH` |
+| 10 | `D{n}_{FACE}_AB_*` | 0 `_AB_DRAW`、1 `_AB_VIA` |
+| 20 | `D{n}_{FACE}_JJ_DRAW` | 0 |
+| 30 | `D{n}_{FACE}_TSV` | 0 |
+| 35 | `D{n}_D{n+1}_*`，通往下一顆晶粒的凸塊（只在 TOP 區段） | 0 `_INDIUM_BUMP`、1 `_UNDER_BUMP`、2 `_INDIUM_GROUND_KEEPOUT` |
+| 40 | `D{n}_{FACE}_ALN` | 0 |
+| 45 | `D{n}_{FACE}_GROUND_MASK` | 0 |
+| 46 | `D{n}_{FACE}_M1_DOMAIN` | 0 |
+| 47 | `D{n}_{FACE}_SIM_BOUNDARY` | 0 |
+| 48 | `D{n}_SUBSTRATE_AREA`（BOTTOM 區段）、`D{n}_TO_D{n+1}_GAP_AREA`（TOP 區段） | 0 |
+
+例如 `D0_TOP_M2_DRAW` 是 `(2052, 0)`，`D3_BOTTOM_M1_ETCH` 是 `(2301, 1)`，`D10_TOP_SIM_BOUNDARY` 是 `(3097, 0)`。晶粒間圖層從 `D0_D1` 到 `D9_D10`。全域圖層使用晶粒區段以外的固定配對：
+
+| 完整圖層名稱 | 配對 | 顯示群組 | 用途 |
+| --- | --- | --- | --- |
+| `DEVICE_KEEPOUT` | `(120, 0)` | `Shared` | 無實體層；排除佈線及接地凸塊填充。 |
+| `ROUTING_KEEPOUT` | `(120, 1)` | `Shared` | 無實體層；排除佈線。 |
+| `OUTER_VACUUM_AREA` | `(201, 3)` | `Shared` | `OUTER_VACUUM` 的 XY 範圍。 |
+| `DICE` | `(70, 0)` | `Admin` | 無實體層；晶粒切割佈局。 |
+| `TEXT` | `(90, 0)` | `Admin` | 無實體層；註記。 |
+| `ERROR_PATH` | `(1000, 0)` | `Admin` | 無實體層；錯誤路徑顯示。 |
+| `LABEL_SETTINGS` | `(100, 0)` | `gdsfactory` | 無實體層；GDSFactory 設定標籤。 |
+| `LABEL_INSTANCE` | `(101, 0)` | `gdsfactory` | 無實體層；GDSFactory 實例標籤。 |
+| `WG` | `(102, 0)` | `gdsfactory` | 無實體層；GDSFactory 工具圖層，在圖層視圖中隱藏。 |
+
+## 各圖層的用途
+
+### 表面金屬 {#face-m1-geometry}
+
+M1 的來源圖層共同構成一個實體層，不是各自獨立的薄膜。表面的 M1 實體層名稱為 `<prefix>_M1`，範圍為 `M1_DOMAIN − (M1_ETCH − M1_DRAW)`：DOMAIN 限定金屬範圍，DRAW 保護正向金屬，使其不被 ETCH 移除。M2 至 M4 沒有 DOMAIN；`<prefix>_M2` 的範圍為 `M2_DRAW − M2_ETCH`，M3、M4 亦同。若要整面都有 M2，就把 M2_DRAW 畫滿整個表面。
+
+以下兩種相關操作用途不同：
 
 | 操作 | 定義與用途 |
 | --- | --- |
-| 堆疊衍生 M1 | `M1_DOMAIN − (M1_ETCH − M1_DRAW)`。DOMAIN 限定金屬範圍；DRAW 保護正向金屬，使其不被 ETCH 移除。衍生輸出配對為該表面的 M1 DRAW 配對。 |
 | 佈局蝕刻輔助函式 | `add_etch_for_component()` 回傳一份副本，其中 `M1_ETCH = GROUND_MASK − M1_DRAW`。預設使用 D0 TOP；呼叫者可指定其他表面的三個圖層。此函式衍生蝕刻遮罩，不建立堆疊或材料。 |
-| 元件表面接地遮罩路徑 | D0 TOP 與 D1 BOTTOM M1 宣告 `geometry_source="die_face_minus_ground_mask"`，其邊界分別來自 `D0_SUBSTRATE` 與 `D1_SUBSTRATE`。元件模擬使用所宣告的表面／接地遮罩配方及元件網路／端點標註，不會將每個遮罩多邊形都視為導體。 |
+| 元件表面接地遮罩路徑 | 朝向另一顆晶粒的表面，其 M1 宣告 `geometry_source="die_face_minus_ground_mask"`，邊界來自該晶粒自己的基板。元件模擬使用所宣告的表面／接地遮罩配方及元件網路／端點標註，不會將每個遮罩多邊形都視為導體。 |
 
-[蝕刻輔助函式來源](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/helpers/layout/etch.py)定義第二種操作。`GROUND_MASK` 是 XY 建構輸入，不是另一個金屬層，也不是名為 Ground 的網路。
+[蝕刻輔助函式來源](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/helpers/layout/etch.py)定義第一種操作。`GROUND_MASK` 是 XY 建構輸入，不是另一個金屬層，也不是名為 Ground 的網路。
 
-### 其他表面專用圖層 {#other-face-specific-layers}
-
-同樣的前綴規則適用於下表中的完整名稱。
-
-| 前綴 | `_AB_DRAW` | `_AB_VIA` | `_JJ_DRAW` | `_ALN` | `_SIM_BOUNDARY` |
-| --- | --- | --- | --- | --- | --- |
-| `D0_BOTTOM` | `(12, 0)` | `(12, 1)` | `(20, 0)` | `(81, 0)` | `(202, 0)` |
-| `D0_TOP` | `(10, 0)` | `(10, 1)` | `(21, 0)` | `(80, 0)` | `(202, 1)` |
-| `D1_BOTTOM` | `(11, 0)` | `(11, 1)` | `(22, 0)` | `(83, 0)` | `(202, 2)` |
-| `D1_TOP` | `(13, 0)` | `(13, 1)` | `(23, 0)` | `(82, 0)` | `(202, 3)` |
+### 其他表面圖層 {#other-face-specific-layers}
 
 - `<prefix>_AB_DRAW` 對應 `<prefix>_AIRBRIDGE`，即高架 Al 平台。
 - `<prefix>_AB_VIA` 對應 `<prefix>_AIRBRIDGE_VIA`，即有限尺寸 Al 支柱。
+- `<prefix>_TSV` 在每個朝向另一顆晶粒的表面，對應同名 TiN 穿透基板層；雙晶粒堆疊中為 `D0_TOP_TSV` 與 `D1_BOTTOM_TSV`。
 - `<prefix>_JJ_DRAW` 沒有實體堆疊層；接面繪製圖層未宣告堆疊厚度或材料。
 - `<prefix>_ALN` 沒有實體堆疊層；這些是對準圖層，不是已宣告的 AlN 材料薄膜。
 - `<prefix>_SIM_BOUNDARY` 對應同名零厚度真空定位薄片；它不是金屬，也不會自動成為求解器邊界。
+- `<prefix>_GROUND_MASK` 與 `<prefix>_M1_DOMAIN` 是上述 M1 的建構輸入。
 
-### 整合
+### 晶粒之間與模擬區域
 
-`Integration` 顯示群組包含 TSV 與晶粒間接觸圖層。
+| 圖層 | 實體堆疊層或用途 |
+| --- | --- |
+| `D{n}_D{n+1}_INDIUM_BUMP` | 同名有限尺寸 In 凸塊本體，位於相向的 M1 表面之間。 |
+| `D{n}_D{n+1}_UNDER_BUMP` | 同名 In 凸塊下金屬層（UBM）；模擬排除此層。 |
+| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | 無實體層；排除接地凸塊填充。 |
+| `D{n}_SUBSTRATE_AREA` | `D{n}_SUBSTRATE` 的 XY 範圍。 |
+| `D{n}_TO_D{n+1}_GAP_AREA` | `D{n}_TO_D{n+1}_GAP` 的 XY 範圍。 |
 
-| 完整圖層名稱 | 配對 | 實體堆疊層或用途 |
-| --- | --- | --- |
-| `D0_TOP_TSV` | `(31, 0)` | 同名 TiN 穿透 D0 層。 |
-| `D1_BOTTOM_TSV` | `(31, 1)` | 同名 TiN 穿透 D1 層。 |
-| `D0_D1_INDIUM_BUMP` | `(40, 0)` | 同名有限尺寸 In 凸塊本體。 |
-| `D0_D1_UNDER_BUMP` | `(40, 1)` | 同名 In 凸塊下金屬層（UBM）；模擬排除此層。 |
-| `D1_D2_INDIUM_BUMP` | `(41, 0)` | 僅有對照；無實體層。 |
-| `D1_D2_UNDER_BUMP` | `(41, 1)` | 僅有對照；無實體層。 |
-
-D1–D2 凸塊名稱保留圖層配對；此堆疊沒有定義 D2 基板、表面或晶粒間體積。
-
-### 設計意圖
-
-`DesignIntent` 顯示群組包含三種禁佈區，以及上方[表面 M1 幾何](#face-m1-geometry)列出的四種表面專用 `GROUND_MASK`。它們是建構與放置輸入，不是額外實體層。
-
-| 完整圖層名稱 | 配對 | 用途 |
-| --- | --- | --- |
-| `DEVICE_KEEPOUT` | `(120, 0)` | 無實體層；排除佈線及接地凸塊填充。 |
-| `ROUTING_KEEPOUT` | `(120, 1)` | 無實體層；排除佈線。 |
-| `D0_D1_INDIUM_GROUND_KEEPOUT` | `(120, 2)` | 無實體層；排除接地凸塊填充。 |
-
-### 模擬區域
-
-`Simulation` 顯示群組包含下列四種區域圖層、四種[M1_DOMAIN 圖層](#face-m1-geometry)及四種[SIM_BOUNDARY 定位器](#other-face-specific-layers)。實體層定義於後續堆疊表。
-
-| 完整圖層名稱 | 配對 | 實體堆疊層 |
-| --- | --- | --- |
-| `D0_SUBSTRATE_AREA` | `(201, 0)` | `D0_SUBSTRATE` 的 XY 範圍。 |
-| `D0_TO_D1_GAP_AREA` | `(201, 1)` | `D0_TO_D1_GAP` 的 XY 範圍。 |
-| `D1_SUBSTRATE_AREA` | `(201, 2)` | `D1_SUBSTRATE` 的 XY 範圍。 |
-| `OUTER_VACUUM_AREA` | `(201, 3)` | `OUTER_VACUUM` 的 XY 範圍。 |
-
-### 管理
-
-`Admin` 顯示群組包含切割、註記與錯誤路徑圖層。
-
-| 完整圖層名稱 | 配對 | 用途 |
-| --- | --- | --- |
-| `DICE` | `(70, 0)` | 無實體層；晶粒切割佈局。 |
-| `TEXT` | `(90, 0)` | 無實體層；註記。 |
-| `ERROR_PATH` | `(1000, 0)` | 無實體層；錯誤路徑顯示。 |
-
-### GDSFactory 工具圖層
-
-`gdsfactory` 顯示群組包含設定與實例標籤，以及隱藏的 `WG` 工具圖層。
-
-| 完整圖層名稱 | 配對 | 用途 |
-| --- | --- | --- |
-| `LABEL_SETTINGS` | `(100, 0)` | 無實體層；GDSFactory 設定標籤。 |
-| `LABEL_INSTANCE` | `(101, 0)` | 無實體層；GDSFactory 實例標籤。 |
-| `WG` | `(102, 0)` | 無實體層；GDSFactory 工具圖層，在圖層視圖中隱藏。 |
+晶粒之間的凸塊或間隙圖層，只有在堆疊同時包含兩顆晶粒時才有實體層。
 
 ## 完整實體堆疊
 
-`get_layer_stack()` 與 `get_two_die_flip_chip_layer_stack()` 提供下列完整堆疊。Z 範圍自 `zmin` 延伸至 `zmin + thickness`；定位器的範圍則收合為一個平面。這些是 PDK 標稱尺寸。
+`get_layer_stack()` 與 `get_two_die_flip_chip_layer_stack()` 提供下列雙晶粒堆疊。Z 範圍自 `zmin` 延伸至 `zmin + thickness`；定位器的範圍則收合為一個平面。這些是 PDK 標稱尺寸。
 
 ### 基板與真空區域
 
@@ -173,7 +199,7 @@ D1–D2 凸塊名稱保留圖層配對；此堆疊沒有定義 D2 基板、表�
 | `D1_SUBSTRATE` | 8.2 至 508.2 | 500 | `Si` |
 | `OUTER_VACUUM` | 508.2 至 1508.2 | 1000 | `vacuum` |
 
-基板與間隙宣告 `simulation_role="solution_region"` 及 `include_in_component_simulation=True`。
+基板與間隙宣告 `simulation_role="solution_region"` 及 `include_in_component_simulation=True`。`OUTER_VACUUM` 從最上層晶粒的 TOP 表面開始。
 
 ::: {.callout-warning title="OUTER_VACUUM 不是完整外圍區域"}
 `OUTER_VACUUM` 標為 `is_airbox=True`，但 `include_in_component_simulation=False`。這個具名層不是完整的模擬外圍區域。
@@ -181,31 +207,51 @@ D1–D2 凸塊名稱保留圖層配對；此堆疊沒有定義 D2 基板、表�
 
 ### 表面金屬、空橋與定位薄片
 
-每列前綴搭配各欄後綴，可組成四個完整堆疊名稱。M1 為 0.1 µm Al；空橋支柱為 3 µm Al；空橋平台為 0.3 µm Al。`SIM_BOUNDARY` 是零厚度 `vacuum` 薄片。
+每個表面有 M1 至 M4（見上方 Z 表）、空橋層與一張定位薄片。金屬層為 0.1 µm Al；空橋支柱為 3 µm Al；空橋平台為 0.3 µm Al。`SIM_BOUNDARY` 是零厚度 `vacuum` 薄片。
 
-| 前綴 | `_M1` Z 範圍 | `_AIRBRIDGE_VIA` Z 範圍 | `_AIRBRIDGE` Z 範圍 | `_SIM_BOUNDARY` Z 平面 |
-| --- | --- | --- | --- | --- |
-| `D0_BOTTOM` | −500.1 至 −500 | −503.1 至 −500.1 | −503.4 至 −503.1 | −500.05 |
-| `D0_TOP` | 0 至 0.1 | 0.1 至 3.1 | 3.1 至 3.4 | 0.05 |
-| `D1_BOTTOM` | 8.1 至 8.2 | 5.1 至 8.1 | 4.8 至 5.1 | 8.15 |
-| `D1_TOP` | 508.2 至 508.3 | 508.3 至 511.3 | 511.3 至 511.6 | 508.25 |
+| 前綴 | `_AIRBRIDGE_VIA` Z 範圍 | `_AIRBRIDGE` Z 範圍 | `_SIM_BOUNDARY` Z 平面 |
+| --- | --- | --- | --- |
+| `D0_BOTTOM` | −503.1 至 −500.1 | −503.4 至 −503.1 | −500.05 |
+| `D0_TOP` | 0.1 至 3.1 | 3.1 至 3.4 | 0.05 |
+| `D1_BOTTOM` | 5.1 至 8.1 | 4.8 至 5.1 | 8.15 |
+| `D1_TOP` | 508.3 至 511.3 | 511.3 至 511.6 | 508.25 |
 
-空橋支柱從外側 M1 表面開始；平台則從該表面外 3 µm 處開始。這是標稱矩形支柱／平台模型，不是回流拱形模型。四個表面的空橋層都明確宣告為導體角色。
+空橋支柱從外側 M1 表面開始；平台則從該表面外 3 µm 處開始。這是標稱矩形支柱／平台模型，不是回流拱形模型。空橋高度從 M1 起算，而不是從 M2 至 M4 起算：支柱落在 M2 上時，有一部分會埋進 M2，平台也不會跟著升高。所有表面的空橋層都明確宣告為導體角色。
 
-D0 TOP 與 D1 BOTTOM M1 也宣告導體角色及上述表面接地遮罩配方。D0 BOTTOM 與 D1 TOP M1 雖有實體 Al 層及衍生幾何，但目前中繼資料未宣告 `simulation_role`；因此四個 M1 表面的元件模擬中繼資料並不完全相同。
+M1 是 `stack_film`：SCGSim 的 Route A 會把它壓成零厚度薄片，Route B 則保留有限厚度的殼層。M2 至 M4 是 `finite_volume`，因此每種 Route 都保留它們的厚度。所有 M2 至 M4 層都宣告導體角色。M1 只有在朝向另一顆晶粒的表面，才宣告導體角色及上述表面接地遮罩配方；外側表面的 M1 雖有實體 Al 層及衍生幾何，但中繼資料未宣告 `simulation_role`。
 
 `SIM_BOUNDARY` 薄片位於各 M1 薄膜的中面，用來定位元件層級端點或邊界選擇所需的薄片；激發與電路元件由模擬問題選擇。
 
 ### TSV 與晶粒間接點
 
 | 堆疊層 | Z 範圍 (µm) | 厚度 (µm) | 材料 | 實體意義 |
-| --- | --- | ---: | --- | --- |
+| --- | --- | --- | --- | --- |
 | `D0_TOP_TSV` | −500 至 0 | 500 | `TiN` | 有限尺寸穿透基板實體；接觸 `D0_BOTTOM_M1` 與 `D0_TOP_M1`。 |
 | `D1_BOTTOM_TSV` | 8.2 至 508.2 | 500 | `TiN` | 有限尺寸穿透基板實體；接觸 `D1_BOTTOM_M1` 與 `D1_TOP_M1`。 |
-| `D0_D1_INDIUM_BUMP` | 0.1 至 8.1 | 8 | `In` | 相向金屬表面之間的有限尺寸導體。 |
+| `D0_D1_INDIUM_BUMP` | 0.1 至 8.1 | 8 | `In` | 相向 M1 表面之間的有限尺寸導體。 |
 | `D0_D1_UNDER_BUMP` | 0 至 0.1 | 0.1 | `In` | UBM 來源層，設為 `exclude_from_simulation=True`；不納入模擬幾何。 |
 
-公開接地凸塊填充規格使用置中的 20 × 20 µm 凸塊本體及 40 × 40 µm 接觸範圍，格點原點為 `(0, 0)`。其禁佈區類別列於上方圖層對照；放置位置由元件選擇。
+公開接地凸塊填充規格使用置中的 20 × 20 µm 凸塊本體及 40 × 40 µm 接觸範圍，格點原點為 `(0, 0)`。其禁佈區類別為 `DEVICE_KEEPOUT`、`ROUTING_KEEPOUT` 與該對晶粒的 `INDIUM_GROUND_KEEPOUT`；放置位置由元件選擇。
+
+### 重疊的層級 {#overlapping-levels}
+
+OrcaPen 不會自動避開重疊，也不會回報重疊：重疊可能正是設計意圖，例如刻意讓金屬長高，與空橋平台接觸。重疊由 SCGSim 依 Net 處理：
+
+- 不同 Net 的導體重疊時，SCGSim 報 `OverlapError`；只碰到時報 `ContactError`。若要刻意讓兩個導體短路，請把它們宣告在同一個 Net。
+- 同一 Net 的導體重疊時，`mesh_order` 較小的層擁有重疊區。M2 至 M4 的網格順序最小，因此它們與空橋、凸塊重疊的部分都歸 M2 至 M4：凸塊底下有 M2 至 M4 時，凸塊會變短；支柱埋進 M2 的部分歸 M2。
+
+每一層都有自己的網格順序，因此不會同分。每個值是基數加上表面索引 `2·n + [TOP]`；晶粒之間的層級則加上晶粒編號：
+
+| 層級 | 網格順序 |
+| --- | --- |
+| M2、M3、M4 | 1 + 3·（表面索引）+ 0、1、2 |
+| TSV | 100 + 表面索引 |
+| 空橋支柱、平台 | 130 + 表面索引、160 + 表面索引 |
+| 銦凸塊、UBM | 190 + n、200 + n |
+| M1 | 210 + 表面索引 |
+| SIM_BOUNDARY | 250 + 表面索引 |
+| 基板、間隙 | 300 + n、350 + n |
+| `OUTER_VACUUM` | 400 |
 
 ## 宣告的圖層連通性
 
@@ -219,6 +265,47 @@ D0 TOP 與 D1 BOTTOM M1 也宣告導體角色及上述表面接地遮罩配方�
 | `D0_TOP_M1_DRAW` | `D0_TOP_AB_DRAW` | `D0_TOP_M1_DRAW` |
 | `D1_BOTTOM_M1_DRAW` | `D1_BOTTOM_AB_DRAW` | `D1_BOTTOM_M1_DRAW` |
 
-四個表面都有實體空橋層；連通性清單中的空橋項目僅包含 D0 TOP 與 D1 BOTTOM。
+所有表面都有實體空橋層；連通性清單中的空橋項目僅包含 D0 TOP 與 D1 BOTTOM。
+
+## 從 OrcaPen 1.x 遷移版圖 {#migrate-a-layout-from-orcapen-1x}
+
+OrcaPen 2.0.0 保留所有圖層名稱，但改變了所有晶粒與表面圖層的配對。請用 2.0.0 從程式碼重新產生版圖，或轉換以 1.x 寫出的 GDS：
+
+```python
+import gdsfactory as gf
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.tech import remap_legacy_layers
+
+activate()
+remap_legacy_layers(gf.import_gds("chip_1x.gds")).write_gds("chip.gds")
+```
+
+`remap_legacy_layers()` 直接移動每個 cell 的圖形，其他圖層保持不變。`LEGACY_LAYER_MAP` 記錄新舊配對，`LEGACY_LAYER_NUMBERS` 記錄各名稱在 1.x 的配對。全域圖層的配對不變；其他 1.x 圖層的對應如下：
+
+| 後綴 | `D0_BOTTOM` | `D0_TOP` | `D1_BOTTOM` | `D1_TOP` |
+| --- | --- | --- | --- | --- |
+| `_M1_DRAW` | `(3, 0)` → `(2001, 0)` | `(1, 0)` → `(2051, 0)` | `(2, 0)` → `(2101, 0)` | `(4, 0)` → `(2151, 0)` |
+| `_M1_ETCH` | `(3, 1)` → `(2001, 1)` | `(1, 1)` → `(2051, 1)` | `(2, 1)` → `(2101, 1)` | `(4, 1)` → `(2151, 1)` |
+| `_M1_DOMAIN` | `(200, 0)` → `(2046, 0)` | `(200, 1)` → `(2096, 0)` | `(200, 2)` → `(2146, 0)` | `(200, 3)` → `(2196, 0)` |
+| `_GROUND_MASK` | `(111, 0)` → `(2045, 0)` | `(110, 0)` → `(2095, 0)` | `(110, 1)` → `(2145, 0)` | `(111, 1)` → `(2195, 0)` |
+| `_AB_DRAW` | `(12, 0)` → `(2010, 0)` | `(10, 0)` → `(2060, 0)` | `(11, 0)` → `(2110, 0)` | `(13, 0)` → `(2160, 0)` |
+| `_AB_VIA` | `(12, 1)` → `(2010, 1)` | `(10, 1)` → `(2060, 1)` | `(11, 1)` → `(2110, 1)` | `(13, 1)` → `(2160, 1)` |
+| `_JJ_DRAW` | `(20, 0)` → `(2020, 0)` | `(21, 0)` → `(2070, 0)` | `(22, 0)` → `(2120, 0)` | `(23, 0)` → `(2170, 0)` |
+| `_ALN` | `(81, 0)` → `(2040, 0)` | `(80, 0)` → `(2090, 0)` | `(83, 0)` → `(2140, 0)` | `(82, 0)` → `(2190, 0)` |
+| `_SIM_BOUNDARY` | `(202, 0)` → `(2047, 0)` | `(202, 1)` → `(2097, 0)` | `(202, 2)` → `(2147, 0)` | `(202, 3)` → `(2197, 0)` |
+| `_TSV` | — | `(31, 0)` → `(2080, 0)` | `(31, 1)` → `(2130, 0)` | — |
+
+| 完整圖層名稱 | 1.x 配對 | 2.0.0 配對 |
+| --- | --- | --- |
+| `D0_SUBSTRATE_AREA` | `(201, 0)` | `(2048, 0)` |
+| `D0_TO_D1_GAP_AREA` | `(201, 1)` | `(2098, 0)` |
+| `D1_SUBSTRATE_AREA` | `(201, 2)` | `(2148, 0)` |
+| `D0_D1_INDIUM_BUMP` | `(40, 0)` | `(2085, 0)` |
+| `D0_D1_UNDER_BUMP` | `(40, 1)` | `(2085, 1)` |
+| `D0_D1_INDIUM_GROUND_KEEPOUT` | `(120, 2)` | `(2085, 2)` |
+| `D1_D2_INDIUM_BUMP` | `(41, 0)` | `(2185, 0)` |
+| `D1_D2_UNDER_BUMP` | `(41, 1)` | `(2185, 1)` |
+
+1.x 堆疊的層級名稱、厚度與 Z 位置都不變；2.0.0 新增 M2 至 M4 層，並讓每一層有自己的網格順序。
 
 接續閱讀[材料與介面](materials.qmd)或[橫截面與連接埠](cross-sections-ports.qmd)。

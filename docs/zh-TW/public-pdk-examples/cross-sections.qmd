@@ -37,9 +37,9 @@ execute:
 請搭配[圖層與堆疊](../start/layers.qmd)確認 Z 座標與材料。D0 TOP M1 的鋁位於 z = 0..0.1 µm，下方是 500 µm 矽；D1 BOTTOM M1 位於 z = 8.1..8.2 µm，向外方向為 −Z。接地遮罩與蝕刻區段是建構輸入，不是額外金屬薄膜。這些橫截面沒有指定有限的外側接地寬度。
 
 定義位於
-[tech.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/tech.py#L678);
+[tech.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py#L1318);
 16 個名稱註冊於
-[pdk.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/pdk.py#L113).
+[pdk.py（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/pdk.py#L124).
 下列表格列出各項預設圖層配置。彎曲半徑是佈線中繼資料，不表示橫向預覽圖中畫有彎曲。
 
 ## 已註冊橫截面預覽 {#registered-cross-section-previews}
@@ -52,14 +52,14 @@ execute:
 
 預設設定： `width=10`; `gap=6`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### coupled_cpw_w7_s6_d3 {#coupled_cpw_w7_s6_d3}
 
@@ -69,18 +69,18 @@ execute:
 
 預設設定： `trace_names=None`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `t1` | 7 | 11 | `(1, 0)` |
-| `t1_s_neg` | 6 | 17.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 11 | `(110, 0)` |
-| `t1_s_pos` | 6 | 4.5 | `(1, 1)` |
-| `t2_s_neg` | 6 | -4.5 | `(1, 1)` |
-| `t2` | 7 | -11 | `(1, 0)` |
-| `t2_ground_mask` | 19 | -11 | `(110, 0)` |
-| `t2_s_pos` | 6 | -17.5 | `(1, 1)` |
+| `t1` | 7 | 11 | `(2051, 0)` |
+| `t1_s_neg` | 6 | 17.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 11 | `(2095, 0)` |
+| `t1_s_pos` | 6 | 4.5 | `(2051, 1)` |
+| `t2_s_neg` | 6 | -4.5 | `(2051, 1)` |
+| `t2` | 7 | -11 | `(2051, 0)` |
+| `t2_ground_mask` | 19 | -11 | `(2095, 0)` |
+| `t2_s_pos` | 6 | -17.5 | `(2051, 1)` |
 
 ### cpw {#cpw}
 
@@ -90,14 +90,14 @@ execute:
 
 預設設定： `width=10`; `gap=6`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### cpw_2dot7_4_2dot7 {#cpw_2dot7_4_2dot7}
 
@@ -107,14 +107,14 @@ execute:
 
 預設設定： `width=4`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 4 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 2.7 | -3.35 | `(1, 1)` |
-| `cpw_etch_pos` | 2.7 | 3.35 | `(1, 1)` |
-| `cpw_ground_mask` | 9.4 | 0 | `(110, 0)` |
+| `cpw_draw` | 4 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 2.7 | -3.35 | `(2051, 1)` |
+| `cpw_etch_pos` | 2.7 | 3.35 | `(2051, 1)` |
+| `cpw_ground_mask` | 9.4 | 0 | `(2095, 0)` |
 
 ### cpw_6_7_6 {#cpw_6_7_6}
 
@@ -124,14 +124,14 @@ execute:
 
 預設設定： `width=7`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 7 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -6.5 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 6.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 0 | `(110, 0)` |
+| `cpw_draw` | 7 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -6.5 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 6.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 0 | `(2095, 0)` |
 
 ### cpw_6_10_6 {#cpw_6_10_6}
 
@@ -141,14 +141,14 @@ execute:
 
 預設設定： `width=10`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(110, 0)` |
+| `cpw_draw` | 10 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2095, 0)` |
 
 ### cpw_15_5_15 {#cpw_15_5_15}
 
@@ -158,14 +158,14 @@ execute:
 
 預設設定： `width=5`; `gap=15`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D1_BOTTOM_M1_DRAW` `(2, 0)`; `D1_BOTTOM_M1_ETCH` `(2, 1)`; `D1_BOTTOM_GROUND_MASK` `(110, 1)`.
+圖層： `D1_BOTTOM_M1_DRAW` `(2101, 0)`; `D1_BOTTOM_M1_ETCH` `(2101, 1)`; `D1_BOTTOM_GROUND_MASK` `(2145, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 5 | 0 | `(2, 0)` |
-| `cpw_etch_neg` | 15 | -10 | `(2, 1)` |
-| `cpw_etch_pos` | 15 | 10 | `(2, 1)` |
-| `cpw_ground_mask` | 35 | 0 | `(110, 1)` |
+| `cpw_draw` | 5 | 0 | `(2101, 0)` |
+| `cpw_etch_neg` | 15 | -10 | `(2101, 1)` |
+| `cpw_etch_pos` | 15 | 10 | `(2101, 1)` |
+| `cpw_ground_mask` | 35 | 0 | `(2145, 0)` |
 
 ### n_trace_coplanar_waveguide {#n_trace_coplanar_waveguide}
 
@@ -175,18 +175,18 @@ execute:
 
 預設設定： `trace_widths=(7, 7)`; `trace_gaps=(6, 6)`; `inter_trace_ground_widths=(3,)`; `trace_names=None`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `t1` | 7 | 11 | `(1, 0)` |
-| `t1_s_neg` | 6 | 17.5 | `(1, 1)` |
-| `cpw_ground_mask` | 19 | 11 | `(110, 0)` |
-| `t1_s_pos` | 6 | 4.5 | `(1, 1)` |
-| `t2_s_neg` | 6 | -4.5 | `(1, 1)` |
-| `t2` | 7 | -11 | `(1, 0)` |
-| `t2_ground_mask` | 19 | -11 | `(110, 0)` |
-| `t2_s_pos` | 6 | -17.5 | `(1, 1)` |
+| `t1` | 7 | 11 | `(2051, 0)` |
+| `t1_s_neg` | 6 | 17.5 | `(2051, 1)` |
+| `cpw_ground_mask` | 19 | 11 | `(2095, 0)` |
+| `t1_s_pos` | 6 | 4.5 | `(2051, 1)` |
+| `t2_s_neg` | 6 | -4.5 | `(2051, 1)` |
+| `t2` | 7 | -11 | `(2051, 0)` |
+| `t2_ground_mask` | 19 | -11 | `(2095, 0)` |
+| `t2_s_pos` | 6 | -17.5 | `(2051, 1)` |
 
 ### etch {#etch}
 
@@ -196,14 +196,14 @@ execute:
 
 預設設定： `width=10`; `gap=6`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_ETCH` `(1, 1)`.
+圖層： `D0_TOP_M1_ETCH` `(2051, 1)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 1)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(1, 1)` |
+| `cpw_draw` | 10 | 0 | `(2051, 1)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2051, 1)` |
 
 ### etch_only {#etch_only}
 
@@ -213,14 +213,14 @@ execute:
 
 預設設定： `width=10`; `gap=6`; `radius=100`. 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_ETCH` `(1, 1)`.
+圖層： `D0_TOP_M1_ETCH` `(2051, 1)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 10 | 0 | `(1, 1)` |
-| `cpw_etch_neg` | 6 | -8 | `(1, 1)` |
-| `cpw_etch_pos` | 6 | 8 | `(1, 1)` |
-| `cpw_ground_mask` | 22 | 0 | `(1, 1)` |
+| `cpw_draw` | 10 | 0 | `(2051, 1)` |
+| `cpw_etch_neg` | 6 | -8 | `(2051, 1)` |
+| `cpw_etch_pos` | 6 | 8 | `(2051, 1)` |
+| `cpw_ground_mask` | 22 | 0 | `(2051, 1)` |
 
 ### josephson_junction_cross_section_narrow {#josephson_junction_cross_section_narrow}
 
@@ -230,11 +230,11 @@ D0_TOP_JJ_DRAW 上的 0.09 µm 導線。此 JJ 繪製圖層沒有宣告實體堆
 
 預設設定：無工廠函式參數。 回傳彎曲半徑： `10` µm.
 
-圖層： `D0_TOP_JJ_DRAW` `(21, 0)`.
+圖層： `D0_TOP_JJ_DRAW` `(2070, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `_default` | 0.09 | 0 | `(21, 0)` |
+| `_default` | 0.09 | 0 | `(2070, 0)` |
 
 ### josephson_junction_cross_section_wide {#josephson_junction_cross_section_wide}
 
@@ -244,11 +244,11 @@ D0_TOP_JJ_DRAW 上的 0.2 µm 導線。此 JJ 繪製圖層沒有宣告實體堆�
 
 預設設定：無工廠函式參數。 回傳彎曲半徑： `10` µm.
 
-圖層： `D0_TOP_JJ_DRAW` `(21, 0)`.
+圖層： `D0_TOP_JJ_DRAW` `(2070, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `_default` | 0.2 | 0 | `(21, 0)` |
+| `_default` | 0.2 | 0 | `(2070, 0)` |
 
 ### launcher_cross_section_big {#launcher_cross_section_big}
 
@@ -258,14 +258,14 @@ D0_TOP_JJ_DRAW 上的 0.2 µm 導線。此 JJ 繪製圖層沒有宣告實體堆�
 
 預設設定：無工廠函式參數。 回傳彎曲半徑： `100` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`; `D0_TOP_M1_ETCH` `(1, 1)`; `D0_TOP_GROUND_MASK` `(110, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`; `D0_TOP_M1_ETCH` `(2051, 1)`; `D0_TOP_GROUND_MASK` `(2095, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `cpw_draw` | 200 | 0 | `(1, 0)` |
-| `cpw_etch_neg` | 110 | -155 | `(1, 1)` |
-| `cpw_etch_pos` | 110 | 155 | `(1, 1)` |
-| `cpw_ground_mask` | 420 | 0 | `(110, 0)` |
+| `cpw_draw` | 200 | 0 | `(2051, 0)` |
+| `cpw_etch_neg` | 110 | -155 | `(2051, 1)` |
+| `cpw_etch_pos` | 110 | 155 | `(2051, 1)` |
+| `cpw_ground_mask` | 420 | 0 | `(2095, 0)` |
 
 ### microstrip {#microstrip}
 
@@ -275,11 +275,11 @@ D0_TOP_M1_DRAW 上一條寬 10 µm 的正形金屬帶。此組成不提供背面
 
 預設設定： `width=10`. 回傳彎曲半徑： `10` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ### strip {#strip}
 
@@ -289,11 +289,11 @@ D0_TOP_M1_DRAW 上一條寬 10 µm 的正形金屬帶。此組成不提供背面
 
 預設設定： `width=10`. 回傳彎曲半徑： `10` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ### strip_metal {#strip_metal}
 
@@ -303,11 +303,11 @@ D0_TOP_M1_DRAW 上一條寬 10 µm 的正形金屬帶。此組成不提供背面
 
 預設設定： `width=10`. 回傳彎曲半徑： `10` µm.
 
-圖層： `D0_TOP_M1_DRAW` `(1, 0)`.
+圖層： `D0_TOP_M1_DRAW` `(2051, 0)`.
 
 | 實際區段 | 寬度（µm） | 偏移量（µm） | GDS 配對 |
 | --- | ---: | ---: | --- |
-| `_default` | 10 | 0 | `(1, 0)` |
+| `_default` | 10 | 0 | `(2051, 0)` |
 
 ## 理解 CPW 接地組成 {#interpret-the-cpw-ground-recipe}
 
