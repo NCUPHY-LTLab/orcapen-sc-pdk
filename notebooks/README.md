@@ -73,9 +73,12 @@ CpwFiniteGround Palace, Kosen2024 Xmon Palace, GeometrySemantics, and the
 SimplePad Palace inset-band example) use its API and run on stock Palace
 0.18.1. So do these AEDT examples, which run with AEDT 2024.2: SimplePad HFSS
 Eigenmode (Prepare Handoff, Run, Run Directly and Analyze) and Q3D, and
-CpwFiniteGround HFSS Eigenmode. The other AEDT and Q2D
+CpwFiniteGround HFSS Eigenmode. The CpwFiniteGround Q2D cross-section example
+uses its API too: it prepares its AEDT handoff on this pin without opening AEDT,
+and its AEDT 2024.2 run on this pin is not yet recorded. The other AEDT
 examples still carry the API of their earlier checkpoints and do not run on
-this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66).
+this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The SimplePad
+local-interface Q2D example waits for SCGSim 3.1.0 (NCUPHY-LTLab/scgsim#188).
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own
 declared checkpoints. Ordinary project dependencies and pins are not silently
