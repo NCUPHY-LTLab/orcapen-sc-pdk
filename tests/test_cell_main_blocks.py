@@ -40,7 +40,6 @@ NOT_YET_CONVERTED = (
     # B. Primitives
     "orcapen_sc_pdk.cells.layout.primitives",
     # C. CPW
-    "orcapen_sc_pdk.cells.layout.cpw",
     # D. Resonators
     "orcapen_sc_pdk.cells.layout.resonator",
     "orcapen_sc_pdk.cells.layout.resonator_hanger",
