@@ -53,11 +53,12 @@ if __name__ == "__main__":
 
 ## 先畫幾何，再寫標註 {#annotate-conductors}
 
-cell 分成兩段來寫：先畫幾何，最後用一段標註區塊描述它。標註區塊先設定 `c.info["component_semantics"]`，這份紀錄為每塊導體命名，並給出選取它的點；接著呼叫 `add_net_ports(c)`。讀程式的人因此能分清楚 cell 畫了什麼，以及關於這些圖形的說明。
+cell 分成兩段來寫：先畫幾何，最後用一段標註區塊描述它。標註區塊先設定 `c.info["component_semantics"]`，這份紀錄為每塊導體命名，並給出選取它的點；接著呼叫 `add_net_ports(c)`。讀程式的人因此能分清楚 cell 畫了什麼，以及關於這些圖形的說明。每筆導體項目都用 `conductor_region` 寫，項目的格式就只寫在一個地方。
 
 ```python
 import gdsfactory as gf
 
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -70,12 +71,7 @@ def pad(size: float = 100.0) -> gf.Component:
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
-            }
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
         ],
     }
     add_net_ports(c)

@@ -9,7 +9,7 @@ nominal public design value rather than a process validation limit; the paper's
 8 um die gap and 25 um pre-compression indium diameter remain provenance.
 """
 
-from math import cos, isfinite, radians, sin
+from math import cos, radians, sin
 
 import gdsfactory as gf
 
@@ -17,13 +17,10 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.helpers.layout import add_etch_for_component
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import D0_D1_METAL_FACE_GAP_UM, LAYER, Layer
-
-
-def _check_positive(name: str, value: float) -> None:
-    if not isfinite(value) or value <= 0:
-        raise ValueError(f"{name} must be finite and positive, got {value!r}.")
 
 
 @gf.cell
@@ -179,7 +176,7 @@ def kosen2024_flip_chip_xmon_qubit(
         ("indium_bump_size", indium_bump_size),
         ("under_bump_size", under_bump_size),
     ):
-        _check_positive(name, value)
+        check_finite_positive(name, value)
     if isinstance(bump_ring_count_per_side, bool) or not isinstance(bump_ring_count_per_side, int):
         raise ValueError("bump_ring_count_per_side must be an integer.")
     if bump_ring_count_per_side < 0:
@@ -412,16 +409,13 @@ def kosen2024_flip_chip_xmon_qubit(
         "schema_version": 2,
         "conductor_regions": [
             *[
-                {
-                    "semantic_id": semantic_id,
-                    "level": "D1_BOTTOM_M1",
-                    "gds_layer": d1_draw_layer,
-                    "geometry": {
-                        "geometry_source": "gds_polygon",
-                        "selector_point_um": point,
-                    },
-                    "metadata": {"source_selector": source},
-                }
+                conductor_region(
+                    semantic_id,
+                    "D1_BOTTOM_M1",
+                    q_chip_draw_layer,
+                    point,
+                    metadata={"source_selector": source},
+                )
                 for semantic_id, point, source in [
                     (
                         "D1_XMON_PAD",

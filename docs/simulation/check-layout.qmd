@@ -102,8 +102,9 @@ of these is refused:
   cells, at `curve_sampling="simulation"` with the Nets their examples bind,
   each for Palace Eigenmode and Palace Electrostatic.
 - `small_airbridge_chip()` with both lumped ports, for Palace Eigenmode.
-- The `__main__` blocks of the cell modules `tests/test_cell_main_blocks.py`
-  lists, each run in a fresh Python process and then checked.
+- Each cell module's `__main__` block that has the switch, run in a fresh
+  Python process and then checked. `tests/test_cell_main_blocks.py` finds the
+  modules itself and leaves out those it lists as not converted yet.
 
 ## Read a report {#read-a-report}
 

@@ -112,15 +112,11 @@ def ground_fill(
 
 
 if __name__ == "__main__":
-    # Imported here so importing a cell module loads neither the preview nor the check.
-    from orcapen_sc_pdk.checks import check_simulation_drc
+    # Imported here so importing a cell module does not load the preview. The cell
+    # declares no component_semantics, so there is nothing to check (H5).
     from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
-
-    RUN_SIMULATION_DRC = False
 
     activate()
     component = ground_fill()
     show(component)
-    if RUN_SIMULATION_DRC:
-        check_simulation_drc(component)
