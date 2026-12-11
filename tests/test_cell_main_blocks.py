@@ -31,12 +31,6 @@ NOT_YET_CONVERTED = (
     # Exemplar 2: interdigital_capacitor
     "orcapen_sc_pdk.cells.layout.capacitor",
     # A. Leaf cells
-    "orcapen_sc_pdk.cells.layout.airbridge",
-    "orcapen_sc_pdk.cells.layout.dicing",
-    "orcapen_sc_pdk.cells.layout.indium",
-    "orcapen_sc_pdk.cells.layout.junction",
-    "orcapen_sc_pdk.cells.layout.martinis",
-    "orcapen_sc_pdk.cells.layout.taper",
     # B. Primitives
     "orcapen_sc_pdk.cells.layout.primitives",
     # C. CPW

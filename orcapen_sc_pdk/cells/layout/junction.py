@@ -6,12 +6,14 @@ from typing import Literal
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import check_finite_positive
 from orcapen_sc_pdk.helpers.layout.geometry import Point, rotate_point
 from orcapen_sc_pdk.ports import add_junction_lumped_port
 from orcapen_sc_pdk.tech import LAYER, Layer
 
 
 def _path_orientation(start: Point, end: Point) -> float:
+    """Direction of the path from ``start`` to ``end``, in degrees from 0 up to 360."""
     return math.degrees(math.atan2(end[1] - start[1], end[0] - start[0])) % 360
 
 
@@ -38,12 +40,43 @@ def manhattan_style_junction(
     The junction lumped port is the named sheet locator for SCGSim. Do not add a
     separate mesh marker for this junction: the fabrication cross and the
     simulation sheet are intentionally different semantic geometries.
+
+    The cross is drawn for ``open_side="left-bottom"``: the horizontal arm runs
+    along X from ``-cross_center[0]`` to ``length - cross_center[0]`` and the
+    vertical arm along Y from ``-cross_center[1]`` to ``length - cross_center[1]``,
+    so the arms overlap at the origin when ``length`` exceeds both. Other
+    ``open_side`` values rotate the whole component about the origin.
+
+    Args:
+        width: Arm width, in µm. Finite and positive. Default 0.09.
+        length: Arm length, in µm. Finite and positive. Default 5.
+        cross_center: ``(x, y)`` distances in µm from each arm's start to the
+            origin, where the arms cross; also sets the default simulation
+            anchors. Default ``(4, 4)``.
+        open_side: Rotation of the whole component about the origin: left-bottom
+            0, right-bottom 90, right-top 180, left-top 270 degrees.
+        sim_anchor_start: Start of the simulation sheet, in µm, in the unrotated
+            frame. ``None`` gives ``(-cross_center[0], 0)``.
+        sim_anchor_end: End of the simulation sheet, in µm, in the unrotated
+            frame. ``None`` gives ``(0, -cross_center[1])``. It differs from the
+            start.
+        draw_layer: Layer of the cross.
+        sim_port_layer: Layer of the simulation sheet, ``3 * width`` wide so it
+            meshes reliably.
+        with_fabrication_geometry: Draw the cross; ``False`` leaves the sheet and
+            ports only.
+        curve_sampling: Recorded on the component; the cell draws no curve.
+
+    Raises:
+        ValueError: ``width`` or ``length`` is not finite and positive, or the
+            simulation anchors coincide.
+
+    Ports: ``o_junction_lumped`` at the sheet's middle, and ``o_arm1`` and
+    ``o_arm2`` at the sheet's start and end.
     """
 
-    if width <= 0:
-        raise ValueError(f"width must be positive, got {width!r}.")
-    if length <= 0:
-        raise ValueError(f"length must be positive, got {length!r}.")
+    check_finite_positive("width", width)
+    check_finite_positive("length", length)
 
     open_side_rotation = {
         "left-bottom": 0.0,
@@ -56,20 +89,24 @@ def manhattan_style_junction(
         sim_anchor_start = (-float(cross_center[0]), 0.0)
     if sim_anchor_end is None:
         sim_anchor_end = (0.0, -float(cross_center[1]))
+    if sim_anchor_start == sim_anchor_end:
+        raise ValueError("Simulation junction anchors must not coincide.")
     sim_anchor_start = rotate_point(sim_anchor_start, open_side_rotation)
     sim_anchor_end = rotate_point(sim_anchor_end, open_side_rotation)
 
     c = gf.Component()
 
+    # Fabrication cross: both arms in one frame, then rotated once about the origin
     if with_fabrication_geometry:
-        horizontal = c << gf.components.rectangle(size=(length, width), layer=draw_layer)
+        arms = gf.Component()
+        horizontal = arms << gf.components.rectangle(size=(length, width), layer=draw_layer)
         horizontal.move((-cross_center[0], -width / 2))
-        horizontal.rotate(open_side_rotation)
-
-        vertical = c << gf.components.rectangle(size=(width, length), layer=draw_layer)
+        vertical = arms << gf.components.rectangle(size=(width, length), layer=draw_layer)
         vertical.move((-width / 2, -cross_center[1]))
-        vertical.rotate(open_side_rotation)
+        cross = c << arms
+        cross.rotate(open_side_rotation)
 
+    # Simulation sheet
     sim_sheet = gf.Path([sim_anchor_start, sim_anchor_end]).extrude(
         width=width
         * 3,  # Otherwise the sheet is too narrow to reliably mesh with typical meshing settings.
@@ -77,8 +114,6 @@ def manhattan_style_junction(
     )
     sim_sheet.flatten()
     _ = c << sim_sheet
-    if sim_anchor_start == sim_anchor_end:
-        raise ValueError("Simulation junction anchors must not coincide.")
     center = (
         (sim_anchor_start[0] + sim_anchor_end[0]) / 2,
         (sim_anchor_start[1] + sim_anchor_end[1]) / 2,
@@ -114,7 +149,11 @@ def manhattan_style_junction(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module does not load the preview. The cell
+    # declares no component_semantics, so there is nothing to check (H5).
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(manhattan_style_junction)
+    activate()
+    component = manhattan_style_junction()
+    show(component)

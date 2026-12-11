@@ -7,7 +7,7 @@ from typing import TypedDict
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import (
     INDIUM_BUMP_SIZE_UM,
@@ -105,20 +105,39 @@ def indium_bump(
     intentionally expose no route ports; parent chip assemblies place these as
     passive flip-chip interconnect candidates. Only the canonical D0/D1 body
     layer has a physical-stack Entity; alternate layers remain layout-only.
+
+    Args:
+        indium_bump_size: Side of the square indium pad, in µm. Finite and
+            positive. Default ``INDIUM_BUMP_SIZE_UM``.
+        under_bump_size: Side of the square under-bump pad, in µm. Finite and
+            positive, also when ``include_under_bump`` is ``False``. Default
+            ``UNDER_BUMP_SIZE_UM``.
+        indium_bump_layer: Layer of the indium pad.
+        under_bump_layer: Layer of the under-bump pad.
+        include_under_bump: Draw the under-bump pad.
+        curve_sampling: Recorded on the component; the cell draws no curve.
+
+    Raises:
+        ValueError: A size is not finite and positive.
     """
 
+    check_finite_positive("indium_bump_size", indium_bump_size)
+    check_finite_positive("under_bump_size", under_bump_size)
+
     c = gf.Component()
-    indium_bump = c << gf.components.rectangle(
-        size=(indium_bump_size, indium_bump_size), layer=indium_bump_layer
+
+    # Indium pad
+    c << gf.components.rectangle(
+        size=(indium_bump_size, indium_bump_size), centered=True, layer=indium_bump_layer
     )
-    indium_bump.move((-indium_bump_size / 2, -indium_bump_size / 2))
+
+    # Under-bump pad
     if include_under_bump:
-        under_bump = c << gf.components.rectangle(
-            size=(under_bump_size, under_bump_size), layer=under_bump_layer
+        c << gf.components.rectangle(
+            size=(under_bump_size, under_bump_size), centered=True, layer=under_bump_layer
         )
-        under_bump.move((-under_bump_size / 2, -under_bump_size / 2))
-    c.ports.clear()
-    # Only the canonical D0/D1 layer has a corresponding physical stack level.
+
+    # Annotation: only the canonical D0/D1 layer has a physical stack level
     if tuple(indium_bump_layer) == tuple(LAYER.D0_D1_INDIUM_BUMP):
         c.info["component_semantics"] = {
             "schema_version": 2,
@@ -157,7 +176,48 @@ def indium_ground(
     ``keepout_region`` is evaluated against the union of indium and under-bump
     footprints so chip assemblies can add this plane after signal geometry has
     declared the areas that bumps must avoid.
+
+    The field is centered at the local origin. The pitch is ``bump_gap`` plus the
+    larger bump footprint; as many rows and columns as fit inside ``margin`` are
+    drawn. Without a keepout the field is one array; with one it is a placement
+    per free site, and both give the same sites.
+
+    Args:
+        width: Field width along X, in µm, before ``margin``. Finite and positive.
+            Default 9900.
+        height: Field height along Y, in µm, before ``margin``. Finite and
+            positive. Default 9900.
+        bump_gap: Clear spacing between neighbouring bump footprints, in µm.
+            Finite and positive. Default 40.
+        margin: Distance, in µm, that the field keeps from each edge of
+            ``width`` by ``height``. Finite; ``width`` and ``height`` minus twice
+            the margin must leave room for one footprint. Default 90.
+        indium_bump_size: Side of the square indium pad, in µm. Finite and
+            positive. Default ``INDIUM_BUMP_SIZE_UM``.
+        under_bump_size: Side of the square under-bump pad, in µm. Finite and
+            positive. Default ``UNDER_BUMP_SIZE_UM``.
+        keepout_region: Region in DBU (1 nm) that no bump footprint may touch, or
+            ``None``.
+        indium_bump_layer: Layer of the indium pads.
+        under_bump_layer: Layer of the under-bump pads.
+        include_under_bump: Draw the under-bump pads.
+        curve_sampling: Recorded on the component; the cell draws no curve.
+
+    Raises:
+        ValueError: A length other than ``margin`` is not finite and positive,
+            ``margin`` is not finite, or the field leaves no room for one bump.
     """
+
+    for name, value in (
+        ("width", width),
+        ("height", height),
+        ("bump_gap", bump_gap),
+        ("indium_bump_size", indium_bump_size),
+        ("under_bump_size", under_bump_size),
+    ):
+        check_finite_positive(name, value)
+    if not math.isfinite(margin):
+        raise ValueError(f"margin must be finite, got {margin!r}.")
 
     c = gf.Component()
 
@@ -196,6 +256,7 @@ def indium_ground(
         curves.record_sampling(c, curve_sampling)
         return c
 
+    # With a keepout, one placement per site whose footprint it does not touch
     bump_temp = bump.copy()
     bump_temp.flatten()
     bump_footprint = bump_temp.get_region(indium_bump_layer, merge=True)
@@ -211,8 +272,8 @@ def indium_ground(
         for row in range(rows):
             y = y0 + row * pitch
             candidate_footprint = bump_footprint.moved(
-                round(x / bump_temp.kcl.dbu),
-                round(y / bump_temp.kcl.dbu),
+                round(x / gf.kcl.dbu),
+                round(y / gf.kcl.dbu),
             )
             if not (candidate_footprint & keepout_region).is_empty():
                 continue
@@ -226,7 +287,15 @@ def indium_ground(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(indium_bump)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = indium_bump()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)
