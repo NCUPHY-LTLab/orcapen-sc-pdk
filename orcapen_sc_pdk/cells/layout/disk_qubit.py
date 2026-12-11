@@ -53,6 +53,9 @@ FLOATING_PRESET_DISK_RADIUS_UM = 119.83949086316494
 PRESET_HANDOFF_HALF_EXTENT_UM = 412.3141121612922
 _JUNCTION_CROSS_CENTER_UM = (4.0, 4.0)
 _SITE_DIAGONALS = (45.0, 135.0, 225.0, 315.0)
+# The shortest edge the construction checks accept, in DBU (1 nm); see
+# docs/contributing/construction-checks.md.
+_MIN_EDGE_DBU = 2
 
 
 @gf.cell(check_instances=False, tags=["layout", "qubit", "disk", "flip_chip"])
@@ -170,6 +173,10 @@ def disk_flip_chip_qubit(
             µm; between ``disk_radius`` and the clearance radius.
         junction_lead_span: angle over which each junction lead fans out to
             the disk and to the ground, in degrees; 0 draws straight leads.
+            Otherwise at least the angle at which the ground-side fan, at
+            ``junction_ground_lead_end_radius``, spans the lead's offset from
+            the fan's axis (0.955° at the defaults), so the fan stays on the
+            lead.
         junction_lead_width: width of the junction leads, in µm; below the
             5.657 µm spacing of the junction's two contacts.
         junction_ground_lead_end_radius: radius where the ground-side lead
@@ -408,11 +415,10 @@ def disk_flip_chip_qubit(
 
     # --- Qubit die: the claws. Each is drawn on local +x at its radius and
     # turned about the origin onto its side, an exact quarter turn.
-    q_mask = gf.Component()
-    q_mask.add_ref(curves.circle(radius=clearance_radius, layer=QMASK, sampling=sampling))
+    claw_masks = gf.Component()
     if include_tc:
         for side, angle in TC_SIDES:
-            claw = _claw(
+            claw, claw_mask = _claw(
                 center_radius=disk_radius + gaps[side] + tc_width / 2,
                 width=tc_width,
                 span=tc_span,
@@ -430,41 +436,53 @@ def disk_flip_chip_qubit(
             )
             claw_ref = c.add_ref(claw, name=f"TC_{side}")
             claw_ref.drotate(angle)
-            q_mask.add_ref(claw.extract([QMASK])).drotate(angle)
+            claw_masks.add_ref(claw_mask).drotate(angle)
             c.add_port(name=f"tc_{side}", port=claw_ref.ports["out"])
 
     # --- Control die: the readout and drive lines. Each is drawn along local
     # +x from the qubit's centre, so turning it about the origin puts it on
     # its ray.
-    lines = {}
+    line_masks = gf.Component()
     for name, angle, tip, width, gap in (
         ("RO", ro_angle, ro_tip_radius, ro_cpw_width, ro_cpw_gap),
         ("XY", xy_angle, xy_tip_radius, xy_cpw_width, xy_cpw_gap),
     ):
         handoff = _square_edge_radius(handoff_half_extent, angle)
-        line = _rounded_tip_line(tip, handoff - tip, width, gap, sampling)
+        line, line_mask = _rounded_tip_line(tip, handoff - tip, width, gap, sampling)
         line_ref = c.add_ref(line, name=name)
         line_ref.drotate(angle)
         c.add_port(name=f"{name.lower()}_out", port=line_ref.ports["out"])
-        lines[name] = (line, angle)
+        line_masks.add_ref(line_mask).drotate(angle)
     if include_junction:
         c.add_port(name="o_junction_lumped", port=qface_ref.ports["o_junction_lumped"])
 
     # --- Ground masks: each die's clearance with its line masks. The
     # ground-side junction lead stays metal, so it is cut out of the mask.
-    q_ground_mask = gf.boolean(
-        merge_component_layers([q_mask], layers=[QMASK], include_unmerged_layers=False),
-        ground_leads,
-        operation="not",
-        layer=QMASK,
-        layer1=QMASK,
-        layer2=QDRAW,
+    # Where a mask or the lead crosses the sampled clearance circle, the
+    # crossing is a vertex of both outlines, so no merge rounds it on its own
+    # (R12, #63). The masks live only in these two instances: a second copy
+    # in a claw or line would be merged again and rounded again.
+    (q_clearance,) = curves.circle(
+        radius=clearance_radius, layer=QMASK, sampling=sampling
+    ).get_region(QMASK)
+    q_clearance, claw_outlines = _share_crossings(
+        q_clearance, list(claw_masks.get_region(QMASK, merge=True).each())
     )
-    c_mask = gf.Component()
-    c_mask.add_ref(curves.circle(radius=clearance_radius, layer=CMASK, sampling=sampling))
-    for line, angle in lines.values():
-        c_mask.add_ref(line.extract([CMASK])).drotate(angle)
-    c_ground_mask = merge_component_layers([c_mask], layers=[CMASK], include_unmerged_layers=False)
+    q_clearance, lead_outlines = _share_crossings(
+        q_clearance, list(ground_leads.get_region(QDRAW, merge=True).each())
+    )
+    q_ground_mask = gf.Component()
+    q_ground_mask.add_polygon(
+        gf.kdb.Region([q_clearance, *claw_outlines]) - gf.kdb.Region(lead_outlines), layer=QMASK
+    )
+    (c_clearance,) = curves.circle(
+        radius=clearance_radius, layer=CMASK, sampling=sampling
+    ).get_region(CMASK)
+    c_clearance, line_outlines = _share_crossings(
+        c_clearance, list(line_masks.get_region(CMASK, merge=True).each())
+    )
+    c_ground_mask = gf.Component()
+    c_ground_mask.add_polygon(gf.kdb.Region([c_clearance, *line_outlines]).merged(), layer=CMASK)
     c.add_ref(q_ground_mask, name="QGroundMask")
     c.add_ref(c_ground_mask, name="CGroundMask")
 
@@ -683,6 +701,17 @@ def _disk_and_junction(
         raise ValueError(
             f"junction_lead_width must be below the {contact_spacing:.3f} µm contact spacing"
         )
+    # The ground-side fan is centred on the radius through the qubit's centre,
+    # the lead beside it. A fan that lands narrower than the lead's offset
+    # from that radius crosses the lead's far edge, and the two part, leaving
+    # an island of mask between them inside the clearance (#63).
+    offset = abs(ground_terminal[1]) - lead_width / 2
+    narrowest_span = 2 * math.degrees(math.asin(max(offset, 0.0) / ground_lead_end_radius))
+    if 0 < lead_span < narrowest_span:
+        raise ValueError(
+            f"junction_lead_span must be 0 or at least {narrowest_span:.3f}° for a"
+            f" {lead_width} µm lead: a narrower fan parts from the ground lead"
+        )
     disk_edge_y = abs(disk_terminal[1]) + lead_width / 2
     disk_anchor_x = math.sqrt(disk_radius**2 - disk_edge_y**2) - lead_width / 2
     disk_lead = _rounded_lead(
@@ -841,12 +870,14 @@ def _claw(
     corner_radius: float,
     rounding_points: int,
     sampling: curves.CurveSampling,
-) -> gf.Component:
-    """One claw on local +x: arc, optional taper, lead or extension, optional ground tail.
+) -> tuple[gf.Component, gf.Component]:
+    """One claw on local +x and its ground mask, each as a component.
 
-    The arc, the taper and the lead are drawn in this one frame and unioned
-    into one outline, which is rounded once. The lead is drawn past its end and
-    clipped back, so its end stays square.
+    The claw is the arc, the optional taper, the lead or extension and, when
+    grounded, the tail, with the ``out`` port at the handoff. The arc, the
+    taper and the lead are drawn in this one frame and unioned into one
+    outline, which is rounded once. The lead is drawn past its end and clipped
+    back, so its end stays square.
     """
     inner, outer = center_radius - width / 2, center_radius + width / 2
     # The taper lands on vertices of the outer arc itself, so the two outlines
@@ -956,7 +987,6 @@ def _claw(
 
     claw = gf.Component()
     claw.add_ref(metal)
-    claw.add_ref(merge_component_layers([masks], layers=[QMASK], include_unmerged_layers=False))
     # The handoff port is the end of the outgoing CPW, as a route would draw it.
     out_cpw = (
         coplanar_waveguide(
@@ -971,7 +1001,7 @@ def _claw(
     )
     route.dmovex(center_radius)
     claw.add_port(name="out", port=route.ports["o2"])
-    return claw
+    return claw, merge_component_layers([masks], layers=[QMASK], include_unmerged_layers=False)
 
 
 def _force_round_corners(component: gf.Component, layer: Layer, radius: float, points: int):
@@ -1080,11 +1110,11 @@ def _rounded_tip_line(
     cpw_width: float,
     cpw_gap: float,
     sampling: curves.CurveSampling,
-) -> gf.Component:
-    """Straight D0 CPW on local +x with a round inward tip at ``tip_radius``.
+) -> tuple[gf.Component, gf.Component]:
+    """Straight D0 CPW on local +x with a round inward tip at ``tip_radius``, and its mask.
 
-    The line's metal is one merged outline; its mask runs one gap past the
-    ``out`` port so the line's end stays cleared.
+    The line's metal is one merged outline with the ``out`` port; its mask
+    runs one gap past the port so the line's end stays cleared.
     """
     c = gf.Component()
     cap_radius = cpw_width / 2
@@ -1101,9 +1131,58 @@ def _rounded_tip_line(
     mask_route = gf.path.straight(lead_length - cap_radius + cpw_gap).extrude(cross_section=cpw)
     mask_lead = gf.Component()
     (mask_lead << mask_route.extract([CMASK])).dmovex(cap_center)
-    line << gf.boolean(mask_lead, mask_cap, operation="or", layer=CMASK)
     line.add_port(name="out", port=lead.ports["o2"])
-    return line
+    return line, gf.boolean(mask_lead, mask_cap, operation="or", layer=CMASK)
+
+
+def _share_crossings(
+    curve: gf.kdb.Polygon, outlines: list[gf.kdb.Polygon]
+) -> tuple[gf.kdb.Polygon, list[gf.kdb.Polygon]]:
+    """Give a sampled curve and each outline crossing it one shared vertex per crossing.
+
+    A merge computes where two edges cross and rounds the point to the grid.
+    Next to a vertex, or where the true crossing lies halfway between grid
+    points, the merged outline keeps two vertices 1 DBU apart (#63). Here each
+    crossing is rounded once and added to both outlines. When it lands within
+    ``_MIN_EDGE_DBU`` of a vertex either outline already has, that vertex is
+    the crossing instead, so neither outline gains a short edge (R12). Points
+    are in DBU; the outlines have no holes.
+    """
+    curve_points = list(curve.each_point_hull())
+    # The vertices each chord of the curve gains, by the index of its start.
+    gained = [[] for _ in curve_points]
+    shared_outlines = []
+    for outline in outlines:
+        points = list(outline.each_point_hull())
+        shared = []
+        for index, start in enumerate(points):
+            end = points[(index + 1) % len(points)]
+            edge = gf.kdb.Edge(start, end)
+            crossings = []
+            for chord_index, vertex in enumerate(curve_points):
+                chord = gf.kdb.Edge(vertex, curve_points[(chord_index + 1) % len(curve_points)])
+                if not edge.intersects(chord) or edge.is_parallel(chord):
+                    continue
+                crossing = edge.intersection_point(chord)
+                near_curve = [
+                    point
+                    for point in (chord.p1, chord.p2, *gained[chord_index])
+                    if point.distance(crossing) < _MIN_EDGE_DBU
+                ]
+                near_outline = [
+                    point for point in (start, end) if point.distance(crossing) < _MIN_EDGE_DBU
+                ]
+                crossing = (near_curve or near_outline or [crossing])[0]
+                if crossing not in (chord.p1, chord.p2, *gained[chord_index]):
+                    gained[chord_index].append(crossing)
+                if crossing not in (start, end, *crossings):
+                    crossings.append(crossing)
+            shared += [start, *sorted(crossings, key=start.distance)]
+        shared_outlines.append(gf.kdb.Polygon(shared))
+    shared_curve = []
+    for vertex, points in zip(curve_points, gained, strict=True):
+        shared_curve += [vertex, *sorted(points, key=vertex.distance)]
+    return gf.kdb.Polygon(shared_curve), shared_outlines
 
 
 def _ground(half_extent: float, mask: gf.Component, draw: Layer, mask_layer: Layer, domain: Layer):
