@@ -54,6 +54,7 @@ disk_only = gf.get_component("disk_flip_chip_qubit", include_tc=False)
 - 接地的耦合爪，其遮罩末端（`handoff_half_extent` 加 `tc_cpw_gap`，或加 `tc_outer_extension_end_clearance`）再加一個 CPW 線寬，要在 `ground_outer_half_extent` 之內。
 - 每個凸塊以較大方塊（`indium_bump_size` 或 `under_bump_size`）的半對角線計算，要避開接地淨空區，以及讀出線、驅動線和耦合爪線的遮罩。調整 `ro_angle`、`xy_angle`、`bump_lattice_count` 或 `bump_skip_period` 時，訊號線要維持在空著的凸塊位置上。
 - `junction_lead_width` 要小於兩個接面接點的間距 5.657 µm，兩條引線的圓頭才不會相碰。
+- `junction_lead_span` 為 0，或寬到接地側扇形在 `junction_ground_lead_end_radius` 處蓋住接地引線偏離扇形軸線的距離（預設值下為 0.955°）。更窄的扇形會和引線分開，在兩者之間留下一塊遮罩孤島（[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63)）。
 - `ro_tip_radius` 和 `xy_tip_radius` 到交接方框之間，至少要留半個 CPW 線寬的線段。
 
 以上規則沒涵蓋的條件由呼叫端維持，例如讀出線和驅動線彼此不能相碰。
@@ -70,7 +71,25 @@ disk_only = gf.get_component("disk_flip_chip_qubit", include_tc=False)
 
 量子位元晶粒使用 `D1_BOTTOM_M1_DRAW`、`D1_BOTTOM_GROUND_MASK` 與 `D1_BOTTOM_JJ_DRAW`，接面的模擬面位於 `D1_BOTTOM_SIM_BOUNDARY`。控制晶粒使用 `D0_TOP_M1_DRAW` 與 `D0_TOP_GROUND_MASK`。凸塊使用 `D0_D1_INDIUM_BUMP` 與 `D0_D1_UNDER_BUMP`。
 
-訊號導體是 `QFace`（圓盤與接面）、`TC_N`、`TC_E`、`TC_S`、`TC_W`、`RO` 與 `XY` 這些實例。每個晶粒的接地各自獨立：`QGround` 與 `CGround` 含接地金屬（站點正方形減去遮罩）以及 `D1_SUBSTRATE_AREA`／`D0_SUBSTRATE_AREA` 上的晶粒範圍；`QGroundMask` 與 `CGroundMask` 含遮罩。若要讓多個站點共用一個接地，請以 `include_ground=False` 建立每個站點：這會略過 `QGround` 與 `CGround`、保留遮罩，再由上層以共用範圍減去遮罩繪製接地。
+訊號導體是 `QFace`（圓盤與接面）、`TC_N`、`TC_E`、`TC_S`、`TC_W`、`RO` 與 `XY` 這些實例。每個晶粒的接地各自獨立：`QGround` 與 `CGround` 含接地金屬（站點正方形減去遮罩）以及 `D1_SUBSTRATE_AREA`／`D0_SUBSTRATE_AREA` 上的晶粒範圍；`QGroundMask` 與 `CGroundMask` 含遮罩，爪形與讀出、驅動線本身不帶遮罩。遮罩或接地側接面引線跨過淨空圓的地方，交點是兩個輪廓共用的頂點，合併後不會在那裡留下 1 nm 的邊（[R12](../../contributing/curves.md#r12)）。若要讓多個站點共用一個接地，請以 `include_ground=False` 建立每個站點：這會略過 `QGround` 與 `CGround`、保留遮罩，再由上層以共用範圍減去遮罩繪製接地。
+
+## 用 Simulation DRC 檢查 {#simulation-drc}
+
+SCGSim 只從站點所在組裝的晶粒面接地平面取得站點的接地，所以要把站點放進組裝再檢查；模組的 `__main__` 區塊也是這樣做：
+
+```python
+import gdsfactory as gf
+from orcapen_sc_pdk import activate
+from orcapen_sc_pdk.checks import check_simulation_drc
+from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
+
+activate()
+site = gf.get_component("disk_flip_chip_qubit", curve_sampling="simulation")
+assembly = gf.container(site, function=author_common_flip_chip_ground_planes, copy_ports=False)
+check_simulation_drc(assembly)
+```
+
+以 `curve_sampling="simulation"` 建立時，預設值可以通過，[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定在引線寬度 1 µm 以上時也可以通過。接面引線寬 0.4–0.5 µm 時，引線圓頭的末端離接面指狀電極不到 10 nm，網格階段會拒絕。
 
 ## 來源與調整 {#sources-and-adaptations}
 
