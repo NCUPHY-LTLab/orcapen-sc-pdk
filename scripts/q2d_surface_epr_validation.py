@@ -26,7 +26,7 @@ The output directory gets the Q2D project, ``result.json`` (raw integrals and AE
 ``validation.json``, which is copied to ``orcapen_sc_pdk/surface_epr_corrections/validation/``
 under the record's file name. ``--reuse-solved-project`` integrates the project already solved in
 that directory again, without solving; ``--from-result`` writes ``validation.json`` from a run's
-``result.json`` without AEDT.
+``result.json`` without AEDT, once the inputs that run names match ``--record``.
 """
 
 from __future__ import annotations
@@ -120,12 +120,12 @@ def main() -> None:
     output_dir = Path(arguments.output_dir).resolve()
     if arguments.from_result:
         solved = json.loads(Path(arguments.from_result).read_text(encoding="utf-8"))
+        # Every record draws the same object names, so only the inputs tell the runs apart.
+        check_result_matches_record(solved, record)
         output_dir.mkdir(parents=True, exist_ok=True)
     else:
         output_dir.mkdir(parents=True, exist_ok=arguments.reuse_solved_project)
-        solved = solve_with_provenance(
-            arguments, section_record, variant, rectangles, bands, films, output_dir
-        )
+        solved = solve_with_provenance(arguments, record, variant, rectangles, bands, output_dir)
         edge_factor.write_json(output_dir / "result.json", solved)
     payload = validation_payload(
         solved, rectangles, bands, films, record, record_path.name, arguments.source_commit
@@ -147,39 +147,82 @@ def parse_arguments() -> argparse.Namespace:
     )
     parser.add_argument(
         "--from-result",
-        help="write validation.json from an earlier run's result.json, without AEDT",
+        help="write validation.json from a run's result.json of the same --record, without AEDT",
     )
     return parser.parse_args()
 
 
 def solve_with_provenance(
     arguments: argparse.Namespace,
-    section_record: dict[str, Any],
+    record: dict[str, Any],
     variant: edge_factor.Variant,
     rectangles: list[edge_factor.Rectangle],
     bands: dict[str, dict[str, dict[str, list[str]]]],
-    films: dict[str, dict[str, Any]],
     output_dir: Path,
 ) -> dict[str, Any]:
-    """The solve and its integrals, with the settings, versions, time and commit of the run."""
+    """The solve and its integrals, with its inputs, settings, versions, time and commit."""
+    section_record = record["cross_sections"][0]
     solver = record_solver(section_record, arguments.cores)
     started = time.perf_counter()
     solved = solve_and_integrate(
         variant,
         rectangles,
         bands,
-        films,
+        section_record["materials"],
         solver,
         arguments.aedt_version,
         output_dir,
         reuse_solved_project=arguments.reuse_solved_project,
     )
+    solved["inputs"] = solved_inputs(record)
     solved["solver"] = edge_factor.solver_payload(solver, arguments.aedt_version)
     solved["wall_time_s"] = time.perf_counter() - started
     solved["computed_utc"] = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
     solved["source_commit"] = arguments.source_commit
     solved["machine"] = f"lab workstation, AEDT {arguments.aedt_version}"
     return solved
+
+
+def solved_inputs(record: dict[str, Any]) -> dict[str, Any]:
+    """What a validation solve of this record draws: record, section, film mesh and films."""
+    section_record = record["cross_sections"][0]
+    variant = record_variant(section_record)
+    return {
+        "record_id": record["producer"]["record_id"],
+        "section": dataclasses.asdict(variant.section),
+        "film_mesh_um": variant.film_mesh_um,
+        "films": section_record["materials"],
+    }
+
+
+def check_result_matches_record(solved: dict[str, Any], record: dict[str, Any]) -> None:
+    """Refuse a result.json that was not solved from this record's inputs and CG settings."""
+    expected = solved_inputs(record)
+    if "inputs" not in solved:
+        raise ValueError(
+            "result.json names no inputs, so it cannot be matched to a record; integrate its "
+            "solved project again with --reuse-solved-project."
+        )
+    differing = [key for key, value in expected.items() if solved["inputs"].get(key) != value]
+    if solved["design"] != validation_design(record_variant(record["cross_sections"][0])):
+        differing.append("design")
+    settings = record["cross_sections"][0]["solver"]
+    differing += [
+        f"solver.{key}"
+        for key, value in settings.items()
+        if (key.startswith("cg_") or key == "adaptive_frequency")
+        and solved["solver"].get(key) != value
+    ]
+    if differing:
+        raise ValueError(
+            f"result.json was not solved from record {expected['record_id']}: "
+            f"{', '.join(differing)} differ."
+        )
+
+
+def validation_design(variant: edge_factor.Variant) -> str:
+    """The Q2D design name of the validation solve of a record variant."""
+    return f"{variant.design}_outer_edge_bands"
 
 
 def record_variant(section_record: dict[str, Any]) -> edge_factor.Variant:
@@ -301,7 +344,7 @@ def solve_and_integrate(
     # PyAEDT is installed only where AEDT runs; tests load this script's drawing without it.
     from ansys.aedt.core import Desktop, Q2d
 
-    design = f"{variant.design}_outer_edge_bands"
+    design = validation_design(variant)
     project_path = output_dir / f"validation_{variant.section.name}.aedt"
     dielectric_materials = {properties["material"] for properties in films.values()}
     objects = [rect.name for rect in rectangles if rect.material in dielectric_materials]

@@ -14,7 +14,7 @@ import json
 import math
 import sys
 from collections import defaultdict
-from importlib.resources import files
+from importlib.resources import as_file, files
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -24,6 +24,9 @@ import pytest
 ROOT = Path(__file__).parents[1]
 RECORD = files("orcapen_sc_pdk").joinpath(
     "surface_epr_corrections", "literature_central_w10um_g10um.json"
+)
+W20_RECORD = files("orcapen_sc_pdk").joinpath(
+    "surface_epr_corrections", "literature_central_w20um_g20um.json"
 )
 VALIDATION = files("orcapen_sc_pdk").joinpath(
     "surface_epr_corrections", "validation", "literature_central_w10um_g10um.json"
@@ -121,7 +124,7 @@ def test_validation_payload_sums_every_object_once(
     films = record["cross_sections"][0]["materials"]
     kinds = {properties["material"]: kind for kind, properties in films.items()}
     # Each object's integral is its area, so every sum is a known area.
-    solved = synthetic_solve(rectangles, films)
+    solved = synthetic_solve(rectangles, record)
 
     payload = validation.validation_payload(
         solved, rectangles, bands, films, record, "literature_central_w10um_g10um.json", "abc"
@@ -176,19 +179,64 @@ def test_packaged_validation_belongs_to_the_w10_record(record: dict[str, Any]) -
     assert packaged["total_energy_J_per_m"] == pytest.approx(0.5 * capacitance["value"] * 1e-12)
 
 
-def synthetic_solve(rectangles: list[Any], films: dict[str, Any]) -> dict[str, Any]:
-    """What solve_and_integrate returns, with each dielectric object's area as its integral."""
-    materials = {properties["material"] for properties in films.values()}
+def test_from_result_refuses_a_result_solved_for_another_record(
+    record: dict[str, Any], drawing: tuple[list[Any], dict[str, Any]], tmp_path: Path
+) -> None:
+    """Codex on #115: a w10 result.json with --record w20 passed, because every record draws the
+    same object names, and came out labelled with the w20 extents."""
+    rectangles, _ = drawing
+    result = tmp_path / "result.json"
+    result.write_text(json.dumps(synthetic_solve(rectangles, record)), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="w20um_g20um: record_id, section, design differ"):
+        run_from_result(W20_RECORD, result, tmp_path / "w20")
+    assert not (tmp_path / "w20").exists()
+
+    run_from_result(RECORD, result, tmp_path / "w10")
+    written = json.loads((tmp_path / "w10" / "validation.json").read_text(encoding="utf-8"))
+    assert written["objects"]["MS_signal_outer_edge_near"]["x_um"] == [-10.0, -9.5]
+
+
+def test_from_result_refuses_a_result_that_names_no_inputs(
+    record: dict[str, Any], drawing: tuple[list[Any], dict[str, Any]]
+) -> None:
+    solved = synthetic_solve(drawing[0], record)
+    del solved["inputs"]
+
+    with pytest.raises(ValueError, match="names no inputs"):
+        validation.check_result_matches_record(solved, record)
+
+
+def run_from_result(record: Any, result: Path, output_dir: Path) -> None:
+    """The script's entry point as ``--from-result`` runs it from the command line."""
+    with as_file(record) as record_path, pytest.MonkeyPatch.context() as patch:
+        patch.setattr(
+            sys,
+            "argv",
+            [
+                "q2d_surface_epr_validation.py",
+                *("--record", str(record_path), "--output-dir", str(output_dir)),
+                *("--from-result", str(result)),
+            ],
+        )
+        validation.main()
+
+
+def synthetic_solve(rectangles: list[Any], record: dict[str, Any]) -> dict[str, Any]:
+    """What solve_with_provenance returns, with each dielectric object's area as its integral."""
+    section_record = record["cross_sections"][0]
+    materials = {properties["material"] for properties in section_record["materials"].values()}
     integrals = {rect.name: area(rect) for rect in rectangles if rect.material in materials}
     return {
-        "design": "w10um_g10um_domain_40um_film_mesh_0p5nm_outer_edge_bands",
+        "design": validation.validation_design(validation.record_variant(section_record)),
         "aedt_version": "2024.2.0",
         "solve_wall_time_s": 1.0,
         "region": {"material": "air", "relative_permittivity": 1.0006},
         "object_integrals_V2": integrals | {"Region": 1000.0},
         "capacitance_per_length": {"value": 86.8, "unit": "pF"},
         "reports": {"passes": []},
-        "solver": {},
+        "inputs": validation.solved_inputs(record),
+        "solver": section_record["solver"],
         "wall_time_s": 2.0,
         "computed_utc": "2026-12-11T00:00:00+00:00",
         "source_commit": "",
