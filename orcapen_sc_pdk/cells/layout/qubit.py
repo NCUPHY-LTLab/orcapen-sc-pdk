@@ -137,18 +137,18 @@ def kosen2024_flip_chip_xmon_qubit(
             ``"fabrication"``, ``"simulation"`` or ``(points per circle, max
             sagitta in µm)``.
 
-    Supported range: every length is finite, positive and a whole number of
-    grid steps (1 nm), with the limits above. The junction is not placed by a
+    Supported range: every length is finite, at least 2 grid steps (2 nm, the
+    smallest drawn size) and a whole number of grid steps (1 nm), with the
+    limits above, and a ground strip beside the electrodes
+    (``coupling_electrode_to_qubit_distance - qubit_gap``, when positive) is at
+    least 2 nm too. The junction is not placed by a
     parameter: its lumped port sits at the middle of the lower gap, midway
     between the west electrode's legs and the vertical bar. Settings that
     leave it no room there, so that an arm touches an electrode or the ground
     arm ends in a gap or on an enclosed ground island, are refused. Anything
-    else raises ``ValueError``. Two corners of this range are not drawn clean
-    and not refused yet: a 1 nm length draws a feature under the 2 nm floor
-    of the construction checks, as does a
-    ``coupling_electrode_to_qubit_distance`` 1 nm above ``qubit_gap`` (a 1 nm
-    ground strip beside each electrode); and a ``junction_arm_width`` below
-    0.2 µm gives arm-head chords under 2 nm at the fabrication sampling.
+    else raises ``ValueError``. The arm heads keep chords of at least 2√2 nm,
+    so a ``junction_arm_width`` below about 0.23 µm draws them with fewer than
+    256 points per circle (#117).
 
     Returns:
         The qubit. Ports: ``o1`` (north, facing 90°), ``o2`` (east, 0°),
@@ -187,7 +187,7 @@ def kosen2024_flip_chip_xmon_qubit(
         ("indium_bump_size", indium_bump_size),
         ("under_bump_size", under_bump_size),
     ):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
         require_on_grid(name, value)
     # The cross and each lead are centred on an axis, so their widths split
     # into two halves on the grid only when they are even.
@@ -208,6 +208,13 @@ def kosen2024_flip_chip_xmon_qubit(
         raise ValueError("bump_ring_count_per_side must be 0 or an even integer of at least two.")
     if qubit_pad_length <= qubit_pad_width:
         raise ValueError("qubit_pad_length must exceed qubit_pad_width.")
+    # Past qubit_gap, a ground strip as wide as the difference lies between the
+    # cross's clearance and each electrode's; it is a drawn width as well.
+    ground_strip_width = round(coupling_electrode_to_qubit_distance - qubit_gap, 9)
+    if ground_strip_width > 0:
+        check_finite_positive(
+            "coupling_electrode_to_qubit_distance - qubit_gap", ground_strip_width, drawn=True
+        )
     if coupling_electrode_insertion_length >= (
         (qubit_pad_length - qubit_pad_width) / 2
         - coupling_electrode_to_qubit_distance

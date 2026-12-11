@@ -29,6 +29,8 @@ def bend_circular(
 
     Args:
         radius: Centreline radius in um. `None` takes the cross-section's radius.
+            A radius too tight for the cross-section, whose inner edge would fold
+            or draw chords under 2√2 nm, raises `ValueError` (`curve_sampling.bend`).
         angle: Turn in degrees; positive turns left (counter-clockwise).
         npoints: Points along the arc. `None` takes the count from `curve_sampling`.
         angular_step: Degrees between points; mutually exclusive with `npoints`.
@@ -79,6 +81,8 @@ def bend_euler(
         radius: In um; `None` takes the cross-section's radius. With
             `with_arc_floorplan` the bend's footprint matches a circular arc of
             this radius; without it, this is the minimum radius of curvature.
+            A radius too tight for the cross-section, whose inner edge would fold
+            or draw chords under 2√2 nm, raises `ValueError` (`curve_sampling.bend`).
         angle: Turn in degrees; GDSFactory supports 90 and 180, positive turns left.
         p: Proportion from 0 to 1 of the curve that is an Euler curve; the rest is
             circular, so 0 is a circular arc.
@@ -134,8 +138,8 @@ def cpw_handoff(
     previews, not a consumer's design targets.
 
     Args:
-        length: Total length in um along X; positive and finite.
-        taper_length: Length in um of the taper inside `length`, from 0 to
+        length: Total length in um along X; finite and at least 2 nm.
+        taper_length: Length in um of the taper inside `length`, 0 or from 2 nm to
             `length`. At 0 there is no transition; at `length` there is no straight.
         native_width: Centre-trace width in um at `o1`.
         native_gap: Gap in um between the trace and the ground at `o1`.
@@ -151,9 +155,11 @@ def cpw_handoff(
             have no curve.
     """
     for name, value in (("length", length), ("route_width", route_width), ("route_gap", route_gap)):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
     if not 0 <= taper_length <= length:
         raise ValueError("taper_length must fit inside length")
+    if taper_length:
+        check_finite_positive("taper_length", taper_length, drawn=True)
     if taper_length == 0 and (native_width != route_width or native_gap != route_gap):
         raise ValueError("a zero taper cannot change CPW trace width or gap")
 
@@ -224,9 +230,9 @@ def rounded_end_metal_segment(
     Args:
         length: Distance in um from the flat face to the cap tip; the cap counts
             once. At least `width / 2`.
-        width: Strip width in um, twice the cap radius; positive and finite.
+        width: Strip width in um, twice the cap radius; finite and at least 2 nm.
         ground_mask_margin: Distance in um the MASK opening extends beyond the
-            DRAW outline; nonnegative.
+            DRAW outline; 0 or at least 2 nm.
         n_cap_points: Points per quarter of the cap including its endpoints and
             apex, at least 2. `None` takes the count from `curve_sampling`; the
             MASK then also takes its own count from its larger radius at the
@@ -236,12 +242,14 @@ def rounded_end_metal_segment(
         ground_mask_layer: Layer of the ground-plane opening.
         curve_sampling: Sampling of the cap when `n_cap_points` is `None`.
     """
-    check_finite_positive("width", width)
-    check_finite_positive("length", length)
+    check_finite_positive("width", width, drawn=True)
+    check_finite_positive("length", length, drawn=True)
     if length < width / 2:
         raise ValueError("length must contain the half-width cap")
     if ground_mask_margin < 0:
         raise ValueError("ground_mask_margin must be nonnegative for expansion")
+    if ground_mask_margin:
+        check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
     radius = width / 2
     center_x = length - radius
 
@@ -314,14 +322,14 @@ def rounded_rectangle(
     radii raise instead of being clamped as GDSFactory would.
 
     Args:
-        width: Size in um along X; positive and finite.
-        height: Size in um along Y; positive and finite.
-        corner_radius: Radius in um of the four corners, from 0 (square) to half
-            the smaller of `width` and `height`.
+        width: Size in um along X; finite and at least 2 nm.
+        height: Size in um along Y; finite and at least 2 nm.
+        corner_radius: Radius in um of the four corners, 0 (square) or from 2 nm
+            to half the smaller of `width` and `height`.
         n_corner_points: Points per corner including its two endpoints, at least
             2. `None` takes the count from `curve_sampling`.
         ground_mask_margin: Distance in um the MASK extends beyond the DRAW
-            outline; nonnegative, used only with `ground_mask_layer`.
+            outline; 0 or at least 2 nm, used only with `ground_mask_layer`.
         draw_layer: Layer of the rectangle.
         ground_mask_layer: Layer of the ground-plane opening; `None` draws no MASK.
         port_type: Port type of the edge ports, or `None` for ports without a type.
@@ -329,12 +337,16 @@ def rounded_rectangle(
             at "diameter" sampling the DRAW and MASK corners each count from
             their own radius.
     """
-    check_finite_positive("width", width)
-    check_finite_positive("height", height)
+    check_finite_positive("width", width, drawn=True)
+    check_finite_positive("height", height, drawn=True)
     if not 0 <= corner_radius <= min(width, height) / 2:
         raise ValueError("corner_radius must be from 0 to half the smaller side")
+    if corner_radius:
+        check_finite_positive("corner_radius", corner_radius, drawn=True)
     if ground_mask_layer is not None and ground_mask_margin < 0:
         raise ValueError("ground_mask_margin must be nonnegative for expansion")
+    if ground_mask_layer is not None and ground_mask_margin:
+        check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
 
     # Corner samples. Without a MASK the two radii are equal; a zero radius is a
     # sharp corner that keeps just its two endpoints.
@@ -347,6 +359,11 @@ def rounded_rectangle(
         ]
         diameter_sampling = curves.resolve_sampling(curve_sampling)[0] == "diameter"
         n_corner_points = draw_count if diameter_sampling else mask_count
+        if not diameter_sampling and corner_radius > 0:
+            # At a fixed count the metal takes the mask's full-circle count, so the
+            # two outlines step alike; its own radius still sets the chord floor.
+            mask_circle = curves.circle_segments(corner_radius + mask_margin, curve_sampling)
+            n_corner_points = curves.arc_points(corner_radius, 90, (mask_circle, None))
         mask_corner_points = mask_count
     if n_corner_points < 2:
         raise ValueError("each rounded corner needs its two endpoints")

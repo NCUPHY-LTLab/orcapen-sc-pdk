@@ -33,7 +33,9 @@ component = gf.get_component("interdigital_capacitor")
 
 ## 支援範圍 {#supported-range}
 
-每個長度都必須是有限的正值，而且是整數個奈米，也就是 PDK 儲存座標的格點。圓角半徑必須是有限的非負值，同樣在格點上。梳的高度 `fingers × finger_width + (fingers − 1) × finger_gap` 必須是偶數個奈米，梳才能以連接埠軸線為中心。其他值會引發指出參數名稱的 `ValueError`（[R15、R16](../../contributing/input-checks.md)）。
+每個長度都必須是有限值、至少 2 nm（能畫出的最小尺寸），而且是整數個奈米，也就是 PDK 儲存座標的格點。圓角半徑為 0 或這樣的長度。梳的高度 `fingers × finger_width + (fingers − 1) × finger_gap` 必須是偶數個奈米，梳才能以連接埠軸線為中心。其他值會引發指出參數名稱的 `ValueError`（[R15、R16](../../contributing/input-checks.md)）。
+
+向梳變寬的漸變段，會在梳的外緣、沒有自己這一側指條延續之處，以 `atan(taper_length / rise)` 的角度與梳相接；rise 是梳高的一半減去 CPW 寬度的一半。SCGSim 的 Simulation DRC 拒絕比 1° 更尖的角（網格化階段的 B 類，`wedge_angle_deg`），所以短到會留下這種角的漸變段會引發 `ValueError`：以預設的梳與 CPW 而言是短於 1.036 µm。指條數為奇數的半梳在每個這種角都有指條延續，正的 `corner_radius_um` 則以圓角圓弧取代這個角；兩者都沒有這個限制（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。
 
 ## 連接埠與圖層 {#ports-and-layers}
 
@@ -43,7 +45,7 @@ component = gf.get_component("interdigital_capacitor")
 
 預設 `corner_radius_um=0` 保留尖角輪廓。正半徑會在各部件接合之後，將合併後的電極與接地遮罩輪廓圓角化一次，同時保留平坦的外側截切面、連接埠及直線指條／端部的標稱間隙。若相切圓弧無法放入，會拋出 `ValueError`，而不縮小要求的半徑。指條尖端的兩個角都要放得下，所以半徑必須小於指條寬度的一半。因此，轉角附近的間距可能不同於標稱直線間隙。此幾何設定不代表已通過製程、設計規則或求解器驗證。外輪廓與孔洞輪廓分別圓角化。圓弧依 `curve_sampling` 取樣：製造預設為每整圓 256 點，模擬設定為 16 到 32 點，再量化至 PDK 網格。
 
-支援範圍內有三個角落還畫不乾淨，目前也不會被拒絕。1 nm 的長度會畫出短於[建構檢查](../../contributing/construction-checks.md) 2 nm 下限的邊。在製造取樣下，小於約 0.1 µm 的半徑會產生短於 2 nm 的圓弧弦。約 10 nm 或更短的漸變段若接在和預設一樣高的梳旁，會在與梳相接處留下角度接近零的尖刺。
+圓角圓弧的弦都不短於 2√2 nm，畫出後也就不短於[建構檢查](../../contributing/construction-checks.md)的 2 nm 下限：小於約 0.115 µm 的半徑會以每圈少於 256 點畫出（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。
 
 ![預設指叉電容的 DRAW 與 ETCH 版圖。](../../_static/images/components/interdigital_capacitor.svg)
 

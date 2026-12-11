@@ -34,12 +34,22 @@ component = gf.get_component("interdigital_capacitor")
 
 ## Supported range
 
-Every length is finite, positive and a whole number of nanometres, the grid
-the PDK stores. The corner radius is finite, nonnegative and on the same grid.
-The comb height, `fingers × finger_width + (fingers − 1) × finger_gap`, is an
-even number of nanometres, so the combs centre on the port axis. Any other
-value raises `ValueError` naming the parameter
+Every length is finite, at least 2 nm (the smallest drawn size) and a whole
+number of nanometres, the grid the PDK stores. The corner radius is 0 or such a
+length. The comb height, `fingers × finger_width + (fingers − 1) × finger_gap`,
+is an even number of nanometres, so the combs centre on the port axis. Any
+other value raises `ValueError` naming the parameter
 ([R15, R16](../../contributing/input-checks.md)).
+
+A taper that widens to the comb meets the comb's outer edge, where no finger of
+its own comb runs on, at `atan(taper_length / rise)`; the rise is half the comb
+height less half the CPW width. SCGSim's Simulation DRC refuses a corner sharper
+than 1° (class B of its meshing stage, `wedge_angle_deg`), so a taper short
+enough to leave one raises `ValueError`: below 1.036 µm with the default comb
+and CPW. A half comb
+with an odd number of fingers runs a finger on at every such corner, and a
+positive `corner_radius_um` replaces the corner with a fillet arc; neither has
+this limit ([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)).
 
 ## Ports and layers
 
@@ -61,12 +71,11 @@ are rounded independently. The arcs are sampled with `curve_sampling`: 256
 points per full circle at the fabrication default, 16 to 32 at the simulation
 profile, then quantized to the PDK grid.
 
-Three corners of the supported range are not drawn clean and are not refused
-yet. A 1 nm length draws an edge under the 2 nm floor of the
-[construction checks](../../contributing/construction-checks.md). At the
-fabrication sampling a radius under about 0.1 µm gives arc chords shorter than
-2 nm. A taper of about 10 nm or less beside a comb as tall as the default one
-leaves a spike of near-zero angle where it meets the comb.
+No chord of a fillet arc is shorter than 2√2 nm, so none is drawn shorter than
+the 2 nm floor of the
+[construction checks](../../contributing/construction-checks.md): a radius
+under about 0.115 µm is drawn with fewer than 256 points per circle
+([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)).
 
 ![Default interdigital capacitor DRAW and ETCH layout.](../../_static/images/components/interdigital_capacitor.svg)
 

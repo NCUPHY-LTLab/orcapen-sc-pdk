@@ -48,8 +48,8 @@ def manhattan_style_junction(
     ``open_side`` values rotate the whole component about the origin.
 
     Args:
-        width: Arm width, in µm. Finite and positive. Default 0.09.
-        length: Arm length, in µm. Finite and positive. Default 5.
+        width: Arm width, in µm. Finite and at least 2 nm. Default 0.09.
+        length: Arm length, in µm. Finite and at least 2 nm. Default 5.
         cross_center: ``(x, y)`` distances in µm from each arm's start to the
             origin, where the arms cross; also sets the default simulation
             anchors. Default ``(4, 4)``.
@@ -68,15 +68,15 @@ def manhattan_style_junction(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: ``width`` or ``length`` is not finite and positive, or the
+        ValueError: ``width`` or ``length`` is not finite and at least 2 nm, or the
             simulation anchors coincide.
 
     Ports: ``o_junction_lumped`` at the sheet's middle, and ``o_arm1`` and
     ``o_arm2`` at the sheet's start and end.
     """
 
-    check_finite_positive("width", width)
-    check_finite_positive("length", length)
+    check_finite_positive("width", width, drawn=True)
+    check_finite_positive("length", length, drawn=True)
 
     open_side_rotation = {
         "left-bottom": 0.0,

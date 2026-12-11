@@ -90,12 +90,12 @@ def resonator(
       ``resonator_hanger``): its lengths and its radius are whole numbers of
       nanometres. The default ``90`` turns the hanger's end back over the
       coupling straight.
-    - ``tail_straight_length``: a straight after the meander, 0 or more; 0
-      leaves it out.
+    - ``tail_straight_length``: a straight after the meander, 0 or at least
+      2 nm; 0 leaves it out.
     - ``tail_bend_angle``: a bend after that straight, ``-90`` (clockwise),
       ``90`` (counter-clockwise) or ``0`` (no bend).
-    - ``tail_after_bend_length``: a straight after the tail bend, 0 or more; 0
-      leaves it out.
+    - ``tail_after_bend_length``: a straight after the tail bend, 0 or at
+      least 2 nm; 0 leaves it out.
     - ``qubit_resonator_segment_reference_point``: where the qubit segment's
       port lands, in this cell's frame; ``None`` draws no segment. The segment
       runs from its port towards -y.
@@ -103,7 +103,7 @@ def resonator(
       to the tip of its round end; with a segment it must exceed half the CPW
       width. It counts towards ``length``.
     - ``qubit_resonator_segment_gap``: the segment's ground clearance on every
-      side, 0 or more: its ground mask is its metal grown by this distance
+      side, 0 or at least 2 nm: its ground mask is its metal grown by this distance
       (``rounded_end_metal_segment``'s ``ground_mask_margin``).
     - ``route_to_qubit_resonator_segment``: route from the end of the tail
       into the segment's port; needs the reference point. The route's length
@@ -114,9 +114,9 @@ def resonator(
     - ``cpw_radius``: the bend radius of the hanger and the meander, greater
       than 0. ``hanger_radius`` and ``meander_radius`` replace it for one of
       them; ``tail_radius`` is the radius of the tail bend and of the route's
-      bends, and ``None`` takes ``meander_radius``. Each radius must leave room
-      for the cross-section's half-width plus gap inside the bend; the cell
-      does not check this.
+      bends, and ``None`` takes ``meander_radius``. A bend too tight for the
+      cross-section, whose inner edge would fold or draw chords under 2√2 nm,
+      is refused (``curve_sampling.bend``).
     - ``bend_npoints``: points per bend of the hanger, meander and tail,
       greater than 0; ``None`` takes the count from ``curve_sampling``.
     - ``meander_bend_spec``, ``tail_bend_spec``: the meander's 180° bend and
@@ -156,6 +156,8 @@ def resonator(
     ):
         if value < 0:
             raise ValueError(f"{name} must be non-negative, got {value!r}.")
+        if value:
+            check_finite_positive(name, value, drawn=True)
     if tail_bend_angle not in (-90, 0, 90):
         raise ValueError(f"tail_bend_angle must be -90, 0, or 90, got {tail_bend_angle!r}.")
     if route_to_qubit_resonator_segment and qubit_resonator_segment_reference_point is None:

@@ -56,7 +56,9 @@ _SITE_DIAGONALS = (45.0, 135.0, 225.0, 315.0)
 # The shortest edge the construction checks accept, in DBU (1 nm); see
 # docs/contributing/construction-checks.md.
 _MIN_EDGE_DBU = 2
-# The shortest wall piece SCGSim's meshing stage accepts, in DBU: 10 grid steps.
+# The shortest wall piece SCGSim's meshing stage accepts, in DBU: 10 grid steps,
+# `WALL_COLUMN_LIMIT_STEPS` in scgsim/geometry/models/grid.py (class A of its
+# layout check, reference/specs/layout-check.qmd).
 _MIN_WALL_DBU = 10
 
 
@@ -148,7 +150,8 @@ def disk_flip_chip_qubit(
         tc_cpw_width: centre width of each claw's CPW lead, in µm.
         tc_cpw_gap: gap of each claw's CPW lead, in µm.
         tc_corner_radius: radius the claw's corners are rounded to, in µm;
-            0 leaves them sharp.
+            0 leaves them sharp. Below about 0.115 µm the corners get fewer
+            points, so no chord is under 2√2 nm.
         tc_outer_extension_start_radius: radius where the claw's lead widens
             to the extension CPW, in µm; inside the handoff square, and equal
             to the clearance radius when the claw has a taper.
@@ -180,7 +183,12 @@ def disk_flip_chip_qubit(
             the fan's axis (0.955° at the defaults), so the fan stays on the
             lead.
         junction_lead_width: width of the junction leads, in µm; below the
-            5.657 µm spacing of the junction's two contacts.
+            5.657 µm spacing of the junction's two contacts. With the junction
+            it also lies outside the band where a side of the junction's
+            simulation sheet, three junction widths wide, passes within 10
+            grid steps of the corner where a lead's cap meets its side, which
+            SCGSim's meshing stage refuses: 0.354 to 0.410 µm at the default
+            ``junction_width``.
         junction_ground_lead_end_radius: radius where the ground-side lead
             ends, in µm; beyond the clearance radius.
         junction_width: width of the junction's fingers, in µm.
@@ -211,7 +219,8 @@ def disk_flip_chip_qubit(
         curve_sampling: how circles and arcs are sampled,
             ``"fabrication"`` or ``"simulation"``.
 
-    Every length is finite and positive unless said otherwise;
+    Every length is finite and positive unless said otherwise, and every
+    size the site draws at least 2 nm, the smallest drawn size;
     ``junction_lead_span`` and ``tc_corner_radius`` may also be 0.
 
     Returns:
@@ -243,33 +252,39 @@ def disk_flip_chip_qubit(
             disk_radius = FLOATING_PRESET_DISK_RADIUS_UM
         else:
             raise ValueError("a mixed set of grounded claws needs an explicit disk_radius")
+    # The sizes the site draws, then an angle and the radii that place parts
     for name, value in (
         ("disk_radius", disk_radius),
         ("tc_width", tc_width),
-        ("tc_span", tc_span),
         ("tc_cpw_width", tc_cpw_width),
         ("tc_cpw_gap", tc_cpw_gap),
         ("ground_clearance_diameter", ground_clearance_diameter),
         ("ground_outer_half_extent", ground_outer_half_extent),
-        ("handoff_half_extent", handoff_half_extent),
-        ("junction_overlap_radius", junction_overlap_radius),
         ("junction_lead_width", junction_lead_width),
-        ("junction_ground_lead_end_radius", junction_ground_lead_end_radius),
         ("junction_width", junction_width),
         ("junction_length", junction_length),
         ("ro_cpw_width", ro_cpw_width),
         ("ro_cpw_gap", ro_cpw_gap),
         ("xy_cpw_width", xy_cpw_width),
         ("xy_cpw_gap", xy_cpw_gap),
-        ("bump_center_radius", bump_center_radius),
         ("indium_bump_size", indium_bump_size),
         ("under_bump_size", under_bump_size),
+    ):
+        check_finite_positive(name, value, drawn=True)
+    for name, value in (
+        ("tc_span", tc_span),
+        ("handoff_half_extent", handoff_half_extent),
+        ("junction_overlap_radius", junction_overlap_radius),
+        ("junction_ground_lead_end_radius", junction_ground_lead_end_radius),
+        ("bump_center_radius", bump_center_radius),
     ):
         check_finite_positive(name, value)
     if not math.isfinite(junction_lead_span) or junction_lead_span < 0:
         raise ValueError("junction_lead_span must be finite and non-negative")
     if not math.isfinite(tc_corner_radius) or tc_corner_radius < 0:
         raise ValueError("tc_corner_radius must be finite and non-negative")
+    if tc_corner_radius:
+        check_finite_positive("tc_corner_radius", tc_corner_radius, drawn=True)
     if tc_landing_span is not None:
         check_finite_positive("tc_landing_span", tc_landing_span)
     clearance_radius = ground_clearance_diameter / 2
@@ -319,10 +334,13 @@ def disk_flip_chip_qubit(
     if any(value is not None for value in extension_values):
         if any(value is None for value in extension_values):
             raise ValueError("the claw outer extension needs start radius, width, gap, clearance")
-        for name, value in zip(
-            ("start_radius", "width", "gap", "end_clearance"), extension_values, strict=True
+        check_finite_positive("tc_outer_extension_start_radius", tc_outer_extension_start_radius)
+        for name, value in (
+            ("tc_outer_extension_width", tc_outer_extension_width),
+            ("tc_outer_extension_gap", tc_outer_extension_gap),
+            ("tc_outer_extension_end_clearance", tc_outer_extension_end_clearance),
         ):
-            check_finite_positive(f"tc_outer_extension_{name}", value)
+            check_finite_positive(name, value, drawn=True)
         if tc_landing_span is not None and tc_outer_extension_start_radius != clearance_radius:
             raise ValueError("a tapered claw extension must start at the clearance radius")
         if tc_outer_extension_start_radius >= handoff_half_extent:
@@ -337,7 +355,7 @@ def disk_flip_chip_qubit(
     claw_half_clearance = tc_cpw_width / 2 + tc_cpw_gap
     if include_tc:
         for side, gap in gaps.items():
-            check_finite_positive(f"tc_disk_gap[{side}]", gap)
+            check_finite_positive(f"tc_disk_gap[{side}]", gap, drawn=True)
             outer = disk_radius + gap + tc_width
             if disk_radius + gap + tc_width / 2 >= inner_lead_end:
                 raise ValueError(f"claw {side} must start inside its CPW lead end")
@@ -709,6 +727,24 @@ def _disk_and_junction(
         raise ValueError(
             f"junction_lead_width must be below the {contact_spacing:.3f} µm contact spacing"
         )
+    # Each lead's cap meets its side, and its fan, at a corner half the lead's
+    # width from its contact, which lies cos(alpha) of that across the sheet;
+    # alpha is the angle between the sheet and the leads. A side of the sheet
+    # passing that corner closer than SCGSim's shortest wall piece cuts off an
+    # outline edge its meshing stage refuses, however the cap is drawn (#117).
+    # manhattan_style_junction draws its sheet three junction widths wide.
+    if include_junction:
+        sheet_half_width = 3 * junction_width / 2
+        cos_alpha = abs(ground_terminal[0] - disk_terminal[0]) / contact_spacing
+        wall = _MIN_WALL_DBU * dbu
+        if abs(lead_width / 2 * cos_alpha - sheet_half_width) < wall:
+            low, high = (2 * (sheet_half_width + side * wall) / cos_alpha for side in (-1, 1))
+            raise ValueError(
+                f"junction_lead_width must lie outside {low:.4f} to {high:.4f} µm with a "
+                f"{junction_width} µm junction: there a side of the junction's simulation sheet "
+                f"passes within {_MIN_WALL_DBU} grid steps of the corner where a lead's cap "
+                "meets its side, and SCGSim's meshing stage refuses the edge it leaves"
+            )
     # The ground-side fan is centred on the radius through the qubit's centre,
     # the lead beside it. A fan that lands narrower than the lead's offset
     # from that radius crosses the lead's far edge, and the two part, leaving

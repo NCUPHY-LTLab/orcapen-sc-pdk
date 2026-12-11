@@ -28,13 +28,13 @@ def taper(
 
     Args:
         width1: Center-conductor width at the input end, in µm. Finite and
-            positive. Default 10.
+            at least 2 nm. Default 10.
         width2: Center-conductor width at the output end, in µm. Finite and
-            positive. Default 7.
+            at least 2 nm. Default 7.
         gap1: Ground clearance on each side of the conductor at the input end,
-            in µm. Finite and positive. Default 6.
-        gap2: The same at the output end, in µm. Finite and positive. Default 6.
-        length: Taper length along X, in µm. Finite and positive. Default 100.
+            in µm. Finite and at least 2 nm. Default 6.
+        gap2: The same at the output end, in µm. Finite and at least 2 nm. Default 6.
+        length: Taper length along X, in µm. Finite and at least 2 nm. Default 100.
         draw_layer: Layer of the center conductor.
         etch_layer: Layer of the derived etch, ``ground_mask_layer`` minus
             ``draw_layer``.
@@ -42,7 +42,7 @@ def taper(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A width, gap or the length is not finite and positive.
+        ValueError: A width, gap or the length is not finite and at least 2 nm.
 
     Ports: ``o_taper_in`` (180°, width ``width1``) and ``o_taper_out`` (0°, width
     ``width2``), both on ``draw_layer``.
@@ -55,7 +55,7 @@ def taper(
         ("gap2", gap2),
         ("length", length),
     ):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
 
     c = gf.Component()
 

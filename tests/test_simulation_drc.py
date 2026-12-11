@@ -139,23 +139,15 @@ DISK_QUBIT_SETTINGS = {
         "junction_lead_width": 0.5,
     },
 }
-# Lead widths from thin to wide. Near 0.38 µm a side of the junction's
-# simulation sheet crosses each lead within 10 nm of where its cap meets its
-# sides and its fan, closer than SCGSim's meshing stage accepts.
-SHEET_AT_THE_CAP_EDGE = pytest.mark.xfail(
-    strict=True,
-    reason="the sheet's side crosses the lead within 10 nm of the cap's end; open question on #121",
-)
-LEAD_WIDTHS = [
-    0.3,
-    pytest.param(0.4, marks=SHEET_AT_THE_CAP_EDGE),
-    0.5,
-    0.6,
-    0.7,
-    1.0,
-    1.5,
-    2.0,
-]
+# Lead widths from thin to wide, with the two just outside the band the cell
+# refuses (below): 0.353 and 0.411 µm at the default junction width.
+LEAD_WIDTHS = [0.3, 0.353, 0.411, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0]
+# From 0.354 to 0.410 µm a side of the junction's simulation sheet, 0.27 µm wide,
+# passes within 10 grid steps of the corner where each lead's cap meets its side
+# and its fan; SCGSim's meshing stage refuses the edge it leaves there (class A,
+# measured: every width from 0.354 to 0.405 µm, at 315° or 17.3°). The cell
+# refuses the band (#117).
+LEAD_WIDTHS_IN_THE_SHEET_BAND = [0.354, 0.38, 0.4, 0.41]
 
 
 def disk_qubit_assembly(**settings) -> gf.Component:
@@ -177,6 +169,17 @@ def test_disk_qubit_lead_widths_pass_simulation_drc(width, junction_angle) -> No
         settings["include_tc"] = False
     reports = check_simulation_drc(disk_qubit_assembly(**settings))
     assert [report.passed for report in reports] == [True, True]
+
+
+@pytest.mark.parametrize("width", LEAD_WIDTHS_IN_THE_SHEET_BAND)
+@pytest.mark.parametrize("junction_angle", [315.0, 17.3])
+def test_a_lead_width_in_the_sheet_band_is_refused(width, junction_angle) -> None:
+    settings = {"junction_lead_width": width, "junction_angle": junction_angle}
+    if junction_angle % 90 != 45:
+        settings["include_tc"] = False
+    message = "junction_lead_width must lie outside 0.3536 to 0.4101"
+    with pytest.raises(ValueError, match=message):
+        disk_qubit_assembly(**settings)
 
 
 @pytest.mark.parametrize("settings", DISK_QUBIT_SETTINGS.values(), ids=DISK_QUBIT_SETTINGS)

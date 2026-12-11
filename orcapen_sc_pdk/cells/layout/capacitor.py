@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from itertools import chain
-from math import atan2, degrees, hypot, isfinite, tan
+from math import atan2, ceil, degrees, hypot, isfinite, radians, tan
 
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, Layer
@@ -17,6 +17,10 @@ from orcapen_sc_pdk.helpers.layout import (
 )
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
 from orcapen_sc_pdk.tech import LAYER
+
+# The sharpest corner SCGSim's Simulation DRC accepts, in degrees: class B of its
+# meshing stage, `FineStructureLimits.wedge_angle_deg` in scgsim/meshing/fine_structure.py.
+_MIN_WEDGE_ANGLE_DEG = 1.0
 
 
 @gf.cell(tags=["layout", "capacitor", "interdigital"])
@@ -53,19 +57,19 @@ def interdigital_capacitor(
     0°) sit on the outer CPW cut planes at y = 0, as wide as the CPW centre. A
     standalone IDC leaves them open; an assembly connects CPW routes there.
 
-    Supported range: every length is finite, positive and a whole number of
-    grid steps (1 nm), and ``corner_radius_um`` is finite, nonnegative and on
-    the grid. The comb height ``fingers * finger_width + (fingers - 1) *
-    finger_gap`` is an even number of grid steps, so the combs centre on the
-    port axis. A positive radius fits each edge of the merged outlines with
-    both of its corners rounded; on a finger tip that means a radius below
-    ``finger_width / 2``. Anything else raises ``ValueError``; a radius is
-    refused, never reduced. Three corners of this range are not drawn clean
-    and not refused yet: a 1 nm length draws an edge under the 2 nm floor of
-    the construction checks; at the fabrication sampling a radius under about
-    0.1 µm gives arc chords shorter than 2 nm; and a taper of about 10 nm or
-    less beside a comb as tall as the default one leaves a spike of
-    near-zero angle where it meets the comb.
+    Supported range: every length is finite, at least 2 grid steps (2 nm, the
+    smallest drawn size) and a whole number of grid steps, and
+    ``corner_radius_um`` is 0 or such a length. The comb height ``fingers *
+    finger_width + (fingers - 1) * finger_gap`` is an even number of grid
+    steps, so the combs centre on the port axis. A positive radius fits each
+    edge of the merged outlines with both of its corners rounded; on a finger
+    tip that means a radius below ``finger_width / 2``. With sharp corners, a
+    taper that widens to the comb is long enough that it meets the comb at no
+    corner sharper than 1°, the sharpest SCGSim's Simulation DRC accepts: at
+    least 1.036 µm with the default comb and CPW; a positive radius rounds that
+    corner instead. Anything else raises ``ValueError``; a radius is
+    refused, never reduced. The fillet arcs keep chords of at least 2√2 grid
+    steps, so a small radius is drawn with fewer points (``curve_sampling``).
 
     Parameters
     ----------
@@ -112,11 +116,13 @@ def interdigital_capacitor(
         ("terminal_extension_length_um", terminal_extension_length_um),
         ("capacitor_ground_gap", capacitor_ground_gap),
     ):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
         require_on_grid(name, value)
     if not isfinite(corner_radius_um) or corner_radius_um < 0:
         raise ValueError("corner_radius_um must be finite and nonnegative.")
     require_on_grid("corner_radius_um", corner_radius_um)
+    if corner_radius_um:
+        check_finite_positive("corner_radius_um", corner_radius_um, drawn=True)
 
     height = fingers * finger_width + (fingers - 1) * finger_gap
     # The tapers are symmetric about the port axis, so each comb edge sits at
@@ -130,6 +136,20 @@ def interdigital_capacitor(
     xs = gf.get_cross_section(cpw_xs)
     cpw_width = xs["cpw_draw"].width
     cpw_gap = xs["cpw_etch_pos"].width
+    # A taper that widens to the comb meets the comb's outer edge, where no finger
+    # of its own comb runs on, at atan(taper_length / rise). Only the half comb
+    # with an odd number of fingers runs a finger on at every such corner, and a
+    # positive corner_radius_um replaces the corner by a fillet arc (#117).
+    rise = (height - cpw_width) / 2
+    if rise > 0 and not (half and fingers % 2) and not corner_radius_um:
+        if degrees(atan2(taper_length, rise)) < _MIN_WEDGE_ANGLE_DEG:
+            steps = ceil(rise * tan(radians(_MIN_WEDGE_ANGLE_DEG)) / gf.kcl.dbu - 1e-9)
+            raise ValueError(
+                f"taper_length must be at least {round(steps * gf.kcl.dbu, 9)} um for a "
+                f"{height!r} um comb on a {cpw_width!r} um CPW: a shorter taper meets the comb "
+                f"at a corner sharper than {_MIN_WEDGE_ANGLE_DEG}°, which SCGSim's Simulation "
+                f"DRC refuses, got {taper_length!r}."
+            )
     width = finger_length + finger_gap if not half else finger_length
     pitch = finger_width + finger_gap
     component = gf.Component()

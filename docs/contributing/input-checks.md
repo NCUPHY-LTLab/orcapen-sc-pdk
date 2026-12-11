@@ -112,6 +112,20 @@ with pytest.raises(ValueError, match="junction and open lead angles must be 45°
     PDK.get_component("disk_flip_chip_qubit", junction_angle=0.0)
 ```
 
+One limit holds for every cell: a size the cell draws directly, such as a
+width, gap, length or radius, is at least 2 grid steps (2 nm), the mechanical
+floor of [#62](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/62). A
+1 nm value draws a 1 DBU edge, not a feature. The cell checks each such size
+with `check_finite_positive(name, value, drawn=True)`, from
+`orcapen_sc_pdk.helpers.layout`; a size that may be 0, such as a lead or a
+corner radius, is checked when it is not 0
+([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)):
+
+```python
+with pytest.raises(ValueError, match="finger_length must be at least 0.002 um"):
+    PDK.get_component("interdigital_capacitor", finger_length=0.001)
+```
+
 **How to check.** The cell's test asserts the error with `pytest.raises` and
 the message, as above, for a value just outside each end of the range.
 
