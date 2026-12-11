@@ -13,6 +13,7 @@ import pytest
 
 import orcapen_sc_pdk
 from orcapen_sc_pdk.cells.layout.disk_qubit import disk_flip_chip_qubit
+from orcapen_sc_pdk.cells.layout.qubit import kosen2024_flip_chip_xmon_qubit
 from orcapen_sc_pdk.checks import check_simulation_drc
 from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
 from orcapen_sc_pdk.tech import LAYER
@@ -186,6 +187,29 @@ def test_disk_qubit_passes_simulation_drc_in_the_ground_plane_assembly(settings)
     ground planes they declare no Net, so they share one.
     """
     reports = check_simulation_drc(disk_qubit_assembly(**settings))
+    assert [report.passed for report in reports] == [True, True]
+
+
+def test_kosen_xmon_qubit_passes_simulation_drc_in_the_ground_plane_assembly() -> None:
+    """The Nets of the Kosen notebooks: the cross alone, everything else one ground.
+
+    SCGSim takes the junction's ground arm only into a parent's die-face ground
+    planes; the qubit is placed as "device", so its Entities lie below that name.
+    """
+    orcapen_sc_pdk.activate()
+    parent = gf.Component()
+    qubit = kosen2024_flip_chip_xmon_qubit(curve_sampling="simulation")
+    parent.add_ref(qubit, name="device")
+    nets = {
+        "xmon_pad": ("device/D1_XMON_PAD",),
+        "ground": (
+            "D0_TOP_GROUND_PLANE",
+            "D1_BOTTOM_GROUND_PLANE",
+            *(f"device/D1_COUPLER_{index}" for index in range(1, 5)),
+            *(f"device/{name}/D0_D1_INDIUM_BUMP" for name in qubit.info["bump_instance_names"]),
+        ),
+    }
+    reports = check_simulation_drc(author_common_flip_chip_ground_planes(parent), nets=nets)
     assert [report.passed for report in reports] == [True, True]
 
 

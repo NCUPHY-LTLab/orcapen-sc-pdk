@@ -33,7 +33,6 @@ NOT_YET_CONVERTED = (
     # C. CPW
     # D. Resonators
     # E. Qubit
-    "orcapen_sc_pdk.cells.layout.qubit",
     # F. Purcell
     # Simulation cells outside the #69 groups
 )
