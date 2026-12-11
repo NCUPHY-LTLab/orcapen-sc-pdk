@@ -34,9 +34,6 @@ NOT_YET_CONVERTED = (
     # C. CPW
     "orcapen_sc_pdk.cells.layout.cpw",
     # D. Resonators
-    "orcapen_sc_pdk.cells.layout.resonator",
-    "orcapen_sc_pdk.cells.layout.resonator_hanger",
-    "orcapen_sc_pdk.cells.layout.resonator_meander",
     # E. Qubit
     "orcapen_sc_pdk.cells.layout.qubit",
     # F. Purcell

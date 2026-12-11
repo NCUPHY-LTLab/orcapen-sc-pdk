@@ -5,6 +5,7 @@ from gdsfactory.typings import ComponentSpec, CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import (
     LAYER,
@@ -33,15 +34,61 @@ def resonator_meander(
 ) -> gf.Component:
     """Create a meandering coplanar waveguide resonator.
 
+    The meander is one CPW (coplanar waveguide) path of straights joined by
+    180° bends. Bend ``i`` turns clockwise when ``i`` is even and
+    counter-clockwise when it is odd, so the straights stack on one side of the
+    first. Starting with a straight, ``o1`` sits at the origin facing 180°, the
+    straights run along x and stack towards -y. Starting with a bend, ``o1``
+    sits at the origin facing 90° and the chain is turned by 90°: the
+    straights run along y and stack towards -x.
+
     The CPW cross-section is rebuilt with the provided DRAW / ETCH /
     GROUND_MASK layers, so the same resonator can be placed on either chip face.
     ``length`` is the intended centerline length of this meander body only; the
     parent resonator decides how much length is left after fixed hanger, tail,
     and qubit-pocket geometry.
+
+    Parameters (lengths in µm):
+
+    - ``length``: centerline length of the body, greater than 0. The bends take
+      ``meanders`` times the bend's design length and the straights share the
+      rest, which must be greater than 0. A chain without straights (one
+      meander that starts and ends with a bend) is the bend alone and does not
+      use ``length``.
+    - ``meanders``: the number of 180° bends, 0 or more.
+    - ``straight_length_weights``: one positive weight per straight, in path
+      order; each straight gets its share of the straight length. ``None``
+      shares it equally.
+    - ``bend_spec``: the 180° bend, built with ``radius``, ``angle=180`` and the
+      cross-section; a PDK bend also gets ``curve_sampling``.
+    - ``cpw_xs``: the CPW cross-section; its layers are replaced by
+      ``draw_layer``, ``etch_layer`` and ``ground_mask_layer``.
+    - ``cpw_radius``: the bend radius, greater than 0. It must leave room for
+      the cross-section's half-width plus gap inside the bend; the cell does
+      not check this.
+    - ``bend_npoints``: points per bend, greater than 0; ``None`` takes the
+      count from ``curve_sampling``.
+    - ``start_with_bend``, ``end_with_bend``: start or end the chain with a
+      bend instead of a straight; each needs at least one meander.
+    - ``open_start``, ``open_end``: end the CPW at ``o1`` or ``o2`` with an
+      open end (``add_cpw_open_end``): the etch wraps the conductor's end.
+    - ``draw_layer``, ``etch_layer``, ``ground_mask_layer``: the center
+      conductor, the etched gaps and the ground mask.
+    - ``curve_sampling``: how the bends are sampled.
+
+    Ports: ``o1`` and ``o2`` at the two ends of the path. At an open end the
+    port is the open end's outer edge, a placement port. Each straight has a
+    mesh port ``o_mesh_meander_straight_<i>`` at its center, in path order.
+    ``info`` holds ``length`` (the centerline length drawn), ``bend_length``,
+    ``straight_lengths`` in path order and ``meanders``.
     """
 
+    check_finite_positive("length", length)
+    check_finite_positive("cpw_radius", cpw_radius)
     if meanders < 0:
         raise ValueError(f"meanders must be non-negative, got {meanders!r}.")
+    if meanders == 0 and (start_with_bend or end_with_bend):
+        raise ValueError("start_with_bend and end_with_bend each need at least one meander.")
     if bend_npoints is not None and bend_npoints <= 0:
         raise ValueError(f"bend_npoints must be positive or None, got {bend_npoints!r}.")
 
@@ -63,18 +110,8 @@ def resonator_meander(
     bend_kwargs |= curves.sampling_settings(bend_spec, curve_sampling)
     bend = gf.get_component(bend_spec, **bend_kwargs)
 
-    num_straights = meanders + 1
-    if start_with_bend:
-        num_straights -= 1
-    if end_with_bend:
-        num_straights -= 1
-
-    if num_straights < 0:
-        raise ValueError(
-            "Cannot have fewer than 0 straight sections. Reduce meanders or adjust "
-            "start_with_bend/end_with_bend."
-        )
-
+    # Straight lengths: what the bends leave of `length`, shared equally or by weight.
+    num_straights = meanders + 1 - start_with_bend - end_with_bend
     bend_length = curves.design_length(bend)
     total_straight_length = length - meanders * bend_length
     straight_lengths: list[float] = []
@@ -103,75 +140,49 @@ def resonator_meander(
                 total_straight_length * weight / weight_sum for weight in straight_length_weights
             ]
 
-    previous_port = None
-    first_ref = None
-    last_ref = None
+    # Chain, in path order: a straight before each bend and one after the last,
+    # except where start_with_bend or end_with_bend puts a bend first or last.
+    # Each part comes with whether it is mirrored: even bends are, so they turn
+    # clockwise where the odd ones turn counter-clockwise.
+    straights = iter(straight_lengths)
+    chain: list[tuple[gf.Component, bool]] = []
+    for index in range(meanders + 1):
+        bend_first = index == 0 and start_with_bend
+        bend_last = index == meanders and end_with_bend
+        if not (bend_first or bend_last):
+            straight = gf.components.straight(length=next(straights), cross_section=xs)
+            chain.append((straight, False))
+        if index < meanders:
+            chain.append((bend, index % 2 == 0))
+
+    refs: list[gf.ComponentReference] = []
     straight_refs: list[gf.ComponentReference] = []
-    straight_index = 0
+    for part, mirrored in chain:
+        ref = c << part
+        if refs:
+            ref.connect("o1", refs[-1].ports["o2"], mirror=mirrored)
+        elif part is bend:
+            # A leading bend has nothing to connect to. mirror() flips it about the
+            # y axis and rotate(90) then turns it about the origin, so o1 sits at
+            # the origin facing +y and the bend turns clockwise.
+            ref.mirror()
+            ref.rotate(90)
+        if part is not bend:
+            straight_refs.append(ref)
+        refs.append(ref)
 
-    def _next_straight_ref() -> gf.ComponentReference:
-        nonlocal straight_index
-
-        if straight_index >= len(straight_lengths):
-            raise ValueError("No straight length is available for this meander section.")
-
-        straight_comp = gf.components.straight(
-            length=straight_lengths[straight_index],
-            cross_section=xs,
-        )
-        straight_index += 1
-        straight_ref = c << straight_comp
-        straight_refs.append(straight_ref)
-        return straight_ref
-
-    for i in range(meanders):
-        if i == 0 and start_with_bend:
-            bend_ref = c << bend
-            if i % 2 == 0:
-                bend_ref.mirror()
-                bend_ref.rotate(90)
-            first_ref = bend_ref
-            previous_port = bend_ref.ports["o2"]
-        else:
-            straight_ref = _next_straight_ref()
-            if i == 0:
-                first_ref = straight_ref
-            else:
-                straight_ref.connect("o1", previous_port)
-
-            bend_ref = c << bend
-            if i % 2 == 0:
-                bend_ref.mirror()
-                bend_ref.rotate(90)
-
-            bend_ref.connect("o1", straight_ref.ports["o2"])
-            previous_port = bend_ref.ports["o2"]
-
-        last_ref = bend_ref
-
-    if not end_with_bend:
-        final_straight_ref = _next_straight_ref()
-        if previous_port is not None:
-            final_straight_ref.connect("o1", previous_port)
-        last_ref = final_straight_ref
-        if first_ref is None:
-            first_ref = final_straight_ref
-
-    if first_ref is None or last_ref is None:
-        raise ValueError("Resonator could not be generated correctly.")
-
+    # Ends: an open end wraps the etch around the conductor's end, and its outer
+    # edge becomes the port. The ports of open ends are listed first.
+    start_port = refs[0].ports["o1"]
+    end_port = refs[-1].ports["o2"]
     if open_end:
-        outer_port = add_cpw_open_end(c, last_ref.ports["o2"], xs)
-        c.add_port("o2", port=outer_port, port_type="placement")
+        c.add_port("o2", port=add_cpw_open_end(c, end_port, xs), port_type="placement")
     if open_start:
-        outer_port = add_cpw_open_end(c, first_ref.ports["o1"], xs)
-        c.add_port("o1", port=outer_port, port_type="placement")
-
+        c.add_port("o1", port=add_cpw_open_end(c, start_port, xs), port_type="placement")
     if not open_end:
-        c.add_port("o2", port=last_ref.ports["o2"])
-
+        c.add_port("o2", port=end_port)
     if not open_start:
-        c.add_port("o1", port=first_ref.ports["o1"])
+        c.add_port("o1", port=start_port)
 
     cpw_draw_width = float(xs.width)
     for index, straight_ref in enumerate(straight_refs):
@@ -194,7 +205,11 @@ def resonator_meander(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module does not load the preview. The cell
+    # declares no component_semantics, so there is nothing to check (H5).
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(resonator_meander)
+    activate()
+    component = resonator_meander()
+    show(component)
