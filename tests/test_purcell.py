@@ -20,6 +20,8 @@ Three kinds of test:
 import hashlib
 import inspect
 import json
+import math
+from itertools import pairwise
 from pathlib import Path
 
 import gdsfactory as gf
@@ -253,6 +255,53 @@ def test_every_build_is_drawn_as_meant(build: str, sampling: str) -> None:
     assert (regions[etch] ^ (regions[mask] - regions[draw])).is_empty()
 
 
+# Arms longer than their route through the default waypoints, so each takes
+# one dogleg, with the arms it tunes: both short arms on a horizontal segment,
+# then on a vertical one (the layout turned by 90°), and each open arm.
+# Develop raised on every one of them: its dogleg left out its last corner.
+DOGLEG_BUILDS = {
+    "short arms +400": (
+        {"shared_short_length": 2670.303},
+        {"readout_short", "filter_short"},
+    ),
+    "short arms +400, turned 90": (
+        {"shared_short_length": 2670.303, **turned(90)},
+        {"readout_short", "filter_short"},
+    ),
+    "readout open arm +400": ({"readout_open_length": 2939.512}, {"readout_open"}),
+    "filter open arm +400": ({"filter_open_length": 2719.36}, {"filter_open"}),
+}
+
+
+@pytest.mark.parametrize("sampling", SAMPLINGS)
+@pytest.mark.parametrize("build", list(DOGLEG_BUILDS))
+def test_an_arm_longer_than_its_route_takes_one_rectangular_dogleg(
+    build: str, sampling: str
+) -> None:
+    settings, tuned_arms = DOGLEG_BUILDS[build]
+    component = gf.get_component(CELL, curve_sampling=sampling, **settings)
+    path_geometry = component.info["path_geometry"]
+    assert {arm for arm in ARMS if path_geometry[arm]["tuning"]["enabled"]} == tuned_arms
+    for arm in tuned_arms:
+        record = path_geometry[arm]
+        assert record["realized_length_um"] == pytest.approx(
+            record["target_grid_length_um"], abs=0.001 + 1e-9
+        )
+        # Four corners inserted after the chosen segment's start, every leg axis-aligned.
+        index = record["tuning"]["dogleg"]["segment_index"]
+        routed, supplied = record["routed_waypoints"], record["supplied_waypoints"]
+        assert routed[: index + 1] == supplied[: index + 1]
+        assert routed[index + 5 :] == supplied[index + 1 :]
+        assert all(x0 == x1 or y0 == y1 for (x0, y0), (x1, y1) in pairwise(routed))
+        # The dogleg's far side lies farther from the MTL section than the segment.
+        assert math.dist(routed[index + 2], (0, 0)) > math.dist(routed[index + 1], (0, 0))
+    reports = construction_report(component, conductors={tuple(LAYER.D0_TOP_M1_DRAW): 3})
+    for layer, report in reports.items():
+        assert not report.defects, (layer, report.defects[:5])
+        assert report.min_edge_dbu >= MIN_EDGE_DBU, layer
+        assert report.holes.is_empty(), layer
+
+
 LENGTHS = (
     "readout_open_length",
     "shared_short_length",
@@ -301,6 +350,11 @@ def test_a_length_that_is_not_finite_and_positive_is_refused_by_name(
         ),
         # The route through the default waypoints is 2270.303 µm long.
         ({"shared_short_length": 2000.0}, "Constrained base route exceeds target length"),
+        # 200 µm more is less than the shortest dogleg adds, (2π − 4) × 100 µm.
+        (
+            {"shared_short_length": 2470.303},
+            "Unable to satisfy requested arm length with one rectangular dogleg",
+        ),
     ],
 )
 def test_a_placement_the_cell_cannot_draw_is_refused(settings: dict, message: str) -> None:

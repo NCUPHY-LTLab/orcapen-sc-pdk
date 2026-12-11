@@ -95,14 +95,20 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
     bends. A route through the waypoints that is more than 1 nm too long
     raises ``ValueError``. One that is more than 1 nm too short gets one
     rectangular dogleg in the longest axis-aligned waypoint segment of at
-    least ``6 * cpw_radius``, bulging away from the MTL section.
+    least ``6 * cpw_radius``, bulging away from the MTL section and leaving
+    ``2 * cpw_radius`` of the segment straight at each end. A dogleg of height
+    ``h`` adds ``2 * h - (8 - 2 * pi) * cpw_radius``, and ``h`` is at least
+    ``2 * cpw_radius``, so the missing length must be at least
+    ``(2 * pi - 4) * cpw_radius``, about 228 µm at the default radius.
 
     Supported range: every length is finite, positive and a whole number of
     grid steps (1 nm); every anchor and waypoint coordinate and
     ``mtl_center`` is on the grid; ``mtl_orientation`` and every anchor
-    orientation is a multiple of 90°; each arm has at least one waypoint. The
-    cell does not check that the arms keep clear of each other; a collision
-    raises in the router.
+    orientation is a multiple of 90°; each arm has at least one waypoint; no
+    arm is more than 1 nm shorter than its route through its waypoints, and a
+    longer one has room for the dogleg above. The cell does not check that the
+    arms and doglegs keep clear of each other; a collision raises in the
+    router.
 
     Parameters
     ----------
@@ -545,6 +551,7 @@ def _route_arm_with_length(
                 (enter, across),
                 (enter, across + normal * height),
                 (leave, across + normal * height),
+                (leave, across),
             )
             trial = (
                 *supplied_waypoints[: index + 1],
