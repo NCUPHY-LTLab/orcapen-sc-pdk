@@ -89,3 +89,13 @@ def resonator_with_indium_bumps(
 
 
 __all__ = ["resonator_with_indium_bumps"]
+
+
+if __name__ == "__main__":
+    # Imported here so importing a cell module loads neither the preview nor the PDK activation.
+    from orcapen_sc_pdk.pdk import activate
+    from orcapen_sc_pdk.preview import show
+
+    activate()
+    component = resonator_with_indium_bumps()
+    show(component)

@@ -5,6 +5,7 @@ from math import sqrt
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.ports import add_junction_lumped_port, add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -78,15 +79,7 @@ def square_pad_capacitor(
     component.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {
-                    "geometry_source": "gds_polygon",
-                    "selector_point_um": (0.0, 0.0),
-                },
-            },
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
             {
                 "semantic_id": "GROUND",
                 "level": "D0_TOP_M1",
@@ -242,15 +235,7 @@ def circular_pad_capacitor(
     component.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {
-                    "geometry_source": "gds_polygon",
-                    "selector_point_um": pad_selector,
-                },
-            },
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, pad_selector),
             {
                 "semantic_id": "GROUND",
                 "level": "D0_TOP_M1",
@@ -346,15 +331,9 @@ def straight_to_circular_strip(
     component.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "TRACE",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {
-                    "geometry_source": "gds_polygon",
-                    "selector_point_um": (straight_length_um / 2, 0),
-                },
-            }
+            conductor_region(
+                "TRACE", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (straight_length_um / 2, 0)
+            )
         ],
         "boundary_curves": [
             {

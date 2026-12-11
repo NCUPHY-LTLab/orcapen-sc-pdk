@@ -11,6 +11,7 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.simulation.scgsim.simple_pad import square_pad_capacitor
+from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -48,12 +49,7 @@ def flip_chip_pad_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "UPPER_GROUND",
-                "level": "D1_BOTTOM_M1",
-                "gds_layer": tuple(LAYER.D1_BOTTOM_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
-            }
+            conductor_region("UPPER_GROUND", "D1_BOTTOM_M1", LAYER.D1_BOTTOM_M1_DRAW, (0.0, 0.0))
         ],
     }
     add_net_ports(c)
@@ -97,12 +93,7 @@ def cpw_airbridge_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": name,
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": point},
-            }
+            conductor_region(name, "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, point)
             for name, point in (
                 ("SIGNAL", (0.0, 0.0)),
                 ("GROUND_MINUS", (0.0, -51.0)),

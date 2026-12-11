@@ -19,6 +19,7 @@ from orcapen_sc_pdk import tech
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.cpw import launcher, n_trace_mtl_section
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
+from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.materials import get_material_records
 from orcapen_sc_pdk.ports import add_net_ports
 
@@ -64,12 +65,7 @@ def finite_ground_cpw_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": name,
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(tech.LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": point},
-            }
+            conductor_region(name, "D0_TOP_M1", tech.LAYER.D0_TOP_M1_DRAW, point)
             for name, point in (
                 ("SIGNAL", (0.0, 0.0)),
                 ("GROUND_PLUS", (0.0, ground_center_y)),

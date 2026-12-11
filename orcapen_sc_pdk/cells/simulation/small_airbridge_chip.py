@@ -9,6 +9,7 @@ from gdsfactory.typings import CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
+from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -122,16 +123,8 @@ def small_airbridge_chip(
         c.info["component_semantics"] = {
             "schema_version": 2,
             "conductor_regions": [
-                {
-                    "semantic_id": "SIGNAL",
-                    "level": "D0_TOP_M1",
-                    "gds_layer": tuple(draw_layer),
-                    # The line's middle; the launchers and the line are one polygon.
-                    "geometry": {
-                        "geometry_source": "gds_polygon",
-                        "selector_point_um": (0.0, 0.0),
-                    },
-                },
+                # The line's middle; the launchers and the line are one polygon.
+                conductor_region("SIGNAL", "D0_TOP_M1", draw_layer, (0.0, 0.0)),
                 {
                     # No geometry: SCGSim cuts the ground mask from the die face,
                     # as the D0_TOP_M1 level's recipe says.
