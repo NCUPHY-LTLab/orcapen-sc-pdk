@@ -27,7 +27,7 @@ component = gf.get_component("resonator_meander")
 | `bend_spec` | `bend_euler` | Bend component specification. |
 | `cpw_xs` | `cpw_6_10_6` | CPW cross-section. |
 | `cpw_radius` | 100 µm | Bend radius. |
-| `start_with_bend`, `end_with_bend` | `False`, `False` | Start or end with a bend instead of a straight; each needs at least one meander. |
+| `start_with_bend`, `end_with_bend` | `False`, `False` | Start or end with a bend instead of a straight; each needs at least one meander and both need two, so that a straight is left to take `length`. |
 | `open_start`, `open_end` | `False`, `False` | Whether to leave the corresponding end open. |
 
 Starting with a straight, `o1` sits at the origin facing -x and the straights
