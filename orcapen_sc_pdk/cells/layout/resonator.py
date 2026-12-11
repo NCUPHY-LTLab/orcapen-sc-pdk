@@ -8,6 +8,7 @@ import gdsfactory as gf
 from gdsfactory.typings import ComponentSpec, CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.cells.layout.primitives import rounded_end_metal_segment
 from orcapen_sc_pdk.cells.layout.resonator_hanger import resonator_hanger
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
 from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
@@ -65,8 +66,10 @@ def resonator(
     whose coupling straight is centered at the origin, a ``resonator_meander``
     from the hanger's end, and an optional tail (a straight, a bend, a
     straight). Optionally a qubit segment, a straight conductor with a round
-    end that sits in a qubit pocket, is placed at an anchor the parent gives,
-    and the path is routed into it.
+    end that sits in a qubit pocket (``rounded_end_metal_segment``), is placed
+    at an anchor the parent gives, and the path is routed into it. The etch is
+    derived once from the whole cell, ``ETCH = GROUND_MASK - DRAW``, after the
+    route has landed, so the route's metal runs into the segment unbroken.
 
     ``length`` is the target centerline length of the full resonator, including
     the hanger, the meander, the optional tail segment, the optional route to a
@@ -100,7 +103,8 @@ def resonator(
       to the tip of its round end; with a segment it must exceed half the CPW
       width. It counts towards ``length``.
     - ``qubit_resonator_segment_gap``: the segment's ground clearance on every
-      side, 0 or more.
+      side, 0 or more: its ground mask is its metal grown by this distance
+      (``rounded_end_metal_segment``'s ``ground_mask_margin``).
     - ``route_to_qubit_resonator_segment``: route from the end of the tail
       into the segment's port; needs the reference point. The route's length
       counts towards ``length``. Without the route the segment is a separate
@@ -218,10 +222,16 @@ def resonator(
 
     qubit_segment = None
     if qubit_resonator_segment_reference_point is not None:
-        qubit_segment = _qubit_resonator_segment(
+        cpw_width = float(tail_xs.width)
+        if qubit_resonator_segment_length <= cpw_width / 2:
+            raise ValueError(
+                "qubit_resonator_segment_length must be larger than half the CPW width "
+                f"({cpw_width / 2}), got {qubit_resonator_segment_length!r}."
+            )
+        qubit_segment = rounded_end_metal_segment(
             length=qubit_resonator_segment_length,
-            gap=qubit_resonator_segment_gap,
-            cpw_xs=cpw_xs,
+            width=cpw_width,
+            ground_mask_margin=qubit_resonator_segment_gap,
             draw_layer=draw_layer,
             etch_layer=etch_layer,
             ground_mask_layer=ground_mask_layer,
@@ -291,7 +301,7 @@ def resonator(
             route = route_to_segment(
                 component=trial,
                 ports1=[trial_end],
-                ports2=[trial_segment.ports["o_resonator_segment"]],
+                ports2=[trial_segment.ports["o1"]],
             )[0]
             measured_route_length = route.length * gf.kcl.dbu
 
@@ -337,7 +347,7 @@ def resonator(
     # setting requires, as checked above), an open end or the bare CPW end.
     if qubit_segment is not None:
         segment = _add_qubit_segment(c, qubit_segment, qubit_resonator_segment_reference_point)
-        segment_port = segment.ports["o_resonator_segment"]
+        segment_port = segment.ports["o1"]
         c.add_port("o_qubit_resonator_segment", port=segment_port)
     if route_to_qubit_resonator_segment:
         route = route_to_segment(component=c, ports1=[end_port], ports2=[segment_port])[0]
@@ -358,6 +368,16 @@ def resonator(
     # TODO(human): why the resonator is flattened; it drops the hanger, meander and
     # tail cells from the hierarchy.
     c.flatten()
+
+    # Etch: each part derived its own, and the qubit segment's ring crosses its port,
+    # where the route's metal lands. Derived once more from the whole cell (R13), the
+    # etch leaves the route's metal whole; elsewhere it is the parts' etch unchanged.
+    c = add_etch_for_component(
+        component=c,
+        draw_layer=draw_layer,
+        mask_layer=ground_mask_layer,
+        etch_layer=etch_layer,
+    )
 
     curves.record_sampling(c, curve_sampling)
     return c
@@ -387,90 +407,16 @@ def _add_qubit_segment(
     qubit_segment: gf.Component,
     reference_point: tuple[float, float],
 ) -> gf.ComponentReference:
-    """Place the qubit segment with its port on the parent's anchor point."""
+    """Place the qubit segment's flat face on the parent's anchor point, its round end towards -y.
 
-    segment = component << qubit_segment
-    segment.move(origin=segment.ports["o_resonator_segment"].center, destination=reference_point)
-    return segment
-
-
-@gf.cell
-def _qubit_resonator_segment(
-    length: float,
-    gap: float = 10.0,
-    cpw_xs: CrossSectionSpec = "cpw_6_10_6",
-    draw_layer: Layer = LAYER.D0_TOP_M1_DRAW,
-    etch_layer: Layer = LAYER.D0_TOP_M1_ETCH,
-    ground_mask_layer: Layer = LAYER.D0_TOP_GROUND_MASK,
-    curve_sampling: curves.CurveSampling = curves.FABRICATION,
-) -> gf.Component:
-    """Rounded-end metal segment used to insert the resonator into a qubit pocket.
-
-    The DRAW segment owns a rounded dead-end metal finger. The GROUND_MASK is
-    sized from that finger and ETCH is derived locally so the segment can be
-    placed independently of the parent resonator body.
+    The segment is a ``rounded_end_metal_segment``: its ``o1`` faces -x with the
+    round end towards +x, so a quarter turn clockwise makes ``o1`` face +y.
     """
 
-    xs = gf.get_cross_section(
-        cpw_xs,
-        draw_layer=draw_layer,
-        etch_layer=etch_layer,
-        ground_mask_layer=ground_mask_layer,
-    )
-    cpw_width = float(xs.width)
-    radius = cpw_width / 2
-    if length <= radius:
-        raise ValueError(
-            "qubit_resonator_segment_length must be larger than half the CPW width "
-            f"({radius}), got {length!r}."
-        )
-
-    c = gf.Component()
-    temp = gf.Component()
-
-    rectangle_segment = temp << gf.components.rectangle(
-        size=(cpw_width, length - radius),
-        layer=draw_layer,
-    )
-    rectangle_segment.move((-cpw_width / 2, -(length - radius)))
-
-    semicircle_segment = temp << curves.circle(
-        radius=radius,
-        layer=draw_layer,
-        sampling=curve_sampling,
-    )
-    semicircle_segment.move((0, -length + radius))
-
-    _ = c << gf.boolean(
-        A=rectangle_segment,
-        B=semicircle_segment,
-        operation="or",
-        layer=draw_layer,
-    )
-
-    segment_region = c.get_region(layer=draw_layer)
-    c.add_polygon(
-        segment_region.size(d=gf.kcl.to_dbu(gap)),
-        layer=ground_mask_layer,
-    )
-
-    c = add_etch_for_component(
-        component=c,
-        draw_layer=draw_layer,
-        mask_layer=ground_mask_layer,
-        etch_layer=etch_layer,
-    )
-    c.add_port(
-        name="o_resonator_segment",
-        center=(0, 0),
-        width=cpw_width,
-        orientation=90,
-        layer=draw_layer,
-    )
-    c.info["length"] = length
-
-    curves.record_sampling(c, curve_sampling)
-    return c
+    segment = component << qubit_segment
+    segment.rotate(-90)
+    segment.move(origin=segment.ports["o1"].center, destination=reference_point)
+    return segment
 
 
 if __name__ == "__main__":

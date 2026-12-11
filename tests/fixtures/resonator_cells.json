@@ -1290,5 +1290,56 @@
     }
    }
   }
+ },
+ "issue_119": {
+  "source": "Issue #119 on origin/develop a07d8af: each build in tests/test_resonator_cells.py BUILDS and ROUTE_BUILDS made on the #119 branch and recorded by build_record; only the layers that differ from the build's develop or before_103 record are kept. The route builds' ETCH loses the 10 x 10 um band over the route's metal at the qubit segment; at the simulation sampling the qubit segment's GROUND_MASK and ETCH round end are sampled for the mask's own radius.",
+  "builds": {
+   "resonator-qubit-segment-not-open": {
+    "layers": {
+     "2051/1": {
+      "polygons": 3,
+      "area_dbu2": 48202922450,
+      "sha256": "4a7d47539f6ed5670f0c2840a5d70d603724b2c1259feb27ea36077dbca0f282"
+     },
+     "2095/0": {
+      "polygons": 2,
+      "area_dbu2": 88173693828,
+      "sha256": "3eece27dd67429fd5b913b50bf606da0a83a4afc80bd712c817c95b268064b3c"
+     }
+    }
+   },
+   "resonator-route": {
+    "layers": {
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 73093933631,
+      "sha256": "8fb37d33c344a196927957a5f77d24993c2046cab3b5f628d33bfefac0e89bb9"
+     }
+    }
+   },
+   "resonator-route-simulation": {
+    "layers": {
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 73074667994,
+      "sha256": "9cba41eca110fdf9cf91282391c9feeabca2d309d7429d35e792aa7af3778014"
+     },
+     "2095/0": {
+      "polygons": 1,
+      "area_dbu2": 133045435365,
+      "sha256": "7e7d047da94c8ff0109d023b5dcb42a5603a2b0ce7b075baab863322a99c389b"
+     }
+    }
+   },
+   "resonator-route-after-tail": {
+    "layers": {
+     "2051/1": {
+      "polygons": 1,
+      "area_dbu2": 72933909631,
+      "sha256": "df6773c218d70e38794ffd995ac80d972c6f98fe50bd4090507a2a952dfa63fb"
+     }
+    }
+   }
+  }
  }
 }

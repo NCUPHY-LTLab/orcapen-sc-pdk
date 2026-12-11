@@ -8,7 +8,9 @@ Three kinds of test:
   `ROUTE_BUILDS` the same from develop before #103; each section's `source`
   names the commit. To record a section, extract that commit's package
   (`git archive <commit> orcapen_sc_pdk`), put it first on `PYTHONPATH` and
-  call `build_record` on each build of the table.
+  call `build_record` on each build of the table. Issue #119 changed some
+  layers of some builds on purpose; its section holds only those layers, as
+  built after the change, and every other layer keeps its first record.
 - Every build the cells support passes the construction checks (R18).
 - Each cell refuses the inputs its docstring excludes (R15, R16).
 """
@@ -247,11 +249,26 @@ def recorded() -> dict[str, dict[str, object]]:
     return json.loads(FIXTURE.read_text(encoding="utf-8"))
 
 
+def recorded_layers(recorded, section: str, build_id: str) -> dict[str, object]:
+    """The build's layers as `section` recorded them, with Issue #119's changes on top.
+
+    Issue #119 derives the resonator's etch after the route lands, which takes the
+    etch off the route's metal at the qubit segment, and draws the qubit segment
+    with `rounded_end_metal_segment`, which samples the segment's mask round end for
+    the mask's own radius at the simulation sampling.
+    """
+    changed = recorded["issue_119"]["builds"].get(build_id, {"layers": {}})
+    return {**recorded[section]["builds"][build_id]["layers"], **changed["layers"]}
+
+
 @pytest.mark.parametrize("build_id", BUILDS)
 def test_build_is_unchanged_from_develop(build_id: str, recorded) -> None:
     cell, settings = BUILDS[build_id]
     built = build_record(gf.get_component(cell, **settings))
-    assert built == recorded["develop"]["builds"][build_id]
+    before = recorded["develop"]["builds"][build_id]
+    assert built["layers"] == recorded_layers(recorded, "develop", build_id)
+    assert built["ports"] == before["ports"]
+    assert built["info"] == before["info"]
 
 
 @pytest.mark.parametrize("build_id", ROUTE_BUILDS)
@@ -260,7 +277,7 @@ def test_route_to_the_qubit_segment_builds_as_before_103(build_id: str, recorded
     cell, settings = ROUTE_BUILDS[build_id]
     built = build_record(gf.get_component(cell, **settings))
     before = recorded["before_103"]["builds"][build_id]
-    assert built["layers"] == before["layers"]
+    assert built["layers"] == recorded_layers(recorded, "before_103", build_id)
     assert built["ports"] == before["ports"]
     # The route length is now read as DBU times kcl.dbu rather than DBU / 1e3,
     # which can differ in the last bit.
@@ -283,22 +300,8 @@ def face_layers(settings: dict[str, object]) -> tuple[tuple[int, int], ...]:
     )
 
 
-JUNCTION_ETCH = pytest.mark.xfail(
-    reason=(
-        "the qubit segment derives its etch before the route lands on its port, so a "
-        "band of etch covers the route's last conductor (open question on the Issue "
-        "#100 group D PR)"
-    ),
-    strict=True,
-)
-CONSTRUCTION_BUILDS = [
-    *BUILDS,
-    *(pytest.param(build_id, marks=JUNCTION_ETCH) for build_id in ROUTE_BUILDS),
-]
-
-
 @pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
-@pytest.mark.parametrize("build_id", CONSTRUCTION_BUILDS)
+@pytest.mark.parametrize("build_id", [*BUILDS, *ROUTE_BUILDS])
 def test_every_build_is_drawn_as_meant(build_id: str, sampling: str) -> None:
     """Construction checks (R18), and the etch is the mask minus the metal (R13)."""
     cell, settings = {**BUILDS, **ROUTE_BUILDS}[build_id]
@@ -373,6 +376,11 @@ def test_meander_starts_at_the_origin_with_a_straight_or_a_bend() -> None:
         ("resonator_meander", {"meanders": -1}, "meanders must be non-negative"),
         ("resonator_meander", {"meanders": 0, "start_with_bend": True}, "need at least one"),
         ("resonator_meander", {"meanders": 0, "end_with_bend": True}, "need at least one"),
+        (
+            "resonator_meander",
+            {"meanders": 1, "start_with_bend": True, "end_with_bend": True},
+            "both together at least two",
+        ),
         ("resonator_meander", {"length": 2500.0}, "is too short for 6 meanders"),
         ("resonator_meander", {"straight_length_weights": (1.0,)}, "one value per straight"),
         (
@@ -397,6 +405,11 @@ def test_meander_starts_at_the_origin_with_a_straight_or_a_bend() -> None:
         ("resonator", {"length": 600.0}, "too short for the requested fixed sections"),
         ("resonator", {**ROUTE, "length": 790.0}, "too short for the requested hanger, tail"),
         ("resonator", {"bend_npoints": 0}, "bend_npoints must be positive or None"),
+        (
+            "resonator",
+            {"meanders": 1, "meander_start_with_bend": True, "meander_end_with_bend": True},
+            "both together at least two",
+        ),
     ],
 )
 def test_cell_refuses_what_it_cannot_draw(cell: str, settings: dict, message: str) -> None:

@@ -52,9 +52,7 @@ def resonator_meander(
 
     - ``length``: centerline length of the body, greater than 0. The bends take
       ``meanders`` times the bend's design length and the straights share the
-      rest, which must be greater than 0. A chain without straights (one
-      meander that starts and ends with a bend) is the bend alone and does not
-      use ``length``.
+      rest, which must be greater than 0.
     - ``meanders``: the number of 180° bends, 0 or more.
     - ``straight_length_weights``: one positive weight per straight, in path
       order; each straight gets its share of the straight length. ``None``
@@ -69,7 +67,9 @@ def resonator_meander(
     - ``bend_npoints``: points per bend, greater than 0; ``None`` takes the
       count from ``curve_sampling``.
     - ``start_with_bend``, ``end_with_bend``: start or end the chain with a
-      bend instead of a straight; each needs at least one meander.
+      bend instead of a straight. The chain keeps at least one straight, which
+      takes ``length``: each needs at least one meander, and both together at
+      least two.
     - ``open_start``, ``open_end``: end the CPW at ``o1`` or ``o2`` with an
       open end (``add_cpw_open_end``): the etch wraps the conductor's end.
     - ``draw_layer``, ``etch_layer``, ``ground_mask_layer``: the center
@@ -87,8 +87,16 @@ def resonator_meander(
     check_finite_positive("cpw_radius", cpw_radius)
     if meanders < 0:
         raise ValueError(f"meanders must be non-negative, got {meanders!r}.")
-    if meanders == 0 and (start_with_bend or end_with_bend):
-        raise ValueError("start_with_bend and end_with_bend each need at least one meander.")
+    # A bend in place of the first or last straight leaves one straight fewer, and
+    # without a straight nothing takes `length`.
+    num_straights = meanders + 1 - start_with_bend - end_with_bend
+    if num_straights < 1:
+        raise ValueError(
+            "start_with_bend and end_with_bend each need at least one meander, and both "
+            "together at least two, so that a straight takes the length; got "
+            f"meanders={meanders!r}, start_with_bend={start_with_bend!r}, "
+            f"end_with_bend={end_with_bend!r}."
+        )
     if bend_npoints is not None and bend_npoints <= 0:
         raise ValueError(f"bend_npoints must be positive or None, got {bend_npoints!r}.")
 
@@ -111,34 +119,30 @@ def resonator_meander(
     bend = gf.get_component(bend_spec, **bend_kwargs)
 
     # Straight lengths: what the bends leave of `length`, shared equally or by weight.
-    num_straights = meanders + 1 - start_with_bend - end_with_bend
     bend_length = curves.design_length(bend)
     total_straight_length = length - meanders * bend_length
-    straight_lengths: list[float] = []
+    if total_straight_length <= 0:
+        raise ValueError(
+            f"Resonator length {length} is too short for {meanders} meanders "
+            f"with bend {bend.name!r}. Increase length, reduce meanders, or "
+            "change bend_spec/cpw_radius."
+        )
 
-    if num_straights > 0:
-        if total_straight_length <= 0:
+    if straight_length_weights is None:
+        straight_lengths = [total_straight_length / num_straights] * num_straights
+    else:
+        if len(straight_length_weights) != num_straights:
             raise ValueError(
-                f"Resonator length {length} is too short for {meanders} meanders "
-                f"with bend {bend.name!r}. Increase length, reduce meanders, or "
-                "change bend_spec/cpw_radius."
+                "straight_length_weights must have one value per straight section. "
+                f"Expected {num_straights}, got {len(straight_length_weights)}."
             )
+        if any(weight <= 0 for weight in straight_length_weights):
+            raise ValueError("straight_length_weights values must all be positive.")
 
-        if straight_length_weights is None:
-            straight_lengths = [total_straight_length / num_straights] * num_straights
-        else:
-            if len(straight_length_weights) != num_straights:
-                raise ValueError(
-                    "straight_length_weights must have one value per straight section. "
-                    f"Expected {num_straights}, got {len(straight_length_weights)}."
-                )
-            if any(weight <= 0 for weight in straight_length_weights):
-                raise ValueError("straight_length_weights values must all be positive.")
-
-            weight_sum = sum(straight_length_weights)
-            straight_lengths = [
-                total_straight_length * weight / weight_sum for weight in straight_length_weights
-            ]
+        weight_sum = sum(straight_length_weights)
+        straight_lengths = [
+            total_straight_length * weight / weight_sum for weight in straight_length_weights
+        ]
 
     # Chain, in path order: a straight before each bend and one after the last,
     # except where start_with_bend or end_with_bend puts a bend first or last.
