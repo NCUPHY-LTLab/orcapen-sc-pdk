@@ -61,8 +61,8 @@ def resonator(
 ) -> gf.Component:
     """Create a hanger + meander + optional tail CPW resonator.
 
-    The resonator is one CPW (coplanar waveguide) path: a `resonator_hanger`
-    whose coupling straight is centered at the origin, a `resonator_meander`
+    The resonator is one CPW (coplanar waveguide) path: a ``resonator_hanger``
+    whose coupling straight is centered at the origin, a ``resonator_meander``
     from the hanger's end, and an optional tail (a straight, a bend, a
     straight). Optionally a qubit segment, a straight conductor with a round
     end that sits in a qubit pocket, is placed at an anchor the parent gives,
@@ -79,13 +79,14 @@ def resonator(
 
     - ``length``: the target centerline length, greater than 0. What the other
       parts leave for the meander must be greater than 0 and longer than the
-      meander's bends (see `resonator_meander`).
+      meander's bends (see ``resonator_meander``).
     - ``meanders``: the meander's number of 180° bends, 0 or more.
     - ``coupling_length``, ``hanger_straight_length``,
       ``hanger_bend_segment2_angle``: the hanger's ``coupling_length``,
       ``straight_length`` and ``bend_segment2_angle`` (see
-      `resonator_hanger`). The default ``90`` turns the hanger's end back over
-      the coupling straight.
+      ``resonator_hanger``): its lengths and its radius are whole numbers of
+      nanometres. The default ``90`` turns the hanger's end back over the
+      coupling straight.
     - ``tail_straight_length``: a straight after the meander, 0 or more; 0
       leaves it out.
     - ``tail_bend_angle``: a bend after that straight, ``-90`` (clockwise),
@@ -109,7 +110,9 @@ def resonator(
     - ``cpw_radius``: the bend radius of the hanger and the meander, greater
       than 0. ``hanger_radius`` and ``meander_radius`` replace it for one of
       them; ``tail_radius`` is the radius of the tail bend and of the route's
-      bends, and ``None`` takes ``meander_radius``.
+      bends, and ``None`` takes ``meander_radius``. Each radius must leave room
+      for the cross-section's half-width plus gap inside the bend; the cell
+      does not check this.
     - ``bend_npoints``: points per bend of the hanger, meander and tail,
       greater than 0; ``None`` takes the count from ``curve_sampling``.
     - ``meander_bend_spec``, ``tail_bend_spec``: the meander's 180° bend and
