@@ -162,6 +162,21 @@ with the two nearest grid values. Do not use `gf.snap.is_on_grid`: it compares
 floats exactly and refuses on-grid values such as 3.3. The cell's test asserts
 the error for one off-grid value of each checked parameter.
 
+Every cell under `orcapen_sc_pdk/cells/` follows this rule
+([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)). A parameter
+is left out when it does not set geometry directly:
+
+- a target length that the cell splits into drawn lengths, such as the `length`
+  of `resonator` and `resonator_meander`;
+- a radius or distance that places a part along an angle, such as the disk
+  qubit's `junction_overlap_radius`, `bump_center_radius` and tip radii, and the
+  points that define a spline;
+- a radius that is only recorded (`cpw_handoff`'s `radius`, `small_airbridge_chip`'s
+  `cpw_radius`), and a cell that only passes its parameters to the cells it
+  places, which check them (`ground_fill`).
+
+`tests/test_off_grid_inputs.py` lists the checked parameters.
+
 ## R17. Fix the cause of a defect instead of patching over it {#r17}
 
 **Rule.** Fix the construction that caused a defect rather than covering it

@@ -38,7 +38,7 @@ from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.helpers.assembly import author_common_flip_chip_ground_planes
 from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
-from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.helpers.layout.regions import merge_component_layers
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer, coplanar_waveguide
@@ -221,7 +221,11 @@ def disk_flip_chip_qubit(
 
     Every length is finite and positive unless said otherwise, and every
     size the site draws at least 2 nm, the smallest drawn size;
-    ``junction_lead_span`` and ``tc_corner_radius`` may also be 0.
+    ``junction_lead_span`` and ``tc_corner_radius`` may also be 0. Each size the
+    site draws, each claw gap and ``tc_corner_radius`` is also a whole number of
+    nanometres (the 1 nm grid). The radii and distances that place a part along
+    an angle, such as ``junction_overlap_radius`` and ``bump_center_radius``, are
+    not checked: the point they set comes out of trigonometry.
 
     Returns:
         The site. Ports: ``tc_N``, ``tc_E``, ``tc_S``, ``tc_W`` (with claws),
@@ -245,6 +249,7 @@ def disk_flip_chip_qubit(
     grounded_sides = set(tc_grounded_sides)
     if len(grounded_sides) != len(tc_grounded_sides) or grounded_sides - {"N", "E", "S", "W"}:
         raise ValueError("tc_grounded_sides names each of N, E, S, W at most once")
+    disk_radius_given = disk_radius is not None
     if disk_radius is None:
         if grounded_sides == {"N", "E", "S", "W"}:
             disk_radius = GROUNDED_PRESET_DISK_RADIUS_UM
@@ -271,6 +276,10 @@ def disk_flip_chip_qubit(
         ("under_bump_size", under_bump_size),
     ):
         check_finite_positive(name, value, drawn=True)
+        # The preset disk radius without claws, 119.83949... µm, is not on the grid; it is
+        # a preset, not a value the caller passed, so only a given radius is checked.
+        if name != "disk_radius" or disk_radius_given:
+            require_on_grid(name, value)
     for name, value in (
         ("tc_span", tc_span),
         ("handoff_half_extent", handoff_half_extent),
@@ -283,6 +292,7 @@ def disk_flip_chip_qubit(
         raise ValueError("junction_lead_span must be finite and non-negative")
     if not math.isfinite(tc_corner_radius) or tc_corner_radius < 0:
         raise ValueError("tc_corner_radius must be finite and non-negative")
+    require_on_grid("tc_corner_radius", tc_corner_radius)
     if tc_corner_radius:
         check_finite_positive("tc_corner_radius", tc_corner_radius, drawn=True)
     if tc_landing_span is not None:
@@ -341,6 +351,7 @@ def disk_flip_chip_qubit(
             ("tc_outer_extension_end_clearance", tc_outer_extension_end_clearance),
         ):
             check_finite_positive(name, value, drawn=True)
+            require_on_grid(name, value)
         if tc_landing_span is not None and tc_outer_extension_start_radius != clearance_radius:
             raise ValueError("a tapered claw extension must start at the clearance radius")
         if tc_outer_extension_start_radius >= handoff_half_extent:
@@ -356,6 +367,7 @@ def disk_flip_chip_qubit(
     if include_tc:
         for side, gap in gaps.items():
             check_finite_positive(f"tc_disk_gap[{side}]", gap, drawn=True)
+            require_on_grid(f"tc_disk_gap[{side}]", gap)
             outer = disk_radius + gap + tc_width
             if disk_radius + gap + tc_width / 2 >= inner_lead_end:
                 raise ValueError(f"claw {side} must start inside its CPW lead end")

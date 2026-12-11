@@ -84,6 +84,10 @@ open raise `ValueError`:
   radius under about 0.115 µm is drawn with fewer than 256 points per circle,
   so no edge is shorter than that
   ([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)).
+- Those sizes, `tc_corner_radius`, each claw gap and a given `disk_radius` are
+  on the 1 nm grid. The radii that place a part along an angle, such as
+  `junction_overlap_radius` and `bump_center_radius`, and the preset disk
+  radius without claws (119.83949… µm) are not checked.
 - `junction_lead_span` is 0, or wide enough that the ground-side fan, at
   `junction_ground_lead_end_radius`, covers the ground lead's offset from the
   fan's axis (0.955° at the defaults). A narrower fan parts from the lead and

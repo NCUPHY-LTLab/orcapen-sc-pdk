@@ -9,7 +9,7 @@ from gdsfactory.typings import CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
-from orcapen_sc_pdk.helpers.layout import conductor_region
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -48,6 +48,9 @@ def small_airbridge_chip(
     reference ``AIRBRIDGE_<index>``, listed in ``info["airbridge_instance_names"]``
     so a ``GeometryPlan`` can register it. Other layers leave the chip
     layout-only, as ``airbridge`` does.
+
+    ``chip_width``, ``chip_height``, ``launcher_spacing``, ``airbridge_pitch``
+    and the three airbridge sizes are lengths in µm, each on the 1 nm grid.
     """
 
     if chip_width <= 0 or chip_height <= 0:
@@ -56,6 +59,16 @@ def small_airbridge_chip(
         raise ValueError(f"launcher_spacing must be positive, got {launcher_spacing!r}.")
     if airbridge_count < 0:
         raise ValueError(f"airbridge_count must be non-negative, got {airbridge_count!r}.")
+    for name, value in (
+        ("chip_width", chip_width),
+        ("chip_height", chip_height),
+        ("launcher_spacing", launcher_spacing),
+        ("airbridge_pitch", airbridge_pitch),
+        ("airbridge_span", airbridge_span),
+        ("airbridge_width", airbridge_width),
+        ("airbridge_via_size", airbridge_via_size),
+    ):
+        require_on_grid(name, value)
 
     c = gf.Component()
     # The dicing street is etched. The ground mask carries the same frame, so

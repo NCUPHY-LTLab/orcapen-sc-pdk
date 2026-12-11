@@ -7,7 +7,7 @@ import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -85,12 +85,7 @@ def resonator_hanger(
         ("straight_length", straight_length),
         ("cpw_radius", cpw_radius),
     ):
-        # An off-grid length moves the parts after it off the grid (R16, #62).
-        grid_steps = value / gf.kcl.dbu
-        if abs(grid_steps - round(grid_steps)) > 1e-6:
-            raise ValueError(
-                f"{name} must be a whole number of {gf.kcl.dbu} um grid steps, got {value!r}."
-            )
+        require_on_grid(name, value)
     if bend_segment2_angle not in (-90, 90):
         raise ValueError(
             f"bend_segment2_angle must be either -90 or 90, got {bend_segment2_angle!r}."

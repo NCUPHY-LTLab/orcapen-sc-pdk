@@ -7,7 +7,7 @@ from typing import TypedDict
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import check_finite_positive, conductor_region
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, conductor_region, require_on_grid
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import (
     INDIUM_BUMP_SIZE_UM,
@@ -108,21 +108,25 @@ def indium_bump(
 
     Args:
         indium_bump_size: Side of the square indium pad, in µm. Finite and
-            at least 2 nm. Default ``INDIUM_BUMP_SIZE_UM``.
+            at least 2 nm and on the 1 nm grid. Default ``INDIUM_BUMP_SIZE_UM``.
         under_bump_size: Side of the square under-bump pad, in µm. Finite and
-            at least 2 nm, also when ``include_under_bump`` is ``False``. Default
-            ``UNDER_BUMP_SIZE_UM``.
+            at least 2 nm and on the 1 nm grid, also when ``include_under_bump`` is
+            ``False``. Default ``UNDER_BUMP_SIZE_UM``.
         indium_bump_layer: Layer of the indium pad.
         under_bump_layer: Layer of the under-bump pad.
         include_under_bump: Draw the under-bump pad.
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A size is not finite and at least 2 nm.
+        ValueError: A size is not finite, under 2 nm or off the 1 nm grid.
     """
 
-    check_finite_positive("indium_bump_size", indium_bump_size, drawn=True)
-    check_finite_positive("under_bump_size", under_bump_size, drawn=True)
+    for name, value in (
+        ("indium_bump_size", indium_bump_size),
+        ("under_bump_size", under_bump_size),
+    ):
+        check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
 
     c = gf.Component()
 
@@ -183,19 +187,20 @@ def indium_ground(
     per free site, and both give the same sites.
 
     Args:
-        width: Field width along X, in µm, before ``margin``. Finite and at least 2 nm.
-            Default 9900.
+        width: Field width along X, in µm, before ``margin``. Finite, at least 2 nm and
+            on the 1 nm grid. Default 9900.
         height: Field height along Y, in µm, before ``margin``. Finite and
-            at least 2 nm. Default 9900.
+            at least 2 nm and on the 1 nm grid. Default 9900.
         bump_gap: Clear spacing between neighbouring bump footprints, in µm.
-            Finite and at least 2 nm. Default 40.
+            Finite, at least 2 nm and on the 1 nm grid. Default 40.
         margin: Distance, in µm, that the field keeps from each edge of
-            ``width`` by ``height``. Finite; ``width`` and ``height`` minus twice
-            the margin must leave room for one footprint. Default 90.
+            ``width`` by ``height``. Finite and on the 1 nm grid; ``width`` and
+            ``height`` minus twice the margin must leave room for one footprint.
+            Default 90.
         indium_bump_size: Side of the square indium pad, in µm. Finite and
-            at least 2 nm. Default ``INDIUM_BUMP_SIZE_UM``.
+            at least 2 nm and on the 1 nm grid. Default ``INDIUM_BUMP_SIZE_UM``.
         under_bump_size: Side of the square under-bump pad, in µm. Finite and
-            at least 2 nm. Default ``UNDER_BUMP_SIZE_UM``.
+            at least 2 nm and on the 1 nm grid. Default ``UNDER_BUMP_SIZE_UM``.
         keepout_region: Region in DBU (1 nm) that no bump footprint may touch, or
             ``None``.
         indium_bump_layer: Layer of the indium pads.
@@ -204,7 +209,7 @@ def indium_ground(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A length other than ``margin`` is not finite and at least 2 nm,
+        ValueError: A length other than ``margin`` is not finite, under 2 nm or off the 1 nm grid,
             ``margin`` is not finite, or the field leaves no room for one bump.
     """
 
@@ -216,8 +221,10 @@ def indium_ground(
         ("under_bump_size", under_bump_size),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     if not math.isfinite(margin):
         raise ValueError(f"margin must be finite, got {margin!r}.")
+    require_on_grid("margin", margin)
 
     c = gf.Component()
 

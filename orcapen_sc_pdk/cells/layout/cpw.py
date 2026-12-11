@@ -17,7 +17,11 @@ import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, Layer
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import add_etch_for_component, check_finite_positive
+from orcapen_sc_pdk.helpers.layout import (
+    add_etch_for_component,
+    check_finite_positive,
+    require_on_grid,
+)
 from orcapen_sc_pdk.ports import add_driven_lumped_port
 from orcapen_sc_pdk.tech import (
     CPW_DRAW,
@@ -52,10 +56,10 @@ def cpw_t_junction(
     Parameters
     ----------
     trunk_length
-        Length of the trunk in µm; finite and at least 2 nm.
+        Length of the trunk in µm; finite, at least 2 nm and on the 1 nm grid.
     branch_length
         Length of the branch in µm, from the trunk's centre line to its port;
-        finite and at least 2 nm.
+        finite, at least 2 nm and on the 1 nm grid.
     cross_section
         An OrcaPen CPW cross-section, with the sections ``cpw_draw``,
         ``cpw_etch_neg``, ``cpw_etch_pos`` and ``cpw_ground_mask``. It sets the
@@ -73,12 +77,13 @@ def cpw_t_junction(
     Raises
     ------
     ValueError
-        A length is not finite and at least 2 nm, or ``cross_section`` lacks one of
+        A length is not finite, under 2 nm or off the 1 nm grid, or ``cross_section`` lacks one of
         the four sections.
     """
 
     for name, value in (("trunk_length", trunk_length), ("branch_length", branch_length)):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     xs = gf.get_cross_section(cross_section)
     section_names = {section.name for section in xs.sections}
     missing_sections = [name for name in _CPW_SECTIONS if name not in section_names]
@@ -137,7 +142,7 @@ def n_trace_mtl_section(
     Parameters
     ----------
     length
-        Length in µm; finite and at least 2 nm.
+        Length in µm; finite, at least 2 nm and on the 1 nm grid.
     cross_section
         A multi-trace CPW cross-section, such as one from
         ``n_trace_coplanar_waveguide`` or ``coupled_cpw_w7_s6_d3``. It sets the
@@ -157,10 +162,11 @@ def n_trace_mtl_section(
     Raises
     ------
     ValueError
-        ``length`` is not finite and at least 2 nm.
+        ``length`` is not finite, under 2 nm or off the 1 nm grid.
     """
 
     check_finite_positive("length", length, drawn=True)
+    require_on_grid("length", length)
     xs = gf.get_cross_section(cross_section)
     c = gf.path.extrude(gf.path.straight(length), cross_section=xs)
     curves.record_sampling(c, curve_sampling)
@@ -185,14 +191,14 @@ def mtl_bend_coupling_section(
     Parameters
     ----------
     coupled_length
-        Length of the coupled section in µm; finite and at least 2 nm.
+        Length of the coupled section in µm; finite, at least 2 nm and on the 1 nm grid.
     inter_trace_ground_width
         Width of the ground strip between the two traces in µm; finite and
-        at least 2 nm.
+        at least 2 nm and on the 1 nm grid.
     bend_radius
         Effective radius of each Euler bend in µm, so each port lies
         ``bend_radius`` beyond the coupled section's end and ``bend_radius``
-        above or below its trace; finite and positive.
+        above or below its trace; finite, positive and on the 1 nm grid.
         Each bend is refused when it is too tight for ``cross_section``: its
         inner edge must keep chords of at least 2√2 nm (``curve_sampling.bend``),
         from 13.67 µm for ``cpw_6_7_6`` at the fabrication sampling and 14.972 µm
@@ -214,7 +220,7 @@ def mtl_bend_coupling_section(
     Raises
     ------
     ValueError
-        A length is not finite and at least 2 nm, or ``cross_section`` is not a
+        A length is not finite, under 2 nm or off the 1 nm grid, or ``cross_section`` is not a
         symmetric OrcaPen CPW cross-section.
     """
 
@@ -223,7 +229,9 @@ def mtl_bend_coupling_section(
         ("inter_trace_ground_width", inter_trace_ground_width),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     check_finite_positive("bend_radius", bend_radius)
+    require_on_grid("bend_radius", bend_radius)
     xs, mtl_xs = _coupled_mtl_cross_section(cross_section, inter_trace_ground_width)
 
     component = gf.Component()
@@ -295,13 +303,13 @@ def mtl_straight_bend_coupling_section(
     Parameters
     ----------
     coupled_length
-        Length of the coupled section in µm; finite and at least 2 nm.
+        Length of the coupled section in µm; finite, at least 2 nm and on the 1 nm grid.
     inter_trace_ground_width
         Width of the ground strip between the two traces in µm; finite and
-        at least 2 nm.
+        at least 2 nm and on the 1 nm grid.
     bend_radius
         Effective radius of each Euler bend in µm, which is also the length of
-        each straight extension; finite and positive.
+        each straight extension; finite, positive and on the 1 nm grid.
         Each bend is refused when it is too tight for ``cross_section``: its
         inner edge must keep chords of at least 2√2 nm (``curve_sampling.bend``),
         from 13.67 µm for ``cpw_6_7_6`` at the fabrication sampling and 14.972 µm
@@ -323,7 +331,7 @@ def mtl_straight_bend_coupling_section(
     Raises
     ------
     ValueError
-        A length is not finite and at least 2 nm, or ``cross_section`` is not a
+        A length is not finite, under 2 nm or off the 1 nm grid, or ``cross_section`` is not a
         symmetric OrcaPen CPW cross-section.
     """
 
@@ -332,7 +340,9 @@ def mtl_straight_bend_coupling_section(
         ("inter_trace_ground_width", inter_trace_ground_width),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     check_finite_positive("bend_radius", bend_radius)
+    require_on_grid("bend_radius", bend_radius)
     xs, mtl_xs = _coupled_mtl_cross_section(cross_section, inter_trace_ground_width)
 
     component = gf.Component()
@@ -421,20 +431,21 @@ def mtl_straight_bend_transition(
     Parameters
     ----------
     straight_length
-        Length of trace 1's straight in µm; finite and at least 2 nm.
+        Length of trace 1's straight in µm; finite, at least 2 nm and on the 1 nm grid.
     inter_trace_ground_width
         Width of the MTL's ground strip between the traces in µm; finite and
-        at least 2 nm.
+        at least 2 nm and on the 1 nm grid.
     bend_radius
-        Effective radius of trace 2's Euler bend in µm; finite and positive.
+        Effective radius of trace 2's Euler bend in µm; finite, positive and on the
+        1 nm grid.
         Each bend is refused when it is too tight for ``cross_section``: its
         inner edge must keep chords of at least 2√2 nm (``curve_sampling.bend``),
         from 13.67 µm for ``cpw_6_7_6`` at the fabrication sampling and 14.972 µm
         at the simulation one.
     mtl_lead_length
-        Length of the MTL lead before the seam in µm; 0 or at least 2 nm.
+        Length of the MTL lead before the seam in µm; 0 or at least 2 nm, on the 1 nm grid.
     single_trace_lead_length
-        Length of each single-trace lead in µm; 0 or at least 2 nm.
+        Length of each single-trace lead in µm; 0 or at least 2 nm, on the 1 nm grid.
     cross_section
         The single-trace OrcaPen CPW cross-section of each trace, with equal
         gaps on both sides and one etch layer.
@@ -460,7 +471,9 @@ def mtl_straight_bend_transition(
         ("inter_trace_ground_width", inter_trace_ground_width),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     check_finite_positive("bend_radius", bend_radius)
+    require_on_grid("bend_radius", bend_radius)
     for name, value in (
         ("mtl_lead_length", mtl_lead_length),
         ("single_trace_lead_length", single_trace_lead_length),
@@ -469,6 +482,7 @@ def mtl_straight_bend_transition(
             raise ValueError(
                 f"{name} must be finite and greater than or equal to 0, got {value!r}."
             )
+        require_on_grid(name, value)
         if value:
             check_finite_positive(name, value, drawn=True)
     xs, mtl_xs = _coupled_mtl_cross_section(cross_section, inter_trace_ground_width)
@@ -555,18 +569,19 @@ def mtl_bend_bend_transition(
     Parameters
     ----------
     bend_radius
-        Effective radius of both Euler bends in µm; finite and positive.
+        Effective radius of both Euler bends in µm; finite, positive and on the 1 nm
+        grid.
         Each bend is refused when it is too tight for ``cross_section``: its
         inner edge must keep chords of at least 2√2 nm (``curve_sampling.bend``),
         from 13.67 µm for ``cpw_6_7_6`` at the fabrication sampling and 14.972 µm
         at the simulation one.
     inter_trace_ground_width
         Width of the MTL's ground strip between the traces in µm; finite and
-        at least 2 nm.
+        at least 2 nm and on the 1 nm grid.
     mtl_lead_length
-        Length of the MTL lead before the seam in µm; 0 or at least 2 nm.
+        Length of the MTL lead before the seam in µm; 0 or at least 2 nm, on the 1 nm grid.
     single_trace_lead_length
-        Length of each single-trace lead in µm; 0 or at least 2 nm.
+        Length of each single-trace lead in µm; 0 or at least 2 nm, on the 1 nm grid.
     cross_section
         The single-trace OrcaPen CPW cross-section of each trace, with equal
         gaps on both sides and one etch layer.
@@ -588,7 +603,9 @@ def mtl_bend_bend_transition(
     """
 
     check_finite_positive("bend_radius", bend_radius)
+    require_on_grid("bend_radius", bend_radius)
     check_finite_positive("inter_trace_ground_width", inter_trace_ground_width, drawn=True)
+    require_on_grid("inter_trace_ground_width", inter_trace_ground_width)
     for name, value in (
         ("mtl_lead_length", mtl_lead_length),
         ("single_trace_lead_length", single_trace_lead_length),
@@ -597,6 +614,7 @@ def mtl_bend_bend_transition(
             raise ValueError(
                 f"{name} must be finite and greater than or equal to 0, got {value!r}."
             )
+        require_on_grid(name, value)
         if value:
             check_finite_positive(name, value, drawn=True)
     xs, mtl_xs = _coupled_mtl_cross_section(cross_section, inter_trace_ground_width)
@@ -753,17 +771,17 @@ def launcher(
     ----------
     pad_width
         Pad size across the line in µm; finite and more than 2 µm, so the
-        lumped-port sheet fits inside the pad, and a whole even number of
-        nanometres, since GDSFactory refuses an odd port width for ``o_pad``.
+        lumped-port sheet fits inside the pad, on the 1 nm grid and a whole even number
+        of nanometres, since GDSFactory refuses an odd port width for ``o_pad``.
     pad_length
-        Pad size along the line in µm; finite and at least 2 nm.
+        Pad size along the line in µm; finite, at least 2 nm and on the 1 nm grid.
     taper_length
-        Length of the taper from pad to neck in µm; finite and at least 2 nm.
+        Length of the taper from pad to neck in µm; finite, at least 2 nm and on the 1 nm grid.
     side_gap_height
-        Ground clearance beside the pad in µm; finite and at least 2 nm.
+        Ground clearance beside the pad in µm; finite, at least 2 nm and on the 1 nm grid.
     end_gap_width
         Ground clearance behind the pad in µm, which the lumped-port sheet
-        spans; finite and at least 2 nm.
+        spans; finite, at least 2 nm and on the 1 nm grid.
     cpw_xs
         The CPW at the neck, an OrcaPen CPW cross-section whose ``cpw_draw``
         and ``cpw_etch_pos`` sections give the neck's width and gap.
@@ -806,6 +824,7 @@ def launcher(
         ("end_gap_width", end_gap_width),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     xs = gf.get_cross_section(cpw_xs)
 
     # Anchors, from the pad's back edge on x = 0 and the centre line y = 0

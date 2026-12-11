@@ -114,6 +114,14 @@ with pytest.raises(ValueError, match="idc_finger_length must be aligned to the a
 
 **如何檢查。** cell 對每個這類參數呼叫 `orcapen_sc_pdk.helpers.layout` 的 `require_on_grid(name, value)`；它引發這個錯誤，並列出最接近的兩個格點值。不要用 `gf.snap.is_on_grid`：它以浮點數精確比較，會拒絕 3.3 這類其實在格點上的值。cell 的測試對每個受檢查的參數，各以一個不在格點上的值斷言這個錯誤。
 
+`orcapen_sc_pdk/cells/` 下的每個 cell 都遵守這條規則（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。不直接決定幾何的參數不檢查：
+
+- cell 再拆成實際畫出長度的目標長度，例如 `resonator` 與 `resonator_meander` 的 `length`；
+- 沿角度放置零件的半徑或距離，例如圓盤 qubit 的 `junction_overlap_radius`、`bump_center_radius` 與尖端半徑，以及定義樣條的點；
+- 只被記錄的半徑（`cpw_handoff` 的 `radius`、`small_airbridge_chip` 的 `cpw_radius`），以及只把參數交給所放置的 cell 的 cell（`ground_fill`），後者由被呼叫的 cell 檢查。
+
+`tests/test_off_grid_inputs.py` 列出受檢查的參數。
+
 ## R17. 修正缺陷的原因，而不是把它補起來 {#r17}
 
 **規則。** 修正造成缺陷的建構方式，而不是在事後把缺陷蓋住。

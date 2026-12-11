@@ -13,7 +13,7 @@ import gdsfactory as gf
 import numpy as np
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import conductor_region
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -129,7 +129,14 @@ def interpolation_spline_strip(
     slopes are zero. Each boundary interpolates the same points translated
     by +/-width/2 in Y. SCG's OCC addSpline chooses its own interpolation law;
     equality to this explicit Hermite construction has not been observed.
+    ``strip_width_um`` and ``die_side_um`` are on the 1 nm grid; the points are the
+    spline's definition, sampled as a curve, and are not checked.
     """
+    for name, value in (
+        ("strip_width_um", strip_width_um),
+        ("die_side_um", die_side_um),
+    ):
+        require_on_grid(name, value)
     points = np.asarray(through_points_um, dtype=float)
     x, y = points.T
     if len(points) < 2 or np.any(np.diff(x) <= 0):
@@ -200,7 +207,14 @@ def bspline_strip(
     Distinct knots, their multiplicities, degree and weights author both boundary
     curves. Default endpoint control pairs are horizontal; controls are not
     interpolation points. Width is the Y translation between boundary curves.
+    ``strip_width_um`` and ``die_side_um`` are on the 1 nm grid; the control points
+    are the spline's definition, sampled as a curve, and are not checked.
     """
+    for name, value in (
+        ("strip_width_um", strip_width_um),
+        ("die_side_um", die_side_um),
+    ):
+        require_on_grid(name, value)
     points = np.asarray(control_points_um, dtype=float)
     w = np.asarray(weights, dtype=float)
     expanded = np.repeat(knots, multiplicities)

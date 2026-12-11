@@ -3,7 +3,7 @@
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import check_finite_positive, conductor_region
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, conductor_region, require_on_grid
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -32,7 +32,8 @@ def airbridge(
     Args:
         bridge_span: Deck length between the via-pad centers, in µm. Finite,
             positive and at least ``via_size``. Default 84.
-        bridge_width: Deck width along X, in µm. Finite and at least 2 nm. Default 12.
+        bridge_width: Deck width along X, in µm. Finite, at least 2 nm and on the 1 nm
+            grid. Default 12.
         via_size: Side of each square via pad, in µm. Finite, positive and at
             most ``bridge_span``. Default 14.
         airbridge_draw_layer: Layer of the deck.
@@ -40,7 +41,7 @@ def airbridge(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A length is not finite and at least 2 nm, or ``via_size`` is
+        ValueError: A length is not finite, under 2 nm or off the 1 nm grid, or ``via_size`` is
             larger than ``bridge_span``.
 
     Canonical same-face layer pairs declare local deck and pier Entities using
@@ -55,6 +56,7 @@ def airbridge(
         ("via_size", via_size),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
     if via_size > bridge_span:
         raise ValueError(
             f"via_size must be no larger than bridge_span, got {via_size!r} > {bridge_span!r}."

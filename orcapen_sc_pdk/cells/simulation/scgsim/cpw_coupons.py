@@ -19,7 +19,7 @@ from orcapen_sc_pdk import tech
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.cpw import launcher, n_trace_mtl_section
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
-from orcapen_sc_pdk.helpers.layout import conductor_region
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
 from orcapen_sc_pdk.materials import get_material_records
 from orcapen_sc_pdk.ports import add_net_ports
 
@@ -41,8 +41,16 @@ def finite_ground_cpw_coupon(
 
     Defaults retain the L500/W10/gap6/ground80 notebook geometry. OrcaPen owns
     these source polygons and selectors; callers own final Nets and solver
-    settings. No native geometry or simulation result is implied.
+    settings. No native geometry or simulation result is implied. Each length in
+    µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("trace_length_um", trace_length_um),
+        ("signal_width_um", signal_width_um),
+        ("gap_um", gap_um),
+        ("ground_width_um", ground_width_um),
+    ):
+        require_on_grid(name, value)
     ground_center_y = signal_width_um / 2 + gap_um + ground_width_um / 2
     substrate_width_um = signal_width_um + 2 * gap_um + 2 * ground_width_um
     c = gf.Component()

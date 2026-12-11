@@ -3,7 +3,11 @@
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import add_etch_for_component, check_finite_positive
+from orcapen_sc_pdk.helpers.layout import (
+    add_etch_for_component,
+    check_finite_positive,
+    require_on_grid,
+)
 from orcapen_sc_pdk.tech import LAYER, Layer
 
 
@@ -28,13 +32,15 @@ def taper(
 
     Args:
         width1: Center-conductor width at the input end, in µm. Finite and
-            at least 2 nm. Default 10.
+            at least 2 nm and on the 1 nm grid. Default 10.
         width2: Center-conductor width at the output end, in µm. Finite and
-            at least 2 nm. Default 7.
+            at least 2 nm and on the 1 nm grid. Default 7.
         gap1: Ground clearance on each side of the conductor at the input end,
-            in µm. Finite and at least 2 nm. Default 6.
-        gap2: The same at the output end, in µm. Finite and at least 2 nm. Default 6.
-        length: Taper length along X, in µm. Finite and at least 2 nm. Default 100.
+            in µm. Finite, at least 2 nm and on the 1 nm grid. Default 6.
+        gap2: The same at the output end, in µm. Finite, at least 2 nm and on the 1 nm
+            grid. Default 6.
+        length: Taper length along X, in µm. Finite, at least 2 nm and on the 1 nm grid.
+            Default 100.
         draw_layer: Layer of the center conductor.
         etch_layer: Layer of the derived etch, ``ground_mask_layer`` minus
             ``draw_layer``.
@@ -42,7 +48,7 @@ def taper(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A width, gap or the length is not finite and at least 2 nm.
+        ValueError: A width, gap or the length is not finite, under 2 nm or off the 1 nm grid.
 
     Ports: ``o_taper_in`` (180°, width ``width1``) and ``o_taper_out`` (0°, width
     ``width2``), both on ``draw_layer``.
@@ -56,6 +62,7 @@ def taper(
         ("length", length),
     ):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
 
     c = gf.Component()
 

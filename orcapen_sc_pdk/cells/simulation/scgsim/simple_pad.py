@@ -5,7 +5,7 @@ from math import sqrt
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import conductor_region
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
 from orcapen_sc_pdk.ports import add_junction_lumped_port, add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -22,8 +22,16 @@ def square_pad_capacitor(
 
     Defaults are explicit synthetic teaching inputs, not a measured qubit or
     fabrication target. The east-edge sheet is a non-metal locator; its optional
-    linear inductance belongs to the Eigenmode notebook, not this layout.
+    linear inductance belongs to the Eigenmode notebook, not this layout. Each
+    length in µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("pad_side_um", pad_side_um),
+        ("gap_um", gap_um),
+        ("die_side_um", die_side_um),
+        ("junction_width_um", junction_width_um),
+    ):
+        require_on_grid(name, value)
     if pad_side_um <= 0 or gap_um <= 0 or junction_width_um <= 0:
         raise ValueError("pad side, gap and junction width must be positive")
     opening_side = pad_side_um + 2 * gap_um
@@ -117,8 +125,17 @@ def circular_pad_capacitor(
     an additional Ground conductor. These are synthetic electrical teaching
     inputs, not a mechanical drum or a measured qubit. Curve declarations use
     the CONVERGING SCGSim source-boundary contract; polygon witnesses remain
-    ordinary GDS geometry. Linear L/C belongs to the Eigenmode problem only.
+    ordinary GDS geometry. Linear L/C belongs to the Eigenmode problem only. Each
+    length in µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("outer_radius_um", outer_radius_um),
+        ("inner_radius_um", inner_radius_um),
+        ("gap_um", gap_um),
+        ("die_side_um", die_side_um),
+        ("junction_width_um", junction_width_um),
+    ):
+        require_on_grid(name, value)
     if not 0 <= inner_radius_um < outer_radius_um:
         raise ValueError("inner radius must be nonnegative and below outer radius")
     if gap_um <= 0 or not 0 < junction_width_um < 2 * outer_radius_um:
@@ -286,7 +303,15 @@ def straight_to_circular_strip(
     This isolated strip demonstrates source anchors and rigid placement, not
     an additional resonator study. There is no Ground or implicit circuit Net.
     The final Notebook chooses Nets and registers actual transformed instances.
+    Each length in µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("straight_length_um", straight_length_um),
+        ("bend_radius_um", bend_radius_um),
+        ("strip_width_um", strip_width_um),
+        ("die_side_um", die_side_um),
+    ):
+        require_on_grid(name, value)
     if straight_length_um <= 0 or not 0 < strip_width_um < 2 * bend_radius_um:
         raise ValueError("straight length and inner bend radius must be positive")
     half_width = strip_width_um / 2

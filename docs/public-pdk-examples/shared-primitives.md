@@ -23,8 +23,9 @@ Length must be positive and `0 <= taper_length <= length`. A taper-only segment
 is supported. With zero taper, native and route widths **and gaps** must match:
 the factory does not disguise an absent transition by changing a port width.
 `length`, `route_width` and `route_gap`, and a nonzero `taper_length`, must be
-finite and at least 2 nm, the smallest drawn size; the native trace/gap are
-checked by the cross-section.
+finite and at least 2 nm, the smallest drawn size. Every length, including
+`taper_length` at 0, `native_width` and `native_gap`, is on the 1 nm grid; the
+native trace/gap are checked by the cross-section for the rest.
 
 ## Metal segment with one rounded end
 
