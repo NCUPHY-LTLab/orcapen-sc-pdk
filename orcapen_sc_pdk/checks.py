@@ -155,7 +155,11 @@ def check_simulation_drc(
         ]
         if undeclared:
             binding += ", and one Net for the conductors that name none"
-            declared_nets[_UNDECLARED_NET] = undeclared
+            # A declared Net may carry the fallback's name; it keeps its members.
+            fallback = _UNDECLARED_NET
+            while fallback in declared_nets:
+                fallback += "_"
+            declared_nets[fallback] = undeclared
         plan.set_nets(declared_nets)
     else:
         # One Net, so touching conductors such as a pier on its ground are not a short.
