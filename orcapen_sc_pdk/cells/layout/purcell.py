@@ -21,9 +21,6 @@ from orcapen_sc_pdk.cells.layout.primitives import bend_circular
 from orcapen_sc_pdk.helpers.layout import add_cpw_open_end, check_finite_positive, require_on_grid
 from orcapen_sc_pdk.tech import CPW_ETCH_POS, CPW_GROUND_MASK, LAYER, route_bundle_cpw
 
-Anchor = tuple[float, float, float]
-Waypoints = tuple[tuple[float, float], ...]
-
 
 @gf.cell(tags=["layout", "resonator", "intrinsic_purcell"])
 def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
@@ -41,8 +38,8 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
     idc_finger_length: float = 59.925,
     mtl_center: tuple[float, float] = (0.0, 0.0),
     mtl_orientation: float = 0.0,
-    filter_open_anchor: Anchor = (-355.628, -1011.0, 270.0),
-    filter_open_waypoints: Waypoints = (
+    filter_open_anchor: tuple[float, float, float] = (-355.628, -1011.0, 270.0),
+    filter_open_waypoints: tuple[tuple[float, float], ...] = (
         (-255.628, -11.0),
         (-355.628, -11.0),
         (-355.628, -411.0),
@@ -51,8 +48,8 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         (-355.628, -811.0),
         (-355.628, -911.0),
     ),
-    readout_open_anchor: Anchor = (-355.628, 1011.0, 90.0),
-    readout_open_waypoints: Waypoints = (
+    readout_open_anchor: tuple[float, float, float] = (-355.628, 1011.0, 90.0),
+    readout_open_waypoints: tuple[tuple[float, float], ...] = (
         (-255.628, 11.0),
         (-355.628, 11.0),
         (-355.628, 411.0),
@@ -61,15 +58,15 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
         (-355.628, 811.0),
         (-355.628, 911.0),
     ),
-    readout_short_anchor: Anchor = (2022.771, 500.0, 0.0),
-    readout_short_waypoints: Waypoints = (
+    readout_short_anchor: tuple[float, float, float] = (2022.771, 500.0, 0.0),
+    readout_short_waypoints: tuple[tuple[float, float], ...] = (
         (255.628, 11.0),
         (355.628, 11.0),
         (355.628, 500.0),
         (1922.771, 500.0),
     ),
-    filter_short_anchor: Anchor = (2022.771, -500.0, 0.0),
-    filter_short_waypoints: Waypoints = (
+    filter_short_anchor: tuple[float, float, float] = (2022.771, -500.0, 0.0),
+    filter_short_waypoints: tuple[tuple[float, float], ...] = (
         (255.628, -11.0),
         (355.628, -11.0),
         (355.628, -500.0),
@@ -429,8 +426,8 @@ def capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators(
 def _check_placement(
     mtl_center: tuple[float, float],
     mtl_orientation: float,
-    anchors: dict[str, Anchor],
-    waypoints: dict[str, Waypoints],
+    anchors: dict[str, tuple[float, float, float]],
+    waypoints: dict[str, tuple[tuple[float, float], ...]],
 ) -> None:
     """Refuse an off-grid point, a turn that is not a multiple of 90° or an arm without waypoints.
 
@@ -485,7 +482,7 @@ def _route_arm_with_length(
     start_port: gf.Port,
     end_port: gf.Port,
     requested_length_um: float,
-    supplied_waypoints: Waypoints,
+    supplied_waypoints: tuple[tuple[float, float], ...],
     *,
     mtl_center: tuple[float, float],
     cpw_radius: float,
@@ -530,8 +527,9 @@ def _route_arm_with_length(
         "solver_attempts": 0,
     }
 
-    # Dogleg, when the base route is more than one grid step short. Points are
-    # written as (along, across) the segment; [::flip] turns them into (x, y).
+    # Dogleg, when the base route is more than one grid step short. It is
+    # worked out in (along, across) the segment; [::flip] swaps x and y for a
+    # vertical segment, so it maps (x, y) to (along, across) and back.
     if target_dbu - round(base_length_um / dbu) > 1:
         index, axis, start, end = _pick_axis_aligned_candidate(
             supplied_waypoints, mtl_center, cpw_radius
@@ -624,7 +622,7 @@ def _route_arm_with_length(
 
 def _route_once(
     component: gf.Component,
-    waypoints: Waypoints,
+    waypoints: tuple[tuple[float, float], ...],
     *,
     start_port: gf.Port,
     end_port: gf.Port,
@@ -669,7 +667,7 @@ def _route_length_um(route: object) -> float:
 
 
 def _pick_axis_aligned_candidate(
-    waypoints: Waypoints,
+    waypoints: tuple[tuple[float, float], ...],
     mtl_center: tuple[float, float],
     cpw_radius: float,
 ) -> tuple[int, str, tuple[float, float], tuple[float, float]]:
