@@ -13,6 +13,7 @@ import gdsfactory as gf
 import numpy as np
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -66,12 +67,7 @@ def _strip_component(
     semantics = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "TRACE",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": selector},
-            }
+            conductor_region("TRACE", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, selector)
         ],
     }
     # SCGSim refuses declared spline curves, so a simulation strip is a polygon alone.
