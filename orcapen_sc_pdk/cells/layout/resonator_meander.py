@@ -61,9 +61,9 @@ def resonator_meander(
       cross-section; a PDK bend also gets ``curve_sampling``.
     - ``cpw_xs``: the CPW cross-section; its layers are replaced by
       ``draw_layer``, ``etch_layer`` and ``ground_mask_layer``.
-    - ``cpw_radius``: the bend radius, greater than 0. It must leave room for
-      the cross-section's half-width plus gap inside the bend; the cell does
-      not check this.
+    - ``cpw_radius``: the bend radius, greater than 0. A bend too tight for
+      the cross-section, whose inner edge would fold or draw chords under
+      2√2 nm, is refused (``curve_sampling.bend``).
     - ``bend_npoints``: points per bend, greater than 0; ``None`` takes the
       count from ``curve_sampling``.
     - ``start_with_bend``, ``end_with_bend``: start or end the chain with a

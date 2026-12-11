@@ -53,7 +53,8 @@ disk_only = gf.get_component("disk_flip_chip_qubit", include_tc=False)
 - 有耦合爪時，`junction_angle` 和 `junction_open_lead_angles` 要落在對角線上（45° + k·90°），也就是耦合爪之間。
 - 接地的耦合爪，其遮罩末端（`handoff_half_extent` 加 `tc_cpw_gap`，或加 `tc_outer_extension_end_clearance`）再加一個 CPW 線寬，要在 `ground_outer_half_extent` 之內。
 - 每個凸塊以較大方塊（`indium_bump_size` 或 `under_bump_size`）的半對角線計算，要避開接地淨空區，以及讀出線、驅動線和耦合爪線的遮罩。調整 `ro_angle`、`xy_angle`、`bump_lattice_count` 或 `bump_skip_period` 時，訊號線要維持在空著的凸塊位置上。
-- `junction_lead_width` 要小於兩個接面接點的間距 5.657 µm，兩條引線的圓頭才不會相碰。
+- `junction_lead_width` 要小於兩個接面接點的間距 5.657 µm，兩條引線的圓頭才不會相碰。有接面時，它還要避開一段寬度：接面模擬薄片的側邊在那裡離引線圓頭與側邊相接的角不到 10 個格點；在預設 0.09 µm 的 `junction_width` 下是 0.354 到 0.410 µm（見下方[用 Simulation DRC 檢查](#simulation-drc)）。
+- 元件畫出的每個尺寸，以及不為 0 的 `tc_corner_radius`，都至少 2 nm，也就是能畫出的最小尺寸（[#62](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/62)）。小於約 0.115 µm 的圓角半徑以每圈少於 256 點畫出，邊因此不短於這個下限（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。
 - `junction_lead_span` 為 0，或寬到接地側扇形在 `junction_ground_lead_end_radius` 處蓋住接地引線偏離扇形軸線的距離（預設值下為 0.955°）。更窄的扇形會和引線分開，在兩者之間留下一塊遮罩孤島（[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63)）。
 - `ro_tip_radius` 和 `xy_tip_radius` 到交接方框之間，至少要留半個 CPW 線寬的線段。
 
@@ -89,7 +90,7 @@ assembly = gf.container(site, function=author_common_flip_chip_ground_planes, co
 check_simulation_drc(assembly)
 ```
 
-以 `curve_sampling="simulation"` 建立時，預設值、[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定，以及寬 0.3 到 2 µm 的接面引線都可以通過。SCGSim 會把接面的模擬薄片（寬度為接面寬度的三倍）建進兩條引線，並拒絕短於 10 nm 的牆面片段，所以每條引線的圓頭頂點都畫在圓上，薄片側邊與圓頭的每個交點都落在兩個頂點正中間，離兩者至少 20 nm。仍有一個窄範圍無法通過：在預設 0.09 µm 的接面寬度下，引線寬約 0.38 µm 時，薄片側邊與引線的交點離圓頭和側邊、扇形相接處不到 10 nm。
+以 `curve_sampling="simulation"` 建立時，預設值、[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63) 的設定，以及寬 0.3 到 2 µm、不在下述範圍內的接面引線都可以通過。SCGSim 會把接面的模擬薄片（寬度為接面寬度的三倍）建進兩條引線，並拒絕短於 10 nm 的牆面片段，所以每條引線的圓頭頂點都畫在圓上，薄片側邊與圓頭的每個交點都落在兩個頂點正中間，離兩者至少 20 nm。薄片側邊若從引線圓頭與側邊、扇形相接的角旁不到 10 nm 處經過，任何圓頭畫法都沒有用：它在那裡切下的一段輪廓比 SCGSim 接受的短。這發生在一段引線寬度內，由薄片的半寬 h（接面寬度的 1.5 倍）、薄片與引線的夾角 α（45°）和 10 個格點 L 推導：這個角在薄片的垂直方向上離接點 `junction_lead_width / 2 · cos α`，所以範圍是 `2 (h ∓ L) / cos α`，在預設 0.09 µm 的接面寬度下是 0.354 到 0.410 µm。SCGSim 在 315° 或 17.3° 拒絕了 0.354 到 0.405 µm 的每個寬度；cell 拒絕整段範圍（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。
 
 ## 來源與調整 {#sources-and-adaptations}
 

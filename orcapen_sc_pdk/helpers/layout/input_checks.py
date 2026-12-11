@@ -16,18 +16,31 @@ import gdsfactory as gf
 # 1 nm). A value within this of a whole step is on the grid; anything further
 # is a real offset.
 _GRID_TOLERANCE_STEPS = 1e-6
+# The smallest drawn size, in grid steps: the mechanical floor of #62. A width,
+# gap, length or edge under 2 steps is a 1 DBU sliver, slit or step, not a feature.
+MIN_FEATURE_STEPS = 2
 
 
-def check_finite_positive(name: str, value: float) -> None:
+def check_finite_positive(name: str, value: float, *, drawn: bool = False) -> None:
     """Raise a `ValueError` naming `name` unless `value` is finite and greater than 0.
+
+    With `drawn=True` the value is a size the cell draws directly, such as a
+    width, gap, length or radius, and must also be at least `MIN_FEATURE_STEPS`
+    grid steps (2 nm in this PDK): a smaller one draws a 1 DBU edge.
 
     Example:
         for name, value in (("width", width), ("gap", gap)):
-            check_finite_positive(name, value)
+            check_finite_positive(name, value, drawn=True)
     """
 
     if not isfinite(value) or value <= 0:
         raise ValueError(f"{name} must be finite and positive, got {value!r}.")
+    if drawn and value / gf.kcl.dbu < MIN_FEATURE_STEPS - _GRID_TOLERANCE_STEPS:
+        floor_um = round(MIN_FEATURE_STEPS * gf.kcl.dbu, 9)
+        raise ValueError(
+            f"{name} must be at least {floor_um} um ({MIN_FEATURE_STEPS} grid steps), "
+            f"the smallest size a drawn feature can have, got {value!r}."
+        )
 
 
 def require_on_grid(name: str, value: float) -> None:
@@ -57,4 +70,4 @@ def require_on_grid(name: str, value: float) -> None:
         )
 
 
-__all__ = ["check_finite_positive", "require_on_grid"]
+__all__ = ["MIN_FEATURE_STEPS", "check_finite_positive", "require_on_grid"]

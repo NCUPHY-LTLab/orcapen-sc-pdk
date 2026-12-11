@@ -19,6 +19,16 @@ Terms used here:
 - **Hole**: an enclosed gap in a merged polygon. GDS cannot store holes, so a
   writer joins each hole to the outline with a cut line.
 
+The shared sampling, `orcapen_sc_pdk.curve_sampling`, keeps every chord at
+least 2√2 grid steps long. Rounding a chord's two ends to the grid moves each
+of its coordinate spans by less than one step, so no drawn edge of a curve
+falls under the 2 DBU floor of the [construction checks](construction-checks.md):
+a small radius gets fewer points instead, and a bend too tight for its
+cross-section is refused
+([#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)). A cell
+that samples a curve itself takes its count from `circle_segments` or
+`arc_points` to keep the same floor.
+
 Run this page's examples with
 `uv run pytest tests/test_docs_construction_examples.py -k curves`. They
 run in order and share this setup. The test puts `tests/` on the import path, where

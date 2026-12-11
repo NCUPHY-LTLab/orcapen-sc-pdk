@@ -342,8 +342,8 @@ def test_lattice_origin_and_triangular_rows_move_the_sites() -> None:
 @pytest.mark.parametrize(
     "settings, message",
     [
-        ({"hole_diameter": 0.0}, "hole_diameter must be finite and greater than 0"),
-        ({"pitch": -10.0}, "pitch must be finite and greater than 0"),
+        ({"hole_diameter": 0.0}, "hole_diameter must be finite and positive"),
+        ({"pitch": -10.0}, "pitch must be finite and positive"),
         ({"row_pitch": math.inf}, "row_pitch must be finite"),
         ({"width": 100.0005}, "width must be a whole number of 2 nm"),
         ({"hole_diameter": 2.0004}, "hole_diameter must be a whole number of 1 nm"),

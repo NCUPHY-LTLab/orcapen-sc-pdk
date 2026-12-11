@@ -22,19 +22,19 @@ def dicing_edge(
 
     Args:
         size: ``(x, y)`` size of the inner opening, in µm; the chip area the ring
-            surrounds. Each entry is finite and positive. Default 10000 by 10000.
+            surrounds. Each entry is finite and at least 2 nm. Default 10000 by 10000.
         width: Ring width, in µm, added on every side of ``size``. Finite and
-            positive. Default 50.
+            at least 2 nm. Default 50.
         layer: Layer of the ring.
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: ``size`` or ``width`` is not finite and positive.
+        ValueError: ``size`` or ``width`` is not finite and at least 2 nm.
     """
 
     sx, sy = size
     for name, value in (("size[0]", sx), ("size[1]", sy), ("width", width)):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
 
     # Ring: outer rectangle minus the inner opening
     outer = gf.components.rectangle(

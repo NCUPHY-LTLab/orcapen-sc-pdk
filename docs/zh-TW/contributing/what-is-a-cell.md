@@ -18,7 +18,7 @@ H1、H2、H4 與 H5 是關於程式碼與核准的規則，不涉及幾何，所
 |---|---|---|
 | 1 | PDK 的 cell 與基本元件：已註冊的 cell，以及 `orcapen_sc_pdk/cells/layout/primitives.py`；請見[共用版圖基本元件](../public-pdk-examples/shared-primitives.md) | `bend_euler`、`rounded_rectangle`、`wire_corner` |
 | 2 | GDSFactory 公開 API | `gf.components`、`gf.path`、`gf.cross_section`、`Component.get_region`、`gf.boolean`、`connect`；KLayout 的幾何型別用 `gf.kdb`，格點用 `gf.kcl.dbu` 與 `gf.kcl.to_dbu` |
-| 3 | PDK helper：`orcapen_sc_pdk.helpers.layout` 與 `orcapen_sc_pdk.curve_sampling` | 以 `polar_point` 與 `rotate_point` 取代行內的 `cos` 與 `sin`；`add_etch_for_component`；必須是有限正值的輸入用 `check_finite_positive` 檢查；長度或位置輸入必須在格點上，用 `require_on_grid` 檢查；`component_semantics` 的導體項目用 `conductor_region` 寫 |
+| 3 | PDK helper：`orcapen_sc_pdk.helpers.layout` 與 `orcapen_sc_pdk.curve_sampling` | 以 `polar_point` 與 `rotate_point` 取代行內的 `cos` 與 `sin`；`add_etch_for_component`；必須是有限正值的輸入用 `check_finite_positive` 檢查，cell 畫出的尺寸再加上 `drawn=True`，還必須至少 2 個格點；長度或位置輸入必須在格點上，用 `require_on_grid` 檢查；`component_semantics` 的導體項目用 `conductor_region` 寫 |
 
 KLayout 的型別請透過 `gf.kdb` 取得，不要自行匯入 KLayout 或 kfactory。以下匯入路徑可以照寫使用：
 

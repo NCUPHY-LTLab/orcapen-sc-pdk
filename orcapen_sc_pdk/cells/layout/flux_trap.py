@@ -7,12 +7,13 @@ derives M1 as ``DOMAIN - ((ETCH | FLUX_TRAP_HOLE) - DRAW)``, so a hole drawn
 here is a gap in the metal.
 """
 
-from math import hypot, isfinite
+from math import hypot
 from typing import Literal
 
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import check_finite_positive
 from orcapen_sc_pdk.tech import (
     FLUX_TRAP_HOLE_DIAMETER_UM,
     FLUX_TRAP_HOLE_LATTICE,
@@ -50,7 +51,7 @@ def flux_trap_holes(
     of the face's fill spec, grown by the clearance it chooses; ``ground_fill``
     places indium ground bumps first and these holes in the room left.
 
-    Lengths are positive, in um and on the 1 nm grid; ``width``, ``height``
+    Lengths are at least 2 nm, in um and on the 1 nm grid; ``width``, ``height``
     and, on a triangular lattice, ``pitch`` are whole numbers of 2 nm so the
     area edges and shifted rows stay on the grid. The nearest-neighbour
     distance must exceed ``hole_diameter``, and the holes as drawn, with their
@@ -67,8 +68,7 @@ def flux_trap_holes(
         "row_pitch": row_pitch,
     }
     for name, value in lengths.items():
-        if not isfinite(value) or value <= 0:
-            raise ValueError(f"{name} must be finite and greater than 0 um, got {value!r}.")
+        check_finite_positive(name, value, drawn=True)
     if lattice not in _LATTICES:
         raise ValueError(f"lattice must be 'square' or 'triangular', got {lattice!r}.")
     # Grid steps in nm. The area edges sit at half the width and height, and a

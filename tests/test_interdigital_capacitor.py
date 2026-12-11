@@ -182,3 +182,33 @@ def test_a_geometry_the_cell_cannot_draw_is_refused(settings: dict, message: str
     PDK.activate()
     with pytest.raises(ValueError, match=message):
         PDK.get_component("interdigital_capacitor", **settings)
+
+
+# The default comb, 128.7 µm tall, rises 59.35 µm above the 10 µm CPW on each
+# side, so a taper meets it at atan(taper_length / 59.35); 1.036 µm is the
+# shortest on the grid at no less than 1°, the sharpest corner SCGSim's
+# Simulation DRC accepts (meshing class B, wedge_angle_deg; #117).
+@pytest.mark.parametrize("taper_length", [0.002, 0.01, 1.035])
+def test_a_taper_meeting_the_comb_sharper_than_one_degree_is_refused(taper_length: float) -> None:
+    PDK.activate()
+    with pytest.raises(ValueError, match="^taper_length must be at least 1.036 um"):
+        PDK.get_component("interdigital_capacitor", taper_length=taper_length)
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"taper_length": 1.036},
+        # A half comb with an odd number of fingers runs a finger on at every corner.
+        {"half": True, "fingers": 21, "taper_length": 0.01},
+        # A comb lower than the CPW narrows into its taper and has no such corner.
+        {"fingers": 1, "taper_length": 0.002},
+    ],
+    ids=["1.036 um", "half, 21 fingers", "comb below the CPW"],
+)
+def test_a_taper_with_no_corner_sharper_than_one_degree_is_drawn(settings: dict) -> None:
+    PDK.activate()
+    component = PDK.get_component("interdigital_capacitor", **settings)
+    for layer, report in construction_report(component).items():
+        assert report.min_angle_deg >= 1.0, layer
+        assert not report.defects, (layer, report.defects)

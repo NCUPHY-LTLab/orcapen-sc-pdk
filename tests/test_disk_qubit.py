@@ -280,8 +280,11 @@ def test_every_polygon_is_drawn_as_meant(build, sampling) -> None:
     assert_drawn_as_meant(CONSTRUCTION_BUILDS[build], sampling)
 
 
+# 0.354 to 0.410 µm, between the two widths beside it here, is refused: a side of
+# the junction's simulation sheet passes the corner of each lead's cap there
+# (tests/test_simulation_drc.py, #117).
 @pytest.mark.parametrize("sampling", ["fabrication", "simulation"])
-@pytest.mark.parametrize("width", [0.3, 0.4, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0])
+@pytest.mark.parametrize("width", [0.3, 0.353, 0.411, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0])
 @pytest.mark.parametrize("junction_angle", [315.0, 17.3])
 def test_every_lead_width_is_drawn_as_meant(width, junction_angle, sampling) -> None:
     """The redrawn lead caps, at every width, add no short edge, hole or defect."""

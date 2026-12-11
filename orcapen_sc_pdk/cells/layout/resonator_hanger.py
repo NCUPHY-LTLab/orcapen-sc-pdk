@@ -38,15 +38,16 @@ def resonator_hanger(
 
     Parameters (lengths in µm, each a whole number of nanometres):
 
-    - ``coupling_length``: length of the coupling straight, 0 or more.
+    - ``coupling_length``: length of the coupling straight, 0 or at least
+      2 nm.
     - ``straight_length``: length of the straight between the two bends, 0 or
-      more.
+      at least 2 nm.
     - ``cpw_xs``: the CPW cross-section; its layers are replaced by
       ``draw_layer``, ``etch_layer`` and ``ground_mask_layer``.
     - ``cpw_radius``: radius of both bends, greater than 0. An Euler bend keeps
-      the footprint of a circular bend of this radius. The radius must leave
-      room for the cross-section's half-width plus gap inside the bend; the
-      cell does not check this.
+      the footprint of a circular bend of this radius. A bend too tight for
+      the cross-section, whose inner edge would fold or draw chords under
+      2√2 nm, is refused (``curve_sampling.bend``).
     - ``bend_npoints``: points per bend, greater than 0; ``None`` takes the
       count from ``curve_sampling``.
     - ``bend_segment2_angle``: the turn of the second bend, ``-90`` or ``90``.
@@ -76,6 +77,8 @@ def resonator_hanger(
     for name, value in (("coupling_length", coupling_length), ("straight_length", straight_length)):
         if not (isfinite(value) and value >= 0):
             raise ValueError(f"{name} must be finite and non-negative, got {value!r}.")
+        if value:
+            check_finite_positive(name, value, drawn=True)
     check_finite_positive("cpw_radius", cpw_radius)
     for name, value in (
         ("coupling_length", coupling_length),

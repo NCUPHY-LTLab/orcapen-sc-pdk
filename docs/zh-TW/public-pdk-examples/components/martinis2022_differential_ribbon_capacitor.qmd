@@ -19,9 +19,9 @@ component = gf.get_component("martinis2022_differential_ribbon_capacitor")
 
 | 引數 | 預設值 | 說明 |
 | --- | --- | --- |
-| `a_um` | 50 µm | 內電極偏移量，須為有限正數。 |
+| `a_um` | 50 µm | 內電極偏移量，須為有限值且至少 2 nm。 |
 | `b_um` | 100 µm | 外電極偏移量，須為有限值且大於 `a_um`。 |
-| `ell_r_um` | 1391 µm | 帶狀電極長度，須為有限正數。 |
+| `ell_r_um` | 1391 µm | 帶狀電極長度，須為有限值且至少 2 nm。 |
 
 ## 連接埠與圖層 {#ports-and-layers}
 

@@ -8,11 +8,15 @@ factories.
 
 from __future__ import annotations
 
+from functools import partial
 from inspect import signature
-from math import asin, ceil, isfinite, pi, sqrt
+from math import asin, ceil, floor, isfinite, pi, radians, sqrt
 from typing import Literal
 
 import gdsfactory as gf
+import numpy as np
+
+from orcapen_sc_pdk.helpers.layout.input_checks import MIN_FEATURE_STEPS
 
 # One edit point for shared project profiles. Counts are unique full-circle
 # segments before Boolean/grid quantization; fourfold grids preserve axes.
@@ -28,6 +32,13 @@ DIAMETER_TIERS_UM = [
     {"below": 100, "points": 24},
     {"below": None, "points": 32},
 ]
+# The chord floor, in grid steps (#117). Rounding the two ends of a chord to the
+# grid moves each of its coordinate spans by less than one step, so a chord whose
+# larger span is MIN_FEATURE_STEPS stays at least MIN_FEATURE_STEPS long once
+# drawn; every chord of sqrt(2) * MIN_FEATURE_STEPS has such a span, in any direction.
+MIN_CHORD_STEPS = sqrt(2) * MIN_FEATURE_STEPS
+# Float noise when a radius or count sits exactly on its limit.
+_LIMIT_TOLERANCE = 1e-9
 
 
 def resolve_sampling(value: CurveSampling) -> Sampling:
@@ -74,9 +85,22 @@ def circle_segments(radius: float, sampling: CurveSampling) -> int:
 
     Bound applies to an ideal inscribed circle before DBU snapping/Booleans,
     not to mesh accuracy, arbitrary curves or manufacturing qualification.
+
+    The count is then lowered, in steps of four, until no chord is shorter than
+    `MIN_CHORD_STEPS` grid steps, so no drawn edge of the circle is shorter
+    than `MIN_FEATURE_STEPS` (#117). This binds only on small radii, below about
+    0.115 µm at 256 points per circle, and wins over a sagitta bound, which there
+    lies far below one grid step. A radius under `MIN_FEATURE_STEPS` grid
+    steps, where even four chords are too short, is refused.
     """
     if not isfinite(radius) or radius <= 0:
         raise ValueError("radius must be positive and finite")
+    dbu = gf.kcl.dbu
+    if radius / dbu < MIN_FEATURE_STEPS - _LIMIT_TOLERANCE:
+        raise ValueError(
+            f"radius must be at least {MIN_FEATURE_STEPS} grid steps "
+            f"({round(MIN_FEATURE_STEPS * dbu, 9)} um) to be drawn, got {radius!r}"
+        )
     count, error = resolve_sampling(sampling)
     if count == "diameter":
         diameter = 2 * radius
@@ -85,14 +109,25 @@ def circle_segments(radius: float, sampling: CurveSampling) -> int:
         # Equivalent to acos(1-e/R), avoiding cancellation for small e/R.
         needed = ceil(pi / (2 * asin(sqrt(error / (2 * radius)))))
         count = max(count, 4 * ceil(needed / 4))
-    return count
+    # The most segments whose chords, 2 R sin(pi / n), keep the chord floor.
+    most = pi / asin(MIN_CHORD_STEPS * dbu / (2 * radius))
+    return min(count, max(4, 4 * floor(most / 4 + _LIMIT_TOLERANCE)))
 
 
 def arc_points(radius: float, angle: float, sampling: CurveSampling) -> int:
-    """Number of samples including both endpoints of a circular arc (degrees)."""
+    """Number of samples including both endpoints of a circular arc (degrees).
+
+    The arc takes its share of `circle_segments`, but never more segments than
+    keep its chords at the chord floor: rounding up to whole segments could
+    otherwise make them finer.
+    """
     if not isfinite(angle):
         raise ValueError("angle must be finite")
-    return max(2, ceil(circle_segments(radius, sampling) * abs(angle) / 360) + 1)
+    segments = ceil(circle_segments(radius, sampling) * abs(angle) / 360)
+    # The smallest angle whose chord keeps the chord floor.
+    step = 2 * asin(MIN_CHORD_STEPS * gf.kcl.dbu / (2 * radius))
+    most = floor(radians(abs(angle)) / step + _LIMIT_TOLERANCE)
+    return max(2, min(segments, most) + 1)
 
 
 def circle(*, radius=10.0, layer, sampling: CurveSampling, **kwargs):
@@ -144,28 +179,58 @@ def bend(
 
     For Euler curves this is a sampling budget, not a circular-sagitta bound.
     GF retains the native bend algorithm, ports and floorplan behavior.
+
+    The bend's innermost edge, the outer side of the cross-section's widest
+    section on the inside of the turn, must keep the chord floor of
+    `circle_segments` too (#117). A bend too tight for that is refused rather
+    than drawn with fewer points: the coarser the turns, the deeper GF's
+    mitred offset cuts into the inner edge. Every bend whose inner edge would
+    fold past the centre of curvature, because the cross-section is wider than
+    the bend is tight, is among them.
     """
     xs = gf.get_cross_section(cross_section)
     resolved_radius = radius if radius is not None else xs.radius
+    p = kwargs.get("p", 0.5)
     if kwargs.get("npoints") is None and kwargs.get("angular_step") is None:
         kwargs["npoints"] = arc_points(resolved_radius, angle, sampling)
+    centre_line = (
+        partial(gf.path.euler, p=p, use_eff=kwargs.get("with_arc_floorplan", True))
+        if euler
+        else gf.path.arc
+    )
+    path = centre_line(
+        radius=resolved_radius,
+        angle=angle,
+        npoints=kwargs.get("npoints"),
+        angular_step=kwargs.get("angular_step"),
+    )
+
+    # The innermost edge (#117). GF offsets each centre-line chord and mitres the
+    # offsets, so on the inside every chord loses the offset times tan(half the
+    # turn) at each inner vertex, and times sin(its turn from the end direction)
+    # at the bend's two ends, where GF offsets along the end direction's normal.
+    inner_offset = max(abs(section.offset) + section.width / 2 for section in xs.sections)
+    dx, dy = np.diff(path.points, axis=0).T
+    heading = np.concatenate(([path.start_angle], np.degrees(np.arctan2(dy, dx)), [path.end_angle]))
+    turns = np.abs(np.diff(np.unwrap(np.radians(heading))))
+    cut = np.concatenate(([np.sin(turns[0])], np.tan(turns[1:-1] / 2), [np.sin(turns[-1])]))
+    shortest = (np.hypot(dx, dy) - inner_offset * (cut[:-1] + cut[1:])).min()
+    min_chord = MIN_CHORD_STEPS * gf.kcl.dbu
+    if shortest < min_chord * (1 - _LIMIT_TOLERANCE):
+        raise ValueError(
+            f"bend radius {resolved_radius!r} um is too tight for cross-section {xs.name!r} "
+            f"at this sampling: its innermost edge, {inner_offset!r} um from the centre line, "
+            f"would have a chord of {round(shortest * 1000, 3)} nm, under the "
+            f"{round(min_chord * 1000, 3)} nm floor"
+        )
+
     factory = gf.components.bend_euler if euler else gf.components.bend_circular
     result = factory(radius=radius, angle=angle, cross_section=cross_section, **kwargs)
     # Native length is a polygonal arclength and changes with sample count.
     # Keep it, but give length-constrained PDK assemblies an analytic design
     # length so selecting a different polygon budget does not move ports.
-    design_radius = resolved_radius
-    if euler:
-        path = gf.path.euler(
-            radius=resolved_radius,
-            angle=angle,
-            p=kwargs.get("p", 0.5),
-            use_eff=kwargs.get("with_arc_floorplan", True),
-            npoints=kwargs.get("npoints"),
-            angular_step=kwargs.get("angular_step"),
-        )
-        design_radius = path.info["Rmin"]
-    factor = 1 + kwargs.get("p", 0.5) if euler else 1
+    design_radius = path.info["Rmin"] if euler else resolved_radius
+    factor = 1 + p if euler else 1
     result = result.copy()
     result.info["design_length_um"] = factor * abs(angle) * pi / 180 * design_radius
     return result

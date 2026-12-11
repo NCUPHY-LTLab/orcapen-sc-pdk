@@ -27,15 +27,15 @@ def martinis2022_differential_ribbon_capacitor(
 
     Args:
         a_um: Distance from the symmetry axis to each electrode's inner edge, in
-            µm; half the gap between the electrodes. Finite and positive. Default 50.
+            µm; half the gap between the electrodes. Finite and at least 2 nm. Default 50.
         b_um: Distance from the symmetry axis to each electrode's outer edge, in
             µm. Finite and greater than ``a_um``. Default 100.
-        ell_r_um: Ribbon length along Y, in µm. Finite and positive. Default 1391.
+        ell_r_um: Ribbon length along Y, in µm. Finite and at least 2 nm. Default 1391.
         draw_layer: Layer of both electrodes.
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A length is not finite and positive, or ``b_um`` is not
+        ValueError: A length is not finite and at least 2 nm, or ``b_um`` is not
             greater than ``a_um``.
 
     Ports: ``o_mesh_positive_electrode`` and ``o_mesh_negative_electrode``, mesh
@@ -43,7 +43,7 @@ def martinis2022_differential_ribbon_capacitor(
     """
 
     for name, value in (("a_um", a_um), ("b_um", b_um), ("ell_r_um", ell_r_um)):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
     if b_um <= a_um:
         raise ValueError(f"b_um must be greater than a_um, got b_um={b_um!r}, a_um={a_um!r}.")
 

@@ -22,6 +22,25 @@ def test_any_other_value_is_refused_by_name(value: float) -> None:
         check_finite_positive("width", value)
 
 
+@pytest.mark.parametrize("value", [0.002, 0.0020000000000000005, 3.3])
+def test_a_drawn_size_of_at_least_two_grid_steps_passes(value: float) -> None:
+    PDK.activate()
+    check_finite_positive("width", value, drawn=True)
+
+
+@pytest.mark.parametrize("value", [0.001, 0.0019, 1e-9])
+def test_a_drawn_size_under_two_grid_steps_is_refused_by_name(value: float) -> None:
+    """#62's mechanical floor: a 1 nm width draws a 1 DBU edge; any other size need not."""
+    PDK.activate()
+    check_finite_positive("width", value)
+    message = (
+        f"width must be at least 0.002 um (2 grid steps), the smallest size a drawn "
+        f"feature can have, got {value!r}."
+    )
+    with pytest.raises(ValueError, match=re.escape(message)):
+        check_finite_positive("width", value, drawn=True)
+
+
 # 3.3 and 59.925 are on the grid, yet gf.snap.is_on_grid refuses them: it compares floats exactly.
 @pytest.mark.parametrize("value", [0.0, 0.001, 3.3, 59.925, -64.35, 1e5 + 0.001])
 def test_an_on_grid_value_passes(value: float) -> None:

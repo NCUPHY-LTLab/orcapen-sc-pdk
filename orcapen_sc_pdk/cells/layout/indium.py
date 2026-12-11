@@ -108,9 +108,9 @@ def indium_bump(
 
     Args:
         indium_bump_size: Side of the square indium pad, in µm. Finite and
-            positive. Default ``INDIUM_BUMP_SIZE_UM``.
+            at least 2 nm. Default ``INDIUM_BUMP_SIZE_UM``.
         under_bump_size: Side of the square under-bump pad, in µm. Finite and
-            positive, also when ``include_under_bump`` is ``False``. Default
+            at least 2 nm, also when ``include_under_bump`` is ``False``. Default
             ``UNDER_BUMP_SIZE_UM``.
         indium_bump_layer: Layer of the indium pad.
         under_bump_layer: Layer of the under-bump pad.
@@ -118,11 +118,11 @@ def indium_bump(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A size is not finite and positive.
+        ValueError: A size is not finite and at least 2 nm.
     """
 
-    check_finite_positive("indium_bump_size", indium_bump_size)
-    check_finite_positive("under_bump_size", under_bump_size)
+    check_finite_positive("indium_bump_size", indium_bump_size, drawn=True)
+    check_finite_positive("under_bump_size", under_bump_size, drawn=True)
 
     c = gf.Component()
 
@@ -183,19 +183,19 @@ def indium_ground(
     per free site, and both give the same sites.
 
     Args:
-        width: Field width along X, in µm, before ``margin``. Finite and positive.
+        width: Field width along X, in µm, before ``margin``. Finite and at least 2 nm.
             Default 9900.
         height: Field height along Y, in µm, before ``margin``. Finite and
-            positive. Default 9900.
+            at least 2 nm. Default 9900.
         bump_gap: Clear spacing between neighbouring bump footprints, in µm.
-            Finite and positive. Default 40.
+            Finite and at least 2 nm. Default 40.
         margin: Distance, in µm, that the field keeps from each edge of
             ``width`` by ``height``. Finite; ``width`` and ``height`` minus twice
             the margin must leave room for one footprint. Default 90.
         indium_bump_size: Side of the square indium pad, in µm. Finite and
-            positive. Default ``INDIUM_BUMP_SIZE_UM``.
+            at least 2 nm. Default ``INDIUM_BUMP_SIZE_UM``.
         under_bump_size: Side of the square under-bump pad, in µm. Finite and
-            positive. Default ``UNDER_BUMP_SIZE_UM``.
+            at least 2 nm. Default ``UNDER_BUMP_SIZE_UM``.
         keepout_region: Region in DBU (1 nm) that no bump footprint may touch, or
             ``None``.
         indium_bump_layer: Layer of the indium pads.
@@ -204,7 +204,7 @@ def indium_ground(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: A length other than ``margin`` is not finite and positive,
+        ValueError: A length other than ``margin`` is not finite and at least 2 nm,
             ``margin`` is not finite, or the field leaves no room for one bump.
     """
 
@@ -215,7 +215,7 @@ def indium_ground(
         ("indium_bump_size", indium_bump_size),
         ("under_bump_size", under_bump_size),
     ):
-        check_finite_positive(name, value)
+        check_finite_positive(name, value, drawn=True)
     if not math.isfinite(margin):
         raise ValueError(f"margin must be finite, got {margin!r}.")
 

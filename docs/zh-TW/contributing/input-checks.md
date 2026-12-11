@@ -85,6 +85,13 @@ with pytest.raises(ValueError, match="junction and open lead angles must be 45°
     PDK.get_component("disk_flip_chip_qubit", junction_angle=0.0)
 ```
 
+有一個限制適用於每個 cell：cell 直接畫出的尺寸，例如寬度、間隙、長度或半徑，至少 2 個格點（2 nm），也就是 [#62](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/62) 的機械下限。1 nm 的值畫出的是 1 DBU 的邊，不是一個特徵。cell 以 `orcapen_sc_pdk.helpers.layout` 的 `check_finite_positive(name, value, drawn=True)` 檢查每個這類尺寸；可以為 0 的尺寸，例如引線或圓角半徑，在不為 0 時才檢查（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）：
+
+```python
+with pytest.raises(ValueError, match="finger_length must be at least 0.002 um"):
+    PDK.get_component("interdigital_capacitor", finger_length=0.001)
+```
+
 **如何檢查。** cell 的測試以 `pytest.raises` 斷言這個錯誤與訊息，如上所示，並對範圍兩端外側各取一個值。
 
 ## R16. 拒絕不在格點上的輸入 {#r16}
