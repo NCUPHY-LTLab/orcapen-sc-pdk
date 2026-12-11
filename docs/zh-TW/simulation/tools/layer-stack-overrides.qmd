@@ -127,32 +127,20 @@ M2 至 M4 都是 Al，而且依序疊在下一層上。若需要其他材料，�
 
 - 畫在 OrcaPen 沒有使用的 GDS 配對上，例如 `(900, 0)`。
 - 從回傳的堆疊（套用 `overrides` 之後）取得它的 `zmin`。建構函式不認得這一層：既不會移動它，也不會檢查它是否碰到相向的晶粒。
-- 用 SCGSim 的 `PhysicalLayerDeclaration`，以同一組 `zmin` 與厚度建立 `info["physical_layer"]`，讓各項 Z 資訊一致。
+- 用 `custom_layer_level` 建立這一層。它和 M1–M4 一樣，以同一組 `zmin` 與厚度建立 `info["physical_layer"]`，讓各項 Z 資訊一致；厚度不是正數或 `feature_kind` 未知時，會丟出 `ValueError`。
 - 給它一個堆疊中其他層都沒用到的 `mesh_order`。
 - 和 M2 一樣，在 `component_semantics` 中宣告它的多邊形，並放進某個 Net。
 
 ```python
-from gdsfactory.technology import LayerLevel, LogicalLayer
-from scgsim.geometry import PhysicalLayerDeclaration
+from orcapen_sc_pdk.tech import custom_layer_level, get_single_die_layer_stack
 
 stack = get_single_die_layer_stack()
 m1 = stack.layers["D0_TOP_M1"]
-zmin, thickness = m1.zmin + m1.thickness, 2.0
-declaration = PhysicalLayerDeclaration(
-    physical_layer_id="example:D0_TOP_BLOCK",
-    source_level_id="D0_TOP_BLOCK",
-    source_level_and_gds_pair={"positive_or_logical_output_pair": [900, 0]},
-    source_interval_um=(zmin, zmin + thickness),
-    material_id="In",
-    feature_kind="finite_volume",
-    physical_dimensions={"axial_span_um": thickness},
-    source_contact_facts={"layer_attachment_face": None},
-)
-stack.layers["D0_TOP_BLOCK"] = LayerLevel(
-    name="D0_TOP_BLOCK",
-    layer=LogicalLayer(layer=(900, 0)),
-    zmin=zmin,
-    thickness=thickness,
+stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
+    "D0_TOP_BLOCK",
+    gds_pair=(900, 0),
+    zmin=m1.zmin + m1.thickness,
+    thickness=2.0,
     material="In",
     mesh_order=50,
     info={
@@ -160,7 +148,6 @@ stack.layers["D0_TOP_BLOCK"] = LayerLevel(
         "layer_type": "conductor",
         "part_role": "face_metal",
         "geometry": {"geometry_source": "gds_polygon"},
-        "physical_layer": declaration.to_payload(),
     },
 )
 ```
