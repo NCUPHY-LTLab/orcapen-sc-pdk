@@ -22,7 +22,8 @@ Radius is cross-section/routing metadata, not a bend in this straight cell.
 Length must be positive and `0 <= taper_length <= length`. A taper-only segment
 is supported. With zero taper, native and route widths **and gaps** must match:
 the factory does not disguise an absent transition by changing a port width.
-Existing cross-section/native GF errors own invalid trace/gap inputs.
+`length`, `route_width` and `route_gap` must be finite and positive; the native
+trace/gap are checked by the cross-section.
 
 ## Metal segment with one rounded end
 

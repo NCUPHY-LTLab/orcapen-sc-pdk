@@ -32,7 +32,6 @@ NOT_YET_CONVERTED = (
     "orcapen_sc_pdk.cells.layout.capacitor",
     # A. Leaf cells
     # B. Primitives
-    "orcapen_sc_pdk.cells.layout.primitives",
     # C. CPW
     "orcapen_sc_pdk.cells.layout.cpw",
     # D. Resonators
