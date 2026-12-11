@@ -142,8 +142,11 @@ with pytest.raises(ValueError, match="idc_finger_length must be aligned to the a
     PDK.get_component(PURCELL, idc_finger_length=59.92476)
 ```
 
-**How to check.** `gf.snap.is_on_grid(value)` decides it; the cell's test
-asserts the error for one off-grid value of each checked parameter.
+**How to check.** The cell calls `require_on_grid(name, value)`, from
+`orcapen_sc_pdk.helpers.layout`, for each such parameter; it raises the error
+with the two nearest grid values. Do not use `gf.snap.is_on_grid`: it compares
+floats exactly and refuses on-grid values such as 3.3. The cell's test asserts
+the error for one off-grid value of each checked parameter.
 
 ## R17. Fix the cause of a defect instead of patching over it {#r17}
 

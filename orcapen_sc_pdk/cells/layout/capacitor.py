@@ -1,67 +1,22 @@
-"""Public capacitor primitives."""
+"""The interdigital capacitor (IDC): two interleaved combs between CPW terminals."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from itertools import chain
-from math import atan2, cos, hypot, isfinite, pi, sin, tan
+from math import atan2, degrees, hypot, isfinite, tan
 
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, Layer
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import add_etch_for_component
+from orcapen_sc_pdk.helpers.layout import (
+    add_etch_for_component,
+    check_finite_positive,
+    require_on_grid,
+)
+from orcapen_sc_pdk.helpers.layout.geometry import polar_point
 from orcapen_sc_pdk.tech import LAYER
-
-
-def _rounded_contour(
-    points,
-    radius: float,
-    cutplanes: tuple[float, float],
-    curve_sampling: curves.CurveSampling,
-):
-    """Fillet a merged micrometre contour, leaving outer CPW planes intact.
-
-    Circular tangent arcs use the central sampling profile,
-    including both tangent endpoints. GDSFactory quantizes these samples to its
-    existing grid. This is polygonal geometry, not a fabrication accuracy claim.
-    Adjacent tangent setbacks must fit their original edge; never clamp radius.
-    """
-    vertices = [tuple(p) for p in points]
-    corners = []
-    for index, point in enumerate(vertices):
-        previous, following = vertices[index - 1], vertices[(index + 1) % len(vertices)]
-        incoming = (point[0] - previous[0], point[1] - previous[1])
-        outgoing = (following[0] - point[0], following[1] - point[1])
-        before, after = hypot(*incoming), hypot(*outgoing)
-        u = (incoming[0] / before, incoming[1] / before)
-        v = (outgoing[0] / after, outgoing[1] / after)
-        turn = atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])
-        setback = 0.0 if point[0] in cutplanes else radius * tan(abs(turn) / 2)
-        corners.append((point, u, turn, setback, after))
-    for index, (_, _, _, setback, length) in enumerate(corners):
-        if setback + corners[(index + 1) % len(corners)][3] > length:
-            raise ValueError(
-                f"corner_radius_um={radius!r} does not fit tangent segments "
-                f"at {vertices[index]!r} -> {vertices[(index + 1) % len(vertices)]!r}."
-            )
-    rounded = []
-    for point, u, turn, setback, _ in corners:
-        if setback == 0:
-            rounded.append(point)
-            continue
-        direction = 1 if turn > 0 else -1
-        start = (point[0] - setback * u[0], point[1] - setback * u[1])
-        center = (start[0] - direction * radius * u[1], start[1] + direction * radius * u[0])
-        angle = atan2(start[1] - center[1], start[0] - center[0])
-        steps = curves.arc_points(radius, turn * 180 / pi, curve_sampling) - 1
-        rounded.extend(
-            (
-                center[0] + radius * cos(angle + turn * i / steps),
-                center[1] + radius * sin(angle + turn * i / steps),
-            )
-            for i in range(steps + 1)
-        )
-    return rounded
 
 
 @gf.cell(tags=["layout", "capacitor", "interdigital"])
@@ -83,45 +38,114 @@ def interdigital_capacitor(
 ) -> gf.Component:
     """Return an IDC with symmetric CPW terminal extensions and derived etch.
 
-    The public ports are the outer CPW cut planes: standalone terminals remain
-    open for Q3D extraction, while assembled CPW routes connect at those planes.
-    Zero radius retains sharp geometry. Positive radius fillets the merged metal
-    and ground-mask contours, excluding the flat outer CPW cut planes; nominal
-    straight finger/end gaps and port definitions stay fixed. A radius that
-    cannot fit adjacent tangent segments raises ValueError instead of shrinking.
+    Two combs face each other along x on the axis y = 0. Counted from the top,
+    the even fingers belong to the input comb on the left and the odd ones to
+    the output comb on the right. A linear taper joins each comb to a straight
+    CPW terminal extension of the CPW centre width. The ground mask clears
+    ``capacitor_ground_gap`` above and below the combs and the CPW gap along
+    the terminals; the etch is the ground mask minus the metal.
+
+    ``half=True`` draws the input comb only and moves the output taper up to
+    its finger tips, so the two terminals are one conductor and each gap
+    between two input fingers is a closed hole in the metal.
+
+    The ports ``o_capacitor_in`` (facing 180°) and ``o_capacitor_out`` (facing
+    0°) sit on the outer CPW cut planes at y = 0, as wide as the CPW centre. A
+    standalone IDC leaves them open; an assembly connects CPW routes there.
+
+    Supported range: every length is finite, positive and a whole number of
+    grid steps (1 nm), and ``corner_radius_um`` is finite, nonnegative and on
+    the grid. The comb height ``fingers * finger_width + (fingers - 1) *
+    finger_gap`` is an even number of grid steps, so the combs centre on the
+    port axis. A positive radius fits each edge of the merged outlines with
+    both of its corners rounded; on a finger tip that means a radius below
+    ``finger_width / 2``. Anything else raises ``ValueError``; a radius is
+    refused, never reduced. Three corners of this range are not drawn clean
+    and not refused yet: a 1 nm length draws an edge under the 2 nm floor of
+    the construction checks; at the fabrication sampling a radius under about
+    0.1 µm gives arc chords shorter than 2 nm; and a taper of about 10 nm or
+    less beside a comb as tall as the default one leaves a spike of
+    near-zero angle where it meets the comb.
+
+    Parameters
+    ----------
+    fingers
+        Number of fingers of both combs together, at least 1.
+    finger_length
+        Length of each finger along x, in µm.
+    finger_gap
+        Gap between neighbouring fingers, and between a finger tip and the
+        opposite comb, in µm.
+    finger_width
+        Width of each finger, in µm.
+    taper_length
+        Length of each taper along x, in µm.
+    terminal_extension_length_um
+        Length of each straight CPW terminal extension, in µm.
+    capacitor_ground_gap
+        Clearance from the outermost fingers to the ground mask, in µm.
+    cpw_xs
+        CPW cross-section of the terminals. Its ``cpw_draw`` section sets the
+        centre width and its ``cpw_etch_pos`` section the gap.
+    half
+        Draw the input comb only, as described above.
+    draw_layer, etch_layer, ground_mask_layer
+        Layers of the metal, the derived etch and the ground mask.
+    corner_radius_um
+        Fillet radius of the merged metal and ground-mask outlines, in µm;
+        0 keeps every corner sharp. The corners on the two outer CPW cut
+        planes stay sharp, so the ports keep their width. Clearances at a
+        rounded corner can differ from the nominal straight gaps.
+    curve_sampling
+        Sampling of the fillet arcs: ``"fabrication"``, ``"simulation"`` or
+        ``(points per circle, max sagitta in µm)``.
     """
+
+    # Input checks
+    if fingers < 1:
+        raise ValueError("fingers must be at least 1.")
+    for name, value in (
+        ("finger_length", finger_length),
+        ("finger_gap", finger_gap),
+        ("finger_width", finger_width),
+        ("taper_length", taper_length),
+        ("terminal_extension_length_um", terminal_extension_length_um),
+        ("capacitor_ground_gap", capacitor_ground_gap),
+    ):
+        check_finite_positive(name, value)
+        require_on_grid(name, value)
+    if not isfinite(corner_radius_um) or corner_radius_um < 0:
+        raise ValueError("corner_radius_um must be finite and nonnegative.")
+    require_on_grid("corner_radius_um", corner_radius_um)
+
+    height = fingers * finger_width + (fingers - 1) * finger_gap
+    # The tapers are symmetric about the port axis, so each comb edge sits at
+    # ±height / 2; with an odd number of steps neither edge is on the grid.
+    if gf.kcl.to_dbu(height) % 2:
+        raise ValueError(
+            "fingers * finger_width + (fingers - 1) * finger_gap must be an even "
+            f"number of grid steps ({gf.kcl.dbu} um), got {height!r} um."
+        )
 
     xs = gf.get_cross_section(cpw_xs)
     cpw_width = xs["cpw_draw"].width
     cpw_gap = xs["cpw_etch_pos"].width
-    if not isfinite(corner_radius_um) or corner_radius_um < 0:
-        raise ValueError("corner_radius_um must be finite and nonnegative.")
-
-    component = gf.Component()
-    core_capacitor_temp = gf.Component()
-    if fingers < 1:
-        raise ValueError("fingers must be at least 1.")
-    if not isfinite(terminal_extension_length_um) or terminal_extension_length_um <= 0:
-        raise ValueError(
-            "terminal_extension_length_um must be finite and positive, "
-            f"got {terminal_extension_length_um!r}."
-        )
-
     width = finger_length + finger_gap if not half else finger_length
-    height = fingers * finger_width + (fingers - 1) * finger_gap
     pitch = finger_width + finger_gap
+    component = gf.Component()
 
-    # Each comb is one polygon: its fingers join a spine of positive width, so
-    # the comb is connected without its taper. The spine lies inside the
-    # taper's wide end, so the merged outline does not change: over the spine
-    # width the taper edge moves in by at most finger_width / 8, and the spine
-    # stops finger_width / 4 inside the comb's outermost fingers.
+    # Combs. Each comb is one polygon: its fingers join a spine of positive
+    # width, so the comb is connected without its taper. The spine lies inside
+    # the taper's wide end, so the merged outline does not change: over the
+    # spine width the taper edge moves in by at most finger_width / 8, and the
+    # spine stops finger_width / 4 inside the comb's outermost fingers.
+    combs = gf.Component()
     taper_narrowing = max(height - cpw_width, finger_width / 4)
     spine_width = taper_length * finger_width / (4 * taper_narrowing)
-    combs = [(0.0, 1, range(0, fingers, 2))]
+    comb_layouts = [(0.0, 1, range(0, fingers, 2))]
     if not half:
-        combs.append((width, -1, range(1, fingers, 2)))
-    for root_x, direction, finger_indices in combs:
+        comb_layouts.append((width, -1, range(1, fingers, 2)))
+    for root_x, direction, finger_indices in comb_layouts:
         finger_tops = [height - index * pitch for index in finger_indices]
         if not finger_tops:
             continue
@@ -144,16 +168,15 @@ def interdigital_capacitor(
             ),
             (root_x, spine_bottom),
         ]
-        core_capacitor_temp.add_polygon(points=comb_points, layer=draw_layer)
-
-    # Place the combs and tapers on shared coordinates. An odd number of grid
-    # steps cannot be centred exactly; the comb then sits half a step left.
-    dbu = component.kcl.dbu
+        combs.add_polygon(points=comb_points, layer=draw_layer)
+    # An odd number of grid steps cannot be centred exactly on x = 0; the
+    # combs then sit half a step left.
+    dbu = gf.kcl.dbu
     comb_xmin = -((round(width / dbu) + 1) // 2) * dbu
     comb_xmax = comb_xmin + width
-    core_capacitor = component << core_capacitor_temp
-    core_capacitor.dmove((comb_xmin, -height / 2))
+    (component << combs).dmove((comb_xmin, -height / 2))
 
+    # Tapers, from the CPW centre width to the comb height
     in_taper = component << gf.components.taper(
         length=taper_length,
         width1=cpw_width,
@@ -169,6 +192,7 @@ def interdigital_capacitor(
     )
     out_taper.dmovex(comb_xmax)
 
+    # Terminal extensions, outside the tapers
     terminal_extension = gf.path.extrude(
         gf.path.straight(terminal_extension_length_um),
         width=cpw_width,
@@ -179,6 +203,7 @@ def interdigital_capacitor(
     out_extension = component << terminal_extension
     out_extension.dmovex(out_taper.xmax - out_extension.xmin)
 
+    # Ports on the outer CPW cut planes
     component.add_port(
         name="o_capacitor_in",
         center=(component.xmin, 0),
@@ -194,6 +219,8 @@ def interdigital_capacitor(
         layer=draw_layer,
     )
 
+    # Ground mask: the CPW gap along the terminals, widening along the tapers
+    # to capacitor_ground_gap around the combs
     mask_points = [
         (component.xmin, cpw_width / 2 + cpw_gap),
         (in_taper.xmin, cpw_width / 2 + cpw_gap),
@@ -210,49 +237,41 @@ def interdigital_capacitor(
     ]
     component.add_polygon(points=mask_points, layer=ground_mask_layer)
 
+    # Rounding, once per merged outline (R5): after the merge the joins of
+    # fingers, spines, tapers and extensions are no longer corners. The merged
+    # outlines are read on the grid, so a corner lies on a cut plane exactly.
     if corner_radius_um > 0:
-        # Merge before filleting: taper/finger shared edges are not corners.
-        # GF's points API serializes holes with artificial hull bridges. Read
-        # native hull/hole iterators only at this narrow readback boundary:
-        # get_polygons preserves topology; integer coordinates become um here.
-        # All geometry authoring/composition remains on public GF APIs.
+        cut_planes = (component.xmin, component.xmax)
         rounded = gf.Component()
-        contours = {}
         for layer in (draw_layer, ground_mask_layer):
-            merged = component.extract([layer])
-            contours[layer] = []
-            for polygons in merged.get_polygons(merge=True).values():
-                for polygon in polygons:
-                    hull = [(p.x * dbu, p.y * dbu) for p in polygon.each_point_hull()]
-                    holes = [
-                        [(p.x * dbu, p.y * dbu) for p in polygon.each_point_hole(i)]
-                        for i in range(polygon.holes())
-                    ]
-                    contours[layer].append((hull, holes))
-        # Use actual extracted grid coordinates, not unsnapped construction floats.
-        xs_on_grid = [
-            point[0] for polygons in contours.values() for hull, _ in polygons for point in hull
-        ]
-        cutplanes = (min(xs_on_grid), max(xs_on_grid))
-        for layer, polygons in contours.items():
-            for hull, holes in polygons:
-                outer = gf.Component()
-                outer.add_polygon(
-                    _rounded_contour(hull, corner_radius_um, cutplanes, curve_sampling), layer=layer
+            for polygon in component.get_region(layer, merge=True).each():
+                outline = polygon.to_dtype(dbu)
+                hull = gf.Component()
+                hull.add_polygon(
+                    _rounded_contour(
+                        outline.each_point_hull(), corner_radius_um, cut_planes, curve_sampling
+                    ),
+                    layer=layer,
                 )
-                if holes:
-                    voids = gf.Component()
-                    for hole in holes:
-                        voids.add_polygon(
-                            _rounded_contour(hole, corner_radius_um, cutplanes, curve_sampling),
-                            layer=layer,
-                        )
-                    rounded << gf.boolean(outer, voids, operation="not", layer=layer)
-                else:
-                    rounded << outer
+                if not outline.holes():
+                    rounded << hull
+                    continue
+                holes = gf.Component()
+                for index in range(outline.holes()):
+                    holes.add_polygon(
+                        _rounded_contour(
+                            outline.each_point_hole(index),
+                            corner_radius_um,
+                            cut_planes,
+                            curve_sampling,
+                        ),
+                        layer=layer,
+                    )
+                rounded << gf.boolean(hull, holes, operation="not", layer=layer)
         rounded.add_ports(component.ports)
         component = rounded
 
+    # Etch: the ground mask minus the metal
     result = add_etch_for_component(
         component=component,
         draw_layer=draw_layer,
@@ -264,8 +283,68 @@ def interdigital_capacitor(
     return result
 
 
+def _rounded_contour(
+    points: Iterable[gf.kdb.DPoint],
+    radius: float,
+    cut_planes: tuple[float, float],
+    curve_sampling: curves.CurveSampling,
+) -> list[tuple[float, float]]:
+    """Fillet each corner of one closed outline in µm, except corners on a cut plane.
+
+    Each corner becomes a circular arc tangent to both of its edges, sampled
+    with ``curve_sampling`` and including both tangent points; ``add_polygon``
+    then puts the samples on the grid. A corner whose x is in ``cut_planes``
+    stays sharp, so the CPW ends stay flat. When the tangent setbacks of an
+    edge's two corners are longer than the edge, raise ``ValueError``: the
+    radius is refused, never reduced.
+
+    ``Region.rounded_corners`` does not replace this function: it places its
+    arc samples differently, so the shape would change (0.956 µm² of XOR on
+    the metal of the default IDC at a 1 µm radius), and it rounds the cut
+    planes too unless the outline is extended past them and clipped back.
+    """
+    vertices = [(point.x, point.y) for point in points]
+    corners = []
+    for index, point in enumerate(vertices):
+        previous, following = vertices[index - 1], vertices[(index + 1) % len(vertices)]
+        incoming = (point[0] - previous[0], point[1] - previous[1])
+        outgoing = (following[0] - point[0], following[1] - point[1])
+        before, after = hypot(*incoming), hypot(*outgoing)
+        u = (incoming[0] / before, incoming[1] / before)
+        v = (outgoing[0] / after, outgoing[1] / after)
+        turn = atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])
+        setback = 0.0 if point[0] in cut_planes else radius * tan(abs(turn) / 2)
+        corners.append((point, u, turn, setback, after))
+    for index, (_, _, _, setback, length) in enumerate(corners):
+        if setback + corners[(index + 1) % len(corners)][3] > length:
+            raise ValueError(
+                f"corner_radius_um={radius!r} does not fit tangent segments "
+                f"at {vertices[index]!r} -> {vertices[(index + 1) % len(vertices)]!r}."
+            )
+    rounded = []
+    for point, u, turn, setback, _ in corners:
+        if setback == 0:
+            rounded.append(point)
+            continue
+        direction = 1 if turn > 0 else -1
+        start = (point[0] - setback * u[0], point[1] - setback * u[1])
+        center = (start[0] - direction * radius * u[1], start[1] + direction * radius * u[0])
+        start_angle = degrees(atan2(start[1] - center[1], start[0] - center[0]))
+        turn_angle = degrees(turn)
+        steps = curves.arc_points(radius, turn_angle, curve_sampling) - 1
+        rounded.extend(
+            polar_point(radius, start_angle + turn_angle * i / steps, center)
+            for i in range(steps + 1)
+        )
+    return rounded
+
+
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module does not load the preview. The cell
+    # declares no component_semantics, so there is nothing to check (H5).
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(interdigital_capacitor)
+    activate()
+    component = interdigital_capacitor()
+    show(component)

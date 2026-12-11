@@ -27,7 +27,7 @@ in the PR any existing function that did not fit and why.
 |---|---|---|
 | 1 | The PDK's cells and primitives: the registered cells and `orcapen_sc_pdk/cells/layout/primitives.py`; see [Shared layout primitives](../public-pdk-examples/shared-primitives.md) | `bend_euler`, `rounded_rectangle`, `wire_corner` |
 | 2 | The GDSFactory public API | `gf.components`, `gf.path`, `gf.cross_section`, `Component.get_region`, `gf.boolean`, `connect`; `gf.kdb` for KLayout's geometry types, `gf.kcl.dbu` and `gf.kcl.to_dbu` for the grid |
-| 3 | The PDK helpers: `orcapen_sc_pdk.helpers.layout` and `orcapen_sc_pdk.curve_sampling` | `polar_point` and `rotate_point` instead of an inline `cos` and `sin`; `add_etch_for_component`; `check_finite_positive` for an input that must be finite and positive; `conductor_region` for a conductor entry of `component_semantics` |
+| 3 | The PDK helpers: `orcapen_sc_pdk.helpers.layout` and `orcapen_sc_pdk.curve_sampling` | `polar_point` and `rotate_point` instead of an inline `cos` and `sin`; `add_etch_for_component`; `check_finite_positive` for an input that must be finite and positive; `require_on_grid` for a length or position input, which must be on the grid; `conductor_region` for a conductor entry of `component_semantics` |
 
 Import KLayout's types through `gf.kdb` rather than importing KLayout or
 kfactory yourself. These imports work as written:
