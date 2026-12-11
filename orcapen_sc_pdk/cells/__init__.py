@@ -13,6 +13,7 @@ from orcapen_sc_pdk.cells.layout.cpw import (
 )
 from orcapen_sc_pdk.cells.layout.dicing import dicing_edge
 from orcapen_sc_pdk.cells.layout.disk_qubit import disk_flip_chip_qubit
+from orcapen_sc_pdk.cells.layout.flux_trap import flux_trap_holes
 from orcapen_sc_pdk.cells.layout.indium import indium_bump, indium_ground
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.cells.layout.martinis import martinis2022_differential_ribbon_capacitor
@@ -53,6 +54,7 @@ from orcapen_sc_pdk.cells.simulation.scgsim import (
 __all__ = [
     "indium_bump",
     "indium_ground",
+    "flux_trap_holes",
     "airbridge",
     "resonator",
     "resonator_hanger",

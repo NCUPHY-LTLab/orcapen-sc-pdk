@@ -12,8 +12,14 @@ def add_etch_for_component(
     mask_layer: LayerSpec | None = None,
     etch_layer: LayerSpec | None = None,
     clean_etch_layer: bool = True,
+    hole_layer: LayerSpec | None = None,
 ) -> gf.Component:
-    """Return a copy with ``ETCH = GROUND_MASK - DRAW`` geometry derived."""
+    """Return a copy with ``ETCH = GROUND_MASK - DRAW`` geometry derived.
+
+    Pass the face's ``FLUX_TRAP_HOLE`` layer as ``hole_layer`` to put its
+    flux-trap holes into the fabrication etch, ``ETCH = (GROUND_MASK |
+    FLUX_TRAP_HOLE) - DRAW``. Without it the holes stay on their own layer only.
+    """
 
     from orcapen_sc_pdk.tech import LAYER
 
@@ -26,8 +32,10 @@ def add_etch_for_component(
     temp.flatten()
 
     draw_region = temp.get_region(draw_layer, merge=True)
-    mask_region = temp.get_region(mask_layer, merge=True)
-    etch_region = mask_region - draw_region
+    removed_region = temp.get_region(mask_layer, merge=True)
+    if hole_layer is not None:
+        removed_region = (removed_region + temp.get_region(hole_layer, merge=True)).merged()
+    etch_region = removed_region - draw_region
 
     if clean_etch_layer:
         result.remove_layers([etch_layer], recursive=False)

@@ -29,7 +29,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     die ``n``; the datatype selects the sub-function. Codes: M1-M4 1-4 (0 DRAW,
     1 ETCH), AB 10 (0 DRAW, 1 VIA), JJ 20, TSV 30, bump toward the next die 35
     (TOP block only: 0 INDIUM_BUMP, 1 UNDER_BUMP, 2 INDIUM_GROUND_KEEPOUT),
-    ALN 40, GROUND_MASK 45, M1_DOMAIN 46, SIM_BOUNDARY 47, and 48 for the
+    ALN 40, flux trap 44 (0 FLUX_TRAP_HOLE, 1 FLUX_TRAP_KEEPOUT), GROUND_MASK
+    45, M1_DOMAIN 46, SIM_BOUNDARY 47, and 48 for the
     die's SUBSTRATE_AREA (BOTTOM block) or the gap to the next die (TOP block).
     Global layers keep their 1.x pairs.
 
@@ -51,6 +52,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D0_BOTTOM_JJ_DRAW: Layer = (2020, 0)
     D0_BOTTOM_TSV: Layer = (2030, 0)
     D0_BOTTOM_ALN: Layer = (2040, 0)
+    D0_BOTTOM_FLUX_TRAP_HOLE: Layer = (2044, 0)
+    D0_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2044, 1)
     D0_BOTTOM_GROUND_MASK: Layer = (2045, 0)
     D0_BOTTOM_M1_DOMAIN: Layer = (2046, 0)
     D0_BOTTOM_SIM_BOUNDARY: Layer = (2047, 0)
@@ -71,6 +74,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D0_D1_UNDER_BUMP: Layer = (2085, 1)
     D0_D1_INDIUM_GROUND_KEEPOUT: Layer = (2085, 2)
     D0_TOP_ALN: Layer = (2090, 0)
+    D0_TOP_FLUX_TRAP_HOLE: Layer = (2094, 0)
+    D0_TOP_FLUX_TRAP_KEEPOUT: Layer = (2094, 1)
     D0_TOP_GROUND_MASK: Layer = (2095, 0)
     D0_TOP_M1_DOMAIN: Layer = (2096, 0)
     D0_TOP_SIM_BOUNDARY: Layer = (2097, 0)
@@ -90,6 +95,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D1_BOTTOM_JJ_DRAW: Layer = (2120, 0)
     D1_BOTTOM_TSV: Layer = (2130, 0)
     D1_BOTTOM_ALN: Layer = (2140, 0)
+    D1_BOTTOM_FLUX_TRAP_HOLE: Layer = (2144, 0)
+    D1_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2144, 1)
     D1_BOTTOM_GROUND_MASK: Layer = (2145, 0)
     D1_BOTTOM_M1_DOMAIN: Layer = (2146, 0)
     D1_BOTTOM_SIM_BOUNDARY: Layer = (2147, 0)
@@ -110,6 +117,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D1_D2_UNDER_BUMP: Layer = (2185, 1)
     D1_D2_INDIUM_GROUND_KEEPOUT: Layer = (2185, 2)
     D1_TOP_ALN: Layer = (2190, 0)
+    D1_TOP_FLUX_TRAP_HOLE: Layer = (2194, 0)
+    D1_TOP_FLUX_TRAP_KEEPOUT: Layer = (2194, 1)
     D1_TOP_GROUND_MASK: Layer = (2195, 0)
     D1_TOP_M1_DOMAIN: Layer = (2196, 0)
     D1_TOP_SIM_BOUNDARY: Layer = (2197, 0)
@@ -129,6 +138,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D2_BOTTOM_JJ_DRAW: Layer = (2220, 0)
     D2_BOTTOM_TSV: Layer = (2230, 0)
     D2_BOTTOM_ALN: Layer = (2240, 0)
+    D2_BOTTOM_FLUX_TRAP_HOLE: Layer = (2244, 0)
+    D2_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2244, 1)
     D2_BOTTOM_GROUND_MASK: Layer = (2245, 0)
     D2_BOTTOM_M1_DOMAIN: Layer = (2246, 0)
     D2_BOTTOM_SIM_BOUNDARY: Layer = (2247, 0)
@@ -149,6 +160,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D2_D3_UNDER_BUMP: Layer = (2285, 1)
     D2_D3_INDIUM_GROUND_KEEPOUT: Layer = (2285, 2)
     D2_TOP_ALN: Layer = (2290, 0)
+    D2_TOP_FLUX_TRAP_HOLE: Layer = (2294, 0)
+    D2_TOP_FLUX_TRAP_KEEPOUT: Layer = (2294, 1)
     D2_TOP_GROUND_MASK: Layer = (2295, 0)
     D2_TOP_M1_DOMAIN: Layer = (2296, 0)
     D2_TOP_SIM_BOUNDARY: Layer = (2297, 0)
@@ -168,6 +181,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D3_BOTTOM_JJ_DRAW: Layer = (2320, 0)
     D3_BOTTOM_TSV: Layer = (2330, 0)
     D3_BOTTOM_ALN: Layer = (2340, 0)
+    D3_BOTTOM_FLUX_TRAP_HOLE: Layer = (2344, 0)
+    D3_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2344, 1)
     D3_BOTTOM_GROUND_MASK: Layer = (2345, 0)
     D3_BOTTOM_M1_DOMAIN: Layer = (2346, 0)
     D3_BOTTOM_SIM_BOUNDARY: Layer = (2347, 0)
@@ -188,6 +203,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D3_D4_UNDER_BUMP: Layer = (2385, 1)
     D3_D4_INDIUM_GROUND_KEEPOUT: Layer = (2385, 2)
     D3_TOP_ALN: Layer = (2390, 0)
+    D3_TOP_FLUX_TRAP_HOLE: Layer = (2394, 0)
+    D3_TOP_FLUX_TRAP_KEEPOUT: Layer = (2394, 1)
     D3_TOP_GROUND_MASK: Layer = (2395, 0)
     D3_TOP_M1_DOMAIN: Layer = (2396, 0)
     D3_TOP_SIM_BOUNDARY: Layer = (2397, 0)
@@ -207,6 +224,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D4_BOTTOM_JJ_DRAW: Layer = (2420, 0)
     D4_BOTTOM_TSV: Layer = (2430, 0)
     D4_BOTTOM_ALN: Layer = (2440, 0)
+    D4_BOTTOM_FLUX_TRAP_HOLE: Layer = (2444, 0)
+    D4_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2444, 1)
     D4_BOTTOM_GROUND_MASK: Layer = (2445, 0)
     D4_BOTTOM_M1_DOMAIN: Layer = (2446, 0)
     D4_BOTTOM_SIM_BOUNDARY: Layer = (2447, 0)
@@ -227,6 +246,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D4_D5_UNDER_BUMP: Layer = (2485, 1)
     D4_D5_INDIUM_GROUND_KEEPOUT: Layer = (2485, 2)
     D4_TOP_ALN: Layer = (2490, 0)
+    D4_TOP_FLUX_TRAP_HOLE: Layer = (2494, 0)
+    D4_TOP_FLUX_TRAP_KEEPOUT: Layer = (2494, 1)
     D4_TOP_GROUND_MASK: Layer = (2495, 0)
     D4_TOP_M1_DOMAIN: Layer = (2496, 0)
     D4_TOP_SIM_BOUNDARY: Layer = (2497, 0)
@@ -246,6 +267,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D5_BOTTOM_JJ_DRAW: Layer = (2520, 0)
     D5_BOTTOM_TSV: Layer = (2530, 0)
     D5_BOTTOM_ALN: Layer = (2540, 0)
+    D5_BOTTOM_FLUX_TRAP_HOLE: Layer = (2544, 0)
+    D5_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2544, 1)
     D5_BOTTOM_GROUND_MASK: Layer = (2545, 0)
     D5_BOTTOM_M1_DOMAIN: Layer = (2546, 0)
     D5_BOTTOM_SIM_BOUNDARY: Layer = (2547, 0)
@@ -266,6 +289,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D5_D6_UNDER_BUMP: Layer = (2585, 1)
     D5_D6_INDIUM_GROUND_KEEPOUT: Layer = (2585, 2)
     D5_TOP_ALN: Layer = (2590, 0)
+    D5_TOP_FLUX_TRAP_HOLE: Layer = (2594, 0)
+    D5_TOP_FLUX_TRAP_KEEPOUT: Layer = (2594, 1)
     D5_TOP_GROUND_MASK: Layer = (2595, 0)
     D5_TOP_M1_DOMAIN: Layer = (2596, 0)
     D5_TOP_SIM_BOUNDARY: Layer = (2597, 0)
@@ -285,6 +310,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D6_BOTTOM_JJ_DRAW: Layer = (2620, 0)
     D6_BOTTOM_TSV: Layer = (2630, 0)
     D6_BOTTOM_ALN: Layer = (2640, 0)
+    D6_BOTTOM_FLUX_TRAP_HOLE: Layer = (2644, 0)
+    D6_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2644, 1)
     D6_BOTTOM_GROUND_MASK: Layer = (2645, 0)
     D6_BOTTOM_M1_DOMAIN: Layer = (2646, 0)
     D6_BOTTOM_SIM_BOUNDARY: Layer = (2647, 0)
@@ -305,6 +332,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D6_D7_UNDER_BUMP: Layer = (2685, 1)
     D6_D7_INDIUM_GROUND_KEEPOUT: Layer = (2685, 2)
     D6_TOP_ALN: Layer = (2690, 0)
+    D6_TOP_FLUX_TRAP_HOLE: Layer = (2694, 0)
+    D6_TOP_FLUX_TRAP_KEEPOUT: Layer = (2694, 1)
     D6_TOP_GROUND_MASK: Layer = (2695, 0)
     D6_TOP_M1_DOMAIN: Layer = (2696, 0)
     D6_TOP_SIM_BOUNDARY: Layer = (2697, 0)
@@ -324,6 +353,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D7_BOTTOM_JJ_DRAW: Layer = (2720, 0)
     D7_BOTTOM_TSV: Layer = (2730, 0)
     D7_BOTTOM_ALN: Layer = (2740, 0)
+    D7_BOTTOM_FLUX_TRAP_HOLE: Layer = (2744, 0)
+    D7_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2744, 1)
     D7_BOTTOM_GROUND_MASK: Layer = (2745, 0)
     D7_BOTTOM_M1_DOMAIN: Layer = (2746, 0)
     D7_BOTTOM_SIM_BOUNDARY: Layer = (2747, 0)
@@ -344,6 +375,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D7_D8_UNDER_BUMP: Layer = (2785, 1)
     D7_D8_INDIUM_GROUND_KEEPOUT: Layer = (2785, 2)
     D7_TOP_ALN: Layer = (2790, 0)
+    D7_TOP_FLUX_TRAP_HOLE: Layer = (2794, 0)
+    D7_TOP_FLUX_TRAP_KEEPOUT: Layer = (2794, 1)
     D7_TOP_GROUND_MASK: Layer = (2795, 0)
     D7_TOP_M1_DOMAIN: Layer = (2796, 0)
     D7_TOP_SIM_BOUNDARY: Layer = (2797, 0)
@@ -363,6 +396,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D8_BOTTOM_JJ_DRAW: Layer = (2820, 0)
     D8_BOTTOM_TSV: Layer = (2830, 0)
     D8_BOTTOM_ALN: Layer = (2840, 0)
+    D8_BOTTOM_FLUX_TRAP_HOLE: Layer = (2844, 0)
+    D8_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2844, 1)
     D8_BOTTOM_GROUND_MASK: Layer = (2845, 0)
     D8_BOTTOM_M1_DOMAIN: Layer = (2846, 0)
     D8_BOTTOM_SIM_BOUNDARY: Layer = (2847, 0)
@@ -383,6 +418,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D8_D9_UNDER_BUMP: Layer = (2885, 1)
     D8_D9_INDIUM_GROUND_KEEPOUT: Layer = (2885, 2)
     D8_TOP_ALN: Layer = (2890, 0)
+    D8_TOP_FLUX_TRAP_HOLE: Layer = (2894, 0)
+    D8_TOP_FLUX_TRAP_KEEPOUT: Layer = (2894, 1)
     D8_TOP_GROUND_MASK: Layer = (2895, 0)
     D8_TOP_M1_DOMAIN: Layer = (2896, 0)
     D8_TOP_SIM_BOUNDARY: Layer = (2897, 0)
@@ -402,6 +439,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D9_BOTTOM_JJ_DRAW: Layer = (2920, 0)
     D9_BOTTOM_TSV: Layer = (2930, 0)
     D9_BOTTOM_ALN: Layer = (2940, 0)
+    D9_BOTTOM_FLUX_TRAP_HOLE: Layer = (2944, 0)
+    D9_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2944, 1)
     D9_BOTTOM_GROUND_MASK: Layer = (2945, 0)
     D9_BOTTOM_M1_DOMAIN: Layer = (2946, 0)
     D9_BOTTOM_SIM_BOUNDARY: Layer = (2947, 0)
@@ -422,6 +461,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D9_D10_UNDER_BUMP: Layer = (2985, 1)
     D9_D10_INDIUM_GROUND_KEEPOUT: Layer = (2985, 2)
     D9_TOP_ALN: Layer = (2990, 0)
+    D9_TOP_FLUX_TRAP_HOLE: Layer = (2994, 0)
+    D9_TOP_FLUX_TRAP_KEEPOUT: Layer = (2994, 1)
     D9_TOP_GROUND_MASK: Layer = (2995, 0)
     D9_TOP_M1_DOMAIN: Layer = (2996, 0)
     D9_TOP_SIM_BOUNDARY: Layer = (2997, 0)
@@ -441,6 +482,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D10_BOTTOM_JJ_DRAW: Layer = (3020, 0)
     D10_BOTTOM_TSV: Layer = (3030, 0)
     D10_BOTTOM_ALN: Layer = (3040, 0)
+    D10_BOTTOM_FLUX_TRAP_HOLE: Layer = (3044, 0)
+    D10_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (3044, 1)
     D10_BOTTOM_GROUND_MASK: Layer = (3045, 0)
     D10_BOTTOM_M1_DOMAIN: Layer = (3046, 0)
     D10_BOTTOM_SIM_BOUNDARY: Layer = (3047, 0)
@@ -458,6 +501,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D10_TOP_JJ_DRAW: Layer = (3070, 0)
     D10_TOP_TSV: Layer = (3080, 0)
     D10_TOP_ALN: Layer = (3090, 0)
+    D10_TOP_FLUX_TRAP_HOLE: Layer = (3094, 0)
+    D10_TOP_FLUX_TRAP_KEEPOUT: Layer = (3094, 1)
     D10_TOP_GROUND_MASK: Layer = (3095, 0)
     D10_TOP_M1_DOMAIN: Layer = (3096, 0)
     D10_TOP_SIM_BOUNDARY: Layer = (3097, 0)
@@ -570,6 +615,14 @@ D0_D1_SUBSTRATE_FACE_GAP_UM = D0_D1_METAL_FACE_GAP_UM + 2 * METAL_THICKNESS_UM
 OUTER_VACUUM_THICKNESS_UM = 1000.0
 INDIUM_BUMP_SIZE_UM = 20.0
 UNDER_BUMP_SIZE_UM = 40.0
+# Flux-trap holes: a lattice of circular holes in a face's M1 ground plane that
+# pins vortices. These values are a neutral preview example so a zero-argument
+# build shows the mechanism; they are not a process or published value. A
+# design passes its own diameter, lattice and pitches.
+FLUX_TRAP_HOLE_DIAMETER_UM = 2.0
+FLUX_TRAP_HOLE_LATTICE = "square"
+FLUX_TRAP_HOLE_PITCH_UM = 10.0
+FLUX_TRAP_HOLE_ROW_PITCH_UM = 10.0
 
 MAX_DIES = 11
 _FACES = ("BOTTOM", "TOP")
@@ -815,6 +868,14 @@ def _centered_square(size_um: float) -> tuple[tuple[float, float], ...]:
     return ((-half, -half), (half, -half), (half, half), (-half, half))
 
 
+# Every fill that keeps clear of devices reads this one record.
+_DEVICE_KEEPOUT_RECORD = {
+    "name": "DEVICE_KEEPOUT",
+    "layer": tuple(L.DEVICE_KEEPOUT),
+    "consumers": ("routing", "indium_ground_bump", "flux_trap_hole"),
+}
+
+
 def _ground_bump_fill_spec(lower: int) -> dict[str, Any]:
     """Return PDK-owned bump geometry, lattice origin, and keepout classes."""
 
@@ -827,11 +888,7 @@ def _ground_bump_fill_spec(lower: int) -> dict[str, Any]:
         "contact_polygon_um": _centered_square(UNDER_BUMP_SIZE_UM),
         "lattice_origin_um": (0.0, 0.0),
         "keepout_records": (
-            {
-                "name": "DEVICE_KEEPOUT",
-                "layer": tuple(L.DEVICE_KEEPOUT),
-                "consumers": ("routing", "indium_ground_bump"),
-            },
+            dict(_DEVICE_KEEPOUT_RECORD),
             {
                 "name": "ROUTING_KEEPOUT",
                 "layer": tuple(L.ROUTING_KEEPOUT),
@@ -841,6 +898,33 @@ def _ground_bump_fill_spec(lower: int) -> dict[str, Any]:
                 "name": f"{pair}_INDIUM_GROUND_KEEPOUT",
                 "layer": tuple(L[f"{pair}_INDIUM_GROUND_KEEPOUT"]),
                 "consumers": ("indium_ground_bump",),
+            },
+        ),
+    }
+
+
+def _flux_trap_hole_fill_spec(face: str) -> dict[str, Any]:
+    """Return the hole shape, lattice, and keepout classes of ``face``'s holes.
+
+    The sizes are the preview example above, which ``value_source`` records.
+    """
+    return {
+        "schema_version": 1,
+        "hole_layer": tuple(L[f"{face}_FLUX_TRAP_HOLE"]),
+        "hole_shape": "circle",
+        "hole_diameter_um": FLUX_TRAP_HOLE_DIAMETER_UM,
+        "curve_sampling": "fabrication",
+        "lattice": FLUX_TRAP_HOLE_LATTICE,
+        "pitch_um": FLUX_TRAP_HOLE_PITCH_UM,
+        "row_pitch_um": FLUX_TRAP_HOLE_ROW_PITCH_UM,
+        "lattice_origin_um": (0.0, 0.0),
+        "value_source": "preview_example",
+        "keepout_records": (
+            dict(_DEVICE_KEEPOUT_RECORD),
+            {
+                "name": f"{face}_FLUX_TRAP_KEEPOUT",
+                "layer": tuple(L[f"{face}_FLUX_TRAP_KEEPOUT"]),
+                "consumers": ("flux_trap_hole",),
             },
         ),
     }
@@ -858,12 +942,22 @@ def _derived_m1_layer(
     *,
     domain_layer: Layer,
     etch_layer: Layer,
+    hole_layer: Layer,
     draw_layer: Layer,
 ) -> DerivedLayer:
+    """Return DOMAIN - ((ETCH | FLUX_TRAP_HOLE) - DRAW).
+
+    Flux-trap holes remove metal as the etch does, and DRAW protects drawn
+    metal from both. With no hole polygons the region is DOMAIN - (ETCH - DRAW).
+    """
     return DerivedLayer(
         layer1=LogicalLayer(layer=domain_layer),
         layer2=DerivedLayer(
-            layer1=LogicalLayer(layer=etch_layer),
+            layer1=DerivedLayer(
+                layer1=LogicalLayer(layer=etch_layer),
+                layer2=LogicalLayer(layer=hole_layer),
+                operation="or",
+            ),
             layer2=LogicalLayer(layer=draw_layer),
             operation="not",
         ),
@@ -939,7 +1033,7 @@ def _volume_level(
 
 
 def _metal_level(face: _Face, metal: _Metal, info: dict[str, Any]) -> LayerLevel:
-    """Return M1 as DOMAIN - (ETCH - DRAW), or M2-M4 as DRAW - ETCH."""
+    """Return M1 as DOMAIN - ((ETCH | FLUX_TRAP_HOLE) - DRAW), or M2-M4 as DRAW - ETCH."""
     name = f"{face.name}_M{metal.level}"
     draw_layer = L[f"{name}_DRAW"]
     etch_layer = L[f"{name}_ETCH"]
@@ -947,6 +1041,7 @@ def _metal_level(face: _Face, metal: _Metal, info: dict[str, Any]) -> LayerLevel
         layer: DerivedLayer = _derived_m1_layer(
             domain_layer=L[f"{face.name}_M1_DOMAIN"],
             etch_layer=etch_layer,
+            hole_layer=L[f"{face.name}_FLUX_TRAP_HOLE"],
             draw_layer=draw_layer,
         )
         mesh_order = _MESH_ORDER_BASE["M1"] + face.index
@@ -1031,7 +1126,8 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
     ``gap`` is the cavity the face looks into, or None for an outer face. M1
     of a face toward another die carries the face-ground-mask recipe; SCGSim
     reads typed LayerLevel.info, and names are display-only. Ground is the
-    residual identity; terminal selectors override it.
+    residual identity; terminal selectors override it. Every face's M1 carries
+    the fill spec of its flux-trap holes.
     """
     prefix = face.name
     m1_thickness = face.m1_thickness_um
@@ -1047,6 +1143,9 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
                 "geometry": {
                     "geometry_source": "die_face_minus_ground_mask",
                     "plane_bounds_ref": f"D{face.die}_SUBSTRATE",
+                    # The pair SCGSim reads the holes from; whether a
+                    # simulation cuts them from the plane is its option.
+                    "flux_trap_hole_layer": tuple(L[f"{prefix}_FLUX_TRAP_HOLE"]),
                 },
             }
         elif metal.level > 1:
@@ -1057,6 +1156,8 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
                 **({"host_void_semantic_id": gap.name} if gap is not None else {}),
                 "geometry": {"geometry_source": "gds_polygon"},
             }
+        if metal.level == 1:
+            info["flux_trap_hole_fill_spec"] = _flux_trap_hole_fill_spec(prefix)
         levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
 
     # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
