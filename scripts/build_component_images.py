@@ -1,8 +1,8 @@
 """Redraw the default-layout images in docs/_static/images/components/.
 
 Each image is drawn from the registered cell at its default parameters, as XY
-polygons of the fabrication layers (metal DRAW/ETCH, junction, airbridge and
-indium layers). Ground masks, simulation boundaries and other helper layers are
+polygons of the fabrication layers (metal DRAW/ETCH, junction, airbridge,
+indium and flux-trap hole layers). Ground masks, simulation boundaries and other helper layers are
 not drawn. Output is deterministic, so re-running leaves no diff.
 
     uv run python scripts/build_component_images.py [CELL ...]
@@ -47,6 +47,7 @@ CELLS = (
     "mtl_bend_bend_transition",
     "indium_bump",
     "indium_ground",
+    "flux_trap_holes",
     "dicing_edge",
 )
 
@@ -59,6 +60,7 @@ AIRBRIDGE_VIA = ("#d6c8e6", 0.65, "none", 1)
 JUNCTION = ("#c0262d", 1.0, "none", 4)
 INDIUM_BUMP = ("#888888", 1.0, "#555555", 3)
 UNDER_BUMP = ("#c9d3dc", 0.65, "#555555", 2)
+FLUX_TRAP_HOLE = ("#b2dfd9", 1.0, "#0f766e", 1)
 
 STYLES = {
     "D0_TOP_M1_DRAW": METAL_DRAW,
@@ -71,6 +73,7 @@ STYLES = {
     "D0_TOP_JJ_DRAW": JUNCTION,
     "D0_D1_INDIUM_BUMP": INDIUM_BUMP,
     "D0_D1_UNDER_BUMP": UNDER_BUMP,
+    "D0_TOP_FLUX_TRAP_HOLE": FLUX_TRAP_HOLE,
 }
 
 # Files that differ from the default `<cell>.svg`. The disk qubit's own guide keeps its
@@ -78,6 +81,7 @@ STYLES = {
 IMAGE_FILES = {
     "disk_flip_chip_qubit": "disk_flip_chip_qubit_layers.svg",
     "indium_ground": "indium_ground.png",
+    "flux_trap_holes": "flux_trap_holes.png",
 }
 
 # Cells whose layers sit on two dies are drawn as one panel per die.

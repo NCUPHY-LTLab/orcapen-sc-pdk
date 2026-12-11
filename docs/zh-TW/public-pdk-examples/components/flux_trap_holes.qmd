@@ -1,0 +1,60 @@
+---
+title: "Flux-trap hole 陣列（Flux-trap holes）"
+sidebar: api
+---
+
+`flux_trap_holes` 在置中的區域內，依方形或三角晶格放置圓形 flux-trap hole，並略過孔碰到禁佈區（keepout region）的位置。有孔的地方，M1 沒有金屬。圖層、鋪設規格，以及 SCGSim 如何讀取這些孔，請見[圖層：Flux-trap hole](../../start/layers.qmd#flux-trap-holes)。
+
+## 建立預設元件 {#build-the-default-component}
+
+~~~python
+import gdsfactory as gf
+import orcapen_sc_pdk
+
+orcapen_sc_pdk.activate()
+component = gf.get_component("flux_trap_holes")
+~~~
+
+## 參數 {#parameters}
+
+| 引數 | 預設值 | 說明 |
+| --- | --- | --- |
+| `width` | 100 µm | 區域寬度；區域以原點為中心。 |
+| `height` | 100 µm | 區域高度。 |
+| `hole_diameter` | 2 µm | 每個圓孔的直徑。 |
+| `lattice` | `"square"` | `"square"`，或奇數列平移半個 pitch 的 `"triangular"`。 |
+| `pitch` | 10 µm | 同一列中孔位的間距。 |
+| `row_pitch` | 10 µm | 列與列的間距。 |
+| `lattice_origin` | `(0, 0)` | 孔位 `(0, 0)` 的位置；其他孔位依晶格由此排出。 |
+| `keepout_region` | `None` | 選用的 `gf.Region`；孔的外框（bounding box）碰到它的位置不放孔。 |
+| `hole_layer` | `LAYER.D0_TOP_FLUX_TRAP_HOLE` | 該表面的 hole 圖層。 |
+| `curve_sampling` | `FABRICATION` | 每個圓的點數；見[曲線取樣](../../usage/curve-sampling.md)。 |
+
+預設值是 PDK 的預覽範例，不是製程值，也不是文獻值；請傳入設計自己的直徑與間距。孔的外框完全在區域內、且不碰到任何禁佈多邊形（連單一角點都不行）的位置才會放孔。長度須在 1 nm 格點上；`width`、`height`，以及三角晶格的 `pitch`，須是 2 nm 的整數倍。`row_pitch` 取格點上的 `pitch · √3 / 2` 時，得到接近正三角形的晶格。相鄰的孔不可相碰，因此最近鄰距離必須大於 `hole_diameter`。
+
+## 讓孔避開元件 {#keep-the-holes-clear-of-devices}
+
+用該表面鋪設規格中的禁佈圖層建出禁佈區域，再依設計為各禁佈類別選定的距離向外擴張；PDK 不設定距離。
+
+~~~python
+from orcapen_sc_pdk.tech import LAYER, LAYER_STACK
+
+spec = LAYER_STACK.layers["D0_TOP_M1"].info["flux_trap_hole_fill_spec"]
+chip = gf.Component()
+chip.add_polygon([(-30, -10), (30, -10), (30, 10), (-30, 10)], layer=LAYER.DEVICE_KEEPOUT)
+keepout = gf.kdb.Region()
+for record in spec["keepout_records"]:  # DEVICE_KEEPOUT and D0_TOP_FLUX_TRAP_KEEPOUT
+    keepout += chip.get_region(record["layer"], merge=True)
+clearance = 5.0  # µm, the design's choice for these keepout classes
+chip << gf.get_component(
+    "flux_trap_holes", keepout_region=keepout.sized(gf.kcl.to_dbu(clearance))
+)
+~~~
+
+## 連接埠與圖層 {#ports-and-layers}
+
+此陣列沒有連接埠，只畫在 `hole_layer` 上。它不畫 M1，也不畫蝕刻：每個 M1 堆疊層都會扣掉該表面的孔，而 `add_etch_for_component(..., hole_layer=...)` 會把孔放進製程蝕刻。
+
+此工廠函式由[公開原始碼（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/cells/layout/flux_trap.py)定義。
+
+屬於常用元件的[覆晶與封裝](../../start/cells/flip-chip-packaging.qmd)。

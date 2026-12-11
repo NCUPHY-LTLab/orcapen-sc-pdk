@@ -1,0 +1,77 @@
+---
+title: "Flux-trap holes"
+sidebar: api
+---
+
+`flux_trap_holes` places circular flux-trap holes on a square or triangular
+lattice inside a centered area and skips every site whose hole touches a
+keepout region. M1 has no metal where a hole is. The layers, the fill
+specification and how SCGSim reads the holes are in
+[Layers: Flux-trap holes](../../start/layers.qmd#flux-trap-holes).
+
+## Build the default component
+
+~~~python
+import gdsfactory as gf
+import orcapen_sc_pdk
+
+orcapen_sc_pdk.activate()
+component = gf.get_component("flux_trap_holes")
+~~~
+
+## Parameters
+
+| Argument | Default | Meaning |
+| --- | --- | --- |
+| `width` | 100 µm | Area width; the area is centered on the origin. |
+| `height` | 100 µm | Area height. |
+| `hole_diameter` | 2 µm | Diameter of each circular hole. |
+| `lattice` | `"square"` | `"square"`, or `"triangular"` with odd rows shifted by half a pitch. |
+| `pitch` | 10 µm | Site spacing along a row. |
+| `row_pitch` | 10 µm | Spacing between rows. |
+| `lattice_origin` | `(0, 0)` | Position of site `(0, 0)`; other sites follow the lattice from it. |
+| `keepout_region` | `None` | Optional `gf.Region`; a site whose hole bounding box touches it gets no hole. |
+| `hole_layer` | `LAYER.D0_TOP_FLUX_TRAP_HOLE` | The face's hole layer. |
+| `curve_sampling` | `FABRICATION` | Points per circle; see [Curve sampling](../../usage/curve-sampling.md). |
+
+The defaults are the PDK's preview example, not a process or published value;
+pass a design's own diameter and pitches. A site gets a hole only when the
+hole's bounding box lies inside the area and touches no keepout polygon, even
+at a single corner. Lengths are on the 1 nm grid; `width`, `height` and, on a
+triangular lattice, `pitch` are whole numbers of 2 nm. A `row_pitch` of
+`pitch · √3 / 2` on the grid gives near-equilateral triangles. Neighbouring
+holes must not touch, so the nearest-neighbour distance must exceed
+`hole_diameter`.
+
+## Keep the holes clear of devices
+
+Build the keepout region from the keepout layers in the face's fill
+specification and grow it by the clearance your design chooses for each
+keepout class; the PDK sets no clearance.
+
+~~~python
+from orcapen_sc_pdk.tech import LAYER, LAYER_STACK
+
+spec = LAYER_STACK.layers["D0_TOP_M1"].info["flux_trap_hole_fill_spec"]
+chip = gf.Component()
+chip.add_polygon([(-30, -10), (30, -10), (30, 10), (-30, 10)], layer=LAYER.DEVICE_KEEPOUT)
+keepout = gf.kdb.Region()
+for record in spec["keepout_records"]:  # DEVICE_KEEPOUT and D0_TOP_FLUX_TRAP_KEEPOUT
+    keepout += chip.get_region(record["layer"], merge=True)
+clearance = 5.0  # µm, the design's choice for these keepout classes
+chip << gf.get_component(
+    "flux_trap_holes", keepout_region=keepout.sized(gf.kcl.to_dbu(clearance))
+)
+~~~
+
+## Ports and layers
+
+The field has no ports and draws only on `hole_layer`. It draws no M1 and no
+etch: every M1 stack level removes the face's holes, and
+`add_etch_for_component(..., hole_layer=...)` puts them into the fabrication
+etch.
+
+The [public source](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/cells/layout/flux_trap.py)
+defines this factory.
+
+Part of [Flip-chip & Packaging](../../start/cells/flip-chip-packaging.qmd) in Common Cells.

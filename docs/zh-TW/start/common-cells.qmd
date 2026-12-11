@@ -12,7 +12,7 @@ toc: true
 | [共振器與讀取](cells/resonators-readout.qmd){.text-nowrap} | 讀取與共振器 | `resonator`, `resonator_hanger`, `resonator_meander`, `capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators` |
 | [電容與耦合器](cells/capacitors-couplers.qmd){.text-nowrap} | 電容與耦合 | `interdigital_capacitor`, `martinis2022_differential_ribbon_capacitor` |
 | [線路與連接](cells/lines-connections.qmd){.text-nowrap} | 饋入、連接與耦合線路 | `launcher`, `taper`, `cpw_t_junction`, `airbridge`, `n_trace_mtl_section`, `mtl_bend_coupling_section`, `mtl_straight_bend_coupling_section`, `mtl_straight_bend_transition`, `mtl_bend_bend_transition`, 橫截面 |
-| [覆晶與封裝](cells/flip-chip-packaging.qmd){.text-nowrap} | 堆疊晶片與晶片邊緣 | `indium_bump`, `indium_ground`, `dicing_edge` |
+| [覆晶與封裝](cells/flip-chip-packaging.qmd){.text-nowrap} | 堆疊晶片、地平面孔與晶片邊緣 | `indium_bump`, `indium_ground`, `flux_trap_holes`, `dicing_edge` |
 
 ## 其他位置
 

@@ -13,6 +13,7 @@ ports, and layer roles. Geometry dimensions use micrometres.
 | Qubits | [disk_flip_chip_qubit](disk_flip_chip_qubit.qmd) |
 | Launch and junction | [launcher](launcher.qmd), [cpw_t_junction](cpw_t_junction.qmd) |
 | Connections and primitives | [airbridge](airbridge.qmd), [indium_bump](indium_bump.qmd), [indium_ground](indium_ground.qmd), [cpw_handoff](cpw_handoff.qmd), [rounded_end_metal_segment](rounded_end_metal_segment.qmd), [rounded_rectangle](rounded_rectangle.qmd), [wire_corner](wire_corner.qmd) |
+| Ground plane | [flux_trap_holes](flux_trap_holes.qmd) |
 
 For path widths, gaps, and section layers, see [Cross-sections](../cross-sections.qmd).
 For placement, connection, routing, and export, use the [GDSFactory guide](../component-authoring.md).

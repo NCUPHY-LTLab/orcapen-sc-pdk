@@ -262,6 +262,7 @@ website:
                 - public-pdk-examples/components/airbridge.qmd
                 - public-pdk-examples/components/indium_bump.qmd
                 - public-pdk-examples/components/indium_ground.qmd
+                - public-pdk-examples/components/flux_trap_holes.qmd
                 - public-pdk-examples/components/cpw_handoff.qmd
                 - public-pdk-examples/components/rounded_end_metal_segment.qmd
                 - public-pdk-examples/components/rounded_rectangle.qmd
