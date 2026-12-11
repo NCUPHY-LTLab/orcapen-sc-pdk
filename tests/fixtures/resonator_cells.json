@@ -21,69 +21,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      300.0,
-      360.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      200.0,
-      180.0,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 300.0, 360.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 200.0, 180.0, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 692.7370696828166,
@@ -112,69 +56,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      300.0,
-      360.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      200.0,
-      180.0,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 300.0, 360.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 200.0, 180.0, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 692.7370696828166,
@@ -217,69 +105,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      200.0,
-      180.0,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 200.0, 180.0, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 692.7370696828166,
@@ -308,69 +140,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      0.0,
-      200.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      100.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      0.0,
-      0.0,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 0.0, 200.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 100.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 0.0, 0.0, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 332.73706968281664,
@@ -413,69 +189,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      -75.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      7.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      235.0,
-      200.0,
-      7.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -75.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      155.0,
-      0.0,
-      7.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      0.0,
-      0.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      155.0,
-      100.0,
-      7.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", -75.0, 0.0, 7.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 7.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 235.0, 200.0, 7.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -75.0, 0.0, 7.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 155.0, 0.0, 7.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", 0.0, 0.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 155.0, 100.0, 7.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 456.18965574625327,
@@ -504,69 +224,13 @@
      }
     },
     "ports": [
-     [
-      "o_hanger_start",
-      -100.001,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      -0.001,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      300.0,
-      360.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.001,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_coupling",
-      -0.001,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_hanger_straight",
-      200.0,
-      180.0,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_hanger_start", -100.001, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", -0.001, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 300.0, 360.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.001, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_coupling", -0.001, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_hanger_straight", 200.0, 180.0, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 692.7380696828166,
@@ -595,100 +259,20 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      204.421,
-      -1200.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      102.211,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      102.211,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      102.211,
-      -400.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      102.211,
-      -600.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      102.211,
-      -800.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      102.211,
-      -1000.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      102.211,
-      -1200.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 204.421, -1200.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 102.211, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 102.211, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 102.211, -400.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 102.211, -600.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 102.211, -800.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 102.211, -1000.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", 102.211, -1200.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645
-     ],
+     "straight_lengths": [204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -715,100 +299,20 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      204.421,
-      -1200.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      102.211,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      102.211,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      102.211,
-      -400.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      102.211,
-      -600.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      102.211,
-      -800.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      102.211,
-      -1000.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      102.211,
-      -1200.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 204.421, -1200.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 102.211, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 102.211, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 102.211, -400.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 102.211, -600.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 102.211, -800.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 102.211, -1000.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", 102.211, -1200.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645
-     ],
+     "straight_lengths": [204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": null,
@@ -849,100 +353,20 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      210.421,
-      -1200.0,
-      22.0,
-      0.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ],
-     [
-      "o1",
-      -6.0,
-      0.0,
-      22.0,
-      180.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      102.211,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      102.211,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      102.211,
-      -400.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      102.211,
-      -600.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      102.211,
-      -800.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      102.211,
-      -1000.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      102.211,
-      -1200.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 210.421, -1200.0, 22.0, 0.0, "placement", "D0_TOP_M1_ETCH"],
+     ["o1", -6.0, 0.0, 22.0, 180.0, "placement", "D0_TOP_M1_ETCH"],
+     ["o_mesh_meander_straight_0", 102.211, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 102.211, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 102.211, -400.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 102.211, -600.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 102.211, -800.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 102.211, -1000.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", 102.211, -1200.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645
-     ],
+     "straight_lengths": [204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -969,90 +393,19 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      -1200.0,
-      0.0,
-      10.0,
-      270.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      -200.0,
-      119.24600000000001,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      -400.0,
-      119.24600000000001,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      -600.0,
-      119.24600000000001,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      -800.0,
-      119.24600000000001,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      -1000.0,
-      119.24600000000001,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      -1200.0,
-      119.24600000000001,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", -1200.0, 0.0, 10.0, 270.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", -200.0, 119.24600000000001, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", -400.0, 119.24600000000001, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", -600.0, 119.24600000000001, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", -800.0, 119.24600000000001, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", -1000.0, 119.24600000000001, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", -1200.0, 119.24600000000001, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253
-     ],
+     "straight_lengths": [238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1079,90 +432,19 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      0.0,
-      -1200.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      119.24600000000001,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      119.24600000000001,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      119.24600000000001,
-      -400.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      119.24600000000001,
-      -600.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      119.24600000000001,
-      -800.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      119.24600000000001,
-      -1000.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 0.0, -1200.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 119.24600000000001, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 119.24600000000001, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 119.24600000000001, -400.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 119.24600000000001, -600.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 119.24600000000001, -800.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 119.24600000000001, -1000.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253,
-      238.49065877144253
-     ],
+     "straight_lengths": [238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253, 238.49065877144253],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": null,
@@ -1203,70 +485,17 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      -1000.0,
-      -371.824,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      -200.0,
-      92.956,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      -400.0,
-      0.0,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      -600.0,
-      92.956,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      -800.0,
-      0.0,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", -1000.0, -371.824, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", -200.0, 92.956, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", -400.0, 0.0, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", -600.0, 92.956, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", -800.0, 0.0, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      185.91199605238793,
-      371.82399210477587,
-      557.7359881571638,
-      743.6479842095517
-     ],
+     "straight_lengths": [185.91199605238793, 371.82399210477587, 557.7359881571638, 743.6479842095517],
      "meanders": 5,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1293,70 +522,17 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      -549.094,
-      -600.0,
-      22.0,
-      180.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      135.774,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      0.0,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      135.774,
-      -400.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      0.0,
-      -600.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", -549.094, -600.0, 22.0, 180.0, "placement", "D0_TOP_M1_ETCH"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 135.774, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 0.0, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 135.774, -400.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 0.0, -600.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      271.54719763143277,
-      543.0943952628655,
-      814.6415928942982,
-      1086.188790525731
-     ],
+     "straight_lengths": [271.54719763143277, 543.0943952628655, 814.6415928942982, 1086.188790525731],
      "meanders": 3,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1383,40 +559,14 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      4000.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      2000.0,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 4000.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 2000.0, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      4000
-     ],
+     "straight_lengths": [4000],
      "meanders": 0,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1443,50 +593,15 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      0.0,
-      -200.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      142.956,
-      0.0,
-      10.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      142.956,
-      -200.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 0.0, -200.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 142.956, 0.0, 10.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 142.956, -200.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 1000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      285.91199605238796,
-      285.91199605238796
-     ],
+     "straight_lengths": [285.91199605238796, 285.91199605238796],
      "meanders": 1,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1513,100 +628,20 @@
      }
     },
     "ports": [
-     [
-      "o1",
-      0.0,
-      6.0,
-      22.0,
-      90.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ],
-     [
-      "o2",
-      -1400.0,
-      286.11,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      -200.0,
-      143.055,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      -400.0,
-      143.055,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      -600.0,
-      143.055,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      -800.0,
-      143.055,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      -1000.0,
-      143.055,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      -1200.0,
-      143.055,
-      10.0,
-      90.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      -1400.0,
-      143.055,
-      10.0,
-      270.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o1", 0.0, 6.0, 22.0, 90.0, "placement", "D0_TOP_M1_ETCH"],
+     ["o2", -1400.0, 286.11, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", -200.0, 143.055, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", -400.0, 143.055, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", -600.0, 143.055, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", -800.0, 143.055, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", -1000.0, 143.055, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", -1200.0, 143.055, 10.0, 90.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", -1400.0, 143.055, 10.0, 270.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 5000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      286.1097063904902,
-      286.1097063904902,
-      286.1097063904902,
-      286.1097063904902,
-      286.1097063904902,
-      286.1097063904902,
-      286.1097063904902
-     ],
+     "straight_lengths": [286.1097063904902, 286.1097063904902, 286.1097063904902, 286.1097063904902, 286.1097063904902, 286.1097063904902, 286.1097063904902],
      "meanders": 7,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1633,100 +668,20 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      356.005,
-      -960.0,
-      7.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      178.00300000000001,
-      0.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      178.00300000000001,
-      -160.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      178.00300000000001,
-      -320.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      178.00300000000001,
-      -480.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      178.00300000000001,
-      -640.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      178.00300000000001,
-      -800.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      178.00300000000001,
-      -960.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 356.005, -960.0, 7.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o1", 0.0, 0.0, 7.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 178.00300000000001, 0.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 178.00300000000001, -160.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 178.00300000000001, -320.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 178.00300000000001, -480.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 178.00300000000001, -640.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 178.00300000000001, -800.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", 178.00300000000001, -960.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 251.32741228718345,
-     "straight_lengths": [
-      356.0050751824142,
-      356.0050751824142,
-      356.0050751824142,
-      356.0050751824142,
-      356.0050751824142,
-      356.0050751824142,
-      356.0050751824142
-     ],
+     "straight_lengths": [356.0050751824142, 356.0050751824142, 356.0050751824142, 356.0050751824142, 356.0050751824142, 356.0050751824142, 356.0050751824142],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": 256,
@@ -1753,100 +708,20 @@
      }
     },
     "ports": [
-     [
-      "o2",
-      210.421,
-      -1200.0,
-      19.0,
-      0.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ],
-     [
-      "o1",
-      0.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_0",
-      102.211,
-      0.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_1",
-      102.211,
-      -200.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_2",
-      102.211,
-      -400.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_3",
-      102.211,
-      -600.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_4",
-      102.211,
-      -800.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_5",
-      102.211,
-      -1000.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_mesh_meander_straight_6",
-      102.211,
-      -1200.0,
-      7.0,
-      180.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o2", 210.421, -1200.0, 19.0, 0.0, "placement", "D0_TOP_M1_ETCH"],
+     ["o1", 0.0, 0.0, 7.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_0", 102.211, 0.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_1", 102.211, -200.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_2", 102.211, -400.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_3", 102.211, -600.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_4", 102.211, -800.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_5", 102.211, -1000.0, 7.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o_mesh_meander_straight_6", 102.211, -1200.0, 7.0, 180.0, "sim_mesh", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
      "bend_length": 428.17600789522413,
-     "straight_lengths": [
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645,
-      204.42056466123645
-     ],
+     "straight_lengths": [204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645, 204.42056466123645],
      "meanders": 6,
      "curve_sampling": {
       "points_per_circle": null,
@@ -1887,69 +762,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -11.458,
-      1560.0,
-      22.0,
-      180.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -11.458, 1560.0, 22.0, 180.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -1983,69 +802,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -11.458,
-      1560.0,
-      22.0,
-      180.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -11.458, 1560.0, 22.0, 180.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -2093,69 +856,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      7.0,
-      0.0,
-      "sim_mesh",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      7.0,
-      0.0,
-      "optical",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      7.0,
-      180.0,
-      "optical",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      7.0,
-      180.0,
-      "optical",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      7.0,
-      0.0,
-      "optical",
-      "D1_BOTTOM_M1_DRAW"
-     ],
-     [
-      "o2",
-      -84.86,
-      1320.0,
-      19.0,
-      180.0,
-      "placement",
-      "D1_BOTTOM_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 7.0, 0.0, "sim_mesh", "D1_BOTTOM_M1_DRAW"],
+     ["o1", -100.0, 0.0, 7.0, 180.0, "optical", "D1_BOTTOM_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 7.0, 0.0, "optical", "D1_BOTTOM_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 7.0, 180.0, "optical", "D1_BOTTOM_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 7.0, 180.0, "optical", "D1_BOTTOM_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 7.0, 0.0, "optical", "D1_BOTTOM_M1_DRAW"],
+     ["o2", -84.86, 1320.0, 19.0, 180.0, "placement", "D1_BOTTOM_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -2189,69 +896,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -160.263,
-      1404.0,
-      22.0,
-      270.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -160.263, 1404.0, 22.0, 270.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -2285,69 +936,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -160.263,
-      1710.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -160.263, 1710.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
@@ -2395,69 +990,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      280.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      160.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -214.836,
-      1184.0,
-      22.0,
-      270.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 280.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 160.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -214.836, 1184.0, 22.0, 270.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -2491,69 +1030,13 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      106.0,
-      1360.0,
-      22.0,
-      0.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", 106.0, 1360.0, 22.0, 0.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 5000,
@@ -2587,78 +1070,14 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_qubit_resonator_segment",
-      -500.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      2.828,
-      1560.0,
-      22.0,
-      180.0,
-      "placement",
-      "D0_TOP_M1_ETCH"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_qubit_resonator_segment", -500.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", 2.828, 1560.0, 22.0, 180.0, "placement", "D0_TOP_M1_ETCH"]
     ],
     "info": {
      "length": 4000,
@@ -2692,78 +1111,14 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_qubit_resonator_segment",
-      -500.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      3.113,
-      1560.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_qubit_resonator_segment", -500.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", 3.113, 1560.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 4000,
@@ -2816,78 +1171,14 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_qubit_resonator_segment",
-      -600.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -600.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_qubit_resonator_segment", -600.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -600.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 6000,
@@ -2921,78 +1212,14 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_qubit_resonator_segment",
-      -600.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -600.0,
-      1300.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_qubit_resonator_segment", -600.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -600.0, 1300.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 6000,
@@ -3040,78 +1267,14 @@
      }
     },
     "ports": [
-     [
-      "o_mesh_resonator",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "sim_mesh",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o1",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_center",
-      0.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_end",
-      100.0,
-      360.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_start",
-      -100.0,
-      0.0,
-      10.0,
-      180.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_hanger_readout_coupling_end",
-      200.0,
-      0.0,
-      10.0,
-      0.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o_qubit_resonator_segment",
-      -700.0,
-      1250.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ],
-     [
-      "o2",
-      -700.0,
-      1250.0,
-      10.0,
-      90.0,
-      "optical",
-      "D0_TOP_M1_DRAW"
-     ]
+     ["o_mesh_resonator", 0.0, 0.0, 10.0, 0.0, "sim_mesh", "D0_TOP_M1_DRAW"],
+     ["o1", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_center", 0.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_end", 100.0, 360.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_start", -100.0, 0.0, 10.0, 180.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_hanger_readout_coupling_end", 200.0, 0.0, 10.0, 0.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o_qubit_resonator_segment", -700.0, 1250.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"],
+     ["o2", -700.0, 1250.0, 10.0, 90.0, "optical", "D0_TOP_M1_DRAW"]
     ],
     "info": {
      "length": 6000,
