@@ -88,6 +88,7 @@ and drive lines staying clear of each other.
 | `ro_out` | readout line end at `ro_angle` on the port square | `ro_cpw_width` |
 | `xy_out` | drive line end at `xy_angle` on the port square | `xy_cpw_width` |
 | `o_junction_lumped` | lumped junction port on the simulation sheet across the junction | junction width |
+| `net:<conductor>` | one [Net port](../../developing-features.md#net-ports) on each declared conductor and ground plane, for example `net:Disk` | 1 µm |
 
 The qubit die uses `D1_BOTTOM_M1_DRAW`, `D1_BOTTOM_GROUND_MASK` and
 `D1_BOTTOM_JJ_DRAW`, with the junction's simulation sheet on

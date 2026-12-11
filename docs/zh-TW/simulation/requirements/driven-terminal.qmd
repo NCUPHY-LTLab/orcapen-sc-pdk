@@ -25,7 +25,7 @@ sidebar: simulation
 | `add_junction_lumped_port()` | `sim_junction_lumped` | 標示接面薄片；線性化電感及其他問題控制需另行選擇。 |
 | `add_driven_lumped_port()` | `sim_lumped` | 標示激發薄片；電阻、訊號源及求解器問題中的啟用狀態需另行選擇。 |
 
-[類型登錄表](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_metadata.py)也宣告 `sim_cpw`、`sim_terminal`、`sim_wave` 與 `sim_current`。啟用 PDK 時會將這些字串註冊至 GDSFactory；單有類型標籤並不等於 Palace 或 AEDT 指派。
+[類型登錄表](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_metadata.py)也宣告 `sim_cpw`、`sim_terminal`、`sim_wave` 與 `sim_current`。啟用 PDK 時會將這些字串註冊至 GDSFactory；單有類型標籤並不等於 Palace 或 AEDT 指派。啟用時也會註冊 `net_label`，這是 [Net 連接埠](../../developing-features.md#net-ports)的型別，用來在 KLayout 標出各導體的 Net；`NON_SIMULATION_PORT_TYPES` 列有此型別，因此模擬程式會略過它。
 
 例如，[SimplePad](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)會在 `D0_TOP_SIM_BOUNDARY` 畫出非金屬東側間隙薄片，並以 `o_junction_lumped` 定位。選用電感屬於本徵模態問題，而非定位器。在元件階層中，應選擇實際限定名稱（例如 `chip/o_junction_lumped`），並搭配預期導體配對。
 
