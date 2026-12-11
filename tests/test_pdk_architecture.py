@@ -46,7 +46,6 @@ def test_pdk_registry_contains_public_cells() -> None:
         "launcher",
         "manhattan_style_junction",
         "martinis2022_differential_ribbon_capacitor",
-        "straight",
         "airbridge",
     }
 

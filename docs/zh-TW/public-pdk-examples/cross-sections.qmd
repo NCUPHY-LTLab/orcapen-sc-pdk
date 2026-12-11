@@ -321,19 +321,17 @@ D0_TOP_M1_DRAW 上一條寬 10 µm 的正形金屬帶。此組成不提供背面
 
 ## 在元件中使用橫截面並列出設定 {#use-a-section-in-a-component-and-report-its-settings}
 
-啟用 OrcaPen、取得具名橫截面，再傳給已註冊的
-[`straight` 基本元件（英文原始碼）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/layout/primitives.py#L70).
+啟用 OrcaPen、取得具名橫截面，再傳給 GDSFactory 的 `gf.components.straight`。
 在已安裝 OrcaPen 的環境執行此範例，列出實際區段紀錄、元件設定與幾何連接埠。
 
 ```python
 import gdsfactory as gf
 import orcapen_sc_pdk
-from orcapen_sc_pdk.cells import straight
 
 orcapen_sc_pdk.activate()
 gf.clear_cache()
 xs = gf.get_cross_section("cpw_6_10_6")
-component = straight(length=200, cross_section=xs)
+component = gf.components.straight(length=200, cross_section=xs)
 
 print("Cross-section:", xs.name)
 for section in xs.sections:
@@ -358,13 +356,13 @@ for port in component.ports:
 
 確認：輸出包含偏移量 0 的 10 µm DRAW 區段、偏移量 −8 與 +8 的兩個 6 µm ETCH 區段，以及 22 µm 接地遮罩區段。請搭配元件設定閱讀實際回傳圖層值與連接埠紀錄。
 
-此範例回傳元件 `straight_L200_N2_CScpw_6_10_6_WNone`，設定為 `length=200`、`npoints=2`、`cross_section='cpw_6_10_6'` 與 `width=None`。
+此範例回傳 GDSFactory 的 `straight` 元件（名稱以 `straight_` 開頭），設定為 `length=200`、`npoints=2`、`cross_section='cpw_6_10_6'` 與 `width=None`。
 
 | 連接埠 | 中心（µm） | 寬度（µm） | 朝向 | 回傳類型 |
 | --- | --- | ---: | ---: | --- |
 | `o1` | `(0, 0)` | 10 | 180° | `optical` |
 | `o2` | `(200, 0)` | 10 | 0° | `optical` |
 
-`optical` 是此直線工廠函式使用的已註冊 GDSFactory 幾何連接埠類型。模擬激發需另外依[模擬連接埠](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals)選擇。
+`optical` 是GDSFactory 的 straight 工廠函式使用的已註冊 GDSFactory 幾何連接埠類型。模擬激發需另外依[模擬連接埠](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals)選擇。
 
 這些幾何連接埠的放置與連接方式請見 [GDSFactory 實例與連接埠指南（英文）](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/)。激發片、參考導體與電氣端點請見 [S 參數與連接埠](../simulation/requirements/driven-terminal.qmd)。
