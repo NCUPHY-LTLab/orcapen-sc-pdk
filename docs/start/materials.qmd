@@ -40,6 +40,53 @@ device.
 See the [Woods et al. 2019 citation](../papers/surface-loss-participation.md)
 in References for its study context.
 
+## Edge-correction factors
+
+A 3D model resolves the field in a 2 nm interface film poorly within about
+1 µm of a gap edge. The packaged edge-correction records give one factor F per
+interface type for the LiteratureCentral films, so SCGSim can replace that
+strip with F times the adjacent, well-resolved strip:
+
+$$
+p = p(\geq x_0) + F\, p[x_0/2,\ x_0), \qquad x_0 = 1\ \mu\mathrm{m}.
+$$
+
+F follows Wang et al. 2015 (supplement Eqs. S3–S4), with F_SA from Smirnov et
+al. 2023 (Eq. S5): the film's |E|² integral over [0, x₀) divided by its
+integral over [x₀/2, x₀), from a 2D electrostatic cross-section that draws the
+films explicitly. Distances run from a metal edge that faces a gap: MS under
+the metal, MA along its top face with the side-wall film added to F_MA's
+numerator, and SA out into the gap.
+
+| Record in `orcapen_sc_pdk/surface_epr_corrections/` | Cross-section |
+| --- | --- |
+| `literature_central_w10um_g10um.json` | Two 10 µm strips across a 10 µm gap |
+| `literature_central_w20um_g20um.json` | Two 20 µm strips across a 20 µm gap |
+
+Both sections use the 2 nm LiteratureCentral films with their own permittivity
+and 100 nm metal on Si, solved in AEDT Q2D. Each record's `cross_sections`
+entry holds the dimensions, model domain, solver settings, mesh and domain
+checks and band integrals; `scripts/q2d_surface_epr_edge_factor.py` reproduces
+it. An earlier shared F has no traceable source, so no record carries a value
+for it.
+
+Read a record with SCGSim and keep its file name with your result:
+
+```python
+from importlib.resources import as_file, files
+
+from scgsim.semantics import read_surface_epr_correction
+
+source = files("orcapen_sc_pdk") / "surface_epr_corrections" / "literature_central_w10um_g10um.json"
+with as_file(source) as path:
+    record = read_surface_epr_correction(path)
+```
+
+Each study decides whether to apply a record and which one. SCGSim corrects
+only a run whose film and metal thicknesses match the record. The papers apply
+F to pad-like edges with widths and gaps of at least 10 µm, so check that your
+edges are comparable.
+
 For participation calculations, preserve the preset and field-side choice with
 the returned result. [Participation & Surface Loss](../simulation/requirements/epr-loss.qmd)
 links the concrete tutorials. [References](../paper-review.md) collects the
