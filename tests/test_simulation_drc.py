@@ -12,12 +12,17 @@ from functools import partial
 
 import gdsfactory as gf
 import pytest
-from scgsim.geometry import GeometryPlan
-from scgsim.palace import EigenmodeSim, ElectrostaticSim
 
 import orcapen_sc_pdk
 from orcapen_sc_pdk import get_interface_preset_records, get_material_records
 from orcapen_sc_pdk.tech import get_single_die_layer_stack, get_two_die_flip_chip_layer_stack
+
+# SCGSim is in the `palace-notebooks` group, which the package job does not install;
+# the simulation-drc job does, and fails there if the install is broken.
+pytest.importorskip("scgsim", reason="needs the palace-notebooks dependency group")
+
+from scgsim.geometry import GeometryPlan  # noqa: E402
+from scgsim.palace import EigenmodeSim, ElectrostaticSim  # noqa: E402
 
 # The vacuum the SCGSim roster layouts are checked with: air above and below the dies.
 VACUUM_PADDING_UM = (0.0, 0.0, 1000.0)
