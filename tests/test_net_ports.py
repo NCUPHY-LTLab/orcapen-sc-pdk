@@ -11,6 +11,7 @@ from orcapen_sc_pdk.cells.simulation.scgsim.tsv import (
 from orcapen_sc_pdk.helpers.assembly import place_flip_chip_ground_short_bumps
 from orcapen_sc_pdk.pdk import PDK
 from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES, add_net_ports
+from orcapen_sc_pdk.samples.simulation_demos import small_airbridge_chip
 from orcapen_sc_pdk.tech import LAYER
 
 # Settings that change which conductors a registered cell declares.
@@ -29,7 +30,9 @@ VARIANTS = [
     ("airbridge", {"airbridge_via_layer": LAYER.D1_BOTTOM_AB_VIA}),
     ("indium_bump", {"indium_bump_layer": LAYER.D1_D2_INDIUM_BUMP}),
 ]
-BUILDS = [(name, {}) for name in sorted(PDK.cells)] + VARIANTS
+# Sample chips that declare conductors but are not registered cells.
+SAMPLES = [(small_airbridge_chip, {})]
+BUILDS = [(name, {}) for name in sorted(PDK.cells)] + VARIANTS + SAMPLES
 
 
 def _declared_selector_points(semantics) -> list[tuple[str, tuple[float, float], tuple]]:
@@ -55,7 +58,9 @@ def _net_ports(component) -> list[gf.Port]:
     return [port for port in component.ports if port.port_type == "net_label"]
 
 
-@pytest.mark.parametrize(("name", "settings"), BUILDS, ids=lambda value: str(value))
+@pytest.mark.parametrize(
+    ("name", "settings"), BUILDS, ids=lambda value: getattr(value, "__name__", str(value))
+)
 def test_every_declared_selector_point_has_its_net_port(name, settings) -> None:
     PDK.activate()
     component = PDK.get_component(name, **settings)

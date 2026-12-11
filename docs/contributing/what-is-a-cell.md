@@ -7,13 +7,13 @@ page-navigation: true
 A cell is a function decorated with `@gf.cell` that builds one component from
 its parameters. GDSFactory caches it, GDSFactory+ lists it, and other cells
 place it by reference: a placement of the shared cell with its own position,
-rotation and mirror. These four rules say what becomes a cell, what you build
+rotation and mirror. These five rules say what becomes a cell, what you build
 it from, and how its code is laid out. Reviewers check a new cell against them
 before the [construction rules](rules.md).
 
-H1, H2 and H4 are rules about code and approval, not about geometry, so they
-come with a table or a code example instead of a pair of figures. H3 decides
-what a part is, and its figures show the two kinds side by side.
+H1, H2, H4 and H5 are rules about code and approval, not about geometry, so
+they come with a table or a code example instead of a pair of figures. H3
+decides what a part is, and its figures show the two kinds side by side.
 
 Run this page's example with
 `uv run pytest tests/test_docs_construction_examples.py -k what-is-a-cell`.
@@ -54,7 +54,8 @@ assert circle_segments(50, FABRICATION) > 0  # points per circle for this radius
 and wait until the repository owner approves the list.
 
 The list says, for each function, what it does and why no existing one fits
-(H1). The repository owner approves the whole list once.
+(H1). The repository owner approves the whole list once. Prefer an existing
+shared helper; a new private helper needs this justification.
 
 | Needs the repository owner's approval | Needs none |
 |---|---|
@@ -148,4 +149,72 @@ def pad_with_lead(pad_size: float = 20.0, lead_length: float = 30.0) -> gf.Compo
 
 
 assert pad_with_lead().ports["o1"].dcenter[0] == pytest.approx(50)
+```
+
+## H5. Lay out every cell module the same way: geometry, annotation, `__main__` {#h5}
+
+**Rule.** Write each cell as a geometry block followed by an annotation block,
+and end the module with the fixed `__main__` block, its Simulation DRC switch
+set to `False`.
+
+- **Geometry.** The cell body draws its parts in order (H4).
+- **Annotation.** The body ends with the block that describes the drawing: it
+  sets `c.info["component_semantics"]` and calls `add_net_ports(c)`; see
+  [Annotate conductors after the geometry](../developing-features.md#annotate-conductors).
+  A layout-only cell has no annotation block.
+- **`__main__`.** Running the module activates the PDK, builds its main cell,
+  shows it, and runs `check_simulation_drc` on it when `RUN_SIMULATION_DRC` is
+  `True`; see [Preview and check a cell](../developing-features.md#preview-a-component).
+  The switch stays `False` in the repository. A module with several cells
+  builds its main cell.
+
+A cell with curves must pass Simulation DRC at the simulation sampling,
+`curve_sampling="simulation"`, not at its fabrication default. When the default
+build cannot go to SCGSim, as a spline strip that declares its spline curves
+cannot, the block builds the cell at the simulation sampling. A cell without
+`component_semantics` cannot be checked, so its block only shows the cell. A
+cell that SCGSim can model only inside an assembly, such as one that relies on
+its parent for the ground plane, is placed in that assembly before the check.
+`tests/test_cell_main_blocks.py` holds each module to this block and runs it in
+a fresh Python process.
+
+```python
+from orcapen_sc_pdk.ports import add_net_ports
+
+
+@gf.cell
+def square_pad(size: float = 100.0) -> gf.Component:
+    c = gf.Component()
+
+    # Pad
+    c << gf.components.rectangle(size=(size, size), centered=True, layer=LAYER.D0_TOP_M1_DRAW)
+
+    c.info["component_semantics"] = {
+        "schema_version": 2,
+        "conductor_regions": [
+            {
+                "semantic_id": "PAD",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
+                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+            }
+        ],
+    }
+    add_net_ports(c)
+    return c
+
+
+if __name__ == "__main__":
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
+    from orcapen_sc_pdk.preview import show
+
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = square_pad()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)
 ```

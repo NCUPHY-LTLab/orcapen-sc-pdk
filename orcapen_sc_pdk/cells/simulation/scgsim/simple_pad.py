@@ -397,7 +397,15 @@ __all__ = ["square_pad_capacitor", "circular_pad_capacitor", "straight_to_circul
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(circular_pad_capacitor)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = circular_pad_capacitor()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

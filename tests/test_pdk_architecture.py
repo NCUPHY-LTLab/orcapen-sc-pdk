@@ -198,6 +198,7 @@ def test_public_samples_hold_demo_cells_after_registry_cleanup() -> None:
         "o_right",
         "o_lumped_left",
         "o_lumped_right",
+        "net:SIGNAL",
     }
     assert len(airbridge_polygons[(LAYER.D0_TOP_AB_DRAW.layer, LAYER.D0_TOP_AB_DRAW.datatype)]) == 3
     assert len(airbridge_polygons[(LAYER.D0_TOP_AB_VIA.layer, LAYER.D0_TOP_AB_VIA.datatype)]) == 6

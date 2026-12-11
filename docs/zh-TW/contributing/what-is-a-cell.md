@@ -4,9 +4,9 @@ sidebar: development
 page-navigation: true
 ---
 
-cell 是以 `@gf.cell` 裝飾、由參數建出一個元件的函式。GDSFactory 會快取它，GDSFactory+ 會列出它，其他 cell 以 reference 擺放它；reference 是共用 cell 的一次擺放，有自己的位置、旋轉與鏡射。以下四條規則說明什麼會成為 cell、用什麼來建構它，以及它的程式碼如何安排。審查者會先依它們檢查新的 cell，再依[建構規則](rules.md)檢查。
+cell 是以 `@gf.cell` 裝飾、由參數建出一個元件的函式。GDSFactory 會快取它，GDSFactory+ 會列出它，其他 cell 以 reference 擺放它；reference 是共用 cell 的一次擺放，有自己的位置、旋轉與鏡射。以下五條規則說明什麼會成為 cell、用什麼來建構它，以及它的程式碼如何安排。審查者會先依它們檢查新的 cell，再依[建構規則](rules.md)檢查。
 
-H1、H2 與 H4 是關於程式碼與核准的規則，不涉及幾何，所以附的是表格或程式碼範例，而不是一對圖。H3 決定部件屬於哪一種，它的圖把兩種並列。
+H1、H2、H4 與 H5 是關於程式碼與核准的規則，不涉及幾何，所以附的是表格或程式碼範例，而不是一對圖。H3 決定部件屬於哪一種，它的圖把兩種並列。
 
 以 `uv run pytest tests/test_docs_construction_examples.py -k what-is-a-cell` 執行本頁範例。
 
@@ -42,7 +42,7 @@ assert circle_segments(50, FABRICATION) > 0  # points per circle for this radius
 
 **規則。** 把每個不是 `@gf.cell` 的新函式在 Issue 上列出一次，等儲存庫擁有者核准這份清單之後再撰寫。
 
-清單對每個函式說明它做什麼，以及為何沒有既有函式適用（H1）。儲存庫擁有者一次核准整份清單。
+清單對每個函式說明它做什麼，以及為何沒有既有函式適用（H1）。儲存庫擁有者一次核准整份清單。優先使用既有的共用 helper；新的私有 helper 需要提出這項理由。
 
 | 需要儲存庫擁有者核准 | 不需要核准 |
 |---|---|
@@ -119,4 +119,55 @@ def pad_with_lead(pad_size: float = 20.0, lead_length: float = 30.0) -> gf.Compo
 
 
 assert pad_with_lead().ports["o1"].dcenter[0] == pytest.approx(50)
+```
+
+## H5. 每個 cell 模組都用同樣的結構：幾何、標註、`__main__` {#h5}
+
+**規則。** 每個 cell 先寫幾何區塊，再寫標註區塊；模組最後是固定的 `__main__` 區塊，其中的 Simulation DRC 開關設為 `False`。
+
+- **幾何。** cell 本體依序畫出各個部件（H4）。
+- **標註。** 本體以描述圖形的區塊結尾：先設定 `c.info["component_semantics"]`，再呼叫 `add_net_ports(c)`；請見[先畫幾何，再寫標註](../developing-features.md#annotate-conductors)。只做版圖的 cell 沒有標註區塊。
+- **`__main__`。** 執行模組時，會先啟用 PDK，再建出它的主要 cell 並顯示；`RUN_SIMULATION_DRC` 為 `True` 時，再對它執行 `check_simulation_drc`；請見[預覽並檢查 cell](../developing-features.md#preview-a-component)。開關在儲存庫裡保持 `False`。定義多個 cell 的模組，建出它的主要 cell。
+
+含曲線的 cell 要在模擬取樣 `curve_sampling="simulation"` 下通過 Simulation DRC，而不是在製作用的預設取樣下。預設建出的 cell 無法交給 SCGSim 時，例如宣告了樣條曲線的 spline strip，區塊就以模擬取樣建出 cell。沒有 `component_semantics` 的 cell 無法檢查，所以它的區塊只顯示 cell。要放進組裝才能讓 SCGSim 建模的 cell，例如要靠上層提供地平面的 cell，先放進該組裝再檢查。`tests/test_cell_main_blocks.py` 確認每個模組都以這個區塊結尾，並在全新的 Python 行程中執行它。
+
+```python
+from orcapen_sc_pdk.ports import add_net_ports
+
+
+@gf.cell
+def square_pad(size: float = 100.0) -> gf.Component:
+    c = gf.Component()
+
+    # Pad
+    c << gf.components.rectangle(size=(size, size), centered=True, layer=LAYER.D0_TOP_M1_DRAW)
+
+    c.info["component_semantics"] = {
+        "schema_version": 2,
+        "conductor_regions": [
+            {
+                "semantic_id": "PAD",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
+                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+            }
+        ],
+    }
+    add_net_ports(c)
+    return c
+
+
+if __name__ == "__main__":
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
+    from orcapen_sc_pdk.preview import show
+
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = square_pad()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)
 ```
