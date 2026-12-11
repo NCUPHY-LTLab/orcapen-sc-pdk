@@ -11,6 +11,7 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.simulation.scgsim.simple_pad import square_pad_capacitor
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
@@ -55,6 +56,7 @@ def flip_chip_pad_coupon(
             }
         ],
     }
+    add_net_ports(c)
     c.info["inspection_source_intent"] = {
         "contact_intent": "Ground-to-Ground only; no bump near central PAD",
         "unused_locator": "LOWER_PAD_DIE/o_junction_lumped; not forwarded or excited",
@@ -108,6 +110,7 @@ def cpw_airbridge_coupon(
             )
         ],
     }
+    add_net_ports(c)
     c.info["inspection_source_intent"] = {
         "stack_selection": "get_single_die_layer_stack(include_airbridges=True)",
         "final_electrical_nets": "caller-owned, not assigned",

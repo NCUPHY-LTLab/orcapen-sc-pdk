@@ -28,6 +28,7 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer, coplanar_waveguide
 
 QDRAW, QMASK = LAYER.D1_BOTTOM_M1_DRAW, LAYER.D1_BOTTOM_GROUND_MASK
@@ -1048,6 +1049,7 @@ def disk_flip_chip_qubit(
             else []
         ),
     }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 

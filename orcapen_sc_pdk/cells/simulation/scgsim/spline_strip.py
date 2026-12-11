@@ -11,6 +11,7 @@ import gdsfactory as gf
 import numpy as np
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
@@ -84,6 +85,7 @@ def _strip_component(
             }
         ],
     }
+    add_net_ports(c)
     c.info["spline_source"] = {
         **source,
         "nominal_transverse_width_um": width,

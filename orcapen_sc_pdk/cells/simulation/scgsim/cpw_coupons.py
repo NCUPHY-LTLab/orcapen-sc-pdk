@@ -21,6 +21,7 @@ from orcapen_sc_pdk.cells.layout.cpw import launcher, n_trace_mtl_section
 from orcapen_sc_pdk.cells.layout.primitives import straight
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
 from orcapen_sc_pdk.materials import get_material_records
+from orcapen_sc_pdk.ports import add_net_ports
 
 _XS = "cpw_6_7_6"
 _BRIDGE_X = (-1600, -1400, -1200, -1000, -800, -600, 800, 1000, 1200, 1400, 1600)
@@ -77,6 +78,7 @@ def finite_ground_cpw_coupon(
             )
         ],
     }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 

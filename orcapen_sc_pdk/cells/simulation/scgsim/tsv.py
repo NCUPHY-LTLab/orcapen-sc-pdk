@@ -14,7 +14,7 @@ import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.materials import get_material_records
-from orcapen_sc_pdk.ports import add_junction_lumped_port
+from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES, add_junction_lumped_port
 from orcapen_sc_pdk.tech import LAYER, LAYER_STACK
 
 
@@ -490,7 +490,7 @@ def _grounded_system(
         },
         proposed_ground_members=[f"{die}/BACK_GROUND", f"{die}/TOP_GROUND"]
         + [f"{die}/TSV_{index}" for index in range(len(centers))],
-        ports=[port.name for port in c.ports],
+        ports=[port.name for port in c.ports if port.port_type not in NON_SIMULATION_PORT_TYPES],
     )
     template["empty_bore"]["centers_um"] = centers
     c.info["tsv_source"] = template
@@ -943,6 +943,8 @@ def get_tsv_source_records(
         )
     port_records = []
     for port in component.ports:
+        if port.port_type in NON_SIMULATION_PORT_TYPES:
+            continue
         record = {
             "name": port.name,
             "center_um": tuple(port.center),
