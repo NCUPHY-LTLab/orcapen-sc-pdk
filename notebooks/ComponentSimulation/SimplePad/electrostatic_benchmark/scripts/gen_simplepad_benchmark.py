@@ -911,6 +911,10 @@ def sec_corrected():
             + "".join(cards))
 
 
+SCRIPT_WALL_LABEL = "run script 牆鐘（launch.sh 啟動 run_palace.sh 到它結束；不含切網格與準備）"
+PREPARE_WALL_LABEL = "準備牆鐘（simplepad_es.py 建元件、切網格、寫 config 與 handoff，在 run script 之前）"
+
+
 def sec_cost():
     def one(metric, name, vf, ytitle):
         cells = {(1, 1): dict(series=ALL, metric=metric, name=name, vf=vf, kind="val", ylog=True, ytitle=ytitle, nodelta=True)}
@@ -987,7 +991,16 @@ def sec_cost():
         return f
     row("5 分鐘（300 s）內的最後一輪（Palace 時間）", within(300))
     row("10 分鐘（600 s）內的最後一輪（Palace 時間）", within(600))
-    row("run script 牆鐘（含切網格與準備）", lambda k: f"<td colspan='3'>{BY[k].extra['script_wall_s']:.0f} s；Eigenmode {NA}</td>")
+    # script_wall_s spans launch.sh starting run_palace.sh to its exit; simplepad_es.py prepared
+    # (meshed, wrote config and handoff) before that, and stage_wall_s records that time.
+    row(SCRIPT_WALL_LABEL, lambda k: f"<td colspan='3'>{BY[k].extra['script_wall_s']:.0f} s；Eigenmode {NA}</td>")
+
+    def prepare(k):
+        stages = BY[k].extra["stage_wall_s"]
+        total = sum(stages.values())
+        return (f"<td colspan='3'>{total:.0f} s（切網格 {stages['mesh_s']:.0f} s，其餘 {total - stages['mesh_s']:.0f} s）；"
+                f"Eigenmode {NA}</td>")
+    row(PREPARE_WALL_LABEL, prepare)
     head = ("<tr><th class='l' rowspan='2'>里程碑</th>" + "".join(f"<th colspan='3'>{esc(BY[k].label)}</th>" for k in keys) + "</tr><tr>"
             + "".join("<th>ES</th><th>Eigenmode C-AMR</th><th>快多少</th>" for _ in keys) + "</tr>")
     mt_ = f"<div class='tw'><table class='ms'><thead>{head}</thead><tbody>{''.join(mrows)}</tbody></table></div>"

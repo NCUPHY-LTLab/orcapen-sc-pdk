@@ -9,6 +9,7 @@ source, and a report build must reach the pair comparison, not that fallback.
 import csv
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -57,10 +58,13 @@ def test_each_run_covers_the_same_passes_in_every_source():
             assert len(values) == len(passes), (run, kind)
 
 
-def test_report_builds_from_the_recorded_data(tmp_path):
+@pytest.fixture(scope="module")
+def built_report(tmp_path_factory) -> tuple[str, str]:
+    """The generator's printed line and the page it writes from the recorded data."""
     # Plotly comes with the palace-notebooks group, which the simulation-checks job installs.
     pytest.importorskip("plotly", reason="needs the palace-notebooks dependency group")
-    report = tmp_path / "report.html"
+    folder = tmp_path_factory.mktemp("report")
+    report = folder / "report.html"
     result = subprocess.run(
         [
             sys.executable,
@@ -72,12 +76,32 @@ def test_report_builds_from_the_recorded_data(tmp_path):
         ],
         capture_output=True,
         text=True,
-        cwd=tmp_path,
+        cwd=folder,
         timeout=600,
     )
     assert result.returncode == 0, result.stderr
+    return result.stdout, report.read_text(encoding="utf-8")
+
+
+def test_report_builds_from_the_recorded_data(built_report):
+    printed, page = built_report
     # The generator recomputes each pass's band change and compares it with the summary JSON.
-    assert "max |Δ% - json| = 0.00e+00" in result.stdout
-    page = report.read_text(encoding="utf-8")
+    assert "max |Δ% - json| = 0.00e+00" in printed
     assert "A／B／C 一覽" in page  # the pair comparison, built only when mode SPR reads
     assert "等 mode SPR 資料" not in page
+
+
+def test_wall_time_rows_say_what_they_measure(built_report):
+    _, page = built_report
+    rows = dict(re.findall(r"<tr><td class='l'>([^<]*牆鐘[^<]*)</td>(.*?)</tr>", page))
+    script_label, script_row = next(row for row in rows.items() if row[0].startswith("run script"))
+    prepare_row = next(cells for label, cells in rows.items() if label.startswith("準備"))
+    assert "不含切網格與準備" in script_label
+    for run in RUNS:
+        summary = json.loads((DATA / f"run{run}_simplepad_summary.json").read_text())
+        script_s = summary["script_wall_s"]
+        prepare_s = sum(summary["stage_wall_s"].values())
+        # The run script's interval ends with the last pass but starts after preparation.
+        assert script_s < summary["passes"][-1]["cumulative_with_prepare_s"], run
+        assert f"{script_s:.0f} s" in script_row, run
+        assert f"{prepare_s:.0f} s（切網格 {summary['stage_wall_s']['mesh_s']:.0f} s" in prepare_row
