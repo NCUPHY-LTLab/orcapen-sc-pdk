@@ -17,6 +17,7 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.helpers.layout import add_etch_for_component
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import D0_D1_METAL_FACE_GAP_UM, LAYER, Layer
 
 
@@ -454,6 +455,7 @@ def kosen2024_flip_chip_xmon_qubit(
             "component_contract": ("kosen2024_flip_chip_xmon_qubit public zero-argument cell"),
         },
     }
+    add_net_ports(c)
 
     curves.record_sampling(c, curve_sampling)
     return c

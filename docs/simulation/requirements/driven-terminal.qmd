@@ -37,7 +37,9 @@ Physical centres and widths use µm; read returned ports through `dcenter` and
 The [type registry](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_metadata.py)
 also declares `sim_cpw`, `sim_terminal`, `sim_wave`, and `sim_current`.
 PDK activation registers these strings with GDSFactory; a type label alone is
-not a Palace or AEDT assignment.
+not a Palace or AEDT assignment. It also registers `net_label`, the type of the
+[Net ports](../../developing-features.md#net-ports) that name each conductor's Net
+in KLayout. `NON_SIMULATION_PORT_TYPES` lists it, so simulation code skips it.
 
 For example, [SimplePad](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)
 draws a nonmetal east-gap sheet on `D0_TOP_SIM_BOUNDARY` and locates it with

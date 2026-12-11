@@ -66,6 +66,7 @@ disk_only = gf.get_component("disk_flip_chip_qubit", include_tc=False)
 | `ro_out` | 讀取線在 `ro_angle` 方向、連接埠正方形上的末端 | `ro_cpw_width` |
 | `xy_out` | 驅動線在 `xy_angle` 方向、連接埠正方形上的末端 | `xy_cpw_width` |
 | `o_junction_lumped` | 跨接面模擬面上的集總接面連接埠 | 接面寬度 |
+| `net:<導體>` | 每塊宣告的導體與接地面上各一個 [Net 連接埠](../../developing-features.md#net-ports)，例如 `net:Disk` | 1 µm |
 
 量子位元晶粒使用 `D1_BOTTOM_M1_DRAW`、`D1_BOTTOM_GROUND_MASK` 與 `D1_BOTTOM_JJ_DRAW`，接面的模擬面位於 `D1_BOTTOM_SIM_BOUNDARY`。控制晶粒使用 `D0_TOP_M1_DRAW` 與 `D0_TOP_GROUND_MASK`。凸塊使用 `D0_D1_INDIUM_BUMP` 與 `D0_D1_UNDER_BUMP`。
 

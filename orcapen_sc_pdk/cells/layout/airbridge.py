@@ -5,6 +5,7 @@ from math import isfinite
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
 
@@ -95,6 +96,7 @@ def airbridge(
                 ],
             }
             break
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 

@@ -49,7 +49,20 @@ def floating():
 
 def test_default_ports_sit_on_the_handoff_square(grounded) -> None:
     ports = {port.name: port for port in grounded.ports}
-    assert list(ports) == ["tc_N", "tc_E", "tc_S", "tc_W", "ro_out", "xy_out", "o_junction_lumped"]
+    assert list(ports) == [
+        "tc_N",
+        "tc_E",
+        "tc_S",
+        "tc_W",
+        "ro_out",
+        "xy_out",
+        "o_junction_lumped",
+        "net:Disk",
+        "net:RO",
+        "net:XY",
+        "net:D1_BOTTOM_GROUND_PLANE",
+        "net:D0_TOP_GROUND_PLANE",
+    ]
     for name, angle in (("tc_N", 90), ("tc_E", 0), ("tc_S", 270), ("tc_W", 180)):
         center = ports[name].dcenter
         assert math.hypot(*center) == pytest.approx(HANDOFF, abs=1e-3)
@@ -148,7 +161,16 @@ def test_grounded_and_floating_claw_connectivity(grounded, floating) -> None:
 def test_disk_only_variant_and_separable_ground() -> None:
     PDK.activate()
     component = PDK.get_component("disk_flip_chip_qubit", include_tc=False)
-    assert [port.name for port in component.ports] == ["ro_out", "xy_out", "o_junction_lumped"]
+    assert [port.name for port in component.ports] == [
+        "ro_out",
+        "xy_out",
+        "o_junction_lumped",
+        "net:Disk",
+        "net:RO",
+        "net:XY",
+        "net:D1_BOTTOM_GROUND_PLANE",
+        "net:D0_TOP_GROUND_PLANE",
+    ]
     assert not any(instance.name.startswith("TC_") for instance in component.insts)
     signals = component.copy()
     for name in GROUND_INSTANCES:

@@ -16,4 +16,4 @@ toc: true
 
 ## 其他位置
 
-僅供模擬的元件在[模擬](../public-pdk-examples/test-components.md)。`straight`、`bend_*`、`rounded_*`、`wire_corner` 與 `cpw_handoff` 等基本元件在[共用基本元件](../public-pdk-examples/shared-primitives.md)。設定與連接埠請見 [API → 元件](../public-pdk-examples/components/index.qmd)。
+僅供模擬的元件在[模擬](../public-pdk-examples/test-components.md)。`bend_*`、`rounded_*`、`wire_corner` 與 `cpw_handoff` 等基本元件在[共用基本元件](../public-pdk-examples/shared-primitives.md)。設定與連接埠請見 [API → 元件](../public-pdk-examples/components/index.qmd)。

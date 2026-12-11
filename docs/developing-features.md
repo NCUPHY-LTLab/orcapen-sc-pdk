@@ -52,6 +52,77 @@ if __name__ == "__main__":
     show(my_cell)
 ```
 
+## Annotate conductors after the geometry {#annotate-conductors}
+
+Write a cell in two parts: draw the geometry first, then end with one
+annotation block that describes it. The block sets
+`c.info["component_semantics"]`, the record that names each conductor and the
+point that selects it, and then calls `add_net_ports(c)`. A reader can then
+tell what the cell draws from what it says about the drawing.
+
+```python
+import gdsfactory as gf
+
+from orcapen_sc_pdk.ports import add_net_ports
+from orcapen_sc_pdk.tech import LAYER
+
+
+@gf.cell
+def pad(size: float = 100.0) -> gf.Component:
+    c = gf.Component()
+    c << gf.components.rectangle(size=(size, size), centered=True, layer=LAYER.D0_TOP_M1_DRAW)
+
+    c.info["component_semantics"] = {
+        "schema_version": 2,
+        "conductor_regions": [
+            {
+                "semantic_id": "PAD",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
+                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
+            }
+        ],
+    }
+    add_net_ports(c)
+    return c
+```
+
+Call `add_net_ports` inside the cell function: `@gf.cell` locks the component
+when the function returns.
+
+### Net ports {#net-ports}
+
+A Net port names the Net of the conductor under it. In KLayout, **Show Ports**
+then shows which Net each conductor belongs to, at the point SCGSim uses to
+select that conductor. `add_net_ports` derives the ports from
+`component_semantics`, so the record stays the only source.
+
+| Selector point | Port name | Layer |
+| --- | --- | --- |
+| `conductor_regions[*].geometry.selector_point_um` | `net:<semantic_id>` | the region's `gds_layer` |
+| each point of `conductor_regions[*].geometry.include_selector_points_um` | `net:<semantic_id>` | the region's `geometry.include_layer` |
+| `ground_plane_contributions[*].selector_point_um` | `net:<plane_id>` | the contribution's `layer` |
+
+- Each port has type `net_label`, width 1 µm and orientation 0°. It sits on its
+  selector point, rounded to the 1 nm database grid. A record without a
+  selector point gets no port.
+- A name that repeats within one cell gets `#2`, `#3`, … in declaration order,
+  for example `net:D1_BOTTOM_GROUND_PLANE#2`.
+- A cell shows only its own Nets. A parent that reuses a child does not copy
+  the child's Net ports. It names each copy in its own `component_semantics`
+  (for example `Q1_Disk` and `Q2_Disk`) and calls `add_net_ports` on itself.
+- `NON_SIMULATION_PORT_TYPES`, which holds `net_label`, lists the port types
+  that only annotate a cell. Code that copies a child's ports, or reads every
+  port of a cell, skips these types:
+
+```python
+from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES
+
+parent.add_ports(
+    port for port in child_ref.ports if port.port_type not in NON_SIMULATION_PORT_TYPES
+)
+```
+
 ## Keep changes focused
 
 - Put reusable layout and process definitions in OrcaPen.

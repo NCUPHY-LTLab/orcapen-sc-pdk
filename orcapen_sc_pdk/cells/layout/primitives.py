@@ -75,26 +75,6 @@ def bend_euler(
     return c
 
 
-@gf.cell(tags=["layout", "primitive", "straight"])
-def straight(
-    length: float = 10.0,
-    npoints: int = 2,
-    cross_section: CrossSectionSpec = "cpw_6_7_6",
-    width: float | None = None,
-    curve_sampling: curves.CurveSampling = curves.FABRICATION,
-) -> gf.Component:
-    """Return a GF straight with a project CPW default cross-section."""
-
-    c = gf.components.straight(
-        length=length,
-        npoints=npoints,
-        cross_section=cross_section,
-        width=width,
-    ).copy()
-    curves.record_sampling(c, curve_sampling)
-    return c
-
-
 @gf.cell(tags=["layout", "primitive", "cpw", "taper"])
 def cpw_handoff(
     length: float = 200.0,
@@ -138,10 +118,9 @@ def cpw_handoff(
     c = gf.Component()
     straight_length = length - taper_length
     if straight_length > 0:
-        lead = c << straight(
+        lead = c << gf.components.straight(
             length=straight_length,
             cross_section=native_xs,
-            curve_sampling=curve_sampling,
         )
         c.add_port("o1", port=lead.ports["o1"])
     if taper_length > 0:
@@ -327,7 +306,6 @@ def wire_corner(
 __all__ = [
     "bend_circular",
     "bend_euler",
-    "straight",
     "cpw_handoff",
     "rounded_end_metal_segment",
     "rounded_rectangle",
@@ -339,4 +317,4 @@ if __name__ == "__main__":
     # Imported here because orcapen_sc_pdk.pdk imports this module.
     from orcapen_sc_pdk.preview import show
 
-    show(straight)
+    show(cpw_handoff)
