@@ -54,7 +54,7 @@ WORKFLOW_ACTION = "run"
 if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     import gdsfactory as gf
     from scgsim.geometry import GeometryPlan, LumpedElement
-    from scgsim.meshing import HXT, MesherOptions
+    from scgsim.meshing import DELAUNAY, MesherOptions
     from scgsim.palace import EigenmodeSim
 
     import orcapen_sc_pdk
@@ -93,6 +93,9 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     GAP_UM = 20.0
     DIE_SIDE_UM = 1000.0
     JUNCTION_WIDTH_UM = 2.0
+    # Simulation sampling gives the circle boundaries 32 segments each; the
+    # 256-segment fabrication sampling meshes slowly and can miss SCGSim's 180 s limit.
+    CURVE_SAMPLING = "simulation"
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     component = gf.get_component(
@@ -100,6 +103,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
         outer_radius_um=OUTER_RADIUS_UM,
         inner_radius_um=INNER_RADIUS_UM,
         gap_um=GAP_UM,
+        curve_sampling=CURVE_SAMPLING,
         die_side_um=DIE_SIDE_UM,
         junction_width_um=JUNCTION_WIDTH_UM,
     )
@@ -190,7 +194,7 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
     # SCGSim's default sizing (FeatureRecipe). The former 10/200 um sizes map to
     # UniformBoundaryRecipe(10, 200), which leaves no clean mesh on this die (#66).
     # Meshing runs on one thread; the former MESH_THREADS has no replacement.
-    ALGORITHM_3D = HXT
+    ALGORITHM_3D = DELAUNAY
     GEOMETRY_ORDER = 2  # Geometry mesh degree, not field FEM order.
     HIGH_ORDER_OPTIMIZE = True
     sim.set_mesh(

@@ -27,8 +27,6 @@ REPO = Path(__file__).resolve().parents[2]
 EXAMPLES = REPO / "notebooks" / "SCGSimExamples" / "ComponentSimulation"
 
 # case -> (notebook, id of the handoff cell where preparation ends)
-# Not listed: CircularPad/palace_eigenmode.ipynb. Its Gmsh meshing stops on SCGSim's 180 s
-# time_limit without a clean mesh (MeshRepairError), so it does not prepare yet; see the PR.
 # Q2D (CrossSectionSimulation) waits for SCGSim support, see orcapen-sc-pdk#66.
 CASES = {
     "simplepad-hfss-eigenmode": (
@@ -40,6 +38,7 @@ CASES = {
         "hfss-eigenmode-10",
     ),
     "simplepad-q3d": ("SimplePad/aedt_q3d.ipynb", "q3d-handoff"),
+    "circularpad-palace-eigenmode": ("CircularPad/palace_eigenmode.ipynb", "cpe-handoff"),
     "simplepad-palace-eigenmode": ("SimplePad/palace_eigenmode.ipynb", "pem-handoff"),
     "cpw-finite-ground-palace-eigenmode": (
         "CpwFiniteGround/palace_eigenmode.ipynb",
