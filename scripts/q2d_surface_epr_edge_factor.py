@@ -87,9 +87,10 @@ MODEL_NOTES = {
         "purely electrostatic."
     ),
     "region": (
-        "Vacuum region domain_um above the substrate face; substrate domain_um thick; both reach "
-        "domain_um past each strip's outer end. The region's outer edge keeps the AEDT Q2D Open "
-        "default; no boundary is assigned."
+        "Air region domain_um above the substrate face (PyAEDT create_region assigns AEDT's "
+        "'air', relative permittivity 1.0006; vacuum_height_um is its height); substrate "
+        "domain_um thick; both reach domain_um past each strip's outer end. The region's outer "
+        "edge keeps the AEDT Q2D Open default; no boundary is assigned."
     ),
     "domain_limit": (
         'AEDT 2024.2 Q2D stops with "Couldn\'t find perimeter of closed object" when the 2 nm '
@@ -114,7 +115,7 @@ class Rectangle:
 class CrossSection:
     """Two metal strips of width w facing each other across a gap g on a substrate.
 
-    The substrate is ``domain_um`` thick, the vacuum above it ``domain_um`` high, and both reach
+    The substrate is ``domain_um`` thick, the air region above it ``domain_um`` high, and both reach
     ``domain_um`` past each strip's outer end.
     """
 
@@ -213,7 +214,7 @@ def parse_arguments() -> argparse.Namespace:
         "--domain-um",
         type=float,
         default=40.0,
-        help="substrate thickness, vacuum height and lateral padding of the main domain",
+        help="substrate thickness, air-region height and lateral padding of the main domain",
     )
     parser.add_argument(
         "--domain-check-um",
@@ -420,7 +421,7 @@ def build_design(
     variant: Variant,
     solver: SolverSettings,
 ) -> None:
-    """Materials, rectangles, vacuum region, conductors, edge-band mesh and the CG setup."""
+    """Materials, rectangles, air region, conductors, edge-band mesh and the CG setup."""
     section = variant.section
     q2d.modeler.model_units = "um"
     for properties in films.values():
@@ -434,7 +435,7 @@ def build_design(
             name=rectangle.name,
             material=rectangle.material,
         )
-    # The region is the vacuum: it reaches domain_um above the substrate face at y = 0.
+    # The region (PyAEDT assigns AEDT's "air") reaches domain_um above the substrate face at y = 0.
     top_of_objects_um = section.metal_um + section.film_um
     q2d.modeler.create_region(
         pad_value=[0, 0, section.domain_um - top_of_objects_um, 0], pad_type="Absolute Offset"

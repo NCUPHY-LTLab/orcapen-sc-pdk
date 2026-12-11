@@ -98,15 +98,24 @@ def test_record_uses_the_issue_81_definition_inputs(name: str) -> None:
     assert record["conductor"]["thickness_m"] == pytest.approx(METAL_THICKNESS_UM * 1e-6)
 
 
-def test_w10_record_keeps_the_accepted_factors() -> None:
-    """#110 adds validation data for the w10 record; its F stays as accepted in #106."""
-    record = read_record("literature_central_w10um_g10um.json")
+@pytest.mark.parametrize(
+    ("name", "accepted"),
+    [
+        (
+            "literature_central_w10um_g10um.json",
+            {"MA": 116.56454830173917, "MS": 9.69628054468296, "SA": 11.405274772851918},
+        ),
+        (
+            "literature_central_w20um_g20um.json",
+            {"MA": 114.18447517328558, "MS": 9.63024294623201, "SA": 11.582774597293602},
+        ),
+    ],
+)
+def test_record_keeps_the_accepted_factors(name: str, accepted: dict[str, float]) -> None:
+    """#110 adds validation data and corrects the region note; F stays as accepted in #106."""
+    record = read_record(name)
 
-    assert {factor["interface_type"]: factor["factor"] for factor in record["factors"]} == {
-        "MA": 116.56454830173917,
-        "MS": 9.69628054468296,
-        "SA": 11.405274772851918,
-    }
+    assert {factor["interface_type"]: factor["factor"] for factor in record["factors"]} == accepted
 
 
 @pytest.mark.parametrize("name", RECORD_NAMES)
