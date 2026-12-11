@@ -120,6 +120,7 @@ website:
       contents:
         - text: OrcaPen at a glance
           href: index.qmd
+        - home/why-orcapen.md
         - home/versions.md
     - id: get-started
       collapse-level: 1
