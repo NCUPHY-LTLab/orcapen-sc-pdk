@@ -187,6 +187,7 @@ starts at 2000, D0 TOP at 2050, D1 BOTTOM at 2100, and D10 TOP at 3050.
 | 30 | `D{n}_{FACE}_TSV` | 0 |
 | 35 | `D{n}_D{n+1}_*`, bumps toward the next die (TOP block only) | 0 `_INDIUM_BUMP`, 1 `_UNDER_BUMP`, 2 `_INDIUM_GROUND_KEEPOUT` |
 | 40 | `D{n}_{FACE}_ALN` | 0 |
+| 44 | `D{n}_{FACE}_FLUX_TRAP_*` | 0 `_FLUX_TRAP_HOLE`, 1 `_FLUX_TRAP_KEEPOUT` |
 | 45 | `D{n}_{FACE}_GROUND_MASK` | 0 |
 | 46 | `D{n}_{FACE}_M1_DOMAIN` | 0 |
 | 47 | `D{n}_{FACE}_SIM_BOUNDARY` | 0 |
@@ -199,7 +200,7 @@ die blocks:
 
 | Exact layer name | Pair | Display group | Purpose |
 | --- | --- | --- | --- |
-| `DEVICE_KEEPOUT` | `(120, 0)` | `Shared` | No physical level; routing and ground-bump-fill exclusion. |
+| `DEVICE_KEEPOUT` | `(120, 0)` | `Shared` | No physical level; routing, ground-bump-fill and flux-trap-hole exclusion. |
 | `ROUTING_KEEPOUT` | `(120, 1)` | `Shared` | No physical level; routing exclusion. |
 | `OUTER_VACUUM_AREA` | `(201, 3)` | `Shared` | XY footprint for `OUTER_VACUUM`. |
 | `DICE` | `(70, 0)` | `Admin` | No physical level; dicing layout. |
@@ -215,8 +216,10 @@ die blocks:
 
 M1 source layers feed one physical level; they are not separate films. The M1
 level of a face is named `<prefix>_M1`, and its region is
-`M1_DOMAIN − (M1_ETCH − M1_DRAW)`: the domain bounds the metal and DRAW protects
-positive metal from removal by ETCH. M2 to M4 have no domain. The region of
+`M1_DOMAIN − ((M1_ETCH ∪ FLUX_TRAP_HOLE) − M1_DRAW)`: the domain bounds the
+metal, ETCH and the [flux-trap holes](#flux-trap-holes) remove it, and DRAW
+protects positive metal from both. Without hole polygons the region is
+`M1_DOMAIN − (M1_ETCH − M1_DRAW)`, as before. M2 to M4 have no domain. The region of
 `<prefix>_M2` is `M2_DRAW − M2_ETCH`, and likewise for M3 and M4; to cover a
 whole face with M2, draw M2_DRAW over the whole face.
 
@@ -224,8 +227,8 @@ Two related operations have different purposes:
 
 | Operation | Definition and use |
 | --- | --- |
-| Layout etch helper | `add_etch_for_component()` returns a copy with `M1_ETCH = GROUND_MASK − M1_DRAW`. Its default layers are D0 TOP; callers can select another face's three layers. The helper derives an etch mask, not a stack or material. |
-| Component face-ground-mask route | The M1 of a face toward another die declares `geometry_source="die_face_minus_ground_mask"`, with bounds from its own die's substrate. Component simulation uses that declared face/ground-mask recipe and the component's net/terminal annotations, rather than treating each mask polygon as a conductor. |
+| Layout etch helper | `add_etch_for_component()` returns a copy with `M1_ETCH = GROUND_MASK − M1_DRAW`. Its default layers are D0 TOP; callers can select another face's three layers. With `hole_layer` set to the face's `FLUX_TRAP_HOLE`, it returns `M1_ETCH = (GROUND_MASK ∪ FLUX_TRAP_HOLE) − M1_DRAW`. The helper derives an etch mask, not a stack or material. |
+| Component face-ground-mask route | The M1 of a face toward another die declares `geometry_source="die_face_minus_ground_mask"`, with bounds from its own die's substrate, and names the face's hole layer in `flux_trap_hole_layer`. Component simulation uses that declared face/ground-mask recipe and the component's net/terminal annotations, rather than treating each mask polygon as a conductor. |
 
 The [etch helper source](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/helpers/layout/etch.py)
 defines the first operation. A GROUND_MASK is an XY construction input, not
@@ -241,6 +244,70 @@ another metal level or a net named Ground.
 - `<prefix>_ALN` has no physical stack level; these are alignment layers, not a declared AlN material film.
 - `<prefix>_SIM_BOUNDARY` maps to a same-named zero-thickness vacuum locator sheet; it is not metal and is not an automatically assigned solver boundary.
 - `<prefix>_GROUND_MASK` and `<prefix>_M1_DOMAIN` are construction inputs of M1 described above.
+- `<prefix>_FLUX_TRAP_HOLE` holds the face's flux-trap holes, which M1 loses;
+  `<prefix>_FLUX_TRAP_KEEPOUT` is where the hole fill must not place holes. Neither has
+  a physical level of its own; see [Flux-trap holes](#flux-trap-holes).
+
+### Flux-trap holes {#flux-trap-holes}
+
+Flux-trap holes are small holes in a face's M1 ground plane that pin magnetic
+vortices. They and the indium ground bumps are the same kind of thing: a
+periodic fill on a face's ground plane that keeps out of keepouts. The PDK owns
+the layers, the fill specifications and the keepout classes, all made by one
+fill-spec builder for every face from `D0` to `D10`; a chip assembly chooses
+where the fill goes.
+
+| | Indium ground bump | Flux-trap hole |
+| --- | --- | --- |
+| Belongs to | A die pair, `D{n}_D{n+1}` | A face, `D{n}_{FACE}` |
+| Drawn on | `_INDIUM_BUMP` and `_UNDER_BUMP`, code 35 | `_FLUX_TRAP_HOLE`, code 44 |
+| Own keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
+| Also keeps out of | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`, and the bump bodies and contact pads placed on the face |
+| Fill specification | `ground_bump_fill_spec` in the `D{n}_D{n+1}_INDIUM_BUMP` level's `info` | `flux_trap_hole_fill_spec` in every `<prefix>_M1` level's `info` |
+| Fill cell | `indium_ground` | `flux_trap_holes`; `ground_fill` places both |
+| Effect on the stack | Adds a conductor between the facing M1 surfaces | Removes M1 metal |
+
+Bumps take the ground plane first; holes go only in the room left. The
+hole fill specification therefore lists, after `DEVICE_KEEPOUT` and the face's
+`FLUX_TRAP_KEEPOUT`, the `INDIUM_BUMP` and `UNDER_BUMP` layers of the die pair
+whose bumps stand on the face; an outer face has none. Holes keep out of the
+bump bodies and contact pads exactly as drawn, with no added clearance; to keep
+holes further from a bump, draw `FLUX_TRAP_KEEPOUT` around it.
+`INDIUM_GROUND_KEEPOUT` marks only where bumps must not go, so holes may fill
+it. Each keepout record names the fills that consume it: `DEVICE_KEEPOUT`
+lists `routing`, `indium_ground_bump` and `flux_trap_hole`. The bump
+specification is otherwise unchanged.
+
+The hole specification also gives the hole shape (a circle, its diameter and
+its curve sampling) and the lattice (`square` or `triangular`, pitch, row
+pitch and origin). The sizes, a 2 µm hole on a 10 µm square lattice, are a
+neutral preview example (`value_source="preview_example"`), not a process or
+published value; a design passes its own.
+
+`flux_trap_holes` places the holes on the lattice inside a centered area and
+skips every site whose hole bounding box leaves the area or touches the keepout
+region. `ground_fill` places a face's whole fill in that order: `indium_ground`
+first, then `flux_trap_holes` with every placed bump body and contact pad added
+to the hole keepout. Either fill can be turned off, for bumps only, holes only
+or both. The caller builds each keepout region from the records that name the
+fill, grown by the clearance it chooses for each keepout class; the PDK sets no
+clearance. See the
+[component guide](../public-pdk-examples/components/flux_trap_holes.qmd).
+
+Where each output gets the holes:
+
+- **Physical stack.** Every `<prefix>_M1` level removes the face's holes (see
+  [Face metal](#face-m1-geometry)), so a tool that evaluates the stack's
+  derived M1, such as a GDSFactory 3D view, shows them.
+- **Fabrication etch.** Call `add_etch_for_component(..., hole_layer=<prefix>_FLUX_TRAP_HOLE)`
+  on the finished layout, so `M1_ETCH` holds the holes and is the one etch
+  layer to fabricate.
+- **SCGSim.** The M1 of a face toward another die names its hole layer in
+  `info["geometry"]["flux_trap_hole_layer"]`, so SCGSim reads the holes from
+  that pair rather than guessing from layer names. SCGSim chooses whether a
+  simulation cuts them, and by default it does not: the ground plane stays the
+  face minus `GROUND_MASK`, as without a hole layer. The option is
+  [SCGSim #341](https://github.com/NCUPHY-LTLab/scgsim/issues/341).
 
 ### Between dies and simulation regions
 

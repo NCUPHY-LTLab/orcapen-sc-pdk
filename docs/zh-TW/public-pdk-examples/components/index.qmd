@@ -12,5 +12,6 @@ sidebar: api
 | 量子位元 | [disk_flip_chip_qubit](disk_flip_chip_qubit.qmd) |
 | 饋入與接面 | [launcher](launcher.qmd)、[cpw_t_junction](cpw_t_junction.qmd) |
 | 連接結構與基本元件 | [airbridge](airbridge.qmd)、[indium_bump](indium_bump.qmd)、[indium_ground](indium_ground.qmd)、[cpw_handoff](cpw_handoff.qmd)、[rounded_end_metal_segment](rounded_end_metal_segment.qmd)、[rounded_rectangle](rounded_rectangle.qmd)、[wire_corner](wire_corner.qmd) |
+| 地平面 | [flux_trap_holes](flux_trap_holes.qmd) |
 
 路徑寬度、間隙與區段圖層請見[橫截面](../cross-sections.qmd)。放置、連接、佈線與匯出方式請見 [GDSFactory 指南](../component-authoring.md)。

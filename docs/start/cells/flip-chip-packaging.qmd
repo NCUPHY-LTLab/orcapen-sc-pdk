@@ -4,7 +4,7 @@ sidebar: get-started
 toc: true
 ---
 
-Interconnect and chip-edge features. Choose one by the stacking or packaging feature you need.
+Interconnect, ground-plane and chip-edge features. Choose one by the stacking or packaging feature you need.
 
 ## `indium_bump`
 
@@ -21,6 +21,25 @@ A centered regular field of passive indium bumps that can skip sites overlapping
 ![Default layout of `indium_ground`.](../../_static/images/components/indium_ground.png)
 
 Details: [Component guide](../../public-pdk-examples/components/indium_ground.qmd)
+
+## `flux_trap_holes`
+
+Circular flux-trap holes on a square or triangular lattice in a face's M1
+ground plane, skipping sites that touch a keepout region. M1 has no metal at a
+hole.
+
+![Default layout of `flux_trap_holes`.](../../_static/images/components/flux_trap_holes.png)
+
+Details: [Component guide](../../public-pdk-examples/components/flux_trap_holes.qmd)
+
+## `ground_fill`
+
+A face's whole ground fill: indium ground bumps first, then flux-trap holes in
+the room the bumps leave. Either fill can be turned off.
+
+![Default layout of `ground_fill`.](../../_static/images/components/ground_fill.png)
+
+Details: [Component guide](../../public-pdk-examples/components/flux_trap_holes.qmd#fill-bumps-first-then-holes)
 
 ## `dicing_edge`
 

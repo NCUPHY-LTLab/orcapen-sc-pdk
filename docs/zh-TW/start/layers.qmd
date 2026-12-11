@@ -130,6 +130,7 @@ datatype = 子功能
 | 30 | `D{n}_{FACE}_TSV` | 0 |
 | 35 | `D{n}_D{n+1}_*`，通往下一顆晶粒的凸塊（只在 TOP 區段） | 0 `_INDIUM_BUMP`、1 `_UNDER_BUMP`、2 `_INDIUM_GROUND_KEEPOUT` |
 | 40 | `D{n}_{FACE}_ALN` | 0 |
+| 44 | `D{n}_{FACE}_FLUX_TRAP_*` | 0 `_FLUX_TRAP_HOLE`、1 `_FLUX_TRAP_KEEPOUT` |
 | 45 | `D{n}_{FACE}_GROUND_MASK` | 0 |
 | 46 | `D{n}_{FACE}_M1_DOMAIN` | 0 |
 | 47 | `D{n}_{FACE}_SIM_BOUNDARY` | 0 |
@@ -139,7 +140,7 @@ datatype = 子功能
 
 | 完整圖層名稱 | 配對 | 顯示群組 | 用途 |
 | --- | --- | --- | --- |
-| `DEVICE_KEEPOUT` | `(120, 0)` | `Shared` | 無實體層；排除佈線及接地凸塊填充。 |
+| `DEVICE_KEEPOUT` | `(120, 0)` | `Shared` | 無實體層；排除佈線、接地凸塊填充及 flux-trap hole。 |
 | `ROUTING_KEEPOUT` | `(120, 1)` | `Shared` | 無實體層；排除佈線。 |
 | `OUTER_VACUUM_AREA` | `(201, 3)` | `Shared` | `OUTER_VACUUM` 的 XY 範圍。 |
 | `DICE` | `(70, 0)` | `Admin` | 無實體層；晶粒切割佈局。 |
@@ -153,14 +154,14 @@ datatype = 子功能
 
 ### 表面金屬 {#face-m1-geometry}
 
-M1 的來源圖層共同構成一個實體層，不是各自獨立的薄膜。表面的 M1 實體層名稱為 `<prefix>_M1`，範圍為 `M1_DOMAIN − (M1_ETCH − M1_DRAW)`：DOMAIN 限定金屬範圍，DRAW 保護正向金屬，使其不被 ETCH 移除。M2 至 M4 沒有 DOMAIN；`<prefix>_M2` 的範圍為 `M2_DRAW − M2_ETCH`，M3、M4 亦同。若要整面都有 M2，就把 M2_DRAW 畫滿整個表面。
+M1 的來源圖層共同構成一個實體層，不是各自獨立的薄膜。表面的 M1 實體層名稱為 `<prefix>_M1`，範圍為 `M1_DOMAIN − ((M1_ETCH ∪ FLUX_TRAP_HOLE) − M1_DRAW)`：DOMAIN 限定金屬範圍，ETCH 與 [flux-trap hole](#flux-trap-holes) 移除金屬，DRAW 保護正向金屬不被兩者移除。沒有 hole 多邊形時，範圍就是原本的 `M1_DOMAIN − (M1_ETCH − M1_DRAW)`。M2 至 M4 沒有 DOMAIN；`<prefix>_M2` 的範圍為 `M2_DRAW − M2_ETCH`，M3、M4 亦同。若要整面都有 M2，就把 M2_DRAW 畫滿整個表面。
 
 以下兩種相關操作用途不同：
 
 | 操作 | 定義與用途 |
 | --- | --- |
-| 佈局蝕刻輔助函式 | `add_etch_for_component()` 回傳一份副本，其中 `M1_ETCH = GROUND_MASK − M1_DRAW`。預設使用 D0 TOP；呼叫者可指定其他表面的三個圖層。此函式衍生蝕刻遮罩，不建立堆疊或材料。 |
-| 元件表面接地遮罩路徑 | 朝向另一顆晶粒的表面，其 M1 宣告 `geometry_source="die_face_minus_ground_mask"`，邊界來自該晶粒自己的基板。元件模擬使用所宣告的表面／接地遮罩配方及元件網路／端點標註，不會將每個遮罩多邊形都視為導體。 |
+| 佈局蝕刻輔助函式 | `add_etch_for_component()` 回傳一份副本，其中 `M1_ETCH = GROUND_MASK − M1_DRAW`。預設使用 D0 TOP；呼叫者可指定其他表面的三個圖層。把 `hole_layer` 設為該表面的 `FLUX_TRAP_HOLE` 時，回傳 `M1_ETCH = (GROUND_MASK ∪ FLUX_TRAP_HOLE) − M1_DRAW`。此函式衍生蝕刻遮罩，不建立堆疊或材料。 |
+| 元件表面接地遮罩路徑 | 朝向另一顆晶粒的表面，其 M1 宣告 `geometry_source="die_face_minus_ground_mask"`，邊界來自該晶粒自己的基板，並以 `flux_trap_hole_layer` 指出該表面的 hole 圖層。元件模擬使用所宣告的表面／接地遮罩配方及元件網路／端點標註，不會將每個遮罩多邊形都視為導體。 |
 
 [蝕刻輔助函式來源](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/orcapen_sc_pdk/helpers/layout/etch.py)定義第一種操作。`GROUND_MASK` 是 XY 建構輸入，不是另一個金屬層，也不是名為 Ground 的網路。
 
@@ -173,6 +174,33 @@ M1 的來源圖層共同構成一個實體層，不是各自獨立的薄膜。�
 - `<prefix>_ALN` 沒有實體堆疊層；這些是對準圖層，不是已宣告的 AlN 材料薄膜。
 - `<prefix>_SIM_BOUNDARY` 對應同名零厚度真空定位薄片；它不是金屬，也不會自動成為求解器邊界。
 - `<prefix>_GROUND_MASK` 與 `<prefix>_M1_DOMAIN` 是上述 M1 的建構輸入。
+- `<prefix>_FLUX_TRAP_HOLE` 放該表面的 flux-trap hole，M1 在這些位置沒有金屬；`<prefix>_FLUX_TRAP_KEEPOUT` 是鋪孔時不可放孔的區域。兩者都沒有自己的實體層；見 [Flux-trap hole](#flux-trap-holes)。
+
+### Flux-trap hole {#flux-trap-holes}
+
+Flux-trap hole 是表面 M1 地平面上的小孔，用來釘住磁通渦旋（vortex）。它和 indium ground bump 是同一類東西：在某一面的地平面上、避開 keepout 的週期性鋪設。layer、鋪設規格與 keepout 類別由 PDK 提供，所有鋪設規格都由同一個產生器為 `D0` 到 `D10` 的每一面產生；鋪在哪裡由晶片組裝決定。
+
+| | Indium ground bump | Flux-trap hole |
+| --- | --- | --- |
+| 屬於 | 一對晶粒，`D{n}_D{n+1}` | 一個表面，`D{n}_{FACE}` |
+| 畫在 | `_INDIUM_BUMP` 與 `_UNDER_BUMP`，功能碼 35 | `_FLUX_TRAP_HOLE`，功能碼 44 |
+| 自己的 keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
+| 另外避開 | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`，以及該面上已放的 bump 本體與接觸墊 |
+| 鋪設規格 | `D{n}_D{n+1}_INDIUM_BUMP` 層 `info` 中的 `ground_bump_fill_spec` | 每個 `<prefix>_M1` 層 `info` 中的 `flux_trap_hole_fill_spec` |
+| 鋪設元件 | `indium_ground` | `flux_trap_holes`；`ground_fill` 兩者都放 |
+| 對堆疊的作用 | 在相向的 M1 表面之間加入導體 | 移除 M1 金屬 |
+
+Bump 先佔用地平面，孔只放在剩下的空間。因此孔的鋪設規格在 `DEVICE_KEEPOUT` 與該面的 `FLUX_TRAP_KEEPOUT` 之後，還列出站在這一面上的那對晶粒的 `INDIUM_BUMP` 與 `UNDER_BUMP`；外側表面沒有這些。孔只避開 bump 本體與接觸墊實際畫出的範圍，不另外加距離；若要讓孔離 bump 更遠，就在 bump 周圍畫 `FLUX_TRAP_KEEPOUT`。`INDIUM_GROUND_KEEPOUT` 只標示 bump 不可放的地方，孔可以放進去。每筆 keepout 紀錄都寫明使用它的鋪設：`DEVICE_KEEPOUT` 列出 `routing`、`indium_ground_bump` 與 `flux_trap_hole`。Bump 的鋪設規格其餘不變。
+
+孔的鋪設規格也包含孔的形狀（圓、直徑與曲線取樣）與晶格（`square` 或 `triangular`、pitch、列距與原點）。尺寸是 10 µm 方形晶格上 2 µm 的孔，屬於預覽用的中性範例（`value_source="preview_example"`），不是製程值，也不是文獻值；設計要傳入自己的數值。
+
+`flux_trap_holes` 在置中的區域內依晶格放孔；孔的外框（bounding box）超出區域或碰到 keepout 區域的孔位，一律不放。`ground_fill` 依這個順序放一整面的鋪設：先 `indium_ground`，再 `flux_trap_holes`，並把每個已放的 bump 本體與接觸墊加進孔的 keepout。兩種鋪設各自可以關閉，所以可以只放 bump、只放孔或兩者都放。呼叫端用寫明該鋪設的紀錄建出各自的 keepout 區域，並依各 keepout 類別自行決定要留多少距離；PDK 不設定距離。詳見[元件說明](../public-pdk-examples/components/flux_trap_holes.qmd)。
+
+各種輸出取得 hole 的方式：
+
+- **實體堆疊。** 每個 `<prefix>_M1` 層都扣掉該表面的 hole（見[表面金屬](#face-m1-geometry)），因此計算堆疊衍生 M1 的工具（例如 GDSFactory 3D 檢視）會顯示這些孔。
+- **製程蝕刻。** 在完成的佈局上呼叫 `add_etch_for_component(..., hole_layer=<prefix>_FLUX_TRAP_HOLE)`，`M1_ETCH` 就包含 hole，並且是唯一要送製程的蝕刻圖層。
+- **SCGSim。** 朝向另一顆晶粒的表面，其 M1 在 `info["geometry"]["flux_trap_hole_layer"]` 指出 hole 圖層，SCGSim 從這個配對讀取 hole，不從圖層名稱猜測。模擬時要不要挖孔由 SCGSim 決定，預設不挖：地平面維持「表面 − `GROUND_MASK`」，和沒有 hole 圖層時相同。這個選項在 [SCGSim #341](https://github.com/NCUPHY-LTLab/scgsim/issues/341)。
 
 ### 晶粒之間與模擬區域
 

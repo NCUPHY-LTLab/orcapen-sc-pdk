@@ -32,12 +32,14 @@ def test_pdk_activates_and_builds_public_cells() -> None:
 
 def test_flip_chip_layer_metadata() -> None:
     assert {name for name in LAYER_STACK.layers if "UNDER_BUMP" in name} == {"D0_D1_UNDER_BUMP"}
-    for name, substrate, interval in (
-        ("D0_TOP_M1", "D0_SUBSTRATE", [0.0, 0.1]),
-        ("D1_BOTTOM_M1", "D1_SUBSTRATE", [8.1, 8.2]),
+    for name, substrate, interval, hole_layer in (
+        ("D0_TOP_M1", "D0_SUBSTRATE", [0.0, 0.1], (2094, 0)),
+        ("D1_BOTTOM_M1", "D1_SUBSTRATE", [8.1, 8.2], (2144, 0)),
     ):
         info = dict(LAYER_STACK.layers[name].info)
         physical_layer = info.pop("physical_layer")
+        # tests/test_flux_trap_holes.py checks the fill spec.
+        assert info.pop("flux_trap_hole_fill_spec")["hole_layer"] == hole_layer
         assert info == {
             "simulation_role": "conductor",
             "layer_type": "conductor",
@@ -46,6 +48,7 @@ def test_flip_chip_layer_metadata() -> None:
             "geometry": {
                 "geometry_source": "die_face_minus_ground_mask",
                 "plane_bounds_ref": substrate,
+                "flux_trap_hole_layer": hole_layer,
             },
         }
         assert physical_layer["physical_layer_id"] == f"orcapen_sc_pdk:{name}"

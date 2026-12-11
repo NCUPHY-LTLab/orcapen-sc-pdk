@@ -48,6 +48,8 @@ FACE_CODES = {
     "JJ_DRAW": (20, 0),
     "TSV": (30, 0),
     "ALN": (40, 0),
+    "FLUX_TRAP_HOLE": (44, 0),
+    "FLUX_TRAP_KEEPOUT": (44, 1),
     "GROUND_MASK": (45, 0),
     "M1_DOMAIN": (46, 0),
     "SIM_BOUNDARY": (47, 0),
@@ -194,8 +196,14 @@ def _plain(level) -> dict:
     )
 
 
-def _renumbered(record: dict) -> dict:
-    """Return a 1.x fixture level with its GDS pairs moved to 2.0 pairs."""
+def _renumbered(name: str, record: dict) -> dict:
+    """Return a 1.x fixture level with its GDS pairs moved to 2.0 pairs.
+
+    The flux-trap holes of Issue #92 are the only other change: every M1 also
+    removes its face's holes and carries their fill spec, the face-ground-mask
+    recipe names the hole layer, and DEVICE_KEEPOUT lists the hole fill among
+    its consumers.
+    """
 
     def new(pair):
         return list(LEGACY_LAYER_MAP[tuple(pair)])
@@ -219,7 +227,23 @@ def _renumbered(record: dict) -> dict:
         spec["contact_layer"] = new(spec["contact_layer"])
         for keepout in spec["keepout_records"]:
             keepout["layer"] = new(keepout["layer"])
+        spec["keepout_records"][0]["consumers"].append("flux_trap_hole")
+    if name.endswith("_M1"):
+        face = name.removesuffix("_M1")
+        hole = list(_pair(LAYER[f"{face}_FLUX_TRAP_HOLE"]))
+        etch_minus_draw = record["layer"][2]
+        etch_minus_draw[1] = ["or", etch_minus_draw[1], hole]
+        if "geometry" in info:
+            info["geometry"]["flux_trap_hole_layer"] = hole
+        # tests/test_flux_trap_holes.py checks the spec itself.
+        info["flux_trap_hole_fill_spec"] = _plain_info(
+            LAYER_STACK.layers[name].info["flux_trap_hole_fill_spec"]
+        )
     return record
+
+
+def _plain_info(value):
+    return json.loads(json.dumps(value))
 
 
 def test_default_stack_keeps_1x_levels_except_gds_pairs() -> None:
@@ -229,7 +253,7 @@ def test_default_stack_keeps_1x_levels_except_gds_pairs() -> None:
     added = {f"{face}_M{level}" for face in faces for level in (2, 3, 4)}
     assert set(stack.layers) == set(legacy) | added
     for name, record in legacy.items():
-        assert _plain(stack.layers[name]) == _renumbered(record), name
+        assert _plain(stack.layers[name]) == _renumbered(name, record), name
     assert get_two_die_flip_chip_layer_stack() is LAYER_STACK
     assert set(LAYER_STACK.layers) == set(stack.layers)
 
