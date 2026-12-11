@@ -25,7 +25,7 @@ component = gf.get_component("resonator_meander")
 | `bend_spec` | `bend_euler` | 彎曲元件規格。 |
 | `cpw_xs` | `cpw_6_10_6` | CPW 橫截面。 |
 | `cpw_radius` | 100 µm | 彎曲半徑。 |
-| `start_with_bend`, `end_with_bend` | `False`, `False` | 以彎曲而非直線開始或結束；各自至少需要一個轉折。 |
+| `start_with_bend`, `end_with_bend` | `False`, `False` | 以彎曲而非直線開始或結束；各自至少需要一個轉折，兩者同時開啟則至少需要兩個，才會留下一段直線承擔 `length`。 |
 | `open_start`, `open_end` | `False`, `False` | 是否將對應端點設為開路。 |
 
 以直線開始時，`o1` 位於原點並朝 -x，直線段往 -y 方向堆疊。以彎曲開始時整條路徑轉 90°：`o1` 朝 +y，直線段往 -x 方向堆疊。
