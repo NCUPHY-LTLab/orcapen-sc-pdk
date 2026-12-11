@@ -4,8 +4,9 @@ This script owns one validation computation for a record written by
 ``q2d_surface_epr_edge_factor.py``. It solves the record's variant again in AEDT 2D Extractor (Q2D)
 with the films at each strip's outer metal end also cut into bands, integrates every film object,
 the substrate and the region above it on that one solution, and writes a validation file: the
-integral of every object, the film energy of each interface type over the whole face, the total
-energy, and the near, middle and side-wall bands at all four metal edges. It does not change the
+integral of every object, the film energy and participation of each interface type over the whole
+face against the solution's total energy (1/2) C V^2, and the near, middle and side-wall bands at
+all four metal edges. It does not change the
 record or its factors F. The drawing, the integral and the solver steps are the record script's;
 the section, films, film mesh and CG settings are read from the record.
 
@@ -24,7 +25,8 @@ Run where AEDT is installed, in an environment with PyAEDT (``pyaedt``, imported
 The output directory gets the Q2D project, ``result.json`` (raw integrals and AEDT reports) and
 ``validation.json``, which is copied to ``orcapen_sc_pdk/surface_epr_corrections/validation/``
 under the record's file name. ``--reuse-solved-project`` integrates the project already solved in
-that directory again, without solving.
+that directory again, without solving; ``--from-result`` writes ``validation.json`` from a run's
+``result.json`` without AEDT.
 """
 
 from __future__ import annotations
@@ -77,13 +79,21 @@ MODEL_NOTES = {
     ),
     "energy": (
         "Energy per metre of line of each object: (1/2) eps0 eps_r times its integral. "
-        "whole_face sums every film object of one interface type; total_energy sums every "
-        "dielectric object (films, substrate and the region). The pec conductors are solved on "
-        "their boundary and hold no field. participation = energy / total_energy."
+        "whole_face sums every film object of one interface type. total_energy is (1/2) C V^2 "
+        "with V = 1 V and C = C(Signal, Signal) of this solve, the energy AEDT itself reports at "
+        "the last pass (passes). participation = energy / total_energy. object_sum_check sums "
+        "the energy of every dielectric object (films, substrate and the region) as a check; "
+        "the pec conductors are solved on their boundary and hold no field."
     ),
     "region": (
         "The region object the record script creates (PyAEDT create_region): everything above "
         "the substrate face that is not metal or film, with the material AEDT reports for it."
+    ),
+    "region_integral": (
+        "Not yet explained: the region object's integral comes out far below the energy the "
+        "air above the substrate should hold, so the sum over all objects falls short of "
+        "total_energy (object_sum_check). It is reported as computed, not adjusted, and is used "
+        "for neither total_energy nor participation."
     ),
 }
 
@@ -106,10 +116,53 @@ def main() -> None:
     section_record = record["cross_sections"][0]
     variant = record_variant(section_record)
     films = section_record["materials"]
-    solver = record_solver(section_record, arguments.cores)
     rectangles, bands = draw_validation_section(variant.section, films)
     output_dir = Path(arguments.output_dir).resolve()
-    output_dir.mkdir(parents=True, exist_ok=arguments.reuse_solved_project)
+    if arguments.from_result:
+        solved = json.loads(Path(arguments.from_result).read_text(encoding="utf-8"))
+        output_dir.mkdir(parents=True, exist_ok=True)
+    else:
+        output_dir.mkdir(parents=True, exist_ok=arguments.reuse_solved_project)
+        solved = solve_with_provenance(
+            arguments, section_record, variant, rectangles, bands, films, output_dir
+        )
+        edge_factor.write_json(output_dir / "result.json", solved)
+    payload = validation_payload(
+        solved, rectangles, bands, films, record, record_path.name, arguments.source_commit
+    )
+    edge_factor.write_json(output_dir / "validation.json", payload)
+
+
+def parse_arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--record", required=True, help="the edge-factor record to validate")
+    parser.add_argument("--output-dir", required=True, help="new directory for project and JSON")
+    parser.add_argument("--aedt-version", default="2024.2")
+    parser.add_argument("--cores", type=int, default=8)
+    parser.add_argument("--source-commit", default="", help="git commit of this script's checkout")
+    parser.add_argument(
+        "--reuse-solved-project",
+        action="store_true",
+        help="integrate the project this script already solved in --output-dir, without solving",
+    )
+    parser.add_argument(
+        "--from-result",
+        help="write validation.json from an earlier run's result.json, without AEDT",
+    )
+    return parser.parse_args()
+
+
+def solve_with_provenance(
+    arguments: argparse.Namespace,
+    section_record: dict[str, Any],
+    variant: edge_factor.Variant,
+    rectangles: list[edge_factor.Rectangle],
+    bands: dict[str, dict[str, dict[str, list[str]]]],
+    films: dict[str, dict[str, Any]],
+    output_dir: Path,
+) -> dict[str, Any]:
+    """The solve and its integrals, with the settings, versions, time and commit of the run."""
+    solver = record_solver(section_record, arguments.cores)
     started = time.perf_counter()
     solved = solve_and_integrate(
         variant,
@@ -126,24 +179,7 @@ def main() -> None:
     solved["computed_utc"] = datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")
     solved["source_commit"] = arguments.source_commit
     solved["machine"] = f"lab workstation, AEDT {arguments.aedt_version}"
-    edge_factor.write_json(output_dir / "result.json", solved)
-    payload = validation_payload(solved, rectangles, bands, films, record, record_path.name)
-    edge_factor.write_json(output_dir / "validation.json", payload)
-
-
-def parse_arguments() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--record", required=True, help="the edge-factor record to validate")
-    parser.add_argument("--output-dir", required=True, help="new directory for project and JSON")
-    parser.add_argument("--aedt-version", default="2024.2")
-    parser.add_argument("--cores", type=int, default=8)
-    parser.add_argument("--source-commit", default="", help="git commit of this script's checkout")
-    parser.add_argument(
-        "--reuse-solved-project",
-        action="store_true",
-        help="integrate the project this script already solved in --output-dir, without solving",
-    )
-    return parser.parse_args()
+    return solved
 
 
 def record_variant(section_record: dict[str, Any]) -> edge_factor.Variant:
@@ -308,10 +344,18 @@ def validation_payload(
     films: dict[str, dict[str, Any]],
     record: dict[str, Any],
     record_file: str,
+    payload_commit: str,
 ) -> dict[str, Any]:
-    """The validation file: objects, whole-face energies, total energy, bands and the record's F."""
+    """The validation file: objects, whole-face energies, total energy, bands and the record's F.
+
+    ``payload_commit`` is the commit of the script that writes this file; the solve's own commit
+    stays in ``solved``.
+    """
     objects = object_table(solved, rectangles, films)
-    total_energy = sum(entry["energy_J_per_m"] for entry in objects.values())
+    capacitance = solved["capacitance_per_length"]
+    # (1/2) C V^2 at V = 1 V: the energy AEDT itself reports for the solution.
+    total_energy = 0.5 * capacitance["value"] * CAPACITANCE_UNITS_F[capacitance["unit"]]
+    object_sum = sum(entry["energy_J_per_m"] for entry in objects.values())
     integrals = {name: entry["integral_V2"] for name, entry in objects.items()}
     band_integrals = {
         edge: {
@@ -322,7 +366,6 @@ def validation_payload(
         }
         for edge, edge_bands in bands.items()
     }
-    capacitance = solved["capacitance_per_length"]
     return {
         "record": record_file,
         "record_id": record["producer"]["record_id"],
@@ -335,9 +378,12 @@ def validation_payload(
         "passes": solved["reports"]["passes"],
         "capacitance_per_length": capacitance,
         "total_energy_J_per_m": total_energy,
-        "total_energy_from_capacitance_J_per_m": 0.5
-        * capacitance["value"]
-        * CAPACITANCE_UNITS_F[capacitance["unit"]],
+        "object_sum_check": {
+            "energy_J_per_m": object_sum,
+            "relative_to_total_energy": object_sum / total_energy - 1.0,
+            "region_energy_J_per_m": objects[REGION]["energy_J_per_m"],
+            "note": MODEL_NOTES["region_integral"],
+        },
         "whole_face": whole_face(objects, total_energy),
         "band_integrals_V2": band_integrals,
         "factors_this_solve": edge_factor.edge_factors(band_integrals),
@@ -350,6 +396,7 @@ def validation_payload(
             "issue": ISSUE,
             "script": SCRIPT,
             "source_commit": solved["source_commit"],
+            "payload_source_commit": payload_commit,
             "machine": solved["machine"],
             "computed_utc": solved["computed_utc"],
             "wall_time_s": solved["wall_time_s"],

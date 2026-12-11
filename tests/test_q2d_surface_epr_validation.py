@@ -121,7 +121,7 @@ def test_validation_payload_sums_every_object_once(
     solved = synthetic_solve(rectangles, films)
 
     payload = validation.validation_payload(
-        solved, rectangles, bands, films, record, "literature_central_w10um_g10um.json"
+        solved, rectangles, bands, films, record, "literature_central_w10um_g10um.json", "abc"
     )
 
     film_areas: dict[str, float] = defaultdict(float)
@@ -132,9 +132,14 @@ def test_validation_payload_sums_every_object_once(
             eps_r_times_area += films[kinds[rectangle.material]]["relative_permittivity"] * area(
                 rectangle
             )
-    total = 0.5 * validation.VACUUM_PERMITTIVITY_F_PER_M * eps_r_times_area
+    # The total is AEDT's (1/2) C V^2; the object sum is only a check against it.
+    total = 0.5 * 86.8e-12
+    object_sum = 0.5 * validation.VACUUM_PERMITTIVITY_F_PER_M * eps_r_times_area
     assert payload["total_energy_J_per_m"] == pytest.approx(total)
-    assert payload["total_energy_from_capacitance_J_per_m"] == pytest.approx(0.5 * 86.8e-12)
+    check = payload["object_sum_check"]
+    assert check["energy_J_per_m"] == pytest.approx(object_sum)
+    assert check["relative_to_total_energy"] == pytest.approx(object_sum / total - 1.0)
+    assert payload["producer"]["payload_source_commit"] == "abc"
     for interface_type in ("MA", "MS", "SA"):
         whole = payload["whole_face"][interface_type]
         assert whole["integral_V2"] == pytest.approx(film_areas[interface_type])
