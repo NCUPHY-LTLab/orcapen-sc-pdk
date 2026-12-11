@@ -27,4 +27,35 @@ sidebar: get-started
 
 其研究背景請見參考資料中的[Woods et al. 2019 引用](../papers/surface-loss-participation.md)。
 
+## 邊緣修正係數
+
+3D 模型在 gap 邊緣約 1 µm 以內，解析不好 2 nm 介面薄膜裡的場。套件內附的邊緣修正紀錄，為 LiteratureCentral 薄膜的每種介面各給一個係數 F，讓 SCGSim 把這一段換成 F 乘以相鄰、已解析良好的那一段：
+
+$$
+p = p(\geq x_0) + F\, p[x_0/2,\ x_0), \qquad x_0 = 1\ \mu\mathrm{m}.
+$$
+
+F 依 Wang et al. 2015（補充材料 Eq. S3–S4），F_SA 依 Smirnov et al. 2023（Eq. S5）：在明確畫出薄膜的 2D 靜電截面上，薄膜 |E|² 在 [0, x₀) 的積分除以在 [x₀/2, x₀) 的積分。距離從面向 gap 的金屬邊緣量起：MS 在金屬下方，MA 沿金屬頂面，且 F_MA 的分子另加側壁薄膜，SA 則往 gap 內量。
+
+| `orcapen_sc_pdk/surface_epr_corrections/` 中的紀錄 | 截面 |
+| --- | --- |
+| `literature_central_w10um_g10um.json` | 兩條 10 µm 金屬條，中間 10 µm gap |
+| `literature_central_w20um_g20um.json` | 兩條 20 µm 金屬條，中間 20 µm gap |
+
+兩個截面都使用 2 nm 的 LiteratureCentral 薄膜與各自的介電常數、Si 上的 100 nm 金屬，並以 AEDT Q2D 求解。每份紀錄的 `cross_sections` 記錄尺寸、模型範圍、求解設定、網格與範圍的比較，以及各 band 的積分；`scripts/q2d_surface_epr_edge_factor.py` 可以重現它。先前共用的 F 查無來源，因此沒有任何紀錄填入它的數值。
+
+用 SCGSim 讀取紀錄，並把檔名和結果一起保存：
+
+```python
+from importlib.resources import as_file, files
+
+from scgsim.semantics import read_surface_epr_correction
+
+source = files("orcapen_sc_pdk") / "surface_epr_corrections" / "literature_central_w10um_g10um.json"
+with as_file(source) as path:
+    record = read_surface_epr_correction(path)
+```
+
+是否套用紀錄、用哪一份，由各研究自行決定。SCGSim 只修正薄膜與金屬厚度都和紀錄相同的 run。論文把 F 用在寬度與間距都至少 10 µm 的 pad 邊緣，請確認你的邊緣與此相當。
+
 參與率計算時，請將預設值與場側選擇一併保留在回傳結果中。[參與率與表面損耗](../simulation/requirements/epr-loss.qmd)連結具體教學；[參考資料](../paper-review.md)彙整相關文獻。
