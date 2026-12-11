@@ -153,10 +153,10 @@ The same check covers the airbridge pier and deck, 3.3 µm above M1 on every
 face whether or not they are drawn, so the gap plus the facing M1 must be at
 least 3.3 µm.
 
-M3 and M4 count even where nothing is drawn on them, at their nominal 0.1 µm
-on top of M2. With nominal values `D0_TOP_M2` can therefore be at most 7.9 µm:
-7.9 + 0.1 + 0.1 equals the 8 µm gap plus the 0.1 µm facing M1. For a thicker
-M2, widen the gap:
+M3, M4 and the airbridges count even where nothing is drawn on them, at their
+nominal sizes: M3 and M4 add 0.1 µm each on top of M2. With nominal values
+`D0_TOP_M2` can therefore be at most 7.9 µm: 7.9 + 0.1 + 0.1 equals the 8 µm
+gap plus the 0.1 µm facing M1. For a thicker M2, widen the gap:
 
 ```python
 stack = get_layer_stack(
@@ -166,6 +166,32 @@ stack = get_layer_stack(
     }
 )
 ```
+
+To drop the levels you do not use instead, mark them absent with thickness 0.
+An absent level is left out of the stack, is not meshed, and does not count in
+the check above:
+
+```python
+stack = get_layer_stack(
+    overrides={
+        "D0_TOP_M2": {"thickness": 10.0},
+        "D0_TOP_M3": {"thickness": 0},
+        "D0_TOP_M4": {"thickness": 0},
+        "D0_TOP_AIRBRIDGE": {"thickness": 0},
+        "D0_TO_D1_GAP": {"metal_face_gap": 10.0},
+    }
+)
+```
+
+- M2 to M4 can be absent only from the top down: M4, or M3 and M4, or M2 to
+  M4. Absent M3 with M4 kept is an error, because a spacing is measured from
+  the level below.
+- `D{n}_{BOTTOM|TOP}_AIRBRIDGE` accepts only 0 and removes the airbridge pier
+  and deck together. The airbridge on the facing face counts separately, so
+  mark it absent too to allow a gap under 3.3 µm.
+- M1 and the substrate cannot be absent. An absent level takes no spacing.
+- Levels that stay keep their `zmin` and `info["physical_layer"]`. In
+  `get_single_die_layer_stack()` an absent M2 to M4 is left out the same way.
 
 ## Add a level outside M1–M4 {#add-a-level-outside-m1m4}
 
