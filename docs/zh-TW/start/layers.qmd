@@ -178,21 +178,23 @@ M1 的來源圖層共同構成一個實體層，不是各自獨立的薄膜。�
 
 ### Flux-trap hole {#flux-trap-holes}
 
-Flux-trap hole 是表面 M1 地平面上的小孔，用來釘住磁通渦旋（vortex）。PDK 處理它的方式和 indium ground bump 相同：layer、鋪設規格與 keepout 類別由 PDK 提供，鋪在哪裡由晶片組裝決定。
+Flux-trap hole 是表面 M1 地平面上的小孔，用來釘住磁通渦旋（vortex）。它和 indium ground bump 是同一類東西：在某一面的地平面上、避開 keepout 的週期性鋪設。layer、鋪設規格與 keepout 類別由 PDK 提供，所有鋪設規格都由同一個產生器為 `D0` 到 `D10` 的每一面產生；鋪在哪裡由晶片組裝決定。
 
 | | Indium ground bump | Flux-trap hole |
 | --- | --- | --- |
 | 屬於 | 一對晶粒，`D{n}_D{n+1}` | 一個表面，`D{n}_{FACE}` |
 | 畫在 | `_INDIUM_BUMP` 與 `_UNDER_BUMP`，功能碼 35 | `_FLUX_TRAP_HOLE`，功能碼 44 |
 | 自己的 keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
-| 共用的 keepout | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT` |
+| 另外避開 | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`，以及該面上的 bump 和它們的 `INDIUM_GROUND_KEEPOUT` |
 | 鋪設規格 | `D{n}_D{n+1}_INDIUM_BUMP` 層 `info` 中的 `ground_bump_fill_spec` | 每個 `<prefix>_M1` 層 `info` 中的 `flux_trap_hole_fill_spec` |
-| 鋪設元件 | `indium_ground` | `flux_trap_holes` |
+| 鋪設元件 | `indium_ground` | `flux_trap_holes`；`ground_fill` 兩者都放 |
 | 對堆疊的作用 | 在相向的 M1 表面之間加入導體 | 移除 M1 金屬 |
 
-鋪設規格包含孔的形狀（圓、直徑與曲線取樣）、晶格（`square` 或 `triangular`、pitch、列距與原點），以及各 keepout 紀錄與使用它的鋪設。`DEVICE_KEEPOUT` 列出 `routing`、`indium_ground_bump` 與 `flux_trap_hole`。尺寸是 10 µm 方形晶格上 2 µm 的孔，屬於預覽用的中性範例（`value_source="preview_example"`），不是製程值，也不是文獻值；設計要傳入自己的數值。
+Bump 先佔用地平面，孔只放在剩下的空間。因此孔的鋪設規格在 `DEVICE_KEEPOUT` 與該面的 `FLUX_TRAP_KEEPOUT` 之後，還列出站在這一面上的那對晶粒的 `INDIUM_GROUND_KEEPOUT`、`INDIUM_BUMP` 與 `UNDER_BUMP`；外側表面沒有這些。每筆 keepout 紀錄都寫明使用它的鋪設：`DEVICE_KEEPOUT` 列出 `routing`、`indium_ground_bump` 與 `flux_trap_hole`，`INDIUM_GROUND_KEEPOUT` 列出兩種鋪設。Bump 的鋪設規格其餘不變。
 
-`flux_trap_holes` 在置中的區域內依晶格放孔；孔的外框（bounding box）超出區域或碰到 keepout 區域的孔位，一律不放。呼叫端用該表面的 keepout 圖層建出這個區域，並依各 keepout 類別自行決定要留多少距離；PDK 不設定距離。詳見[元件說明](../public-pdk-examples/components/flux_trap_holes.qmd)。
+孔的鋪設規格也包含孔的形狀（圓、直徑與曲線取樣）與晶格（`square` 或 `triangular`、pitch、列距與原點）。尺寸是 10 µm 方形晶格上 2 µm 的孔，屬於預覽用的中性範例（`value_source="preview_example"`），不是製程值，也不是文獻值；設計要傳入自己的數值。
+
+`flux_trap_holes` 在置中的區域內依晶格放孔；孔的外框（bounding box）超出區域或碰到 keepout 區域的孔位，一律不放。`ground_fill` 依這個順序放一整面的鋪設：先 `indium_ground`，再 `flux_trap_holes`，並把每個已放的 bump 本體與接觸墊加進孔的 keepout。兩種鋪設各自可以關閉，所以可以只放 bump、只放孔或兩者都放。呼叫端用寫明該鋪設的紀錄建出各自的 keepout 區域，並依各 keepout 類別自行決定要留多少距離；PDK 不設定距離。詳見[元件說明](../public-pdk-examples/components/flux_trap_holes.qmd)。
 
 各種輸出取得 hole 的方式：
 
@@ -206,7 +208,7 @@ Flux-trap hole 是表面 M1 地平面上的小孔，用來釘住磁通渦旋（v
 | --- | --- |
 | `D{n}_D{n+1}_INDIUM_BUMP` | 同名有限尺寸 In 凸塊本體，位於相向的 M1 表面之間。 |
 | `D{n}_D{n+1}_UNDER_BUMP` | 同名 In 凸塊下金屬層（UBM）；模擬排除此層。 |
-| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | 無實體層；排除接地凸塊填充。 |
+| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | 無實體層；排除接地凸塊填充及 flux-trap hole。 |
 | `D{n}_SUBSTRATE_AREA` | `D{n}_SUBSTRATE` 的 XY 範圍。 |
 | `D{n}_TO_D{n+1}_GAP_AREA` | `D{n}_TO_D{n+1}_GAP` 的 XY 範圍。 |
 

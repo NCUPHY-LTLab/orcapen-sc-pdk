@@ -251,33 +251,46 @@ another metal level or a net named Ground.
 ### Flux-trap holes {#flux-trap-holes}
 
 Flux-trap holes are small holes in a face's M1 ground plane that pin magnetic
-vortices. The PDK handles them as it handles the indium ground bumps: the PDK
-owns the layers, the fill specification and the keepout classes, and a chip
-assembly chooses where the fill goes.
+vortices. They and the indium ground bumps are the same kind of thing: a
+periodic fill on a face's ground plane that keeps out of keepouts. The PDK owns
+the layers, the fill specifications and the keepout classes, all made by one
+fill-spec builder for every face from `D0` to `D10`; a chip assembly chooses
+where the fill goes.
 
 | | Indium ground bump | Flux-trap hole |
 | --- | --- | --- |
 | Belongs to | A die pair, `D{n}_D{n+1}` | A face, `D{n}_{FACE}` |
 | Drawn on | `_INDIUM_BUMP` and `_UNDER_BUMP`, code 35 | `_FLUX_TRAP_HOLE`, code 44 |
 | Own keepout | `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | `D{n}_{FACE}_FLUX_TRAP_KEEPOUT` |
-| Shared keepout | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT` |
+| Also keeps out of | `DEVICE_KEEPOUT` | `DEVICE_KEEPOUT`, and the bumps on the face with their `INDIUM_GROUND_KEEPOUT` |
 | Fill specification | `ground_bump_fill_spec` in the `D{n}_D{n+1}_INDIUM_BUMP` level's `info` | `flux_trap_hole_fill_spec` in every `<prefix>_M1` level's `info` |
-| Fill cell | `indium_ground` | `flux_trap_holes` |
+| Fill cell | `indium_ground` | `flux_trap_holes`; `ground_fill` places both |
 | Effect on the stack | Adds a conductor between the facing M1 surfaces | Removes M1 metal |
 
-The fill specification gives the hole shape (a circle, its diameter and its
-curve sampling), the lattice (`square` or `triangular`, pitch, row pitch and
-origin) and the keepout records, each with the fills that consume it.
-`DEVICE_KEEPOUT` lists `routing`, `indium_ground_bump` and `flux_trap_hole`.
-The sizes, a 2 µm hole on a 10 µm square lattice, are a neutral preview
-example (`value_source="preview_example"`), not a process or published value;
-a design passes its own.
+Bumps take the ground plane first; holes go only in the room left. The
+hole fill specification therefore lists, after `DEVICE_KEEPOUT` and the face's
+`FLUX_TRAP_KEEPOUT`, the `INDIUM_GROUND_KEEPOUT`, `INDIUM_BUMP` and
+`UNDER_BUMP` layers of the die pair whose bumps stand on the face; an outer
+face has none. Each keepout record names the fills that consume it:
+`DEVICE_KEEPOUT` lists `routing`, `indium_ground_bump` and `flux_trap_hole`,
+and `INDIUM_GROUND_KEEPOUT` lists both fills. The bump specification is
+otherwise unchanged.
+
+The hole specification also gives the hole shape (a circle, its diameter and
+its curve sampling) and the lattice (`square` or `triangular`, pitch, row
+pitch and origin). The sizes, a 2 µm hole on a 10 µm square lattice, are a
+neutral preview example (`value_source="preview_example"`), not a process or
+published value; a design passes its own.
 
 `flux_trap_holes` places the holes on the lattice inside a centered area and
 skips every site whose hole bounding box leaves the area or touches the keepout
-region. The caller builds that region from the face's keepout layers, grown by
-the clearance it chooses for each keepout class; the PDK sets no clearance. See
-the [component guide](../public-pdk-examples/components/flux_trap_holes.qmd).
+region. `ground_fill` places a face's whole fill in that order: `indium_ground`
+first, then `flux_trap_holes` with every placed bump body and contact pad added
+to the hole keepout. Either fill can be turned off, for bumps only, holes only
+or both. The caller builds each keepout region from the records that name the
+fill, grown by the clearance it chooses for each keepout class; the PDK sets no
+clearance. See the
+[component guide](../public-pdk-examples/components/flux_trap_holes.qmd).
 
 Where each output gets the holes:
 
@@ -300,7 +313,7 @@ Where each output gets the holes:
 | --- | --- |
 | `D{n}_D{n+1}_INDIUM_BUMP` | Same-named finite In bump body between the facing M1 surfaces. |
 | `D{n}_D{n+1}_UNDER_BUMP` | Same-named In under-bump metallization (UBM) level; excluded from simulation. |
-| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | No physical level; ground-bump-fill exclusion. |
+| `D{n}_D{n+1}_INDIUM_GROUND_KEEPOUT` | No physical level; ground-bump-fill and flux-trap-hole exclusion. |
 | `D{n}_SUBSTRATE_AREA` | XY footprint for `D{n}_SUBSTRATE`. |
 | `D{n}_TO_D{n+1}_GAP_AREA` | XY footprint for `D{n}_TO_D{n+1}_GAP`. |
 

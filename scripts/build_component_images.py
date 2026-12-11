@@ -48,6 +48,7 @@ CELLS = (
     "indium_bump",
     "indium_ground",
     "flux_trap_holes",
+    "ground_fill",
     "dicing_edge",
 )
 
@@ -82,6 +83,7 @@ IMAGE_FILES = {
     "disk_flip_chip_qubit": "disk_flip_chip_qubit_layers.svg",
     "indium_ground": "indium_ground.png",
     "flux_trap_holes": "flux_trap_holes.png",
+    "ground_fill": "ground_fill.png",
 }
 
 # Cells whose layers sit on two dies are drawn as one panel per die.

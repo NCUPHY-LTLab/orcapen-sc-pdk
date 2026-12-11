@@ -47,7 +47,8 @@ def flux_trap_holes(
     A site gets a hole when the hole's bounding box lies inside the ``width`` x
     ``height`` area centered on the origin and touches no polygon of
     ``keepout_region``. The caller builds that region from the keepout classes
-    of the face's fill spec, grown by the clearance it chooses.
+    of the face's fill spec, grown by the clearance it chooses; ``ground_fill``
+    places indium ground bumps first and these holes in the room left.
 
     Lengths are positive, in um and on the 1 nm grid; ``width``, ``height``
     and, on a triangular lattice, ``pitch`` are whole numbers of 2 nm so the
@@ -86,10 +87,12 @@ def flux_trap_holes(
             raise ValueError(
                 f"{name} must be a whole number of {steps[name]} nm, got {value!r} um."
             )
+    # The closest sites: along a row, in the next row and, on a triangular
+    # lattice, two rows apart, where the shift repeats at the same x.
     if lattice == "square":
         nearest = min(pitch, row_pitch)
     else:
-        nearest = min(pitch, hypot(pitch / 2, row_pitch))
+        nearest = min(pitch, hypot(pitch / 2, row_pitch), 2 * row_pitch)
     if nearest <= hole_diameter:
         raise ValueError(
             f"neighbouring holes {nearest:g} um apart would touch holes {hole_diameter:g} um "

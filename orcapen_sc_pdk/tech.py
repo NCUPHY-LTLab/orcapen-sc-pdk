@@ -929,65 +929,65 @@ def _centered_square(size_um: float) -> tuple[tuple[float, float], ...]:
     return ((-half, -half), (half, -half), (half, half), (-half, half))
 
 
-# Every fill that keeps clear of devices reads this one record.
-_DEVICE_KEEPOUT_RECORD = {
-    "name": "DEVICE_KEEPOUT",
-    "layer": tuple(L.DEVICE_KEEPOUT),
-    "consumers": ("routing", "indium_ground_bump", "flux_trap_hole"),
+# Who stays out of each keepout class, by layer-name suffix. Indium ground
+# bumps take a face's ground plane first, so flux-trap holes also stay out of
+# the placed bumps and of the bump pair's INDIUM_GROUND_KEEPOUT.
+_KEEPOUT_CONSUMERS = {
+    "DEVICE_KEEPOUT": ("routing", "indium_ground_bump", "flux_trap_hole"),
+    "ROUTING_KEEPOUT": ("routing",),
+    "INDIUM_GROUND_KEEPOUT": ("indium_ground_bump", "flux_trap_hole"),
+    "FLUX_TRAP_KEEPOUT": ("flux_trap_hole",),
+    "INDIUM_BUMP": ("flux_trap_hole",),
+    "UNDER_BUMP": ("flux_trap_hole",),
 }
 
 
-def _ground_bump_fill_spec(lower: int) -> dict[str, Any]:
-    """Return PDK-owned bump geometry, lattice origin, and keepout classes."""
+def _ground_fill_spec(fill: str, face: str, pair: str | None) -> dict[str, Any]:
+    """Return what one ground-plane fill of ``face`` places and what it keeps out of.
 
-    pair = f"D{lower}_D{lower + 1}"
-    return {
-        "schema_version": 1,
-        "body_layer": tuple(L[f"{pair}_INDIUM_BUMP"]),
-        "body_polygon_um": _centered_square(INDIUM_BUMP_SIZE_UM),
-        "contact_layer": tuple(L[f"{pair}_UNDER_BUMP"]),
-        "contact_polygon_um": _centered_square(UNDER_BUMP_SIZE_UM),
-        "lattice_origin_um": (0.0, 0.0),
-        "keepout_records": (
-            dict(_DEVICE_KEEPOUT_RECORD),
-            {
-                "name": "ROUTING_KEEPOUT",
-                "layer": tuple(L.ROUTING_KEEPOUT),
-                "consumers": ("routing",),
-            },
-            {
-                "name": f"{pair}_INDIUM_GROUND_KEEPOUT",
-                "layer": tuple(L[f"{pair}_INDIUM_GROUND_KEEPOUT"]),
-                "consumers": ("indium_ground_bump",),
-            },
-        ),
-    }
-
-
-def _flux_trap_hole_fill_spec(face: str) -> dict[str, Any]:
-    """Return the hole shape, lattice, and keepout classes of ``face``'s holes.
-
-    The sizes are the preview example above, which ``value_source`` records.
+    ``fill`` is ``"indium_ground_bump"``, placed first, or ``"flux_trap_hole"``,
+    placed in the room the bumps leave. ``pair`` is the die pair ``D{n}_D{n+1}``
+    whose bumps stand on the face, or None for an outer face. The hole sizes are
+    the preview example above, which ``value_source`` records.
     """
+    if fill == "indium_ground_bump":
+        placed: dict[str, Any] = {
+            "body_layer": tuple(L[f"{pair}_INDIUM_BUMP"]),
+            "body_polygon_um": _centered_square(INDIUM_BUMP_SIZE_UM),
+            "contact_layer": tuple(L[f"{pair}_UNDER_BUMP"]),
+            "contact_polygon_um": _centered_square(UNDER_BUMP_SIZE_UM),
+        }
+        keepouts = ["DEVICE_KEEPOUT", "ROUTING_KEEPOUT", f"{pair}_INDIUM_GROUND_KEEPOUT"]
+    elif fill == "flux_trap_hole":
+        placed = {
+            "hole_layer": tuple(L[f"{face}_FLUX_TRAP_HOLE"]),
+            "hole_shape": "circle",
+            "hole_diameter_um": FLUX_TRAP_HOLE_DIAMETER_UM,
+            "curve_sampling": "fabrication",
+            "lattice": FLUX_TRAP_HOLE_LATTICE,
+            "pitch_um": FLUX_TRAP_HOLE_PITCH_UM,
+            "row_pitch_um": FLUX_TRAP_HOLE_ROW_PITCH_UM,
+            "value_source": "preview_example",
+        }
+        keepouts = ["DEVICE_KEEPOUT", f"{face}_FLUX_TRAP_KEEPOUT"]
+        if pair is not None:
+            keepouts += [
+                f"{pair}_INDIUM_GROUND_KEEPOUT",
+                f"{pair}_INDIUM_BUMP",
+                f"{pair}_UNDER_BUMP",
+            ]
+    else:
+        raise ValueError(f"fill must be 'indium_ground_bump' or 'flux_trap_hole', got {fill!r}.")
+    records = []
+    for name in keepouts:
+        keepout_class = next(suffix for suffix in _KEEPOUT_CONSUMERS if name.endswith(suffix))
+        consumers = _KEEPOUT_CONSUMERS[keepout_class]
+        records.append({"name": name, "layer": tuple(L[name]), "consumers": consumers})
     return {
         "schema_version": 1,
-        "hole_layer": tuple(L[f"{face}_FLUX_TRAP_HOLE"]),
-        "hole_shape": "circle",
-        "hole_diameter_um": FLUX_TRAP_HOLE_DIAMETER_UM,
-        "curve_sampling": "fabrication",
-        "lattice": FLUX_TRAP_HOLE_LATTICE,
-        "pitch_um": FLUX_TRAP_HOLE_PITCH_UM,
-        "row_pitch_um": FLUX_TRAP_HOLE_ROW_PITCH_UM,
+        **placed,
         "lattice_origin_um": (0.0, 0.0),
-        "value_source": "preview_example",
-        "keepout_records": (
-            dict(_DEVICE_KEEPOUT_RECORD),
-            {
-                "name": f"{face}_FLUX_TRAP_KEEPOUT",
-                "layer": tuple(L[f"{face}_FLUX_TRAP_KEEPOUT"]),
-                "consumers": ("flux_trap_hole",),
-            },
-        ),
+        "keepout_records": tuple(records),
     }
 
 
@@ -1340,7 +1340,8 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
                 "geometry": {"geometry_source": "gds_polygon"},
             }
         if metal.level == 1:
-            info["flux_trap_hole_fill_spec"] = _flux_trap_hole_fill_spec(prefix)
+            pair = None if gap is None else f"D{gap.lower}_D{gap.lower + 1}"
+            info["flux_trap_hole_fill_spec"] = _ground_fill_spec("flux_trap_hole", prefix, pair)
         levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
 
     # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
@@ -1399,7 +1400,9 @@ def _bump_levels(gap: _Gap, lower: _Die) -> dict[str, LayerLevel]:
                     "geometry_source": "gds_polygon",
                     "split_polygons_as_entities": True,
                 },
-                "ground_bump_fill_spec": _ground_bump_fill_spec(gap.lower),
+                "ground_bump_fill_spec": _ground_fill_spec(
+                    "indium_ground_bump", f"D{gap.lower}_TOP", pair
+                ),
             },
         ),
         # Typed bump stays finite shell in Route A/B.

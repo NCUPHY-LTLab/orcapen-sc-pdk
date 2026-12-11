@@ -51,6 +51,17 @@ chip << gf.get_component(
 )
 ~~~
 
+## 先放 bump，再放孔 {#fill-bumps-first-then-holes}
+
+`ground_fill` 在置中的區域內放一整面的接地鋪設：先放 `indium_ground` 的 indium ground bump，再把這些孔放在 bump 留下的空間。孔的外框碰到已放的 bump 本體或接觸墊，或碰到 `hole_keepout_region` 的孔位不放；bump 只看 `bump_keepout_region`，結果和單獨使用 `indium_ground` 相同。關閉 `include_indium_bumps` 或 `include_flux_trap_holes`，就只放孔或只放 bump。
+
+~~~python
+fill = gf.get_component("ground_fill")  # 400 × 400 µm preview: 9 bumps, 1296 holes
+bumps_only = gf.get_component("ground_fill", include_flux_trap_holes=False)
+~~~
+
+Bump 的參數與圖層和 [`indium_ground`](indium_ground.qmd) 相同，孔的參數與圖層和上方相同。
+
 ## 連接埠與圖層 {#ports-and-layers}
 
 此陣列沒有連接埠，只畫在 `hole_layer` 上。它不畫 M1，也不畫蝕刻：每個 M1 堆疊層都會扣掉該表面的孔，而 `add_etch_for_component(..., hole_layer=...)` 會把孔放進製程蝕刻。

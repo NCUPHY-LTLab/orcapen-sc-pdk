@@ -201,7 +201,8 @@ def _renumbered(name: str, record: dict) -> dict:
 
     The flux-trap holes of Issue #92 are the only other change: every M1 also
     removes its face's holes and carries their fill spec, the face-ground-mask
-    recipe names the hole layer, and DEVICE_KEEPOUT lists the hole fill.
+    recipe names the hole layer, and DEVICE_KEEPOUT and INDIUM_GROUND_KEEPOUT
+    list the hole fill among their consumers.
     """
 
     def new(pair):
@@ -226,7 +227,9 @@ def _renumbered(name: str, record: dict) -> dict:
         spec["contact_layer"] = new(spec["contact_layer"])
         for keepout in spec["keepout_records"]:
             keepout["layer"] = new(keepout["layer"])
-        spec["keepout_records"][0]["consumers"].append("flux_trap_hole")
+        device, _routing, indium_ground = spec["keepout_records"]
+        device["consumers"].append("flux_trap_hole")
+        indium_ground["consumers"].append("flux_trap_hole")
     if name.endswith("_M1"):
         face = name.removesuffix("_M1")
         hole = list(_pair(LAYER[f"{face}_FLUX_TRAP_HOLE"]))

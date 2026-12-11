@@ -32,6 +32,15 @@ hole.
 
 Details: [Component guide](../../public-pdk-examples/components/flux_trap_holes.qmd)
 
+## `ground_fill`
+
+A face's whole ground fill: indium ground bumps first, then flux-trap holes in
+the room the bumps leave. Either fill can be turned off.
+
+![Default layout of `ground_fill`.](../../_static/images/components/ground_fill.png)
+
+Details: [Component guide](../../public-pdk-examples/components/flux_trap_holes.qmd#fill-bumps-first-then-holes)
+
 ## `dicing_edge`
 
 A rectangular edge ring on a chosen layer, drawn as an outer rectangle minus an inner one. It is meant for an ETCH or marker layer at the chip edge.

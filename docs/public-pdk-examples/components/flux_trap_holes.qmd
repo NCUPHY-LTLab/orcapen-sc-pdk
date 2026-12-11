@@ -64,6 +64,25 @@ chip << gf.get_component(
 )
 ~~~
 
+## Fill bumps first, then holes
+
+`ground_fill` places a face's whole ground fill in a centered area: the
+indium ground bumps of `indium_ground`, then these holes in the room the bumps
+leave. A hole site is skipped when its bounding box touches a placed bump body
+or contact pad, or `hole_keepout_region`; the bumps see only
+`bump_keepout_region` and are the same as `indium_ground` alone. Turn
+`include_indium_bumps` or `include_flux_trap_holes` off for holes only or
+bumps only.
+
+~~~python
+fill = gf.get_component("ground_fill")  # 400 × 400 µm preview: 9 bumps, 1296 holes
+bumps_only = gf.get_component("ground_fill", include_flux_trap_holes=False)
+~~~
+
+Its bump settings and layers are those of
+[`indium_ground`](indium_ground.qmd), and its hole settings and layer are
+those above.
+
 ## Ports and layers
 
 The field has no ports and draws only on `hole_layer`. It draws no M1 and no

@@ -10,7 +10,7 @@ from gdsfactory.technology.layer_stack import DerivedLayer, LogicalLayer
 from geometry_checks import construction_report
 
 from orcapen_sc_pdk import get_sample_functions
-from orcapen_sc_pdk.cells import flux_trap_holes
+from orcapen_sc_pdk.cells import flux_trap_holes, ground_fill, indium_ground
 from orcapen_sc_pdk.config import PATH
 from orcapen_sc_pdk.helpers.layout import add_etch_for_component
 from orcapen_sc_pdk.pdk import PDK
@@ -187,20 +187,94 @@ def test_fill_spec_gives_hole_shape_lattice_and_keepout_classes() -> None:
                 "layer": (2094, 1),
                 "consumers": ("flux_trap_hole",),
             },
+            # Bumps come first: holes also keep out of their keepout and the bumps.
+            {
+                "name": "D0_D1_INDIUM_GROUND_KEEPOUT",
+                "layer": (2085, 2),
+                "consumers": ("indium_ground_bump", "flux_trap_hole"),
+            },
+            {"name": "D0_D1_INDIUM_BUMP", "layer": (2085, 0), "consumers": ("flux_trap_hole",)},
+            {"name": "D0_D1_UNDER_BUMP", "layer": (2085, 1), "consumers": ("flux_trap_hole",)},
         ),
     }
-    stack = get_layer_stack(11)
-    for face in FACES:
-        records = stack.layers[f"{face}_M1"].info["flux_trap_hole_fill_spec"]["keepout_records"]
-        assert records[1] == {
-            "name": f"{face}_FLUX_TRAP_KEEPOUT",
-            "layer": _pair(LAYER[f"{face}_FLUX_TRAP_KEEPOUT"]),
-            "consumers": ("flux_trap_hole",),
-        }
     bump_records = LAYER_STACK.layers["D0_D1_INDIUM_BUMP"].info["ground_bump_fill_spec"][
         "keepout_records"
     ]
     assert bump_records[0] == spec["keepout_records"][0]
+    assert bump_records[2] == spec["keepout_records"][2]
+
+
+def test_every_face_has_a_hole_spec_that_avoids_the_bumps_on_it() -> None:
+    stack = get_layer_stack(11)
+    for die in range(11):
+        for side, lower in (("BOTTOM", die - 1), ("TOP", die)):
+            face = f"D{die}_{side}"
+            spec = stack.layers[f"{face}_M1"].info["flux_trap_hole_fill_spec"]
+            names = [record["name"] for record in spec["keepout_records"]]
+            expected = ["DEVICE_KEEPOUT", f"{face}_FLUX_TRAP_KEEPOUT"]
+            if face not in OUTER_FACES:
+                pair = f"D{lower}_D{lower + 1}"
+                expected += [
+                    f"{pair}_INDIUM_GROUND_KEEPOUT",
+                    f"{pair}_INDIUM_BUMP",
+                    f"{pair}_UNDER_BUMP",
+                ]
+            assert names == expected, face
+            for record in spec["keepout_records"]:
+                assert record["layer"] == _pair(LAYER[record["name"]])
+                assert "flux_trap_hole" in record["consumers"]
+
+
+def _develop_ground_bump_fill_spec(lower: int) -> dict:
+    """Develop's ``_ground_bump_fill_spec`` before #92, rebuilt from its literal values."""
+    half_body, half_contact = 20.0 / 2, 40.0 / 2
+    pair = f"D{lower}_D{lower + 1}"
+    return {
+        "schema_version": 1,
+        "body_layer": _pair(LAYER[f"{pair}_INDIUM_BUMP"]),
+        "body_polygon_um": (
+            (-half_body, -half_body),
+            (half_body, -half_body),
+            (half_body, half_body),
+            (-half_body, half_body),
+        ),
+        "contact_layer": _pair(LAYER[f"{pair}_UNDER_BUMP"]),
+        "contact_polygon_um": (
+            (-half_contact, -half_contact),
+            (half_contact, -half_contact),
+            (half_contact, half_contact),
+            (-half_contact, half_contact),
+        ),
+        "lattice_origin_um": (0.0, 0.0),
+        "keepout_records": (
+            {
+                "name": "DEVICE_KEEPOUT",
+                "layer": (120, 0),
+                "consumers": ("routing", "indium_ground_bump"),
+            },
+            {"name": "ROUTING_KEEPOUT", "layer": (120, 1), "consumers": ("routing",)},
+            {
+                "name": f"{pair}_INDIUM_GROUND_KEEPOUT",
+                "layer": _pair(LAYER[f"{pair}_INDIUM_GROUND_KEEPOUT"]),
+                "consumers": ("indium_ground_bump",),
+            },
+        ),
+    }
+
+
+def test_shared_builder_keeps_the_bump_spec_of_develop() -> None:
+    """The bump spec is develop's; its keepouts only add the hole fill as a consumer."""
+    stack = get_layer_stack(11)
+    for lower in range(10):
+        spec = stack.layers[f"D{lower}_D{lower + 1}_INDIUM_BUMP"].info["ground_bump_fill_spec"]
+        expected = _develop_ground_bump_fill_spec(lower)
+        device, routing, indium_ground = expected["keepout_records"]
+        expected["keepout_records"] = (
+            {**device, "consumers": (*device["consumers"], "flux_trap_hole")},
+            routing,
+            {**indium_ground, "consumers": (*indium_ground["consumers"], "flux_trap_hole")},
+        )
+        assert spec == expected, lower
 
 
 def test_fill_cell_defaults_are_the_fill_spec() -> None:
@@ -283,8 +357,13 @@ def test_lattice_origin_and_triangular_rows_move_the_sites() -> None:
         ({"lattice": "hexagonal"}, "lattice must be 'square' or 'triangular'"),
         ({"pitch": 2.0}, "neighbouring holes 2 um apart would touch"),
         (
-            {"lattice": "triangular", "pitch": 10.0, "row_pitch": 1.0, "hole_diameter": 5.1},
-            "neighbouring holes 5.09902 um apart would touch",
+            {"lattice": "triangular", "pitch": 10.0, "row_pitch": 3.0, "hole_diameter": 5.9},
+            "neighbouring holes 5.83095 um apart would touch",
+        ),
+        # Rows two apart share x on a triangular lattice: (0, 0) and (0, 2) are 2 um apart.
+        (
+            {"lattice": "triangular", "pitch": 10.0, "row_pitch": 1.0, "hole_diameter": 3.0},
+            "neighbouring holes 2 um apart would touch",
         ),
     ],
 )
@@ -292,6 +371,97 @@ def test_invalid_inputs_are_errors(settings, message) -> None:
     PDK.activate()
     with pytest.raises(ValueError, match=message):
         flux_trap_holes(**settings)
+
+
+def test_accepted_triangular_holes_stay_apart() -> None:
+    """Two rows apart is the closest pair here (3.2 um), just wider than a hole."""
+    PDK.activate()
+    component = flux_trap_holes(
+        width=40, height=40, lattice="triangular", pitch=10.0, row_pitch=1.6, hole_diameter=3.0
+    )
+    holes = component.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE, merge=True)
+    assert holes.count() == len(component.insts) > 0
+
+
+# Ground fill: indium ground bumps first, then holes in the room left
+
+BUMP_LAYERS = (LAYER.D0_D1_INDIUM_BUMP, LAYER.D0_D1_UNDER_BUMP)
+
+
+def _develop_bump_centers(width: float, height: float) -> list[tuple[float, float]]:
+    """Bump sites of develop's default indium_ground: a centered grid at an 80 µm pitch."""
+    footprint, pitch, margin = 40.0, 80.0, 90.0
+    columns = math.floor((width - 2 * margin - footprint) / pitch) + 1
+    rows = math.floor((height - 2 * margin - footprint) / pitch) + 1
+    return sorted(
+        (-(columns - 1) * pitch / 2 + column * pitch, -(rows - 1) * pitch / 2 + row * pitch)
+        for column in range(columns)
+        for row in range(rows)
+    )
+
+
+def _bump_centers(component: gf.Component) -> list[tuple[float, float]]:
+    bodies = component.get_region(LAYER.D0_D1_INDIUM_BUMP, merge=True)
+    return sorted(
+        (round(box.center().x * gf.kcl.dbu, 3), round(box.center().y * gf.kcl.dbu, 3))
+        for box in (polygon.bbox() for polygon in bodies.each())
+    )
+
+
+def _same_on(layers, first: gf.Component, second: gf.Component) -> bool:
+    return all(
+        (first.get_region(layer, merge=True) ^ second.get_region(layer, merge=True)).is_empty()
+        for layer in layers
+    )
+
+
+@pytest.mark.parametrize("include_holes", [False, True])
+def test_ground_fill_places_the_bumps_of_develop(include_holes) -> None:
+    PDK.activate()
+    fill = ground_fill(include_flux_trap_holes=include_holes)
+    assert _bump_centers(fill) == _develop_bump_centers(400, 400)
+    assert _same_on(BUMP_LAYERS, fill, indium_ground(width=400, height=400))
+    keepout = _region(-30, -30, 30, 30)
+    with_keepout = ground_fill(include_flux_trap_holes=include_holes, bump_keepout_region=keepout)
+    expected = indium_ground(width=400, height=400, keepout_region=keepout)
+    assert _same_on(BUMP_LAYERS, with_keepout, expected)
+    assert (0.0, 0.0) not in _bump_centers(with_keepout)
+
+
+def test_ground_fill_holes_take_only_the_room_the_bumps_leave() -> None:
+    PDK.activate()
+    fill = PDK.get_component("ground_fill")
+    holes = fill.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE, merge=True)
+    placed = fill.get_region(BUMP_LAYERS[0], merge=True) + fill.get_region(BUMP_LAYERS[1])
+    assert holes.count() == 1296
+    assert holes.interacting(placed.merged()).is_empty()
+    alone = flux_trap_holes(width=400, height=400, keepout_region=placed.merged())
+    assert _same_on([LAYER.D0_TOP_FLUX_TRAP_HOLE], fill, alone)
+    report = construction_report(fill, conductors={(2094, 0): 1296, (2085, 0): 9, (2085, 1): 9})
+    assert all(not layer_report.defects for layer_report in report.values())
+
+
+def test_ground_fill_holes_fill_a_bump_keepout_unless_their_own_keepout_covers_it() -> None:
+    PDK.activate()
+    center = _region(-30, -30, 30, 30)
+    freed = ground_fill(bump_keepout_region=center)
+    assert not (freed.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE) & center).is_empty()
+    kept_clear = ground_fill(bump_keepout_region=center, hole_keepout_region=center)
+    assert kept_clear.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE).interacting(center).is_empty()
+    assert _same_on(BUMP_LAYERS, freed, kept_clear)
+
+
+def test_ground_fill_turns_each_fill_off_on_its_own() -> None:
+    PDK.activate()
+    bumps_only = ground_fill(include_flux_trap_holes=False)
+    assert bumps_only.get_region(LAYER.D0_TOP_FLUX_TRAP_HOLE).is_empty()
+    holes_only = ground_fill(include_indium_bumps=False)
+    assert all(holes_only.get_region(layer).is_empty() for layer in BUMP_LAYERS)
+    assert _same_on(
+        [LAYER.D0_TOP_FLUX_TRAP_HOLE], holes_only, flux_trap_holes(width=400, height=400)
+    )
+    neither = ground_fill(include_indium_bumps=False, include_flux_trap_holes=False)
+    assert not neither.insts
 
 
 # Fabrication etch

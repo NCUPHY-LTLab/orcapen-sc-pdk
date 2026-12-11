@@ -30,6 +30,14 @@ toc: true
 
 詳細內容： [元件指南](../../public-pdk-examples/components/flux_trap_holes.qmd)
 
+## `ground_fill`
+
+一整面的接地鋪設：先放 indium ground bump，再把 flux-trap hole 放在 bump 留下的空間。兩種鋪設各自可以關閉。
+
+![`ground_fill` 的預設版圖。](../../_static/images/components/ground_fill.png)
+
+詳細內容： [元件指南](../../public-pdk-examples/components/flux_trap_holes.qmd#fill-bumps-first-then-holes)
+
 ## `dicing_edge`
 
 位於指定圖層的矩形邊緣環，由外矩形減去內矩形構成，用於晶片邊緣的 ETCH 或標記圖層。
