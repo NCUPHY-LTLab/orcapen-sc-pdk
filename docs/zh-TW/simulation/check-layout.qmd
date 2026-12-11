@@ -62,7 +62,7 @@ cell 模組以規則 [H5](../contributing/what-is-a-cell.md#h5) 規定的固定 
 
 - 八個[模型圖集](../public-pdk-examples/test-components.md#checked-by-simulation-drc) cell，以 `curve_sampling="simulation"` 建立、綁定範例所用的 Net，分別檢查 Palace Eigenmode 與 Palace Electrostatic。
 - `small_airbridge_chip()` 連同兩個集總連接埠，檢查 Palace Eigenmode。
-- `tests/test_cell_main_blocks.py` 列出的 cell 模組的 `__main__` 區塊，各在全新的 Python 程序中執行後再檢查。
+- 每個 cell 模組中帶有開關的 `__main__` 區塊，各在全新的 Python 程序中執行後再檢查。`tests/test_cell_main_blocks.py` 會自己找出這些模組，並略過列為尚未轉換的模組。
 
 ## 讀懂報告 {#read-a-report}
 

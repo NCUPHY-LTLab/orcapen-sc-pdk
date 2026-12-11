@@ -7,6 +7,7 @@ from typing import TypedDict
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import (
     INDIUM_BUMP_SIZE_UM,
@@ -122,16 +123,13 @@ def indium_bump(
         c.info["component_semantics"] = {
             "schema_version": 2,
             "conductor_regions": [
-                {
-                    "semantic_id": "D0_D1_INDIUM_BUMP",
-                    "level": "D0_D1_INDIUM_BUMP",
-                    "gds_layer": tuple(int(value) for value in indium_bump_layer),
-                    "geometry": {
-                        "geometry_source": "gds_polygon",
-                        "selector_point_um": (0.0, 0.0),
-                    },
-                    "metadata": {"source_kind": "authored"},
-                }
+                conductor_region(
+                    "D0_D1_INDIUM_BUMP",
+                    "D0_D1_INDIUM_BUMP",
+                    indium_bump_layer,
+                    (0.0, 0.0),
+                    metadata={"source_kind": "authored"},
+                )
             ],
         }
     add_net_ports(c)

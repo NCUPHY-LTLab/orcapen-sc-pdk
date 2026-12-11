@@ -5,6 +5,7 @@ from math import isfinite
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -68,16 +69,13 @@ def airbridge(
             c.info["component_semantics"] = {
                 "schema_version": 2,
                 "conductor_regions": [
-                    {
-                        "semantic_id": semantic_id,
-                        "level": f"{prefix}_{level_suffix}",
-                        "gds_layer": tuple(int(value) for value in layer),
-                        "geometry": {
-                            "geometry_source": "gds_polygon",
-                            "selector_point_um": point,
-                        },
-                        "metadata": {"source_kind": "authored"},
-                    }
+                    conductor_region(
+                        semantic_id,
+                        f"{prefix}_{level_suffix}",
+                        layer,
+                        point,
+                        metadata={"source_kind": "authored"},
+                    )
                     for semantic_id, level_suffix, layer, point in (
                         ("DECK", "AIRBRIDGE", airbridge_draw_layer, (0.0, 0.0)),
                         (

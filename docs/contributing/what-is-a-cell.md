@@ -27,7 +27,7 @@ in the PR any existing function that did not fit and why.
 |---|---|---|
 | 1 | The PDK's cells and primitives: the registered cells and `orcapen_sc_pdk/cells/layout/primitives.py`; see [Shared layout primitives](../public-pdk-examples/shared-primitives.md) | `bend_euler`, `rounded_rectangle`, `wire_corner` |
 | 2 | The GDSFactory public API | `gf.components`, `gf.path`, `gf.cross_section`, `Component.get_region`, `gf.boolean`, `connect`; `gf.kdb` for KLayout's geometry types, `gf.kcl.dbu` and `gf.kcl.to_dbu` for the grid |
-| 3 | The PDK helpers: `orcapen_sc_pdk.helpers.layout` and `orcapen_sc_pdk.curve_sampling` | `polar_point` and `rotate_point` instead of an inline `cos` and `sin`; `add_etch_for_component` |
+| 3 | The PDK helpers: `orcapen_sc_pdk.helpers.layout` and `orcapen_sc_pdk.curve_sampling` | `polar_point` and `rotate_point` instead of an inline `cos` and `sin`; `add_etch_for_component`; `check_finite_positive` for an input that must be finite and positive; `conductor_region` for a conductor entry of `component_semantics` |
 
 Import KLayout's types through `gf.kdb` rather than importing KLayout or
 kfactory yourself. These imports work as written:
@@ -159,7 +159,8 @@ set to `False`.
 
 - **Geometry.** The cell body draws its parts in order (H4).
 - **Annotation.** The body ends with the block that describes the drawing: it
-  sets `c.info["component_semantics"]` and calls `add_net_ports(c)`; see
+  sets `c.info["component_semantics"]`, each conductor entry written by
+  `conductor_region`, and calls `add_net_ports(c)`; see
   [Annotate conductors after the geometry](../developing-features.md#annotate-conductors).
   A layout-only cell has no annotation block.
 - **`__main__`.** Running the module activates the PDK, builds its main cell,
@@ -172,13 +173,17 @@ A cell with curves must pass Simulation DRC at the simulation sampling,
 `curve_sampling="simulation"`, not at its fabrication default. When the default
 build cannot go to SCGSim, as a spline strip that declares its spline curves
 cannot, the block builds the cell at the simulation sampling. A cell without
-`component_semantics` cannot be checked, so its block only shows the cell. A
+`component_semantics` cannot be checked, so its block only shows the cell: it
+leaves out the import of `check_simulation_drc`, the switch and the `if`. A
 cell that SCGSim can model only inside an assembly, such as one that relies on
 its parent for the ground plane, is placed in that assembly before the check.
-`tests/test_cell_main_blocks.py` holds each module to this block and runs it in
-a fresh Python process.
+`tests/test_cell_main_blocks.py` finds every module under
+`orcapen_sc_pdk/cells/` that defines a `@gf.cell`, holds it to this block and
+runs the block in a fresh Python process. A module not converted yet is listed
+in the test's `NOT_YET_CONVERTED`; the PR that converts it deletes its line.
 
 ```python
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 
 
@@ -192,12 +197,7 @@ def square_pad(size: float = 100.0) -> gf.Component:
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
-            }
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
         ],
     }
     add_net_ports(c)

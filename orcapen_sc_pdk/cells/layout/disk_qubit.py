@@ -27,7 +27,9 @@ import gdsfactory as gf
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER, Layer, coplanar_waveguide
 
@@ -39,11 +41,6 @@ GROUNDED_PRESET_DISK_RADIUS_UM = 110.5
 FLOATING_PRESET_DISK_RADIUS_UM = 119.83949086316494
 PRESET_HANDOFF_HALF_EXTENT_UM = 412.3141121612922
 _JUNCTION_CROSS_CENTER_UM = (4.0, 4.0)
-
-
-def _check_positive(name: str, value: float) -> None:
-    if not math.isfinite(value) or value <= 0:
-        raise ValueError(f"{name} must be finite and positive, got {value!r}.")
 
 
 def _layer(layer: Layer) -> tuple[int, int]:
@@ -711,13 +708,13 @@ def disk_flip_chip_qubit(
         ("indium_bump_size", indium_bump_size),
         ("under_bump_size", under_bump_size),
     ):
-        _check_positive(name, value)
+        check_finite_positive(name, value)
     if not math.isfinite(junction_lead_span) or junction_lead_span < 0:
         raise ValueError("junction_lead_span must be finite and non-negative")
     if not math.isfinite(tc_corner_radius) or tc_corner_radius < 0:
         raise ValueError("tc_corner_radius must be finite and non-negative")
     if tc_landing_span is not None:
-        _check_positive("tc_landing_span", tc_landing_span)
+        check_finite_positive("tc_landing_span", tc_landing_span)
     clearance_radius = ground_clearance_diameter / 2
     if disk_radius >= clearance_radius:
         raise ValueError("disk_radius must be smaller than the ground clearance radius")
@@ -768,7 +765,7 @@ def disk_flip_chip_qubit(
         for name, value in zip(
             ("start_radius", "width", "gap", "end_clearance"), extension_values, strict=True
         ):
-            _check_positive(f"tc_outer_extension_{name}", value)
+            check_finite_positive(f"tc_outer_extension_{name}", value)
         if tc_landing_span is not None and tc_outer_extension_start_radius != clearance_radius:
             raise ValueError("a tapered claw extension must start at the clearance radius")
         if tc_outer_extension_start_radius >= handoff_half_extent:
@@ -783,7 +780,7 @@ def disk_flip_chip_qubit(
     claw_half_clearance = tc_cpw_width / 2 + tc_cpw_gap
     if include_tc:
         for side, gap in gaps.items():
-            _check_positive(f"tc_disk_gap[{side}]", gap)
+            check_finite_positive(f"tc_disk_gap[{side}]", gap)
             outer = disk_radius + gap + tc_width
             if disk_radius + gap + tc_width / 2 >= inner_lead_end:
                 raise ValueError(f"claw {side} must start inside its CPW lead end")
@@ -961,15 +958,6 @@ def disk_flip_chip_qubit(
         "https://doi.org/10.1088/2058-9565/ac734b",
     )
 
-    def region(semantic_id, level, layer, point, net):
-        return {
-            "semantic_id": semantic_id,
-            "level": level,
-            "gds_layer": _layer(layer),
-            "geometry": {"geometry_source": "gds_polygon", "selector_point_um": point},
-            "metadata": {"physical_net": net},
-        }
-
     def on_axis(radius, angle):
         return (radius * math.cos(math.radians(angle)), radius * math.sin(math.radians(angle)))
 
@@ -984,23 +972,33 @@ def disk_flip_chip_qubit(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            region("Disk", "D1_BOTTOM_M1", QDRAW, (0.0, 0.0), "Disk"),
+            conductor_region(
+                "Disk", "D1_BOTTOM_M1", QDRAW, (0.0, 0.0), metadata={"physical_net": "Disk"}
+            ),
             *[
-                region(
+                conductor_region(
                     f"TC_{side}",
                     "D1_BOTTOM_M1",
                     QDRAW,
                     on_axis(disk_radius + gaps[side] + tc_width / 2, angle),
-                    f"TC_{side}",
+                    metadata={"physical_net": f"TC_{side}"},
                 )
                 for side, angle in TC_SIDES
                 if f"TC_{side}" in floating_claws
             ],
-            region(
-                "RO", "D0_TOP_M1", CDRAW, on_axis(ro_tip_radius + ro_cpw_width / 2, ro_angle), "RO"
+            conductor_region(
+                "RO",
+                "D0_TOP_M1",
+                CDRAW,
+                on_axis(ro_tip_radius + ro_cpw_width / 2, ro_angle),
+                metadata={"physical_net": "RO"},
             ),
-            region(
-                "XY", "D0_TOP_M1", CDRAW, on_axis(xy_tip_radius + xy_cpw_width / 2, xy_angle), "XY"
+            conductor_region(
+                "XY",
+                "D0_TOP_M1",
+                CDRAW,
+                on_axis(xy_tip_radius + xy_cpw_width / 2, xy_angle),
+                metadata={"physical_net": "XY"},
             ),
         ],
         # SCGSim's documented contribution form. SCGSim selects the connected

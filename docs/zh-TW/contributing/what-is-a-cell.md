@@ -18,7 +18,7 @@ H1、H2、H4 與 H5 是關於程式碼與核准的規則，不涉及幾何，所
 |---|---|---|
 | 1 | PDK 的 cell 與基本元件：已註冊的 cell，以及 `orcapen_sc_pdk/cells/layout/primitives.py`；請見[共用版圖基本元件](../public-pdk-examples/shared-primitives.md) | `bend_euler`、`rounded_rectangle`、`wire_corner` |
 | 2 | GDSFactory 公開 API | `gf.components`、`gf.path`、`gf.cross_section`、`Component.get_region`、`gf.boolean`、`connect`；KLayout 的幾何型別用 `gf.kdb`，格點用 `gf.kcl.dbu` 與 `gf.kcl.to_dbu` |
-| 3 | PDK helper：`orcapen_sc_pdk.helpers.layout` 與 `orcapen_sc_pdk.curve_sampling` | 以 `polar_point` 與 `rotate_point` 取代行內的 `cos` 與 `sin`；`add_etch_for_component` |
+| 3 | PDK helper：`orcapen_sc_pdk.helpers.layout` 與 `orcapen_sc_pdk.curve_sampling` | 以 `polar_point` 與 `rotate_point` 取代行內的 `cos` 與 `sin`；`add_etch_for_component`；必須是有限正值的輸入用 `check_finite_positive` 檢查；`component_semantics` 的導體項目用 `conductor_region` 寫 |
 
 KLayout 的型別請透過 `gf.kdb` 取得，不要自行匯入 KLayout 或 kfactory。以下匯入路徑可以照寫使用：
 
@@ -126,12 +126,13 @@ assert pad_with_lead().ports["o1"].dcenter[0] == pytest.approx(50)
 **規則。** 每個 cell 先寫幾何區塊，再寫標註區塊；模組最後是固定的 `__main__` 區塊，其中的 Simulation DRC 開關設為 `False`。
 
 - **幾何。** cell 本體依序畫出各個部件（H4）。
-- **標註。** 本體以描述圖形的區塊結尾：先設定 `c.info["component_semantics"]`，再呼叫 `add_net_ports(c)`；請見[先畫幾何，再寫標註](../developing-features.md#annotate-conductors)。只做版圖的 cell 沒有標註區塊。
+- **標註。** 本體以描述圖形的區塊結尾：先設定 `c.info["component_semantics"]`，其中每筆導體項目用 `conductor_region` 寫，再呼叫 `add_net_ports(c)`；請見[先畫幾何，再寫標註](../developing-features.md#annotate-conductors)。只做版圖的 cell 沒有標註區塊。
 - **`__main__`。** 執行模組時，會先啟用 PDK，再建出它的主要 cell 並顯示；`RUN_SIMULATION_DRC` 為 `True` 時，再對它執行 `check_simulation_drc`；請見[預覽並檢查 cell](../developing-features.md#preview-a-component)。開關在儲存庫裡保持 `False`。定義多個 cell 的模組，建出它的主要 cell。
 
-含曲線的 cell 要在模擬取樣 `curve_sampling="simulation"` 下通過 Simulation DRC，而不是在製作用的預設取樣下。預設建出的 cell 無法交給 SCGSim 時，例如宣告了樣條曲線的 spline strip，區塊就以模擬取樣建出 cell。沒有 `component_semantics` 的 cell 無法檢查，所以它的區塊只顯示 cell。要放進組裝才能讓 SCGSim 建模的 cell，例如要靠上層提供地平面的 cell，先放進該組裝再檢查。`tests/test_cell_main_blocks.py` 確認每個模組都以這個區塊結尾，並在全新的 Python 行程中執行它。
+含曲線的 cell 要在模擬取樣 `curve_sampling="simulation"` 下通過 Simulation DRC，而不是在製作用的預設取樣下。預設建出的 cell 無法交給 SCGSim 時，例如宣告了樣條曲線的 spline strip，區塊就以模擬取樣建出 cell。沒有 `component_semantics` 的 cell 無法檢查，所以它的區塊只顯示 cell：不匯入 `check_simulation_drc`，也沒有開關和 `if`。要放進組裝才能讓 SCGSim 建模的 cell，例如要靠上層提供地平面的 cell，先放進該組裝再檢查。`tests/test_cell_main_blocks.py` 會找出 `orcapen_sc_pdk/cells/` 底下每個定義了 `@gf.cell` 的模組，確認它以這個區塊結尾，並在全新的 Python 行程中執行該區塊。還沒轉換的模組列在測試的 `NOT_YET_CONVERTED` 裡；轉換它的 PR 刪掉它那一行。
 
 ```python
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 
 
@@ -145,12 +146,7 @@ def square_pad(size: float = 100.0) -> gf.Component:
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
-            }
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
         ],
     }
     add_net_ports(c)

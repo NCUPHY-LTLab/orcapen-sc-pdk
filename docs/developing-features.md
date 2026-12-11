@@ -92,11 +92,14 @@ Write a cell in two parts: draw the geometry first, then end with one
 annotation block that describes it. The block sets
 `c.info["component_semantics"]`, the record that names each conductor and the
 point that selects it, and then calls `add_net_ports(c)`. A reader can then
-tell what the cell draws from what it says about the drawing.
+tell what the cell draws from what it says about the drawing. Write each
+conductor entry with `conductor_region`, so the entry's format lives in one
+place.
 
 ```python
 import gdsfactory as gf
 
+from orcapen_sc_pdk.helpers.layout.component_semantics import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
@@ -109,12 +112,7 @@ def pad(size: float = 100.0) -> gf.Component:
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "PAD",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": (0.0, 0.0)},
-            }
+            conductor_region("PAD", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
         ],
     }
     add_net_ports(c)
