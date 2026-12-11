@@ -3,6 +3,8 @@
 The nominal transverse width is separation along Y, not a constant-normal-width
 offset. Default horizontal tangents make the end caps perpendicular to ports.
 Sampling defines the GDS representation; it is not a native conformity claim.
+Under the simulation profile the strip is drawn as a polygon only: SCGSim reads
+lines and circular arcs as curves, not splines, so no spline boundary is declared.
 """
 
 import math
@@ -25,6 +27,7 @@ def _strip_component(
     source: dict,
     start_tangent: np.ndarray,
     end_tangent: np.ndarray,
+    curve_sampling: curves.CurveSampling,
 ) -> gf.Component:
     """Close the two authored boundary curves with their actual end caps."""
     if width <= 0:
@@ -60,7 +63,7 @@ def _strip_component(
             port_type="electrical",
         )
     selector = tuple(samples[len(samples) // 2])
-    c.info["component_semantics"] = {
+    semantics = {
         "schema_version": 2,
         "conductor_regions": [
             {
@@ -70,7 +73,10 @@ def _strip_component(
                 "geometry": {"geometry_source": "gds_polygon", "selector_point_um": selector},
             }
         ],
-        "boundary_curves": [
+    }
+    # SCGSim refuses declared spline curves, so a simulation strip is a polygon alone.
+    if curves.resolve_sampling(curve_sampling) != curves.resolve_sampling("simulation"):
+        semantics["boundary_curves"] = [
             {
                 "boundary_id": "TRACE_OUTER",
                 "entity_id": "TRACE",
@@ -83,14 +89,18 @@ def _strip_component(
                     {"kind": "line_segment", "points_um": [lower[0].tolist(), upper[0].tolist()]},
                 ],
             }
-        ],
-    }
+        ]
+    c.info["component_semantics"] = semantics
     add_net_ports(c)
     c.info["spline_source"] = {
         **source,
         "nominal_transverse_width_um": width,
         "width_definition": "boundary Y separation; not constant normal width",
-        "boundary_ownership": "TRACE_OUTER contains two spline edges and two closed end caps",
+        "boundary_ownership": (
+            "polygon only; no spline boundary declared"
+            if "boundary_curves" not in semantics
+            else "TRACE_OUTER contains two spline edges and two closed end caps"
+        ),
         "sampled_centerline_um": samples.tolist(),
         "endpoint_tangents": [start_tangent.tolist(), end_tangent.tolist()],
         "native_comparison": (
@@ -152,6 +162,7 @@ def interpolation_spline_strip(
         lower_curve={"kind": "interpolation_spline", "points_um": lower[::-1].tolist()},
         start_tangent=np.array((1.0, slopes[0])),
         end_tangent=np.array((1.0, slopes[-1])),
+        curve_sampling=curve_sampling,
         source={
             "family": "interpolation_spline",
             "through_points_um": points.tolist(),
@@ -250,6 +261,7 @@ def bspline_strip(
         },
         start_tangent=start_tangent,
         end_tangent=end_tangent,
+        curve_sampling=curve_sampling,
         source={
             "family": "bspline",
             "control_points_um": points.tolist(),
