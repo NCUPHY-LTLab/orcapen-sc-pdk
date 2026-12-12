@@ -13,7 +13,7 @@ from typing import Literal
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import check_finite_positive
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.tech import (
     FLUX_TRAP_HOLE_DIAMETER_UM,
     FLUX_TRAP_HOLE_LATTICE,
@@ -51,7 +51,8 @@ def flux_trap_holes(
     of the face's fill spec, grown by the clearance it chooses; ``ground_fill``
     places indium ground bumps first and these holes in the room left.
 
-    Lengths are at least 2 nm, in um and on the 1 nm grid; ``width``, ``height``
+    Lengths are at least 2 nm, in um and on the 1 nm grid (as is each coordinate of
+    ``lattice_origin``); ``width``, ``height``
     and, on a triangular lattice, ``pitch`` are whole numbers of 2 nm so the
     area edges and shifted rows stay on the grid. The nearest-neighbour
     distance must exceed ``hole_diameter``, and the holes as drawn, with their
@@ -71,23 +72,20 @@ def flux_trap_holes(
         check_finite_positive(name, value, drawn=True)
     if lattice not in _LATTICES:
         raise ValueError(f"lattice must be 'square' or 'triangular', got {lattice!r}.")
-    # Grid steps in nm. The area edges sit at half the width and height, and a
-    # triangular lattice shifts odd rows by half the pitch. gf.snap.is_on_grid
-    # rejects some on-grid floats such as 5.1, so the check counts DBU here.
     positions = {
         **lengths,
         "lattice_origin[0]": lattice_origin[0],
         "lattice_origin[1]": lattice_origin[1],
     }
-    steps = dict.fromkeys(positions, 1) | {"width": 2, "height": 2}
-    if lattice == "triangular":
-        steps["pitch"] = 2
     for name, value in positions.items():
-        units = value / (steps[name] * gf.kcl.dbu)
+        require_on_grid(name, value)
+    # The area edges sit at half the width and height, and a triangular lattice
+    # shifts odd rows by half the pitch, so those lengths are whole numbers of 2 nm.
+    halved = ("width", "height", "pitch") if lattice == "triangular" else ("width", "height")
+    for name in halved:
+        units = positions[name] / (2 * gf.kcl.dbu)
         if abs(units - round(units)) > 1e-6:
-            raise ValueError(
-                f"{name} must be a whole number of {steps[name]} nm, got {value!r} um."
-            )
+            raise ValueError(f"{name} must be a whole number of 2 nm, got {positions[name]!r} um.")
     # The closest sites: along a row, in the next row and, on a triangular
     # lattice, two rows apart, where the shift repeats at the same x.
     if lattice == "square":

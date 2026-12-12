@@ -5,7 +5,7 @@ from gdsfactory.typings import ComponentSpec, CrossSectionSpec
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
-from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import (
     LAYER,
@@ -61,7 +61,7 @@ def resonator_meander(
       cross-section; a PDK bend also gets ``curve_sampling``.
     - ``cpw_xs``: the CPW cross-section; its layers are replaced by
       ``draw_layer``, ``etch_layer`` and ``ground_mask_layer``.
-    - ``cpw_radius``: the bend radius, greater than 0. A bend too tight for
+    - ``cpw_radius``: the bend radius, greater than 0 and on the 1 nm grid. A bend too tight for
       the cross-section, whose inner edge would fold or draw chords under
       2√2 nm, is refused (``curve_sampling.bend``).
     - ``bend_npoints``: points per bend, greater than 0; ``None`` takes the
@@ -85,6 +85,7 @@ def resonator_meander(
 
     check_finite_positive("length", length)
     check_finite_positive("cpw_radius", cpw_radius)
+    require_on_grid("cpw_radius", cpw_radius)
     if meanders < 0:
         raise ValueError(f"meanders must be non-negative, got {meanders!r}.")
     # A bend in place of the first or last straight leaves one straight fewer, and

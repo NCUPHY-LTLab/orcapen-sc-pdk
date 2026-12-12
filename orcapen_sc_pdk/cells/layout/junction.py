@@ -6,7 +6,7 @@ from typing import Literal
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
-from orcapen_sc_pdk.helpers.layout import check_finite_positive
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.helpers.layout.geometry import Point, rotate_point
 from orcapen_sc_pdk.ports import add_junction_lumped_port
 from orcapen_sc_pdk.tech import LAYER, Layer
@@ -48,18 +48,19 @@ def manhattan_style_junction(
     ``open_side`` values rotate the whole component about the origin.
 
     Args:
-        width: Arm width, in µm. Finite and at least 2 nm. Default 0.09.
-        length: Arm length, in µm. Finite and at least 2 nm. Default 5.
+        width: Arm width, in µm. Finite, at least 2 nm and on the 1 nm grid. Default 0.09.
+        length: Arm length, in µm. Finite, at least 2 nm and on the 1 nm grid. Default 5.
         cross_center: ``(x, y)`` distances in µm from each arm's start to the
-            origin, where the arms cross; also sets the default simulation
+            origin, where the arms cross, each on the 1 nm grid; also sets the default simulation
             anchors. Default ``(4, 4)``.
         open_side: Rotation of the whole component about the origin: left-bottom
             0, right-bottom 90, right-top 180, left-top 270 degrees.
         sim_anchor_start: Start of the simulation sheet, in µm, in the unrotated
-            frame. ``None`` gives ``(-cross_center[0], 0)``.
+            frame, each coordinate on the 1 nm grid. ``None`` gives
+            ``(-cross_center[0], 0)``.
         sim_anchor_end: End of the simulation sheet, in µm, in the unrotated
-            frame. ``None`` gives ``(0, -cross_center[1])``. It differs from the
-            start.
+            frame, each coordinate on the 1 nm grid. ``None`` gives
+            ``(0, -cross_center[1])``. It differs from the start.
         draw_layer: Layer of the cross.
         sim_port_layer: Layer of the simulation sheet, ``3 * width`` wide so it
             meshes reliably.
@@ -68,7 +69,7 @@ def manhattan_style_junction(
         curve_sampling: Recorded on the component; the cell draws no curve.
 
     Raises:
-        ValueError: ``width`` or ``length`` is not finite and at least 2 nm, or the
+        ValueError: ``width`` or ``length`` is not finite, under 2 nm or off the 1 nm grid, or the
             simulation anchors coincide.
 
     Ports: ``o_junction_lumped`` at the sheet's middle, and ``o_arm1`` and
@@ -77,6 +78,16 @@ def manhattan_style_junction(
 
     check_finite_positive("width", width, drawn=True)
     check_finite_positive("length", length, drawn=True)
+    for name, value in (("width", width), ("length", length)):
+        require_on_grid(name, value)
+    positions = {"cross_center": cross_center}
+    if sim_anchor_start is not None:
+        positions["sim_anchor_start"] = sim_anchor_start
+    if sim_anchor_end is not None:
+        positions["sim_anchor_end"] = sim_anchor_end
+    for name, (x, y) in positions.items():
+        require_on_grid(f"{name}[0]", x)
+        require_on_grid(f"{name}[1]", y)
 
     open_side_rotation = {
         "left-bottom": 0.0,

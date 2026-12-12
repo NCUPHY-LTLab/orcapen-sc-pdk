@@ -55,6 +55,7 @@ disk_only = gf.get_component("disk_flip_chip_qubit", include_tc=False)
 - 每個凸塊以較大方塊（`indium_bump_size` 或 `under_bump_size`）的半對角線計算，要避開接地淨空區，以及讀出線、驅動線和耦合爪線的遮罩。調整 `ro_angle`、`xy_angle`、`bump_lattice_count` 或 `bump_skip_period` 時，訊號線要維持在空著的凸塊位置上。
 - `junction_lead_width` 要小於兩個接面接點的間距 5.657 µm，兩條引線的圓頭才不會相碰。有接面時，它還要避開一段寬度：接面模擬薄片的側邊在那裡離引線圓頭與側邊相接的角不到 10 個格點；在預設 0.09 µm 的 `junction_width` 下是 0.354 到 0.410 µm（見下方[用 Simulation DRC 檢查](#simulation-drc)）。
 - 元件畫出的每個尺寸，以及不為 0 的 `tc_corner_radius`，都至少 2 nm，也就是能畫出的最小尺寸（[#62](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/62)）。小於約 0.115 µm 的圓角半徑以每圈少於 256 點畫出，邊因此不短於這個下限（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。
+- 這些尺寸、`tc_corner_radius`、每個爪的間隙須在 1 nm 格點上。`disk_radius` 與沿角度放置零件的半徑與距離（如 `junction_overlap_radius`、`bump_center_radius`）以及沒有爪時的預設圓盤半徑（119.83949… µm）不檢查。
 - `junction_lead_span` 為 0，或寬到接地側扇形在 `junction_ground_lead_end_radius` 處蓋住接地引線偏離扇形軸線的距離（預設值下為 0.955°）。更窄的扇形會和引線分開，在兩者之間留下一塊遮罩孤島（[#63](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/63)）。
 - `ro_tip_radius` 和 `xy_tip_radius` 到交接方框之間，至少要留半個 CPW 線寬的線段。
 

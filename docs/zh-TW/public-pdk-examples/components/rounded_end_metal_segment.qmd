@@ -31,6 +31,6 @@ component = gf.get_component("rounded_end_metal_segment")
 
 `o1` 是位於 `(0, 0)`、朝向 −X 的佈線連接埠。`o_mesh` 在 DRAW 上標記圓頭中心，供選擇網格區域；它不是第二個佈線連接埠，也不是網格尺寸設定。
 
-寬度須至少 2 nm，長度須至少為寬度的一半；`ground_mask_margin` 為正值時也須至少 2 nm。在最短長度時，`o_mesh` 位於平面邊界上，與 `o1` 的中心重合。遮罩由 DRAW 輪廓的幾何偏移產生。
+寬度須至少 2 nm，長度須至少為寬度的一半；`ground_mask_margin` 為正值時也須至少 2 nm。`width`、`length` 與 `ground_mask_margin` 須在 1 nm 格點上。在最短長度時，`o_mesh` 位於平面邊界上，與 `o1` 的中心重合。遮罩由 DRAW 輪廓的幾何偏移產生。
 
 此工廠函式由[指定版本的公開原始碼（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/0bd9a9e1e8e21d6519f22373f20ef5ce22772a5b/orcapen_sc_pdk/cells/layout/primitives.py)定義。

@@ -11,7 +11,7 @@ sidebar: get-started
 route_width=7, route_gap=6, radius=100, draw_layer=..., etch_layer=...,
 ground_mask_layer=...)` 重用公開的共面波導（coplanar waveguide，CPW）橫截面、直線段與漸變段。直線段佔 `length - taper_length`，出口漸變段只在總長度中計入一次。`o1` 位於 `(0, 0)`、朝向 180°，採原始寬度；`o2` 位於 `(length, 0)`、朝向 0°，採佈線寬度。兩個連接埠都在 DRAW 上。半徑是橫截面／佈線中繼資料，不表示此直線元件內有彎曲。
 
-長度須為正值，且 `0 <= taper_length <= length`，也支援僅有漸變段的情況。漸變段長度為零時，原始端與佈線端的寬度**及間隙**都須相同；工廠函式不會藉由更改連接埠寬度來掩蓋缺少的過渡段。`length`、`route_width`、`route_gap` 與不為零的 `taper_length` 須為有限值且至少 2 nm，也就是能畫出的最小尺寸；原始端的導線寬度與間隙由橫截面檢查。
+長度須為正值，且 `0 <= taper_length <= length`，也支援僅有漸變段的情況。漸變段長度為零時，原始端與佈線端的寬度**及間隙**都須相同；工廠函式不會藉由更改連接埠寬度來掩蓋缺少的過渡段。`length`、`route_width`、`route_gap` 與不為零的 `taper_length` 須為有限值且至少 2 nm，也就是能畫出的最小尺寸；所有長度（包括為 0 的 `taper_length`、`native_width` 與 `native_gap`）都須在 1 nm 格點上；原始端的導線寬度與間隙，其餘部分由橫截面檢查。
 
 ## 單端圓頭金屬線段 {#metal-segment-with-one-rounded-end}
 

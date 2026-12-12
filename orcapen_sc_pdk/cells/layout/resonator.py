@@ -13,7 +13,7 @@ from orcapen_sc_pdk.cells.layout.resonator_hanger import resonator_hanger
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
 from orcapen_sc_pdk.helpers.layout.cpw import add_cpw_open_end
 from orcapen_sc_pdk.helpers.layout.etch import add_etch_for_component
-from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive
+from orcapen_sc_pdk.helpers.layout.input_checks import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import (
     LAYER,
@@ -91,20 +91,20 @@ def resonator(
       nanometres. The default ``90`` turns the hanger's end back over the
       coupling straight.
     - ``tail_straight_length``: a straight after the meander, 0 or at least
-      2 nm; 0 leaves it out.
+      2 nm and on the 1 nm grid; 0 leaves it out.
     - ``tail_bend_angle``: a bend after that straight, ``-90`` (clockwise),
       ``90`` (counter-clockwise) or ``0`` (no bend).
     - ``tail_after_bend_length``: a straight after the tail bend, 0 or at
-      least 2 nm; 0 leaves it out.
+      least 2 nm and on the 1 nm grid; 0 leaves it out.
     - ``qubit_resonator_segment_reference_point``: where the qubit segment's
-      port lands, in this cell's frame; ``None`` draws no segment. The segment
-      runs from its port towards -y.
+      port lands, in this cell's frame, each coordinate on the 1 nm grid; ``None``
+      draws no segment. The segment runs from its port towards -y.
     - ``qubit_resonator_segment_length``: the segment's length, from its port
       to the tip of its round end; with a segment it must exceed half the CPW
-      width. It counts towards ``length``.
+      width, and on the 1 nm grid. It counts towards ``length``.
     - ``qubit_resonator_segment_gap``: the segment's ground clearance on every
-      side, 0 or at least 2 nm: its ground mask is its metal grown by this distance
-      (``rounded_end_metal_segment``'s ``ground_mask_margin``).
+      side, 0 or at least 2 nm and on the 1 nm grid: its ground mask is its metal
+      grown by this distance (``rounded_end_metal_segment``'s ``ground_mask_margin``).
     - ``route_to_qubit_resonator_segment``: route from the end of the tail
       into the segment's port; needs the reference point. The route's length
       counts towards ``length``. Without the route the segment is a separate
@@ -112,11 +112,12 @@ def resonator(
     - ``cpw_xs``: the CPW cross-section of every part; its layers are replaced
       by ``draw_layer``, ``etch_layer`` and ``ground_mask_layer``.
     - ``cpw_radius``: the bend radius of the hanger and the meander, greater
-      than 0. ``hanger_radius`` and ``meander_radius`` replace it for one of
-      them; ``tail_radius`` is the radius of the tail bend and of the route's
-      bends, and ``None`` takes ``meander_radius``. A bend too tight for the
-      cross-section, whose inner edge would fold or draw chords under 2√2 nm,
-      is refused (``curve_sampling.bend``).
+      than 0 and on the 1 nm grid, as is each radius given below. ``hanger_radius``
+      and ``meander_radius`` replace it for one of them; ``tail_radius`` is the
+      radius of the tail bend and of the route's bends, and ``None`` takes
+      ``meander_radius``. A bend too tight for the cross-section, whose inner
+      edge would fold or draw chords under 2√2 nm, is refused
+      (``curve_sampling.bend``).
     - ``bend_npoints``: points per bend of the hanger, meander and tail,
       greater than 0; ``None`` takes the count from ``curve_sampling``.
     - ``meander_bend_spec``, ``tail_bend_spec``: the meander's 180° bend and
@@ -156,8 +157,25 @@ def resonator(
     ):
         if value < 0:
             raise ValueError(f"{name} must be non-negative, got {value!r}.")
+        require_on_grid(name, value)
         if value:
             check_finite_positive(name, value, drawn=True)
+    # The hanger's lengths and the radii of the bends the cell draws, each radius when
+    # given. `length` is not checked: it is a target the meander absorbs.
+    for name, value in (
+        ("coupling_length", coupling_length),
+        ("hanger_straight_length", hanger_straight_length),
+        ("cpw_radius", cpw_radius),
+        ("hanger_radius", hanger_radius),
+        ("meander_radius", meander_radius),
+        ("tail_radius", tail_radius),
+    ):
+        if value is not None:
+            require_on_grid(name, value)
+    if qubit_resonator_segment_reference_point is not None:
+        x, y = qubit_resonator_segment_reference_point
+        require_on_grid("qubit_resonator_segment_reference_point[0]", x)
+        require_on_grid("qubit_resonator_segment_reference_point[1]", y)
     if tail_bend_angle not in (-90, 0, 90):
         raise ValueError(f"tail_bend_angle must be -90, 0, or 90, got {tail_bend_angle!r}.")
     if route_to_qubit_resonator_segment and qubit_resonator_segment_reference_point is None:

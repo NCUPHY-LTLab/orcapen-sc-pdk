@@ -13,6 +13,7 @@ from typing import Literal
 import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import require_on_grid
 from orcapen_sc_pdk.materials import get_material_records
 from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES, add_junction_lumped_port
 from orcapen_sc_pdk.tech import LAYER, LAYER_STACK
@@ -47,8 +48,16 @@ def tsv_ground_coupon(
     Defaults are a nominal research model, not a published-process replica.
     The substrate and Al thickness/face locations come from the selected PDK
     levels. GDS witnesses are sampled circles; authored recipes retain exact
-    circular radii. The inner bore remains empty through both Al landings.
+    circular radii. The inner bore remains empty through both Al landings. Each
+    length in µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("die_side_um", die_side_um),
+        ("bore_diameter_um", bore_diameter_um),
+        ("wall_thickness_um", wall_thickness_um),
+        ("landing_outer_radius_um", landing_outer_radius_um),
+    ):
+        require_on_grid(name, value)
     if die not in {"D0", "D1"}:
         raise ValueError("die must select D0 or D1")
     outer_radius = bore_diameter_um / 2
@@ -510,7 +519,20 @@ def tsv_grounded_simple_pad(
     tsv_offset_um: float = 300.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Positive top/back Ground with four hollow TSVs and an east pad locator."""
+    """Positive top/back Ground with four hollow TSVs and an east pad locator.
+
+    Each length in µm is on the 1 nm grid.
+    """
+    for name, value in (
+        ("pad_side_um", pad_side_um),
+        ("gap_um", gap_um),
+        ("die_side_um", die_side_um),
+        ("junction_width_um", junction_width_um),
+        ("bore_diameter_um", bore_diameter_um),
+        ("wall_thickness_um", wall_thickness_um),
+        ("tsv_offset_um", tsv_offset_um),
+    ):
+        require_on_grid(name, value)
     c = _grounded_system(
         die=die,
         die_side_um=die_side_um,
@@ -538,7 +560,19 @@ def tsv_grounded_cpw(
     tsv_offset_um: float = 300.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Uniform exterior-cut CPW with widened positive Ground and four TSVs."""
+    """Uniform exterior-cut CPW with widened positive Ground and four TSVs.
+
+    Each length in µm is on the 1 nm grid.
+    """
+    for name, value in (
+        ("width_um", width_um),
+        ("gap_um", gap_um),
+        ("die_side_um", die_side_um),
+        ("bore_diameter_um", bore_diameter_um),
+        ("wall_thickness_um", wall_thickness_um),
+        ("tsv_offset_um", tsv_offset_um),
+    ):
+        require_on_grid(name, value)
     c = _grounded_system(
         die=die,
         die_side_um=die_side_um,
@@ -570,7 +604,19 @@ def tsv_ground_stitched_cpw(
 
     Row/pitch values are proposed source settings, not a scientific optimum.
     The uniform signal reaches both die X edges; final Nets remain caller-owned.
+    Each length in µm, and each entry of ``tsv_x_um``, is on the 1 nm grid.
     """
+    for name, value in (
+        ("width_um", width_um),
+        ("gap_um", gap_um),
+        ("die_side_um", die_side_um),
+        ("bore_diameter_um", bore_diameter_um),
+        ("wall_thickness_um", wall_thickness_um),
+        ("tsv_row_y_um", tsv_row_y_um),
+    ):
+        require_on_grid(name, value)
+    for index, x in enumerate(tsv_x_um):
+        require_on_grid(f"tsv_x_um[{index}]", x)
     c = _grounded_system(
         die=die,
         die_side_um=die_side_um,
@@ -621,8 +667,18 @@ def tsv_concentric_signal_coupon(
 
     Full-3D capacitance extraction demonstration source, not a filled TSV or
     a frequency/port/field result. Both positive Ground planes exclude the
-    concentric Signal opening; there are no caps closing the inner bore.
+    concentric Signal opening; there are no caps closing the inner bore. Each
+    length in µm is on the 1 nm grid.
     """
+    for name, value in (
+        ("die_side_um", die_side_um),
+        ("bore_diameter_um", bore_diameter_um),
+        ("wall_thickness_um", wall_thickness_um),
+        ("signal_outer_radius_um", signal_outer_radius_um),
+        ("gap_um", gap_um),
+        ("ground_tsv_offset_um", ground_tsv_offset_um),
+    ):
+        require_on_grid(name, value)
     coupon = tsv_ground_coupon(
         die=die,
         die_side_um=die_side_um,

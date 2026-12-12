@@ -7,7 +7,7 @@ from gdsfactory.typings import CrossSectionSpec, LayerSpec, PortNames, PortTypes
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.taper import taper
-from orcapen_sc_pdk.helpers.layout import check_finite_positive
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.helpers.layout.geometry import polar_point
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import LAYER, coplanar_waveguide
@@ -28,20 +28,26 @@ def bend_circular(
     """Return a circular-arc bend of a CPW cross-section, starting at the origin facing -X.
 
     Args:
-        radius: Centreline radius in um. `None` takes the cross-section's radius.
+        radius: Centreline radius in um, on the 1 nm grid. `None` takes the cross-section's radius.
             A radius too tight for the cross-section, whose inner edge would fold
             or draw chords under 2√2 nm, raises `ValueError` (`curve_sampling.bend`).
         angle: Turn in degrees; positive turns left (counter-clockwise).
         npoints: Points along the arc. `None` takes the count from `curve_sampling`.
         angular_step: Degrees between points; mutually exclusive with `npoints`.
         layer: Layer of the main section; `None` keeps the cross-section's.
-        width: Width in um of the main section; `None` keeps the cross-section's.
+        width: Width in um of the main section, on the 1 nm grid; `None` keeps the
+            cross-section's.
         cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
         allow_min_radius_violation: Accept a radius below the cross-section's
             minimum instead of raising.
         curve_sampling: Fabrication or simulation sampling of the arc
             (`orcapen_sc_pdk.curve_sampling`).
     """
+
+    # Input checks
+    for name, value in (("radius", radius), ("width", width)):
+        if value is not None:
+            require_on_grid(name, value)
 
     c = curves.bend_circular(
         sampling=curve_sampling,
@@ -78,7 +84,7 @@ def bend_euler(
     meets a straight.
 
     Args:
-        radius: In um; `None` takes the cross-section's radius. With
+        radius: In um, on the 1 nm grid; `None` takes the cross-section's radius. With
             `with_arc_floorplan` the bend's footprint matches a circular arc of
             this radius; without it, this is the minimum radius of curvature.
             A radius too tight for the cross-section, whose inner edge would fold
@@ -90,13 +96,19 @@ def bend_euler(
         npoints: Points per 360 degrees. `None` takes the count from `curve_sampling`.
         angular_step: Degrees between points, an alternative to `npoints`.
         layer: Layer of the main section; `None` keeps the cross-section's.
-        width: Width in um of the main section; `None` keeps the cross-section's.
+        width: Width in um of the main section, on the 1 nm grid; `None` keeps the
+            cross-section's.
         cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
         allow_min_radius_violation: Accept a radius below the cross-section's
             minimum instead of raising.
         curve_sampling: Fabrication or simulation sampling of the curve
             (`orcapen_sc_pdk.curve_sampling`).
     """
+
+    # Input checks
+    for name, value in (("radius", radius), ("width", width)):
+        if value is not None:
+            require_on_grid(name, value)
 
     c = curves.bend_euler(
         sampling=curve_sampling,
@@ -138,11 +150,13 @@ def cpw_handoff(
     previews, not a consumer's design targets.
 
     Args:
-        length: Total length in um along X; finite and at least 2 nm.
+        length: Total length in um along X; finite, at least 2 nm and on the 1 nm grid.
         taper_length: Length in um of the taper inside `length`, 0 or from 2 nm to
-            `length`. At 0 there is no transition; at `length` there is no straight.
-        native_width: Centre-trace width in um at `o1`.
-        native_gap: Gap in um between the trace and the ground at `o1`.
+            `length`, on the 1 nm grid. At 0 there is no transition; at `length` there
+            is no straight.
+        native_width: Centre-trace width in um at `o1`; on the 1 nm grid.
+        native_gap: Gap in um between the trace and the ground at `o1`; on the 1 nm
+            grid.
         route_width: Centre-trace width in um at `o2`; equals `native_width`
             when `taper_length` is 0.
         route_gap: Gap in um at `o2`; equals `native_gap` when `taper_length` is 0.
@@ -156,8 +170,12 @@ def cpw_handoff(
     """
     for name, value in (("length", length), ("route_width", route_width), ("route_gap", route_gap)):
         check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
+    for name, value in (("native_width", native_width), ("native_gap", native_gap)):
+        require_on_grid(name, value)
     if not 0 <= taper_length <= length:
         raise ValueError("taper_length must fit inside length")
+    require_on_grid("taper_length", taper_length)
     if taper_length:
         check_finite_positive("taper_length", taper_length, drawn=True)
     if taper_length == 0 and (native_width != route_width or native_gap != route_gap):
@@ -229,10 +247,10 @@ def rounded_end_metal_segment(
 
     Args:
         length: Distance in um from the flat face to the cap tip; the cap counts
-            once. At least `width / 2`.
-        width: Strip width in um, twice the cap radius; finite and at least 2 nm.
+            once. At least `width / 2` and on the 1 nm grid.
+        width: Strip width in um, twice the cap radius; finite, at least 2 nm and on the 1 nm grid.
         ground_mask_margin: Distance in um the MASK opening extends beyond the
-            DRAW outline; 0 or at least 2 nm.
+            DRAW outline; 0 or at least 2 nm, on the 1 nm grid.
         n_cap_points: Points per quarter of the cap including its endpoints and
             apex, at least 2. `None` takes the count from `curve_sampling`; the
             MASK then also takes its own count from its larger radius at the
@@ -244,10 +262,13 @@ def rounded_end_metal_segment(
     """
     check_finite_positive("width", width, drawn=True)
     check_finite_positive("length", length, drawn=True)
+    for name, value in (("width", width), ("length", length)):
+        require_on_grid(name, value)
     if length < width / 2:
         raise ValueError("length must contain the half-width cap")
     if ground_mask_margin < 0:
         raise ValueError("ground_mask_margin must be nonnegative for expansion")
+    require_on_grid("ground_mask_margin", ground_mask_margin)
     if ground_mask_margin:
         check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
     radius = width / 2
@@ -322,14 +343,15 @@ def rounded_rectangle(
     radii raise instead of being clamped as GDSFactory would.
 
     Args:
-        width: Size in um along X; finite and at least 2 nm.
-        height: Size in um along Y; finite and at least 2 nm.
+        width: Size in um along X; finite, at least 2 nm and on the 1 nm grid.
+        height: Size in um along Y; finite, at least 2 nm and on the 1 nm grid.
         corner_radius: Radius in um of the four corners, 0 (square) or from 2 nm
-            to half the smaller of `width` and `height`.
+            to half the smaller of `width` and `height`, on the 1 nm grid.
         n_corner_points: Points per corner including its two endpoints, at least
             2. `None` takes the count from `curve_sampling`.
         ground_mask_margin: Distance in um the MASK extends beyond the DRAW
-            outline; 0 or at least 2 nm, used only with `ground_mask_layer`.
+            outline; 0 or at least 2 nm, on the 1 nm grid, used only with
+            `ground_mask_layer`.
         draw_layer: Layer of the rectangle.
         ground_mask_layer: Layer of the ground-plane opening; `None` draws no MASK.
         port_type: Port type of the edge ports, or `None` for ports without a type.
@@ -339,12 +361,17 @@ def rounded_rectangle(
     """
     check_finite_positive("width", width, drawn=True)
     check_finite_positive("height", height, drawn=True)
+    for name, value in (("width", width), ("height", height)):
+        require_on_grid(name, value)
     if not 0 <= corner_radius <= min(width, height) / 2:
         raise ValueError("corner_radius must be from 0 to half the smaller side")
+    require_on_grid("corner_radius", corner_radius)
     if corner_radius:
         check_finite_positive("corner_radius", corner_radius, drawn=True)
     if ground_mask_layer is not None and ground_mask_margin < 0:
         raise ValueError("ground_mask_margin must be nonnegative for expansion")
+    if ground_mask_layer is not None:
+        require_on_grid("ground_mask_margin", ground_mask_margin)
     if ground_mask_layer is not None and ground_mask_margin:
         check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
 
@@ -410,10 +437,12 @@ def wire_corner(
         cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
         port_names: Names of the two ports.
         port_types: Types of the two ports.
-        width: Wire width in um; `None` takes the cross-section's width.
+        width: Wire width in um, on the 1 nm grid; `None` takes the cross-section's width.
         radius: Ignored by GDSFactory; no effect on the geometry.
         curve_sampling: Recorded with the component; the corner has no curve.
     """
+    if width is not None:
+        require_on_grid("width", width)
     c = gf.components.wire_corner(
         cross_section=cross_section,
         port_names=port_names,

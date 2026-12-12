@@ -32,6 +32,6 @@ component = gf.get_component("cpw_handoff")
 
 `o1` is at `(0, 0)`, faces −X, and uses the native width. `o2` is at `(length, 0)`, faces +X, and uses the route width. Both are on DRAW. Radius is routing metadata; this straight handoff contains no bend.
 
-`length` must be at least 2 nm and `taper_length` must be zero or between 2 nm and `length`. A zero-length taper requires equal native and route widths and gaps.
+`length` must be at least 2 nm and `taper_length` must be zero or between 2 nm and `length`. A zero-length taper requires equal native and route widths and gaps. `length`, `taper_length`, the native and route widths and the gaps are on the 1 nm grid; `radius` is metadata and is not checked.
 
 The [pinned public source](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/0bd9a9e1e8e21d6519f22373f20ef5ce22772a5b/orcapen_sc_pdk/cells/layout/primitives.py) defines this factory.

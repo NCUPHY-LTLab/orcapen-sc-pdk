@@ -20,9 +20,9 @@ component = gf.get_component("martinis2022_differential_ribbon_capacitor")
 
 | Argument | Default | Meaning |
 | --- | --- | --- |
-| `a_um` | 50 µm | Inner electrode offset; finite and at least 2 nm. |
-| `b_um` | 100 µm | Outer electrode offset; finite and must exceed `a_um`. |
-| `ell_r_um` | 1391 µm | Ribbon length; finite and at least 2 nm. |
+| `a_um` | 50 µm | Inner electrode offset; finite, at least 2 nm and on the 1 nm grid. |
+| `b_um` | 100 µm | Outer electrode offset; finite, on the 1 nm grid and must exceed `a_um`. |
+| `ell_r_um` | 1391 µm | Ribbon length; finite, at least 2 nm and on the 1 nm grid. |
 
 ## Ports and layers
 

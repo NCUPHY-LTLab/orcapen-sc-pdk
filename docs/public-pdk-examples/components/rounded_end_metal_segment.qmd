@@ -31,6 +31,6 @@ component = gf.get_component("rounded_end_metal_segment")
 
 `o1` is the route port at `(0, 0)`, facing −X. `o_mesh` marks the cap centre on DRAW for mesh-region selection; it is not a second route port or a mesh-size setting.
 
-The width must be at least 2 nm and length must be at least half the width; a positive `ground_mask_margin` is at least 2 nm too. At that minimum length, `o_mesh` lies on the flat boundary at `o1`'s centre. The mask uses a geometric offset of the DRAW outline.
+The width must be at least 2 nm and length must be at least half the width; a positive `ground_mask_margin` is at least 2 nm too. `width`, `length` and `ground_mask_margin` are on the 1 nm grid. At that minimum length, `o_mesh` lies on the flat boundary at `o1`'s centre. The mask uses a geometric offset of the DRAW outline.
 
 The [pinned public source](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/0bd9a9e1e8e21d6519f22373f20ef5ce22772a5b/orcapen_sc_pdk/cells/layout/primitives.py) defines this factory.

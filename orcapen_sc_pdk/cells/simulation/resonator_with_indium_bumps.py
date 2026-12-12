@@ -4,7 +4,7 @@ import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.indium import indium_ground
-from orcapen_sc_pdk.helpers.layout import get_keepout_region_from_targets
+from orcapen_sc_pdk.helpers.layout import get_keepout_region_from_targets, require_on_grid
 from orcapen_sc_pdk.ports import SimulationPortType
 from orcapen_sc_pdk.tech import LAYER, Layer
 
@@ -28,7 +28,13 @@ def resonator_with_indium_bumps(
     under_bump_layer: Layer = LAYER.D0_D1_UNDER_BUMP,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return one resonator with bumps filling chip padding outside keepout."""
+    """Return one resonator with bumps filling chip padding outside keepout.
+
+    ``bump_field_padding``, the bump sizes and gap, ``indium_margin`` and
+    ``indium_keepout_clearance`` are lengths in µm, each on the 1 nm grid.
+    ``resonator_length`` is a target the resonator's meander absorbs and is not
+    checked.
+    """
 
     if resonator_length <= 0:
         raise ValueError(f"resonator_length must be positive, got {resonator_length!r}.")
@@ -36,6 +42,16 @@ def resonator_with_indium_bumps(
         raise ValueError(f"resonator_meanders must be positive, got {resonator_meanders!r}.")
     if bump_field_padding < 0:
         raise ValueError(f"bump_field_padding must be non-negative, got {bump_field_padding!r}.")
+    # `resonator_length` is a target the resonator's meander absorbs, so it is not checked.
+    for name, value in (
+        ("bump_field_padding", bump_field_padding),
+        ("indium_bump_size", indium_bump_size),
+        ("indium_bump_gap", indium_bump_gap),
+        ("indium_margin", indium_margin),
+        ("indium_keepout_clearance", indium_keepout_clearance),
+        ("under_bump_size", under_bump_size),
+    ):
+        require_on_grid(name, value)
 
     c = gf.Component()
 
