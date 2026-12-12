@@ -80,7 +80,17 @@ disagree:
 
 1. **Prepare** (mesh, config and handoff; Palace does not start):
    `python simplepad_es.py --run 04`, then `05` and `06`. Prints the run
-   folder and the wall time of each stage.
+   folder and the wall time of each stage, and writes `mesh_inspection.json`
+   beside the run folder. Its mesh quality is SCGSim's: `mesh()` checks the
+   minSICN of every tetrahedron against its threshold (0.01 unless the run sets
+   another) and delivers no mesh below it, and the inspection reads SCGSim's
+   quality report (`mesh/*.quality.json`, pinned by the mesh manifest, which
+   the handoff seals with the mesh) and the physical groups the manifest
+   records, without opening the mesh. It adds two
+   checks SCGSim does not make: every attribute of `config.json` is a physical
+   group of the right dimension, and the handoff archive packs this exact
+   `palace.msh`. The submit verdict requires a positive, finite minSICN and no
+   threshold of its own.
 2. **Launch** (Linux):
    `nohup ./launch.sh $SIMPLEPAD_RUN_ROOT/simplepad-es-run04-route-b/palace --bind > /dev/null 2>&1 &`.
    It refuses to start while another Palace solve runs, starts `mem_guard.sh`
