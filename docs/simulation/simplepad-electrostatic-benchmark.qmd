@@ -107,10 +107,10 @@ benchmark folder.
 To rerun the benchmark, follow the
 [benchmark folder's README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/077d6b35c408314a4172c46a5112a8cbe9935b26/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark).
 It runs in this order: prepare, launch Palace (Linux), per-pass tables,
-summaries, mode SPR, the Q2D correction, and the report. Preparation, tables,
-summaries and the report run in OrcaPen's environment. Mode SPR needs the
-SCGSim and SCNSim versions above in a separate environment. The correction
-needs SCGSim `08fb69e`.
+summaries, mode SPR, the Q2D correction, and the report. All steps run in one environment,
+`uv sync --group palace-notebooks --group circuit-notebooks`, which pins SCGSim
+`08fb69e` and SCNSim `2e4d811`. Runs 04 to 06 keep the versions in the table
+above (SCGSim `b51ce3e`); the new pin did not rerun them.
 
 ## Data {#data}
 
