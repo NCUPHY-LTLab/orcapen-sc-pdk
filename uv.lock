@@ -1995,7 +1995,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-aedt-notebooks = [{ name = "scgsim", extras = ["aedt"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=08fb69e88123f2f417052fca26c972b7f103afe4" }]
+aedt-notebooks = [{ name = "scgsim", extras = ["aedt"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=cd3eecd284282a44600de96fa33a0b5320a92b6b" }]
 circuit-notebooks = [{ name = "scnsim", git = "https://github.com/NCUPHY-LTLab/scnsim.git?rev=2e4d81101869d9b6724be3cee2baf1f02ef6f42f" }]
 dev = [
     { name = "pytest", specifier = ">=9.0.0" },
@@ -2013,7 +2013,7 @@ ecosystem-dev = [
     { name = "pandas", specifier = ">=2.0" },
     { name = "plotly", specifier = ">=6.0.0" },
 ]
-palace-notebooks = [{ name = "scgsim", extras = ["palace", "visualization"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=08fb69e88123f2f417052fca26c972b7f103afe4" }]
+palace-notebooks = [{ name = "scgsim", extras = ["palace", "visualization"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=cd3eecd284282a44600de96fa33a0b5320a92b6b" }]
 
 [[package]]
 name = "orjson"
@@ -3068,7 +3068,7 @@ wheels = [
 [[package]]
 name = "scgsim"
 version = "3.0.0rc6"
-source = { git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=08fb69e88123f2f417052fca26c972b7f103afe4#08fb69e88123f2f417052fca26c972b7f103afe4" }
+source = { git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=cd3eecd284282a44600de96fa33a0b5320a92b6b#cd3eecd284282a44600de96fa33a0b5320a92b6b" }
 dependencies = [
     { name = "numpy" },
     { name = "plotly" },
