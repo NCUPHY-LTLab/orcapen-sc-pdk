@@ -56,7 +56,7 @@ ecosystem-dev = [
 ]
 
 [tool.uv.sources]
-scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "08fb69e88123f2f417052fca26c972b7f103afe4" }
+scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "cd3eecd284282a44600de96fa33a0b5320a92b6b" }
 scnsim = { git = "https://github.com/NCUPHY-LTLab/scnsim.git", rev = "2e4d81101869d9b6724be3cee2baf1f02ef6f42f" }
 
 [tool.ruff]

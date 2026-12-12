@@ -1,8 +1,8 @@
 """The SimplePad benchmark's mesh inspection reads SCGSim's mesh records.
 
 The run folder is written the way SCGSim writes it (mesh manifest, quality report, handoff
-metadata, sibling archive); only the mesh bytes are a stand-in, since the inspection hashes the
-mesh and never opens it.
+metadata, resource record with its archive read-back); only the mesh bytes are a stand-in, since
+the inspection hashes the mesh and never opens it.
 """
 
 from __future__ import annotations
@@ -11,7 +11,6 @@ import hashlib
 import importlib.util
 import json
 import math
-import tarfile
 from pathlib import Path
 
 import pytest
@@ -29,10 +28,6 @@ REGIONS = [
     {"dimension": 3, "attribute": 1, "name": "substrate", "element_count": 10},
     {"dimension": 2, "attribute": 7, "name": "pad", "element_count": 4},
 ]
-CONFIG = {
-    "Domains": {"Materials": [{"Attributes": [1]}]},
-    "Boundaries": {"Ground": {"Attributes": [7]}},
-}
 
 
 def write_json(path: Path, content: object) -> None:
@@ -44,11 +39,12 @@ def sha256(content: bytes) -> str:
     return hashlib.sha256(content).hexdigest()
 
 
-def prepare_run(tmp_path: Path, *, min_quality: float = 0.04, config: dict | None = None) -> Path:
+def prepare_run(
+    tmp_path: Path, *, min_quality: float = 0.04, readback_status: str = "matched"
+) -> Path:
     run_dir = tmp_path / "palace"
     (run_dir / "mesh").mkdir(parents=True)
     (run_dir / "palace.msh").write_bytes(MESH_BYTES)
-    write_json(run_dir / "config.json", CONFIG if config is None else config)
     report = {
         "mesh": {
             "min_quality": min_quality,
@@ -83,8 +79,20 @@ def prepare_run(tmp_path: Path, *, min_quality: float = 0.04, config: dict | Non
             ]
         },
     )
-    with tarfile.open(tmp_path / "palace.tar.gz", "w:gz") as archive:
-        archive.add(run_dir / "palace.msh", arcname="palace/palace.msh")
+    write_json(
+        run_dir / "metadata/palace_resource_record.json",
+        {
+            "archive": {
+                "path": "../palace.tar.gz",
+                "sha256": "0" * 64,
+                "readback": {
+                    "status": readback_status,
+                    "files_checked": 4,
+                    "mesh": {"path": "palace.msh", "sha256": sha256(MESH_BYTES)},
+                },
+            }
+        },
+    )
     return run_dir
 
 
@@ -106,25 +114,19 @@ def test_a_min_sicn_that_is_not_positive_and_finite_blocks_submission(
     assert verdict["submit"] is False
 
 
-def test_a_config_attribute_that_is_not_a_group_blocks_submission(tmp_path: Path) -> None:
-    config = {"Domains": {"Materials": [{"Attributes": [1, 2]}]}, "Boundaries": {}}
-    inspection = mesh_inspection.inspect_mesh(prepare_run(tmp_path, config=config), "handoff-1")
-    assert inspection["config_attributes"]["missing"] == [{"section": "Domains", "attribute": 2}]
-    assert inspection["verdict"]["submit"] is False
-
-
-def test_a_boundary_attribute_must_be_a_surface_group(tmp_path: Path) -> None:
-    config = {"Domains": {}, "Boundaries": {"Ground": {"Attributes": [1]}}}
-    inspection = mesh_inspection.inspect_mesh(prepare_run(tmp_path, config=config), "handoff-1")
-    assert inspection["config_attributes"]["missing"] == [{"section": "Boundaries", "attribute": 1}]
-
-
 def test_a_mesh_changed_after_the_handoff_blocks_submission(tmp_path: Path) -> None:
     run_dir = prepare_run(tmp_path)
     (run_dir / "palace.msh").write_bytes(b"changed")
     verdict = mesh_inspection.inspect_mesh(run_dir, "handoff-1")["verdict"]
     assert verdict["mesh_is_the_handoff_seal"] is False
-    assert verdict["archive_holds_this_mesh"] is False
+    assert verdict["archive_read_back_holds_this_mesh"] is False
+    assert verdict["submit"] is False
+
+
+def test_an_archive_read_back_that_did_not_match_blocks_submission(tmp_path: Path) -> None:
+    run_dir = prepare_run(tmp_path, readback_status="mismatch")
+    verdict = mesh_inspection.inspect_mesh(run_dir, "handoff-1")["verdict"]
+    assert verdict["archive_read_back_holds_this_mesh"] is False
     assert verdict["submit"] is False
 
 

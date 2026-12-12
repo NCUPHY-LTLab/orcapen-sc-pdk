@@ -34,7 +34,7 @@ Every step runs in one environment, OrcaPen's own:
 uv sync --group palace-notebooks --group circuit-notebooks
 ```
 
-It holds SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4)
+It holds SCGSim [`cd3eecd`](https://github.com/NCUPHY-LTLab/scgsim/commit/cd3eecd284282a44600de96fa33a0b5320a92b6b)
 (with the scgsim#330 edge correction and the scgsim#341 flux-trap holes),
 SCNSim [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f),
 Plotly and Gmsh, as pinned in `pyproject.toml`.
@@ -86,11 +86,13 @@ disagree:
    another) and delivers no mesh below it, and the inspection reads SCGSim's
    quality report (`mesh/*.quality.json`, pinned by the mesh manifest, which
    the handoff seals with the mesh) and the physical groups the manifest
-   records, without opening the mesh. It adds two
-   checks SCGSim does not make: every attribute of `config.json` is a physical
-   group of the right dimension, and the handoff archive packs this exact
-   `palace.msh`. The submit verdict requires a positive, finite minSICN and no
-   threshold of its own.
+   records, without opening the mesh. SCGSim also makes the config and archive
+   checks before the folder leaves: `write_config` refuses an attribute that
+   is not a physical group of the right dimension, and `prepare_handoff` reads
+   the archive back and records `archive.readback` in
+   `metadata/palace_resource_record.json`. The inspection checks that this
+   record matched and names the `palace.msh` on disk now. The submit verdict
+   requires a positive, finite minSICN and no threshold of its own.
 2. **Launch** (Linux):
    `nohup ./launch.sh $SIMPLEPAD_RUN_ROOT/simplepad-es-run04-route-b/palace --bind > /dev/null 2>&1 &`.
    It refuses to start while another Palace solve runs, starts `mem_guard.sh`
