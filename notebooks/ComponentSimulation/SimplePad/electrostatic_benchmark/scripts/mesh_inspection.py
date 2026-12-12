@@ -35,13 +35,16 @@ def inspect_mesh(run_dir: Path, handoff_id: str) -> dict[str, Any]:
     mesh_path = run_dir / MESH_FILE
     mesh_sha256 = file_sha256(mesh_path)
     manifest = read_json(run_dir / MESH_MANIFEST)["meshing"]
+    manifest_sha256 = file_sha256(run_dir / MESH_MANIFEST)
     report_check = quality_report_check(run_dir, manifest)
     quality = report_check["report"]["mesh"]
     groups = physical_groups(manifest)
     attributes = config_attribute_check(read_json(run_dir / "config.json"), groups)
-    sealed = sealed_mesh_sha256(run_dir)
+    sealed = sealed_sha256(run_dir, MESH_FILE)
+    sealed_manifest = sealed_sha256(run_dir, MESH_MANIFEST)
     archive = archive_check(run_dir, mesh_sha256)
     verdict = {
+        "mesh_manifest_is_the_handoff_seal": sealed_manifest == manifest_sha256,
         "quality_report_is_the_manifest_pin": report_check["matches_manifest"],
         "min_sicn_positive_and_finite": positive_and_finite(quality["min_quality"]),
         "config_attributes_are_groups": not attributes["missing"],
@@ -67,6 +70,7 @@ def inspect_mesh(run_dir: Path, handoff_id: str) -> dict[str, Any]:
         "physical_groups": groups,
         "config_attributes": attributes,
         "handoff_seal_sha256": sealed,
+        "mesh_manifest_sha256": manifest_sha256,
         "archive": archive,
     }
 
@@ -133,10 +137,10 @@ def attributes_in(node: Any) -> list[int]:
     return []
 
 
-def sealed_mesh_sha256(run_dir: Path) -> str | None:
-    """The SHA-256 of ``palace.msh`` that the handoff sealed when it was prepared."""
+def sealed_sha256(run_dir: Path, relative: str) -> str | None:
+    """The SHA-256 the handoff sealed for ``relative`` when it was prepared."""
     hashes = read_json(run_dir / HANDOFF_METADATA)["hashes"]
-    return next((entry["sha256"] for entry in hashes if entry["path"] == MESH_FILE), None)
+    return next((entry["sha256"] for entry in hashes if entry["path"] == relative), None)
 
 
 def archive_check(run_dir: Path, expected_sha256: str) -> dict[str, Any]:

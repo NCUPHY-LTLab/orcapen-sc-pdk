@@ -73,7 +73,15 @@ def prepare_run(tmp_path: Path, *, min_quality: float = 0.04, config: dict | Non
     )
     write_json(
         run_dir / "metadata/palace_handoff_metadata.json",
-        {"hashes": [{"path": "palace.msh", "sha256": sha256(MESH_BYTES)}]},
+        {
+            "hashes": [
+                {"path": "palace.msh", "sha256": sha256(MESH_BYTES)},
+                {
+                    "path": "metadata/mesh_manifest.json",
+                    "sha256": sha256((run_dir / "metadata/mesh_manifest.json").read_bytes()),
+                },
+            ]
+        },
     )
     with tarfile.open(tmp_path / "palace.tar.gz", "w:gz") as archive:
         archive.add(run_dir / "palace.msh", arcname="palace/palace.msh")
@@ -136,3 +144,29 @@ def test_a_quality_report_that_is_not_the_manifest_pin_blocks_submission(tmp_pat
     verdict = mesh_inspection.inspect_mesh(run_dir, "handoff-1")["verdict"]
     assert verdict["quality_report_is_the_manifest_pin"] is False
     assert verdict["submit"] is False
+
+
+def test_a_manifest_and_report_replaced_together_block_submission(tmp_path: Path) -> None:
+    run_dir = prepare_run(tmp_path)
+    report = {
+        "mesh": {
+            "min_quality": 0.9,
+            "bad_count": 0,
+            "tetrahedra": 1,
+            "measured_on": "linear mesh before elevation",
+        }
+    }
+    write_json(run_dir / "mesh/model.quality.json", report)
+    manifest = read_json(run_dir / "metadata/mesh_manifest.json")
+    manifest["meshing"]["quality_report"]["sha256"] = sha256(
+        (run_dir / "mesh/model.quality.json").read_bytes()
+    )
+    write_json(run_dir / "metadata/mesh_manifest.json", manifest)
+    verdict = mesh_inspection.inspect_mesh(run_dir, "handoff-1")["verdict"]
+    assert verdict["quality_report_is_the_manifest_pin"] is True
+    assert verdict["mesh_manifest_is_the_handoff_seal"] is False
+    assert verdict["submit"] is False
+
+
+def read_json(path: Path) -> dict:
+    return json.loads(path.read_text())

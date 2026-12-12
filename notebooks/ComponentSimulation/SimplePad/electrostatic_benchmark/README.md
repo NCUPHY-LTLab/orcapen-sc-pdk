@@ -84,8 +84,9 @@ disagree:
    beside the run folder. Its mesh quality is SCGSim's: `mesh()` checks the
    minSICN of every tetrahedron against its threshold (0.01 unless the run sets
    another) and delivers no mesh below it, and the inspection reads SCGSim's
-   quality report (`mesh/*.quality.json`, pinned by the mesh manifest) and the
-   physical groups the manifest records, without opening the mesh. It adds two
+   quality report (`mesh/*.quality.json`, pinned by the mesh manifest, which
+   the handoff seals with the mesh) and the physical groups the manifest
+   records, without opening the mesh. It adds two
    checks SCGSim does not make: every attribute of `config.json` is a physical
    group of the right dimension, and the handoff archive packs this exact
    `palace.msh`. The submit verdict requires a positive, finite minSICN and no
