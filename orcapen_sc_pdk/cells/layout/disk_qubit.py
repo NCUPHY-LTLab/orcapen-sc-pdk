@@ -222,10 +222,10 @@ def disk_flip_chip_qubit(
     Every length is finite and positive unless said otherwise, and every
     size the site draws at least 2 nm, the smallest drawn size;
     ``junction_lead_span`` and ``tc_corner_radius`` may also be 0. Each size the
-    site draws, each claw gap and ``tc_corner_radius`` is also a whole number of
-    nanometres (the 1 nm grid). The radii and distances that place a part along
-    an angle, such as ``junction_overlap_radius`` and ``bump_center_radius``, are
-    not checked: the point they set comes out of trigonometry.
+    site draws except ``disk_radius``, each claw gap and ``tc_corner_radius`` is
+    also a whole number of nanometres (the 1 nm grid). The radii and distances that
+    place a part along an angle, such as ``disk_radius``, ``junction_overlap_radius``
+    and ``bump_center_radius``, are not checked: the point they set comes out of trigonometry.
 
     Returns:
         The site. Ports: ``tc_N``, ``tc_E``, ``tc_S``, ``tc_W`` (with claws),
@@ -249,7 +249,6 @@ def disk_flip_chip_qubit(
     grounded_sides = set(tc_grounded_sides)
     if len(grounded_sides) != len(tc_grounded_sides) or grounded_sides - {"N", "E", "S", "W"}:
         raise ValueError("tc_grounded_sides names each of N, E, S, W at most once")
-    disk_radius_given = disk_radius is not None
     if disk_radius is None:
         if grounded_sides == {"N", "E", "S", "W"}:
             disk_radius = GROUNDED_PRESET_DISK_RADIUS_UM
@@ -276,9 +275,9 @@ def disk_flip_chip_qubit(
         ("under_bump_size", under_bump_size),
     ):
         check_finite_positive(name, value, drawn=True)
-        # The preset disk radius without claws, 119.83949... µm, is not on the grid; it is
-        # a preset, not a value the caller passed, so only a given radius is checked.
-        if name != "disk_radius" or disk_radius_given:
+        # `disk_radius` is not checked: it reaches the geometry only through a circle, polar
+        # points and a square root (R16), and its no-claw preset, 119.83949... µm, is off the grid.
+        if name != "disk_radius":
             require_on_grid(name, value)
     for name, value in (
         ("tc_span", tc_span),

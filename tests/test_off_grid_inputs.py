@@ -223,7 +223,6 @@ NAMED_VALUES = [
         "qubit_resonator_segment_reference_point[1]",
         {"qubit_resonator_segment_reference_point": (0.0, OFF)},
     ),
-    ("disk_flip_chip_qubit", "disk_radius", {"disk_radius": 110.5 + OFF}),
     ("disk_flip_chip_qubit", "tc_disk_gap[E]", {"tc_disk_gap_by_side": (("E", 60.0 + OFF),)}),
     *(
         (
@@ -271,3 +270,19 @@ def test_the_default_build_is_on_the_grid_and_builds(cell: str) -> None:
     """The check refuses only the off-grid value, not the cell's own defaults."""
     orcapen_sc_pdk.activate()
     assert isinstance(FUNCTIONS[cell](), gf.Component)
+
+
+def test_an_explicit_preset_disk_radius_builds_like_the_default() -> None:
+    """`disk_radius` is not checked: its no-claw preset, 119.83949... µm, is off the grid."""
+    from orcapen_sc_pdk.cells.layout.disk_qubit import FLOATING_PRESET_DISK_RADIUS_UM
+
+    orcapen_sc_pdk.activate()
+    default = FUNCTIONS["disk_flip_chip_qubit"](tc_grounded_sides=())
+    explicit = FUNCTIONS["disk_flip_chip_qubit"](
+        tc_grounded_sides=(), disk_radius=FLOATING_PRESET_DISK_RADIUS_UM
+    )
+    for layer in default.kcl.layer_infos():
+        index = default.kcl.layout.layer(layer)
+        a = gf.kdb.Region(default.begin_shapes_rec(index)).merged()
+        b = gf.kdb.Region(explicit.begin_shapes_rec(index)).merged()
+        assert (a ^ b).is_empty()
