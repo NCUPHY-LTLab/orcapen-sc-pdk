@@ -34,9 +34,6 @@ dependencies = [
 documentation = "https://ncuphy-ltlab.github.io/orcapen-sc-pdk/"
 repository = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/"
 
-[project.optional-dependencies]
-circuit-runtime = ["superconducting-circuits-runtime"]
-
 [dependency-groups]
 dev = [
   "pytest>=9.0.0",
@@ -51,6 +48,7 @@ docs = [
 ]
 palace-notebooks = ["scgsim[palace,visualization]"]
 aedt-notebooks = ["scgsim[aedt]"]
+circuit-notebooks = ["scnsim"]
 ecosystem-dev = [
   "kaleido>=1.0.0",
   "pandas>=2.0",
@@ -58,8 +56,8 @@ ecosystem-dev = [
 ]
 
 [tool.uv.sources]
-scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "4c3edcabf20964a3e8045634bffcf7b6078eea8c" }
-superconducting-circuits-runtime = { git = "https://github.com/arfiligol/superconducting-circuits-research-workbench.git", rev = "f3430cb3c4b3a72d6b60bc99929475f3d0c41f57", subdirectory = "core/python/runtime" }
+scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "08fb69e88123f2f417052fca26c972b7f103afe4" }
+scnsim = { git = "https://github.com/NCUPHY-LTLab/scnsim.git", rev = "2e4d81101869d9b6724be3cee2baf1f02ef6f42f" }
 
 [tool.ruff]
 line-length = 100

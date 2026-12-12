@@ -26,28 +26,24 @@ python gen_simplepad_benchmark.py --data-dir ../data --out /tmp/report.html
 It needs Plotly 6, which the `palace-notebooks` group installs
 (`uv sync --group palace-notebooks`).
 
-## Environments
+## Environment
 
-Each step runs in one of three environments. The first is OrcaPen's own; the
-other two add a newer SCGSim, and SCNSim, that this repository does not pin.
-
-| Environment | What it holds | Steps |
-| --- | --- | --- |
-| OrcaPen | `uv sync --group palace-notebooks` (SCGSim 3.0.0rc6, Plotly, Gmsh) | 1, 3, 4, 7 |
-| Mode SPR | SCGSim [`b51ce3e`](https://github.com/NCUPHY-LTLab/scgsim/commit/b51ce3e06fe1c7dc2a753850e019527720805697) with the `palace` extra and SCNSim [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f), with OrcaPen, in a separate environment | 5 |
-| Q2D correction | SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4) (with the scgsim#330 edge correction) | 6 |
-
-Runs 04 to 06 were prepared with SCGSim `b51ce3e` and OrcaPen
-[`957e26f`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/957e26f2136e20e66865b0b977d22dd9028cb7a3);
-step 1 loads on SCGSim 3.0.0rc6, but a mesh prepared there has not been
-compared with those runs. To reproduce them exactly, prepare in the Mode SPR
-environment. For example, in a fresh environment:
+Every step runs in one environment, OrcaPen's own:
 
 ```bash
-uv pip install -e . \
-  "scgsim[palace] @ git+https://github.com/NCUPHY-LTLab/scgsim.git@b51ce3e06fe1c7dc2a753850e019527720805697" \
-  "scnsim @ git+https://github.com/NCUPHY-LTLab/scnsim.git@2e4d81101869d9b6724be3cee2baf1f02ef6f42f"
+uv sync --group palace-notebooks --group circuit-notebooks
 ```
+
+It holds SCGSim [`08fb69e`](https://github.com/NCUPHY-LTLab/scgsim/commit/08fb69e88123f2f417052fca26c972b7f103afe4)
+(with the scgsim#330 edge correction and the scgsim#341 flux-trap holes),
+SCNSim [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f),
+Plotly and Gmsh, as pinned in `pyproject.toml`.
+
+Runs 04 to 06 stay as recorded: they were prepared with SCGSim `b51ce3e` and
+OrcaPen
+[`957e26f`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/957e26f2136e20e66865b0b977d22dd9028cb7a3).
+This pin did not rerun them, so a mesh prepared now has not been compared with
+those runs.
 
 The solve uses the Palace build of
 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at head
@@ -105,8 +101,7 @@ disagree:
    `python mode_spr.py --case-root <run 04 case> --label run04 --route B --match-case-root <run 04 case>`.
    Runs 05 and 06 use `--route A` and `--route B`; `--match-case-root` is
    always run 04, where one matched inductance is fitted for all runs.
-6. **Q2D correction at read time** (no new solve), in the Q2D correction
-   environment, with the F records in `orcapen_sc_pdk/surface_epr_corrections/`:
+6. **Q2D correction at read time** (no new solve), with the F records in `orcapen_sc_pdk/surface_epr_corrections/`:
    `python corrected_reanalysis.py --case-root <case> --record <F.json>... --output out.json`
    compares raw and corrected values;
    `python mode_spr_corrected.py --case-root <case> --table <label>_mode_spr.csv --record w20=<F.json> --record w10=<F.json>`
