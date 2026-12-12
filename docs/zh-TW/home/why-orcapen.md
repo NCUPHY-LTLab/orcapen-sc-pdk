@@ -11,7 +11,7 @@ sidebar: overview
 3. [多晶粒覆晶堆疊由同一個 builder 產生，物理資訊保持一致](#stack-builder)。
 4. [畫 cell 的同時就能執行模擬本身的檢查](#simulation-drc)。
 
-每個理由都依序說明：我們需要什麼、現有工具在哪裡做不到或會限制我們、OrcaPen 怎麼做，以及證據。OrcaPen 與 SCGSim 的來源連結都指向固定的版本；SCGSim 的版本是 OrcaPen 鎖定的 3.0.0rc6（[`pyproject.toml`][op-pyproject]）。其他工具引用的是下表版本的官方原始碼或套件頁面，查證日期為 2026 年 12 月 11 日；之後的版本可能不同。
+每個理由都依序說明：我們需要什麼、現有工具在哪裡做不到或會限制我們、OrcaPen 怎麼做，以及證據。OrcaPen 與 SCGSim 的來源連結都指向固定的版本；SCGSim 的版本是查證這一頁時 OrcaPen 鎖定的 3.0.0rc6（[`pyproject.toml`][op-pyproject]）。OrcaPen 現在鎖定的是較新的 SCGSim 開發版本，本頁尚未依它重新查證。其他工具引用的是下表版本的官方原始碼或套件頁面，查證日期為 2026 年 12 月 11 日；之後的版本可能不同。
 
 ## 比較的工具 {#tools-compared}
 
@@ -122,6 +122,7 @@ SCGSim 的公開文件定義了 Entity ID、Net 與 sidecar。逐一多邊形的
 ## 相關頁面 {#related}
 
 - [PDK 與模擬職責](pdk-responsibilities.md)：OrcaPen、SCGSim 與使用套件的設計專案各自負責什麼。
+- [為什麼自行開發 SCGSim](https://ncuphy-ltlab.github.io/scgsim/v3.0.0-dev/zh-TW/docs/start/why-scgsim.html)：同一個問題，問的是與 OrcaPen 搭配的模擬套件。
 - [SCGSim 文件](https://ncuphy-ltlab.github.io/scgsim/)。
 
 [op-pyproject]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/2c334db4d37823fcdf05654e70317eca0fdb94ab/pyproject.toml#L25-L61

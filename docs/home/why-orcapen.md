@@ -18,8 +18,9 @@ inferring them from the drawing. Four reasons follow from this pairing:
 
 Each reason gives what we need, where existing tools stop or constrain us,
 what OrcaPen does, and the evidence. OrcaPen and SCGSim sources link to fixed
-revisions; the SCGSim revision is 3.0.0rc6, the version OrcaPen pins
-([`pyproject.toml`][op-pyproject]). Other tools are cited from their official
+revisions; the SCGSim revision is 3.0.0rc6, the version OrcaPen pinned when
+this page was checked ([`pyproject.toml`][op-pyproject]). OrcaPen now pins a
+later SCGSim development revision; this page has not been rechecked against it. Other tools are cited from their official
 source or package page at the versions below, checked on 11 December 2026; a
 later release may differ.
 
@@ -255,6 +256,8 @@ pull request.
 
 - [PDK and simulation responsibilities](pdk-responsibilities.md): what
   OrcaPen, SCGSim and a consuming design each own.
+- [Why SCGSim is built in-house](https://ncuphy-ltlab.github.io/scgsim/v3.0.0-dev/docs/start/why-scgsim.html):
+  the same question for the simulation package OrcaPen pairs with.
 - [SCGSim documentation](https://ncuphy-ltlab.github.io/scgsim/).
 
 [op-pyproject]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/2c334db4d37823fcdf05654e70317eca0fdb94ab/pyproject.toml#L25-L61

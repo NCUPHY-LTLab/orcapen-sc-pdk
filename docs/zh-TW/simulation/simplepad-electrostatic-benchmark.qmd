@@ -67,7 +67,7 @@ uv run --group palace-notebooks python gen_simplepad_benchmark.py
 
 它會在 benchmark 資料夾中寫出單一檔案 `simplepad_es_benchmark.html`。
 
-要重跑整個 benchmark，請依照 [benchmark 資料夾的 README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/077d6b35c408314a4172c46a5112a8cbe9935b26/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark)。順序是：準備、啟動 Palace（Linux）、逐輪表、摘要、mode SPR、Q2D 修正、報告。所有步驟都在同一個環境執行：`uv sync --group palace-notebooks --group circuit-notebooks`，它綁定 SCGSim `08fb69e` 與 SCNSim `2e4d811`。run 04 至 06 維持上表記錄的版本（SCGSim `b51ce3e`），新的綁定沒有重跑它們。
+要重跑整個 benchmark，請依照 [benchmark 資料夾的 README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/536a471c942a4d5b87dda62b57a71fff12783d03/notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark)。順序是：準備、啟動 Palace（Linux）、逐輪表、摘要、mode SPR、Q2D 修正、報告。所有步驟都在同一個環境執行：`uv sync --group palace-notebooks --group circuit-notebooks`，它綁定 SCGSim `08fb69e` 與 SCNSim `2e4d811`。run 04 至 06 維持上表記錄的版本（SCGSim `b51ce3e`），新的綁定沒有重跑它們。
 
 ## 資料 {#data}
 
