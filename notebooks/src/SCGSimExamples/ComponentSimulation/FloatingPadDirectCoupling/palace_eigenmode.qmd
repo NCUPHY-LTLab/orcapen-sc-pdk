@@ -18,9 +18,10 @@ pad pairs, `Q1` and `Q2`, in a row in one 900 × 240 µm ground opening on a
 1500 × 1000 µm die of 100 nm Al on 500 µm Si. `Q1/PAD_B` faces `Q2/PAD_A`
 across 20 µm, with no ground and no coupler between them. Each junction sheet
 carries a linear 10 nH lumped inductor between its qubit's two pads.
-Everything else is the SimplePad band example's: the LiteratureCentral
-MA/MS/SA films with bands at 0.5 and 1 µm from each gap edge, Route B and its
-adaptive mesh settings.
+The films are the SimplePad band example's: LiteratureCentral MA/MS/SA with
+bands at 0.5 and 1 µm from each gap edge, on Route B. The adaptive mesh
+settings are the SimplePad benchmark's, the same as in the Electrostatic
+notebook beside this one.
 
 Each qubit's two pads moving together against the ground carry no inductance
 and do not oscillate, so above 1 GHz there are two modes, one per junction.
@@ -191,10 +192,17 @@ display(MESH_PATH)
 
 ## Generate Config
 
-The adaptive settings are the SimplePad band example's. The four pads have
-about three times SimplePad's metal edge length, and the bands follow the
-edges, so each pass needs more memory than the same pass of that example.
-Whether these settings suit this case is for its first run to show.
+The adaptive settings are those of the SimplePad
+Electrostatic-against-Eigenmode benchmark
+(`notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/`), and the
+[Electrostatic notebook](palace_electrostatic.qmd) beside this one uses the
+same: FEM order 2, conforming refinement with update fraction 0.35, tolerance
+0.02 and at most 10 passes on Route B. They are the SimplePad band example's
+with one change: the benchmark refined conformingly where the band example
+refines nonconformingly. The four pads have about three times SimplePad's metal
+edge length, and the bands follow the edges, so expect each pass to need more
+memory than SimplePad's. Whether these settings suit this case is for its first
+run to show.
 
 ```{python}
 #| id: dc-em-config
@@ -203,10 +211,8 @@ AMR_MAX_PASSES = 10
 AMR_TOLERANCE = 0.02
 # Each pass refines the elements that hold this share of the estimated error.
 AMR_UPDATE_FRACTION = 0.35
-# Nonconformal refinement splits only the marked elements, without the extra
-# splits a conformal mesh needs to stay connected, so effort stays where the
-# error is.
-AMR_NONCONFORMAL = True
+# Conforming refinement in both solvers, as the SimplePad benchmark compared them.
+AMR_NONCONFORMAL = False
 sim.set_numerical(
     order=FEM_ORDER,
     tolerance=1e-6,
