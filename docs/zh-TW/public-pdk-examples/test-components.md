@@ -3,7 +3,7 @@ title: "模型圖集（Model Gallery）"
 sidebar: simulation
 ---
 
-這七類公開來源版圖可用於檢視墊片、曲線金屬帶、有限寬接地共面波導（coplanar waveguide，CPW）與多層結構。縮圖顯示實際來源多邊形，點選 **Image** 可開啟完整視圖與細節面板。座標單位為微米；顏色區分正形金屬、基板輪廓、遮罩與非金屬定位標記。
+這七類公開來源版圖可用於檢視墊片、曲線金屬帶、有限寬接地共面波導（coplanar waveguide，CPW）與多層結構。縮圖顯示實際來源多邊形，點選 **Image** 可開啟完整視圖與細節面板。座標單位為微米；顏色區分正形金屬、晶片輪廓、接地遮罩與非金屬定位標記。模擬用 cell 都不繪製接地：每個 cell 只畫訊號或墊片、晶片輪廓與遮罩，接地由 SCGSim 以晶片減去遮罩導出（見 [R19](../contributing/companion-layers.md#r19)）。
 
 ::: {.callout-note title="來源版圖供檢視，不是求解器結果"}
 這些圖片呈現來源幾何，不是求解器結果；也未證明原生幾何轉換、接觸一致性、網格品質或求解成功。
@@ -17,9 +17,9 @@ sidebar: simulation
 | **04A 圓弧金屬帶（Circular-arc strip）**<br>[<code>straight_to_<wbr>circular_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>直線部分接至來源圓弧；沒有背景接地或約瑟夫森接面（Josephson junction，JJ）。 | ![圓弧金屬帶的輪廓與端點細節。](../_static/images/test-components/04a-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04a-source.png" label="檢視 04A" >}} |
 | **04B 插值金屬帶（Interpolation strip）**<br>[<code>interpolation_<wbr>spline_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/spline_strip.py)<br>通過來源點的分段三次 Hermite 曲線。 | ![插值金屬帶的實際來源多邊形與連接埠。](../_static/images/test-components/04b-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04b-source.png" label="檢視 04B" >}} |
 | **04C B 樣條（B-spline）金屬帶**<br>[<code>bspline_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/spline_strip.py)<br>明確指定控制點、節點與權重的三次有理 B-spline。 | ![B-spline 金屬帶的實際來源多邊形與連接埠。](../_static/images/test-components/04c-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04c-source.png" label="檢視 04C" >}} |
-| **05 有限寬接地 CPW**<br><code>finite_ground_<wbr>cpw_coupon()</code><br>PDK 基板上的三個導體矩形：長度 500&nbsp;µm、訊號寬度 10&nbsp;µm、間隙 6&nbsp;µm、接地寬度 80&nbsp;µm。 | ![有限寬接地 CPW 的來源矩形與基板。](../_static/images/test-components/05-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/05-source.png" label="檢視 05" >}} |
-| **06 覆晶墊片（Flip-chip pad）**<br>[<code>flip_chip_<wbr>pad_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>下方墊片、上方晶片底面的完整平面，以及位於 (±250, ±250)&nbsp;µm 的四個既有凸塊。 | ![覆晶來源幾何的上下表面分離視圖與凸塊細節。](../_static/images/test-components/06-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/06-source.png" label="檢視 06" >}} |
-| **07 CPW 空氣橋（Airbridge）**<br>[<code>cpw_<wbr>airbridge_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>正形 CPW 搭配既有橋面與兩個支柱，從訊號（Signal）上方跨越。 | ![空氣橋來源幾何的 CPW 跨越與實際支柱重疊細節。](../_static/images/test-components/07-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/07-source.png" label="檢視 07" >}} |
+| **05 有限寬接地 CPW**<br><code>finite_ground_<wbr>cpw_coupon()</code><br>繪製訊號、晶片輪廓，以及覆蓋訊號與兩側間隙的遮罩：長度 500&nbsp;µm、訊號寬度 10&nbsp;µm、間隙 6&nbsp;µm；兩側各 80&nbsp;µm 的接地由 SCGSim 導出。 | ![有限寬接地 CPW 的訊號、遮罩與晶片輪廓；接地為導出，未繪製。](../_static/images/test-components/05-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/05-source.png" label="檢視 05" >}} |
+| **06 覆晶墊片（Flip-chip pad）**<br>[<code>flip_chip_<wbr>pad_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>下方墊片、遮罩為空的上方晶片（SCGSim 將其整個底面導出為接地），以及位於 (±250, ±250)&nbsp;µm 的四個既有凸塊。 | ![覆晶來源幾何：下方晶片的墊片與凸塊、未繪製任何圖形的上方晶片，以及凸塊細節。](../_static/images/test-components/06-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/06-source.png" label="檢視 06" >}} |
+| **07 CPW 空氣橋（Airbridge）**<br>[<code>cpw_<wbr>airbridge_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>繪製訊號（Signal）、晶片輪廓、覆蓋訊號與兩側間隙的遮罩，以及既有橋面與兩個從訊號上方跨越的支柱；支柱所落的接地由 SCGSim 導出。 | ![空氣橋來源幾何的訊號、遮罩、橋面與支柱重疊細節。](../_static/images/test-components/07-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/07-source.png" label="檢視 07" >}} |
 
 : {tbl-colwidths="[60,40]"}
 
@@ -71,13 +71,13 @@ sidebar: simulation
 
 兩種樣條金屬帶的邊界曲線在 Y 方向相距 10 µm，不是固定法向寬度。端部封口閉合實際金屬多邊形，`o1` 與 `o2` 沿端點切線方向。
 
-完整的 2095/0 遮罩未宣告背景接地；這些金屬帶工廠函式不指定最終電氣網路（Net）、接地或 JJ。
+2095/0 遮罩覆蓋整個晶片，因此 SCGSim 不會導出背景接地；這些金屬帶工廠函式不指定最終電氣網路（Net）、接地或 JJ。
 
 ## 閱讀多層視圖 {#reading-the-multi-level-views}
 
-06 將上層表面分開顯示，避免其完整平面遮住四個凸塊。上層金屬是上方晶片的**底面**，向外方向為 −Z，位於 Z = 8.1–8.2 µm。銦凸塊跨越 0.1–8.1 µm；2085/1 凸塊下金屬化層（under-bump metallization，UBM）輪廓仍是獨立的來源製程細節，依 PDK 規則不納入模擬。此組件不轉交下層子元件未使用的非金屬定位標記。
+06 將上方晶片分開顯示。它只畫晶片輪廓、沒有遮罩，因此 SCGSim 把整個表面導出為接地。該金屬是上方晶片的**底面**，向外方向為 −Z，位於 Z = 8.1–8.2 µm。銦凸塊跨越 0.1–8.1 µm；2085/1 凸塊下金屬化層（under-bump metallization，UBM）輪廓仍是獨立的來源製程細節，依 PDK 規則不納入模擬。此組件不轉交下層子元件未使用的非金屬定位標記。
 
-07 依圖層分開顯示 Signal、兩側接地、橋面 2060/0 與支柱 2060/1。支柱跨越 Z = 0.1–3.1 µm，橋面跨越 3.1–3.4 µm。實際橋面尺寸為 12 × 84 µm，14 × 14 µm 支柱位於 Y = ±42 µm；每處橋面／支柱重疊面積為 12 × 7 µm，並未完整覆蓋支柱。
+07 依圖層分開顯示 Signal、覆蓋訊號與兩側間隙的遮罩（接地由它導出）、橋面 2060/0 與支柱 2060/1。支柱跨越 Z = 0.1–3.1 µm，橋面跨越 3.1–3.4 µm。實際橋面尺寸為 12 × 84 µm，14 × 14 µm 支柱位於 Y = ±42 µm；每處橋面／支柱重疊面積為 12 × 7 µm，並未完整覆蓋支柱。
 
 來源接觸用途不代表已驗證原生連通性。
 
@@ -85,4 +85,4 @@ sidebar: simulation
 
 [下載](../simulation/downloads.qmd)列出墊片與 CPW 範例，以及檢視 04A/B/C、06 與 07 的幾何 notebook。這些 notebook 不附執行輸出。
 
-05 保留既有矩形與基板。目前 3D 範例使用 PDK 鋁堆疊，歷史 Nb／薄片輸出維持原本模型。Q2D CPW 範例採用 10 µm 間隙與 40 µm 接地寬度，不同於此 3D 試片的 6 µm 間隙與 80 µm 接地寬度，不能自動視為等價切片。歷史 200 nm M1 紀錄仍保留原始身分，不改標為目前的 100 nm 預設值。
+05 保留既有的訊號、遮罩與晶片輪廓；80 µm 的接地為導出。目前 3D 範例使用 PDK 鋁堆疊，歷史 Nb／薄片輸出維持原本模型。Q2D CPW 範例採用 10 µm 間隙與 40 µm 接地寬度，不同於此 3D 試片的 6 µm 間隙與 80 µm 接地寬度，不能自動視為等價切片。歷史 200 nm M1 紀錄仍保留原始身分，不改標為目前的 100 nm 預設值。
