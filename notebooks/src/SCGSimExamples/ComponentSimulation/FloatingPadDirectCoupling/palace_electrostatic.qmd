@@ -13,23 +13,31 @@ scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
 ---
 
 This is the [Floating Pad Electrostatic example](../FloatingPad/palace_electrostatic.qmd)
-with two qubits. The `direct_coupled_floating_pads_coupon` places two floating
-pad pairs, `Q1` and `Q2`, in a row in one 900 × 240 µm ground opening on a
-1500 × 1000 µm die of 100 nm Al on 500 µm Si. `Q1/PAD_B` faces `Q2/PAD_A`
-across 20 µm, with no ground and no coupler between them, so the two qubits
-couple only through that capacitance. The junction sheets are nonmetal, and
-Electrostatic leaves them open. The exterior remains natural, not grounded.
+with two qubits coupled through a CPW bus. The
+`direct_coupled_floating_pads_coupon` places two floating pad pairs, `Q1` and
+`Q2`, each in its own ground opening, and between them a straight CPW line
+(the PDK `cpw`: 10 µm centre conductor, 6 µm gaps) with a 200 × 10 µm crossbar
+at each end. `Q1/PAD_B` and `Q2/PAD_A` each face a crossbar across 20 µm. The
+bus's centre conductor, `BUS/CENTER`, touches nothing: it is a floating
+conductor of its own. `BUS_LENGTH_UM` is the line's length between the
+crossbars, the parameter to sweep; the die, 1000 µm tall and 1480 µm longer
+than the line, follows it. The metal is 100 nm Al on 500 µm Si. The junction
+sheets are nonmetal, and Electrostatic leaves them open. The exterior remains
+natural, not grounded.
 
-Each of the four pads is a terminal, so Electrostatic returns a 4 × 4 Maxwell
-capacitance matrix. Each qubit is the voltage across its junction, the
-difference of its two pads. The average of its two pads has no inductor, so
-its charge stays zero and it drops out: writing the matrix in these
-coordinates, inverting it, keeping the two junction voltages and inverting
-again gives the 2 × 2 matrix
-[[C_Σ1, −C_c], [−C_c, C_Σ2]], where C_c is the coupling capacitance. While
-C_c is much smaller than C_Σ, the coupling is
+Each of the four pads and the bus is a terminal, so Electrostatic returns a
+5 × 5 Maxwell capacitance matrix. Each qubit is the voltage across its
+junction, the difference of its two pads. The average of each qubit's two
+pads, and the bus, have no inductor, so their charge stays zero and they drop
+out: writing the matrix in these coordinates, inverting it, keeping the two
+junction voltages and inverting again gives the 2 × 2 matrix
+[[C_Σ1, −C_c], [−C_c, C_Σ2]], where C_c is the coupling capacitance through
+the bus. While C_c is much smaller than C_Σ, the coupling is
 g/2π ≈ ½ · C_c / √(C_Σ1·C_Σ2) · √(f1·f2)
-(Krantz et al., Appl. Phys. Rev. 6, 021318 (2019)).
+(Krantz et al., Appl. Phys. Rev. 6, 021318 (2019)). The last section writes
+C_Σ1, C_Σ2 and C_c to the run folder, where the
+[Eigenmode notebook](palace_eigenmode.qmd) reads them to set the junction
+inductances.
 
 The Surface-EPR films carry the inset bands of the
 [SimplePad inset-band example](../../SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd),
@@ -52,12 +60,16 @@ for a portable run package. Documentation rendering executes no code.
 ```{python}
 #| id: dc-es-imports
 import importlib.metadata
+import json
+import math
 import os
 import subprocess
 from pathlib import Path
 from uuid import uuid4
 
 import gdsfactory as gf
+import numpy as np
+import pandas as pd
 from IPython.display import display
 from scgsim.geometry import GeometryPlan
 from scgsim.meshing import DELAUNAY, MesherOptions
@@ -82,9 +94,10 @@ display({"scgsim_version": importlib.metadata.version("scgsim"), "run_id": RUN_I
 
 ## Build Component Coupon
 
-The pairs are placed as `Q1` and `Q2` and declare their own pads, so the plan
-registers both placements. Each of the four pads is its own Net; the ground
-the PDK recipe makes is a fifth.
+The pairs are placed as `Q1` and `Q2` and the bus as `BUS`; each declares its
+own conductors, so the plan registers all three placements. Each of the four
+pads and the bus's centre conductor is its own Net; the ground the PDK recipe
+makes is a sixth.
 
 ```{python}
 #| id: dc-es-component
@@ -93,9 +106,8 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     PAD_GAP_UM = 20.0
     JUNCTION_WIDTH_UM = 2.0
     GAP_UM = 20.0
-    COUPLING_GAP_UM = 20.0
-    DIE_SIZE_UM = (1500.0, 1000.0)
-    QUBITS = ("Q1", "Q2")
+    BUS_LENGTH_UM = 46.0  # the line between the crossbars; sweep it
+    CROSSBAR_GAP_UM = 20.0
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     component = gf.get_component(
@@ -104,8 +116,8 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
         pad_gap_um=PAD_GAP_UM,
         junction_width_um=JUNCTION_WIDTH_UM,
         gap_um=GAP_UM,
-        coupling_gap_um=COUPLING_GAP_UM,
-        die_size_um=DIE_SIZE_UM,
+        bus_length_um=BUS_LENGTH_UM,
+        crossbar_gap_um=CROSSBAR_GAP_UM,
     )
     layer_stack = get_single_die_layer_stack()
     plan = GeometryPlan(
@@ -115,24 +127,26 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
         material_records=get_material_records(),
         coupon_padding_um=0.0,
     )
-    for qubit in QUBITS:
-        plan.register_instance(f"chip/{qubit}", component.insts[qubit])
-    # One Net per pad, named like q1_pad_a for chip/Q1/PAD_A.
-    PAD_NETS = {
-        f"{qubit.lower()}_{pad.lower()}": (f"chip/{qubit}/{pad}",)
-        for qubit in QUBITS
-        for pad in ("PAD_A", "PAD_B")
+    for placement in ("Q1", "BUS", "Q2"):
+        plan.register_instance(f"chip/{placement}", component.insts[placement])
+    # One Net per conductor, in order along the row: q1_pad_a is chip/Q1/PAD_A.
+    TERMINAL_NETS = {
+        "q1_pad_a": ("chip/Q1/PAD_A",),
+        "q1_pad_b": ("chip/Q1/PAD_B",),
+        "bus": ("chip/BUS/CENTER",),
+        "q2_pad_a": ("chip/Q2/PAD_A",),
+        "q2_pad_b": ("chip/Q2/PAD_B",),
     }
-    plan.set_nets({**PAD_NETS, "ground": ("chip/GROUND",)})
+    plan.set_nets({**TERMINAL_NETS, "ground": ("chip/GROUND",)})
     plan.set_vacuum_region(padding=(250.0, 250.0, 1000.0))
     display(component)
-    display({"bbox_um": str(component.dbbox()), "nets": PAD_NETS})
+    display({"bbox_um": str(component.dbbox()), "nets": TERMINAL_NETS})
 ```
 
 ## Configure EPR / Problem
 
 `unassigned_conductor_policy="error"` refuses a conductor that no terminal or
-ground names, so no pad is grounded by default.
+ground names, so neither a pad nor the bus is grounded by default.
 
 ```{python}
 #| id: dc-es-problem
@@ -165,7 +179,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     # Save the field of every terminal; a count of some terminals but not all is refused.
     SAVE_FIELDS = "all"
     EXTERIOR_BOUNDARY_POLICY = "none"
-    for net in PAD_NETS:
+    for net in TERMINAL_NETS:
         sim.add_terminal(net, net_id=net)
     sim.add_ground(net_id="ground")
     sim.set_electrostatic(
@@ -176,7 +190,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     display(
         {
             "route": ROUTE,
-            "terminal_nets": tuple(PAD_NETS),
+            "terminal_nets": tuple(TERMINAL_NETS),
             "ground_net": "ground",
             "save_fields": SAVE_FIELDS,
             "exterior_boundary_policy": EXTERIOR_BOUNDARY_POLICY,
@@ -307,8 +321,8 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
 
 ### Physics Analysis Results
 
-The physics quantities the run reports for the four pads, from the last pass
-read.
+The physics quantities the run reports for the four pads and the bus, from
+the last pass read.
 
 ```{python}
 #| id: dc-es-physics
@@ -317,4 +331,94 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
         display(result.show_physics_quantities(ranking_limit=None))
     else:
         display(report.show_physics_quantities(ranking_limit=None))
+```
+
+### Qubit Capacitances and Junction Inductances
+
+The 5 × 5 matrix of the completed run, reduced to the two junction voltages as
+the introduction describes, gives C_Σ1, C_Σ2 and C_c. They go to
+`qubit_capacitance.json` in the run folder; set its path, printed below, in the
+Eigenmode notebook.
+
+The two qubits should not share one frequency (#123): Q2 sits k anharmonicities
+below Q1, f01,1 − f01,2 = k·|α_1|, with Q1's inductance L1 given. From Koch et
+al., Phys. Rev. A 76, 042319 (2007), each qubit has E_C,i = e²/(2 C_Σi),
+α_i ≈ −E_C,i/h and f01,i ≈ 1/(2π √(L_i C_Σi)) − E_C,i/h, so
+L2 = 1 / (C_Σ2 (2π (f01,1 − k·|α_1| + E_C,2/h))²). The table gives L2 for
+k = 0.5, 0.75 and 1, to choose L1 and k for the Eigenmode run.
+
+```{python}
+#| id: dc-es-qubit-capacitance
+if WORKFLOW_ACTION in {"run", "analyze_handoff"} and report.completeness == "complete":
+    TERMINAL_ORDER = ("q1_pad_a", "q1_pad_b", "bus", "q2_pad_a", "q2_pad_b")
+    maxwell_f = result.electrostatic_result().capacitance.matrix_f(order=TERMINAL_ORDER)
+    # Terminal voltages from (Δ1, Δ2, Σ1, Σ2, V_bus): each pad is its qubit's mean ± half
+    # the junction voltage, from PAD_A to PAD_B as the junction ports point.
+    to_terminals = np.array(
+        [
+            [0.5, 0.0, 1.0, 0.0, 0.0],
+            [-0.5, 0.0, 1.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0, 0.0, 1.0],
+            [0.0, 0.5, 0.0, 1.0, 0.0],
+            [0.0, -0.5, 0.0, 1.0, 0.0],
+        ]
+    )
+    in_qubit_coordinates = to_terminals.T @ maxwell_f @ to_terminals
+    # Σ1, Σ2 and the bus carry no charge: keep the Δ block of the inverse and invert it.
+    junction_block_f = np.linalg.inv(np.linalg.inv(in_qubit_coordinates)[:2, :2])
+    C_SIGMA_F = (float(junction_block_f[0, 0]), float(junction_block_f[1, 1]))
+    # C_c's sign follows the junction ports' direction, PAD_A to PAD_B.
+    C_COUPLING_F = float(-junction_block_f[0, 1])
+    QUBIT_CAPACITANCE_RECORD = RETURNED_RUN_DIR / "qubit_capacitance.json"
+    QUBIT_CAPACITANCE_RECORD.write_text(
+        json.dumps(
+            {
+                "handoff_id": EXPECTED_HANDOFF_ID,
+                "terminals": TERMINAL_ORDER,
+                "maxwell_capacitance_f": maxwell_f.tolist(),
+                "c_sigma1_f": C_SIGMA_F[0],
+                "c_sigma2_f": C_SIGMA_F[1],
+                "c_coupling_f": C_COUPLING_F,
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    display(
+        {"record": str(QUBIT_CAPACITANCE_RECORD), "C_Σ (F)": C_SIGMA_F, "C_c (F)": C_COUPLING_F}
+    )
+
+    E_CHARGE_C = 1.602176634e-19  # exact SI
+    PLANCK_J_S = 6.62607015e-34  # exact SI
+
+    def charging_hz(c_sigma_f):
+        """E_C/h = e²/(2 C_Σ h); the anharmonicity is α ≈ −E_C/h."""
+        return E_CHARGE_C**2 / (2 * c_sigma_f * PLANCK_J_S)
+
+    def f01_hz(inductance_h, c_sigma_f):
+        """f01 ≈ 1/(2π √(L C_Σ)) − E_C/h."""
+        return 1 / (2 * math.pi * math.sqrt(inductance_h * c_sigma_f)) - charging_hz(c_sigma_f)
+
+    def l2_h(l1_h, k):
+        """The L2 that puts Q2 k·|α_1| below Q1: f01,1 − f01,2 = k·|α_1|."""
+        f01_2 = f01_hz(l1_h, C_SIGMA_F[0]) - k * charging_hz(C_SIGMA_F[0])
+        f_lc2 = f01_2 + charging_hz(C_SIGMA_F[1])
+        return 1 / (C_SIGMA_F[1] * (2 * math.pi * f_lc2) ** 2)
+
+    L1_H = 10e-9
+    display(
+        pd.DataFrame(
+            [
+                {
+                    "k": k,
+                    "L1 (nH)": L1_H * 1e9,
+                    "L2 (nH)": l2_h(L1_H, k) * 1e9,
+                    "f01,1 (GHz)": f01_hz(L1_H, C_SIGMA_F[0]) / 1e9,
+                    "f01,2 (GHz)": f01_hz(l2_h(L1_H, k), C_SIGMA_F[1]) / 1e9,
+                    "|α_1| (GHz)": charging_hz(C_SIGMA_F[0]) / 1e9,
+                }
+                for k in (0.5, 0.75, 1.0)
+            ]
+        ).set_index("k")
+    )
 ```
