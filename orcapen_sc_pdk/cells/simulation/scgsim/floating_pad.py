@@ -1,10 +1,10 @@
 """Floating-pad qubit coupons: one floating pad pair, and two coupled directly, on a die.
 
-Each coupon places `floating_square_pad_pair` in one ground opening on a die,
-with SimplePad's pad, junction sheet, pad-to-ground gap and die. The ground is
-not drawn: the PDK recipe makes it the die minus the opening (R19). Each pair
-declares its pads and junction port; the caller binds the Nets and the
-junction inductance.
+Each coupon places `floating_square_pad_pair` in one ground opening on a die;
+the defaults are SimplePad's pad, junction sheet and pad-to-ground gap. The
+ground is not drawn: the PDK recipe makes it the die minus the opening (R19).
+Each pair declares its pads and junction port; the caller binds the Nets and
+the junction inductance.
 """
 
 import gdsfactory as gf
