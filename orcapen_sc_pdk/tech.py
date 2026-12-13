@@ -1306,9 +1306,11 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
 
     ``gap`` is the cavity the face looks into, or None for an outer face. M1
     of a face toward another die carries the face-ground-mask recipe; SCGSim
-    reads typed LayerLevel.info, and names are display-only. Ground is the
-    residual identity; terminal selectors override it. Every face's M1 carries
-    the fill spec of its flux-trap holes.
+    reads typed LayerLevel.info, and names are display-only. The recipe's
+    ground is the die face minus the face's ground mask; SCGSim cuts no
+    terminal or other conductor out of it, and its Simulation DRC refuses one
+    that overlaps it. Every face's M1 carries the fill spec of its flux-trap
+    holes.
     """
     prefix = face.name
     m1_thickness = face.m1_thickness_um

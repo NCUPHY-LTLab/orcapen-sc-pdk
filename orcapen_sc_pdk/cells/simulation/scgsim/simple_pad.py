@@ -44,27 +44,13 @@ def square_pad_capacitor(
     component << gf.components.rectangle(
         size=(pad_side_um, pad_side_um), centered=True, layer=LAYER.D0_TOP_M1_DRAW
     )
-    # The PDK recipe fills the die face except this mask, then restores DRAW.
+    # The ground is not drawn: the PDK recipe makes it the die minus this mask.
     component << gf.components.rectangle(
         size=(opening_side, opening_side), centered=True, layer=LAYER.D0_TOP_GROUND_MASK
     )
     component << gf.components.rectangle(
         size=(die_side_um, die_side_um), centered=True, layer=LAYER.D0_SUBSTRATE_AREA
     )
-    # Positive strips retain the physical opening without a bridge-encoded GDS
-    # hole being mistaken for a filled source polygon by downstream selectors.
-    ground_width = (die_side_um - opening_side) / 2
-    ground_offset = (die_side_um + opening_side) / 4
-    for center, size in (
-        ((0, ground_offset), (die_side_um, ground_width)),
-        ((0, -ground_offset), (die_side_um, ground_width)),
-        ((ground_offset, 0), (ground_width, opening_side)),
-        ((-ground_offset, 0), (ground_width, opening_side)),
-    ):
-        ground = component << gf.components.rectangle(
-            size=size, centered=True, layer=LAYER.D0_TOP_M1_DRAW
-        )
-        ground.move(center)
     half_pad = pad_side_um / 2
     sheet_center = (half_pad + gap_um / 2, 0.0)
     # One source database unit lands the non-metal sheet on each terminal;
@@ -159,23 +145,12 @@ def circular_pad_capacitor(
         )
         pad_selector = ((outer_radius_um + inner_radius_um) / 2, 0.0)
     component << pad
-    opening = curves.circle(
+    # The ground is not drawn: the PDK recipe makes it the die minus this opening.
+    component << curves.circle(
         radius=opening_radius, layer=LAYER.D0_TOP_GROUND_MASK, sampling=curve_sampling
     )
-    component << opening
-    die = gf.components.rectangle(
+    component << gf.components.rectangle(
         size=(die_side_um, die_side_um), centered=True, layer=LAYER.D0_SUBSTRATE_AREA
-    )
-    component << die
-    # Preserve the circular opening in the actual positive source conductor;
-    # the curve-aware consumer must decode its GDS cutline, not fill the hole.
-    component << gf.boolean(
-        die,
-        opening,
-        operation="not",
-        layer=LAYER.D0_TOP_M1_DRAW,
-        layer1=LAYER.D0_SUBSTRATE_AREA,
-        layer2=LAYER.D0_TOP_GROUND_MASK,
     )
 
     half_width = junction_width_um / 2

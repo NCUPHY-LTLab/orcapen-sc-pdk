@@ -37,9 +37,11 @@ def finite_ground_cpw_coupon(
     ground_width_um: float = 80.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Four-rectangle source coupon with editable dimensions in micrometres.
+    """Finite CPW coupon: signal, ground mask and die, with editable dimensions in micrometres.
 
-    Defaults retain the L500/W10/gap6/ground80 notebook geometry. OrcaPen owns
+    Defaults retain the L500/W10/gap6/ground80 notebook geometry. The ground is
+    not drawn: the PDK recipe makes it the die minus the mask over the signal
+    and both gaps, so its two strips are one Entity, ``GROUND``. OrcaPen owns
     these source polygons and selectors; callers own final Nets and solver
     settings. No native geometry or simulation result is implied. Each length in
     µm is on the 1 nm grid.
@@ -51,19 +53,18 @@ def finite_ground_cpw_coupon(
         ("ground_width_um", ground_width_um),
     ):
         require_on_grid(name, value)
-    ground_center_y = signal_width_um / 2 + gap_um + ground_width_um / 2
     substrate_width_um = signal_width_um + 2 * gap_um + 2 * ground_width_um
     c = gf.Component()
     signal = c << gf.components.rectangle(
         size=(trace_length_um, signal_width_um), centered=True, layer=tech.LAYER.D0_TOP_M1_DRAW
     )
     signal.name = "SIGNAL"
-    for y, name in ((ground_center_y, "GROUND_PLUS"), (-ground_center_y, "GROUND_MINUS")):
-        ground = c << gf.components.rectangle(
-            size=(trace_length_um, ground_width_um), centered=True, layer=tech.LAYER.D0_TOP_M1_DRAW
-        )
-        ground.name = name
-        ground.movey(y)
+    mask = c << gf.components.rectangle(
+        size=(trace_length_um, signal_width_um + 2 * gap_um),
+        centered=True,
+        layer=tech.LAYER.D0_TOP_GROUND_MASK,
+    )
+    mask.name = "GROUND_MASK"
     substrate = c << gf.components.rectangle(
         size=(trace_length_um, substrate_width_um),
         centered=True,
@@ -73,12 +74,12 @@ def finite_ground_cpw_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            conductor_region(name, "D0_TOP_M1", tech.LAYER.D0_TOP_M1_DRAW, point)
-            for name, point in (
-                ("SIGNAL", (0.0, 0.0)),
-                ("GROUND_PLUS", (0.0, ground_center_y)),
-                ("GROUND_MINUS", (0.0, -ground_center_y)),
-            )
+            conductor_region("SIGNAL", "D0_TOP_M1", tech.LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
+            {
+                "semantic_id": "GROUND",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(tech.LAYER.D0_TOP_GROUND_MASK),
+            },
         ],
     }
     add_net_ports(c)

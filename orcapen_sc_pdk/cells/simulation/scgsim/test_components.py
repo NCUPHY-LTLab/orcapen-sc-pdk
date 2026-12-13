@@ -20,19 +20,17 @@ from orcapen_sc_pdk.tech import LAYER
 def flip_chip_pad_coupon(
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Compose the default lower pad, full upper plane and four Ground bump sites.
+    """Compose the default lower pad, the upper die's ground and four Ground bump sites.
 
-    The upper conductor uses the D1 bottom-face layer; its outward normal is -Z.
-    The lower child locator remains present but is unused in this coupon.
-    The four bump children preserve their existing UBM source footprints.
+    The upper ground is not drawn: the PDK recipe makes it the D1 die minus
+    the D1 bottom-face ground mask, and with no mask drawn it is the whole
+    face. Its outward normal is -Z. The lower child locator remains present
+    but is unused in this coupon. The four bump children preserve their
+    existing UBM source footprints.
     """
     c = gf.Component()
     lower = c << square_pad_capacitor(curve_sampling=curve_sampling)
     lower.name = "LOWER_PAD_DIE"
-    upper = c << gf.components.rectangle(
-        size=(1000.0, 1000.0), centered=True, layer=LAYER.D1_BOTTOM_M1_DRAW
-    )
-    upper.name = "UPPER_GROUND"
     upper_substrate = c << gf.components.rectangle(
         size=(1000.0, 1000.0), centered=True, layer=LAYER.D1_SUBSTRATE_AREA
     )
@@ -49,7 +47,11 @@ def flip_chip_pad_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            conductor_region("UPPER_GROUND", "D1_BOTTOM_M1", LAYER.D1_BOTTOM_M1_DRAW, (0.0, 0.0))
+            {
+                "semantic_id": "GROUND",
+                "level": "D1_BOTTOM_M1",
+                "gds_layer": tuple(LAYER.D1_BOTTOM_GROUND_MASK),
+            }
         ],
     }
     add_net_ports(c)
@@ -68,22 +70,22 @@ def flip_chip_pad_coupon(
 def cpw_airbridge_coupon(
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Compose positive finite-ground Al CPW with the unchanged canonical bridge.
+    """Compose a finite-ground Al CPW with the unchanged canonical bridge.
 
-    Preserve the existing partial 12 x 7 um deck/pier overlap, rather than
-    extending the deck or modifying the nominal rectangular-prism process.
+    The ground is not drawn: the PDK recipe makes it the die minus the mask
+    over the signal and both 6 um gaps, one Entity ``GROUND`` that the piers
+    land on. Preserve the existing partial 12 x 7 um deck/pier overlap, rather
+    than extending the deck or modifying the nominal rectangular-prism process.
     """
     c = gf.Component()
     signal = c << gf.components.rectangle(
         size=(500.0, 10.0), centered=True, layer=LAYER.D0_TOP_M1_DRAW
     )
     signal.name = "SIGNAL"
-    for y, name in ((-51.0, "GROUND_MINUS"), (51.0, "GROUND_PLUS")):
-        ground = c << gf.components.rectangle(
-            size=(500.0, 80.0), centered=True, layer=LAYER.D0_TOP_M1_DRAW
-        )
-        ground.name = name
-        ground.movey(y)
+    mask = c << gf.components.rectangle(
+        size=(500.0, 22.0), centered=True, layer=LAYER.D0_TOP_GROUND_MASK
+    )
+    mask.name = "GROUND_MASK"
     substrate = c << gf.components.rectangle(
         size=(500.0, 182.0), centered=True, layer=LAYER.D0_SUBSTRATE_AREA
     )
@@ -93,12 +95,12 @@ def cpw_airbridge_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
-            conductor_region(name, "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, point)
-            for name, point in (
-                ("SIGNAL", (0.0, 0.0)),
-                ("GROUND_MINUS", (0.0, -51.0)),
-                ("GROUND_PLUS", (0.0, 51.0)),
-            )
+            conductor_region("SIGNAL", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
+            {
+                "semantic_id": "GROUND",
+                "level": "D0_TOP_M1",
+                "gds_layer": tuple(LAYER.D0_TOP_GROUND_MASK),
+            },
         ],
     }
     add_net_ports(c)

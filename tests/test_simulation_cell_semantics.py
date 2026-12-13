@@ -5,7 +5,9 @@ shared helper. `fixtures/simulation_component_semantics.json` holds each
 cell's `component_semantics`, as its `repr` text, for a build
 made at `origin/develop` before that change (the tuple-versus-list form of
 every value included); the test builds the same cells now and compares the
-dictionaries.
+dictionaries. Issue #136 then gave the CPW coupons and the flip-chip coupon a
+recipe `GROUND` in place of their drawn grounds, so their entries are the
+build after that change.
 """
 
 import json

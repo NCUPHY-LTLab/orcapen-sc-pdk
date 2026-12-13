@@ -15,8 +15,9 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 ![Finite-ground CPW: 500 µm length, 10 µm signal, 6 µm gaps and 80 µm grounds.](../../_images/finite-cpw.png)
 
 Ordinary distributed CPW: the public `finite_ground_cpw_coupon()` preserves
-the 500 µm length, 10 µm Signal, 6 µm gaps, two 80 µm Ground strips and
-500 × 182 µm substrate area. This new model explicitly uses current PDK
+the 500 µm length, 10 µm Signal, 6 µm gaps, two 80 µm Ground strips (one
+Entity, `GROUND`, that the PDK recipe makes from the die and the ground mask)
+and 500 × 182 µm substrate area. This new model explicitly uses current PDK
 100 nm Al above 500 µm Si, not the historical HFSS Nb/sheet declaration.
 It has no ports or lumped loads; this notebook owns final Signal/Ground Nets.
 Palace numerical controls reuse the canonical SimplePad recipe; the 3 GHz
@@ -101,7 +102,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     plan.set_nets(
         {
             "signal": ("chip/SIGNAL",),
-            "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+            "ground": ("chip/GROUND",),
         }
     )
     plan.set_vacuum_region(
