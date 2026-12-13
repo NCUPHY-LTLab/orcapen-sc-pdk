@@ -3,7 +3,7 @@
 SCGSim builds a face's ground from the PDK recipe: the die (`D{n}_SUBSTRATE_AREA`) minus the
 face's `GROUND_MASK`, claimed by one record that names the mask layer and draws nothing. A cell
 draws its signals and pads on M1 DRAW, never its ground; the rule is in
-`docs/contributing/recipe-ground.md`.
+`docs/contributing/companion-layers.md#r19`.
 
 The test finds every `@gf.cell` under `orcapen_sc_pdk/cells/simulation/` that declares
 `component_semantics`, so a new cell is checked without being listed. It builds each with its

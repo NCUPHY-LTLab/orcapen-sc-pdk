@@ -59,10 +59,10 @@ the region that is solved, and nothing outside it exists in the model.
 
 Most PDK simulation cells are coupons, one structure on its own die. For
 example, `square_pad_capacitor()` is a 200 µm pad in a 20 µm gap on a 1000 µm
-die, and `finite_ground_cpw_coupon()` is a 500 µm CPW with finite grounds.
+die, and `finite_ground_cpw_coupon()` is a 500 µm CPW with finite grounds that SCGSim derives from its die and mask.
 `small_airbridge_chip()` is a small whole chip with two launchers. Include
 everything that holds the fields your quantity depends on, and draw what sets
-the model's outline, such as the die or a ground plane: a conductor that
+the model's outline, such as the die: a conductor that
 touches the outline at a single point is refused.
 
 ## Flip-chip and multilevel contacts {#flip-chip-and-multilevel}
