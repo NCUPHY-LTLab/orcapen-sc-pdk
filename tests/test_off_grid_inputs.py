@@ -130,6 +130,9 @@ DEFAULT_PLUS_OFF = {
         "airbridge_via_size",
     ),
     "square_pad_capacitor": ("pad_side_um", "gap_um", "die_side_um", "junction_width_um"),
+    "floating_square_pad_pair": ("pad_side_um", "pad_gap_um", "junction_width_um"),
+    "floating_pad_coupon": ("gap_um", "die_side_um"),
+    "direct_coupled_floating_pads_coupon": ("gap_um", "coupling_gap_um"),
     "circular_pad_capacitor": (
         "outer_radius_um",
         "inner_radius_um",
@@ -243,6 +246,16 @@ NAMED_VALUES = [
         )
     ),
     ("tsv_ground_stitched_cpw", "tsv_x_um[1]", {"tsv_x_um": (-300.0, -100.0 + OFF, 100.0, 300.0)}),
+    (
+        "direct_coupled_floating_pads_coupon",
+        "die_size_um[0]",
+        {"die_size_um": (1500.0 + OFF, 1000.0)},
+    ),
+    (
+        "direct_coupled_floating_pads_coupon",
+        "die_size_um[1]",
+        {"die_size_um": (1500.0, 1000.0 + OFF)},
+    ),
 ]
 
 

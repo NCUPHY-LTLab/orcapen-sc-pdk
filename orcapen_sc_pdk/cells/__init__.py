@@ -18,6 +18,7 @@ from orcapen_sc_pdk.cells.layout.ground_fill import ground_fill
 from orcapen_sc_pdk.cells.layout.indium import indium_bump, indium_ground
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.cells.layout.martinis import martinis2022_differential_ribbon_capacitor
+from orcapen_sc_pdk.cells.layout.pad_pair import floating_square_pad_pair
 from orcapen_sc_pdk.cells.layout.primitives import (
     bend_circular,
     bend_euler,
@@ -40,8 +41,10 @@ from orcapen_sc_pdk.cells.simulation.scgsim import (
     cpw_airbridge_coupon,
     cpw_meander_airbridge_lumped_coupon,
     cpw_meander_airbridge_wave_coupon,
+    direct_coupled_floating_pads_coupon,
     finite_ground_cpw_coupon,
     flip_chip_pad_coupon,
+    floating_pad_coupon,
     get_cpw_meander_airbridge_source_records,
     get_tsv_source_records,
     interpolation_spline_strip,
@@ -74,6 +77,7 @@ __all__ = [
     "capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators",
     "kosen2024_flip_chip_xmon_qubit",
     "disk_flip_chip_qubit",
+    "floating_square_pad_pair",
     "launcher",
     "manhattan_style_junction",
     "martinis2022_differential_ribbon_capacitor",
@@ -87,6 +91,8 @@ __all__ = [
     "interpolation_spline_strip",
     "bspline_strip",
     "flip_chip_pad_coupon",
+    "floating_pad_coupon",
+    "direct_coupled_floating_pads_coupon",
     "cpw_airbridge_coupon",
     "cpw_meander_airbridge_lumped_coupon",
     "cpw_meander_airbridge_wave_coupon",
