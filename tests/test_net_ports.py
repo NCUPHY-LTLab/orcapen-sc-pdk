@@ -90,6 +90,7 @@ def test_cells_with_selector_points_are_labelled() -> None:
         "bspline_strip",
         "circular_pad_capacitor",
         "cpw_airbridge_coupon",
+        "cpw_coupling_bus",
         "disk_flip_chip_qubit",
         "finite_ground_cpw_coupon",
         "floating_square_pad_pair",

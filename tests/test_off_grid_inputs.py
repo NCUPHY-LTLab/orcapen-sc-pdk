@@ -132,7 +132,15 @@ DEFAULT_PLUS_OFF = {
     "square_pad_capacitor": ("pad_side_um", "gap_um", "die_side_um", "junction_width_um"),
     "floating_square_pad_pair": ("pad_side_um", "pad_gap_um", "junction_width_um"),
     "floating_pad_coupon": ("gap_um", "die_side_um"),
-    "direct_coupled_floating_pads_coupon": ("gap_um", "coupling_gap_um"),
+    "direct_coupled_floating_pads_coupon": (
+        "gap_um",
+        "bus_length_um",
+        "crossbar_gap_um",
+        "ground_border_um",
+        "die_height_um",
+    ),
+    "cpw_t_end": ("crossbar_length_um", "crossbar_width_um", "clearance_um"),
+    "cpw_coupling_bus": ("length_um", "crossbar_length_um", "crossbar_width_um", "clearance_um"),
     "circular_pad_capacitor": (
         "outer_radius_um",
         "inner_radius_um",
@@ -246,16 +254,6 @@ NAMED_VALUES = [
         )
     ),
     ("tsv_ground_stitched_cpw", "tsv_x_um[1]", {"tsv_x_um": (-300.0, -100.0 + OFF, 100.0, 300.0)}),
-    (
-        "direct_coupled_floating_pads_coupon",
-        "die_size_um[0]",
-        {"die_size_um": (1500.0 + OFF, 1000.0)},
-    ),
-    (
-        "direct_coupled_floating_pads_coupon",
-        "die_size_um[1]",
-        {"die_size_um": (1500.0, 1000.0 + OFF)},
-    ),
 ]
 
 

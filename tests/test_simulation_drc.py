@@ -52,6 +52,7 @@ CELL_NETS = {
     "direct_coupled_floating_pads_coupon": {
         "q1_pad_a": ("Q1/PAD_A",),
         "q1_pad_b": ("Q1/PAD_B",),
+        "bus": ("BUS/CENTER",),
         "q2_pad_a": ("Q2/PAD_A",),
         "q2_pad_b": ("Q2/PAD_B",),
         "ground": ("GROUND",),
