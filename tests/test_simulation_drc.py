@@ -34,15 +34,11 @@ CELL_NETS = {
     "straight_to_circular_strip": {"trace": ("TRACE",)},
     "interpolation_spline_strip": {"trace": ("TRACE",)},
     "bspline_strip": {"trace": ("TRACE",)},
-    "finite_ground_cpw_coupon": {
-        "signal": ("SIGNAL",),
-        "ground": ("GROUND_MINUS", "GROUND_PLUS"),
-    },
+    "finite_ground_cpw_coupon": {"signal": ("SIGNAL",), "ground": ("GROUND",)},
     "cpw_airbridge_coupon": {
         "signal": ("SIGNAL",),
         "ground": (
-            "GROUND_MINUS",
-            "GROUND_PLUS",
+            "GROUND",
             "AIRBRIDGE/DECK",
             "AIRBRIDGE/PIER_MINUS",
             "AIRBRIDGE/PIER_PLUS",
@@ -52,7 +48,7 @@ CELL_NETS = {
         "pad": ("LOWER_PAD_DIE/PAD",),
         "ground": (
             "LOWER_PAD_DIE/GROUND",
-            "UPPER_GROUND",
+            "GROUND",
             *(f"{name}/D0_D1_INDIUM_BUMP" for name in BUMP_NAMES),
         ),
     },

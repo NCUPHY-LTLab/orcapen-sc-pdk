@@ -26,10 +26,10 @@ check it. The thumbnails show each problem.
 - An arrow is a port, pointing the way it faces.
 - The panel on the right, where there is one, zooms on the defect; the result
   figure zooms on the same place.
-- Layer colours are teal `DRAW`, grey `GROUND_MASK` and amber `ETCH`. A layer
-  figure either has one panel per layer or, when the layers share one panel, a
-  legend that names them; there the colours mean layers, not separate
-  polygons.
+- Layer colours are teal `DRAW`, grey `GROUND_MASK`, amber `ETCH` and stone
+  `SUBSTRATE_AREA`, the die. A layer figure either has one panel per layer or,
+  when the layers share one panel, a legend that names them; there the colours
+  mean layers, not separate polygons.
 
 ## Terms
 
@@ -71,6 +71,7 @@ check it. The thumbnails show each problem.
 | ![R16 problem](../_static/images/contributing/en/r1-problem.svg){width=150} | [R16](input-checks.md#r16) | Reject off-grid inputs. |
 | ![R17 problem](../_static/images/contributing/en/r17-problem.svg){width=150} | [R17](input-checks.md#r17) | Fix the cause of a defect instead of patching over it. |
 | ![R18 problem](../_static/images/contributing/en/r18-problem.svg){width=150} | [R18](construction-checks.md#r18) | Run `construction_report` on every build the cell supports. |
+| ![R19 problem](../_static/images/contributing/en/r19-problem.svg){width=150} | [R19](companion-layers.md#r19) | Draw no ground in a simulation cell; the PDK recipe makes it from the die and the mask. |
 
 The construction checks are one of three kinds of check, each with its own
 owner; see [Three kinds of check, and process rules](checks-and-process-rules.md).

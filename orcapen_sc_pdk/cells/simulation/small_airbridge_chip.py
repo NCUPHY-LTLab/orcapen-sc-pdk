@@ -41,9 +41,10 @@ def small_airbridge_chip(
     ``o_lumped_left`` and ``o_lumped_right`` are the launchers' lumped-port
     sheets, which join each pad to the ground across its end gap.
 
-    With the default D0_TOP layers the chip declares ``component_semantics``
-    v2: the ``SIGNAL`` conductor (both launchers and the line), the
-    ``GROUND`` (the die face minus the ground mask) and the two sheets as
+    With the default D0_TOP layers the chip draws its die on
+    ``D0_SUBSTRATE_AREA`` and declares ``component_semantics`` v2: the
+    ``SIGNAL`` conductor (both launchers and the line), the ``GROUND`` (the
+    die face minus the ground mask) and the two sheets as
     ports. The bridges declare their own deck and piers; each is the named
     reference ``AIRBRIDGE_<index>``, listed in ``info["airbridge_instance_names"]``
     so a ``GeometryPlan`` can register it. Other layers leave the chip
@@ -70,6 +71,13 @@ def small_airbridge_chip(
     ):
         require_on_grid(name, value)
 
+    # The semantics name the D0_TOP_M1 level, so they hold only for its layers.
+    semantic_layers = (draw_layer, ground_mask_layer, sim_boundary_layer)
+    d0_top_layers = (LAYER.D0_TOP_M1_DRAW, LAYER.D0_TOP_GROUND_MASK, LAYER.D0_TOP_SIM_BOUNDARY)
+    on_d0_top = [tuple(layer) for layer in semantic_layers] == [
+        tuple(layer) for layer in d0_top_layers
+    ]
+
     c = gf.Component()
     # The dicing street is etched. The ground mask carries the same frame, so
     # ETCH = GROUND_MASK - DRAW holds at the chip edge as it does elsewhere.
@@ -79,6 +87,13 @@ def small_airbridge_chip(
             size=(chip_width, chip_height),
             layer=frame_layer,
             curve_sampling=curve_sampling,
+        )
+    if on_d0_top:
+        # The die, which the D0_TOP_M1 recipe cuts the ground mask from: the
+        # chip with its dicing street, the outline the frame draws.
+        frame = c.dbbox()
+        c << gf.components.rectangle(
+            size=(frame.width(), frame.height()), centered=True, layer=LAYER.D0_SUBSTRATE_AREA
         )
 
     xs = gf.get_cross_section(
@@ -129,10 +144,7 @@ def small_airbridge_chip(
     c.add_port(name="o_lumped_right", port=right.ports["o_lumped"])
     c.info["airbridge_instance_names"] = bridge_names
 
-    # The semantics name the D0_TOP_M1 level, so they hold only for its layers.
-    semantic_layers = (draw_layer, ground_mask_layer, sim_boundary_layer)
-    d0_top_layers = (LAYER.D0_TOP_M1_DRAW, LAYER.D0_TOP_GROUND_MASK, LAYER.D0_TOP_SIM_BOUNDARY)
-    if [tuple(layer) for layer in semantic_layers] == [tuple(layer) for layer in d0_top_layers]:
+    if on_d0_top:
         c.info["component_semantics"] = {
             "schema_version": 2,
             "conductor_regions": [

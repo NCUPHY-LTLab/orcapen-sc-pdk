@@ -40,7 +40,12 @@ POLYGON_COLOURS = ("#0f766e", "#d97706", "#7c3aed", "#2563eb", "#be185d")
 DEFECT = "#dc2626"
 OUTLINE = "#334155"
 TARGET_PORT = "#94a3b8"
-LAYER_COLOURS = {"DRAW": "#0f766e", "GROUND_MASK": "#cbd5e1", "ETCH": "#f59e0b"}
+LAYER_COLOURS = {
+    "DRAW": "#0f766e",
+    "GROUND_MASK": "#cbd5e1",
+    "ETCH": "#f59e0b",
+    "SUBSTRATE_AREA": "#d6d3d1",
+}
 
 LABELS = {
     "en": {
@@ -63,6 +68,8 @@ LABELS = {
         "shared_vertex": "shared vertex",
         "mismatch": "metal mismatch",
         "no_mismatch": "metal mismatch: none",
+        "drawn_ground": "ground drawn outside the mask",
+        "no_drawn_ground": "ground drawn outside the mask: none",
         "asked_drawn": "asked {asked}°, drawn {drawn}°",
         "patch": "patch",
         "on_grid": "on-grid lengths",
@@ -94,6 +101,8 @@ LABELS = {
         "shared_vertex": "共用頂點",
         "mismatch": "金屬不一致",
         "no_mismatch": "金屬不一致：無",
+        "drawn_ground": "畫在遮罩外的接地",
+        "no_drawn_ground": "畫在遮罩外的接地：無",
         "asked_drawn": "要求 {asked}°，畫出 {drawn}°",
         "patch": "補丁",
         "on_grid": "格點上的長度",
@@ -398,6 +407,17 @@ def r13(ns, kind, say):
     )
 
 
+def r19(ns, kind, say):
+    component = ns["pad_with_drawn_ground" if kind == "problem" else "pad_with_recipe_ground"]()
+    names = (("DRAW", ns["DRAW"]), ("GROUND_MASK", ns["MASK"]), ("SUBSTRATE_AREA", ns["DIE"]))
+    return Scene(
+        layers=layer_regions(component, names),
+        layer_panels=True,
+        difference=ns["drawn_ground"](component),
+        note=say("drawn_ground" if kind == "problem" else "no_drawn_ground"),
+    )
+
+
 def r15(ns, kind, say):
     asked = 90 if kind == "problem" else 60
     drawn = ns["claw_clamped"](asked) if kind == "problem" else ns["claw_checked"](asked)
@@ -470,6 +490,7 @@ PAIRS = (
     FigurePair("r11", "curves.md", r11, ("problem", "result"), zoom_half_width_um=0.04),
     FigurePair("r12", "curves.md", r12, (False, True), zoom_half_width_um=0.006),
     FigurePair("r13", "companion-layers.md", r13, ("problem", "result")),
+    FigurePair("r19", "companion-layers.md", r19, ("problem", "result")),
     FigurePair("r15", "input-checks.md", r15, ("problem", "result")),
     FigurePair("r17", "input-checks.md", r17, ("problem", "result"), zoom_half_width_um=0.006),
     FigurePair("r18", "construction-checks.md", r18, ("problem", "result")),
@@ -527,7 +548,7 @@ def draw_main_and_zoom(scene: Scene, centre, half_width: float | None):
 
 
 def draw_layer_panels(scene: Scene):
-    """DRAW, GROUND_MASK and ETCH, then the defect area in red, two panels to a row."""
+    """The layer panels, then the defect area in red, two panels to a row."""
     count = len(scene.layers) + (scene.difference is not None)
     rows = math.ceil(count / 2)
     figure, grid = plt.subplots(rows, 2, figsize=(6.0, 2.2 * rows), squeeze=False)

@@ -92,7 +92,6 @@ def test_cells_with_selector_points_are_labelled() -> None:
         "cpw_airbridge_coupon",
         "disk_flip_chip_qubit",
         "finite_ground_cpw_coupon",
-        "flip_chip_pad_coupon",
         "indium_bump",
         "interpolation_spline_strip",
         "kosen2024_flip_chip_xmon_qubit",

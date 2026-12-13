@@ -18,7 +18,7 @@ single_die = get_single_die_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.
 flip_chip = get_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
 ```
 
-同一表面畫在 `M1_DRAW` 上的所有圖形都屬於 M1，訊號線和接地都在其中。因此把 M1 設為 4 µm，**訊號線和接地都會變成 4 µm 厚**。若只想加厚訊號線，請改用 M2，見[只加厚訊號線](#thicken-only-the-signal-trace)。
+同一表面畫在 `M1_DRAW` 上的訊號線，以及 PDK 配方在那裡由 die 與接地光罩產生的接地，都屬於 M1。因此把 M1 設為 4 µm，**訊號線和接地都會變成 4 µm 厚**。若只想加厚訊號線，請改用 M2，見[只加厚訊號線](#thicken-only-the-signal-trace)。
 
 建構函式會把 M2 至 M4 移到新的 M1 表面上，並讓每一層的 Z 資訊保持一致。請透過 `overrides` 調整厚度，不要手動修改回傳堆疊的 `LayerLevel.thickness`：以下四個欄位必須一起改，
 
@@ -77,7 +77,7 @@ plan = GeometryPlan(
 plan.set_nets(
     {
         "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
-        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+        "ground": ("chip/GROUND",),
     }
 )
 ```
@@ -88,7 +88,7 @@ plan.set_nets(
 | --- | --- | --- | ---: |
 | `chip/SIGNAL`（M1） | signal | 0 至 0.1 | 0.1 |
 | `chip/SIGNAL_M2` | signal | 0.1 至 4.1 | 4 |
-| `chip/GROUND_PLUS`、`chip/GROUND_MINUS`（M1） | ground | 0 至 0.1 | 0.1 |
+| `chip/GROUND_0000`、`chip/GROUND_0001`（M1，`chip/GROUND` 的兩側） | ground | 0 至 0.1 | 0.1 |
 
 ### 重疊依 Net 處理 {#overlaps-follow-the-nets}
 

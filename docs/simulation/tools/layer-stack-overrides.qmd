@@ -25,9 +25,9 @@ single_die = get_single_die_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.
 flip_chip = get_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
 ```
 
-M1 of a face holds everything drawn on its `M1_DRAW`, the signal and the ground
-alike. Setting M1 to 4 µm therefore makes **both the signal and the ground**
-4 µm thick. To thicken only the signal, use M2 as in
+M1 of a face holds the signal drawn on its `M1_DRAW` and the ground the PDK
+recipe makes there from the die and the ground mask. Setting M1 to 4 µm
+therefore makes **both the signal and the ground** 4 µm thick. To thicken only the signal, use M2 as in
 [Thicken only the signal trace](#thicken-only-the-signal-trace).
 
 The builder moves M2 to M4 onto the new M1 surface and keeps the Z facts of
@@ -102,7 +102,7 @@ plan = GeometryPlan(
 plan.set_nets(
     {
         "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
-        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+        "ground": ("chip/GROUND",),
     }
 )
 ```
@@ -113,7 +113,7 @@ The prepared Route B geometry then has these conductors:
 | --- | --- | --- | ---: |
 | `chip/SIGNAL` (M1) | signal | 0 to 0.1 | 0.1 |
 | `chip/SIGNAL_M2` | signal | 0.1 to 4.1 | 4 |
-| `chip/GROUND_PLUS`, `chip/GROUND_MINUS` (M1) | ground | 0 to 0.1 | 0.1 |
+| `chip/GROUND_0000`, `chip/GROUND_0001` (M1, the two sides of `chip/GROUND`) | ground | 0 to 0.1 | 0.1 |
 
 ### Overlaps follow the Nets {#overlaps-follow-the-nets}
 

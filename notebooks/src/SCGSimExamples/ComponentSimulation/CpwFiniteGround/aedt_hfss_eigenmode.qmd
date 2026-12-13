@@ -134,8 +134,7 @@ if WORKFLOW_ACTION != "analyze_handoff":
     plan.set_nets(
         {
             "Signal": ("cpw/SIGNAL",),
-            "GroundPlus": ("cpw/GROUND_PLUS",),
-            "GroundMinus": ("cpw/GROUND_MINUS",),
+            "Ground": ("cpw/GROUND",),
         }
     )
     plan.set_vacuum_region(
