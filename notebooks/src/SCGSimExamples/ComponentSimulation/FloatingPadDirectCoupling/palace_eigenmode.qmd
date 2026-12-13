@@ -173,7 +173,10 @@ capacitance C_Σi and junction inductance L_i has
 
 `Q2` sits k anharmonicities below `Q1`, f01,1 − f01,2 = k·|α_1|, so
 L2 = 1 / (C_Σ2 (2π (f01,1 − k·|α_1| + E_C,2/h))²), larger than L1 when the
-qubits' C_Σ are alike. C_Σ1 and C_Σ2 come from the Electrostatic record.
+qubits' C_Σ are alike. C_Σ1 and C_Σ2 come from the Electrostatic record,
+which must describe the geometry built above: the cell stops when the record's
+component settings or GDS hash differ, for example after a change of
+`BUS_LENGTH_UM`, and names the settings that differ.
 
 ```{python}
 #| id: dc-em-inductances
@@ -183,6 +186,26 @@ if not QUBIT_CAPACITANCE_RECORD.is_file():
         "notebook first and set QUBIT_CAPACITANCE_RECORD to the qubit_capacitance.json it prints."
     )
 record = json.loads(QUBIT_CAPACITANCE_RECORD.read_text(encoding="utf-8"))
+# The record names its geometry: the component, its settings and the exported GDS's SHA-256.
+recorded = record["geometry"]
+built_settings = json.loads(json.dumps(dict(component.settings)))
+differing = {
+    name: {"record": recorded["settings"].get(name), "here": built_settings.get(name)}
+    for name in sorted(set(recorded["settings"]) | set(built_settings))
+    if recorded["settings"].get(name) != built_settings.get(name)
+}
+if recorded["component"] != component.name or differing:
+    raise ValueError(
+        f"{QUBIT_CAPACITANCE_RECORD} is for {recorded['component']}, not the {component.name} "
+        f"built here; settings that differ: {differing}. Rerun the Electrostatic notebook "
+        "with these settings, or set the settings of that run here."
+    )
+if recorded["gds_sha256"] != plan.prepare().gds_sha256:
+    raise ValueError(
+        f"{QUBIT_CAPACITANCE_RECORD} has the settings built here but another GDS "
+        f"(SHA-256 {recorded['gds_sha256']}): the cells or the PDK changed since that "
+        "Electrostatic run. Rerun it."
+    )
 C_SIGMA_F = (record["c_sigma1_f"], record["c_sigma2_f"])
 E_CHARGE_C = 1.602176634e-19  # exact SI
 PLANCK_J_S = 6.62607015e-34  # exact SI

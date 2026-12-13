@@ -266,7 +266,10 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
 
 Preparation performs real local geometry and meshing, but does not start
 Palace. Only the explicit `run` action invokes the generated handoff script.
-Retain its handoff ID independently of the returned package.
+Retain its handoff ID independently of the returned package. The run folder
+also gets `geometry_identity.json`: the component's name, its settings and the
+SHA-256 of the GDS SCGSim exported for this run, so the qubit capacitances read
+later name the geometry they belong to.
 
 ::: {.callout-warning title="Prepare the required Palace wrapper before running"}
 Select an actual MPI wrapper, not a direct ELF: the generated script supplies
@@ -285,6 +288,14 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
         executable=PALACE_EXECUTABLE,
         resources=RESOURCES,
         setup_commands=SETUP_COMMANDS,
+    )
+    GEOMETRY_IDENTITY = {
+        "component": component.name,
+        "settings": json.loads(json.dumps(dict(component.settings))),
+        "gds_sha256": snapshot.gds_sha256,
+    }
+    (HANDOFF.run_dir / "geometry_identity.json").write_text(
+        json.dumps(GEOMETRY_IDENTITY, indent=2), encoding="utf-8"
     )
     display(HANDOFF)
     display({"retain_independently": HANDOFF.handoff_id})
@@ -337,8 +348,9 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
 
 The 5 × 5 matrix of the completed run, reduced to the two junction voltages as
 the introduction describes, gives C_Σ1, C_Σ2 and C_c. They go to
-`qubit_capacitance.json` in the run folder; set its path, printed below, in the
-Eigenmode notebook.
+`qubit_capacitance.json` in the run folder, with the run's geometry identity;
+set its path, printed below, in the Eigenmode notebook, which refuses a record
+of another geometry.
 
 The two qubits should not share one frequency (#123): Q2 sits k anharmonicities
 below Q1, f01,1 − f01,2 = k·|α_1|, with Q1's inductance L1 given. From Koch et
@@ -369,11 +381,15 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"} and report.completeness == "com
     C_SIGMA_F = (float(junction_block_f[0, 0]), float(junction_block_f[1, 1]))
     # C_c's sign follows the junction ports' direction, PAD_A to PAD_B.
     C_COUPLING_F = float(-junction_block_f[0, 1])
+    GEOMETRY_IDENTITY = json.loads(
+        (RETURNED_RUN_DIR / "geometry_identity.json").read_text(encoding="utf-8")
+    )
     QUBIT_CAPACITANCE_RECORD = RETURNED_RUN_DIR / "qubit_capacitance.json"
     QUBIT_CAPACITANCE_RECORD.write_text(
         json.dumps(
             {
                 "handoff_id": EXPECTED_HANDOFF_ID,
+                "geometry": GEOMETRY_IDENTITY,
                 "terminals": TERMINAL_ORDER,
                 "maxwell_capacitance_f": maxwell_f.tolist(),
                 "c_sigma1_f": C_SIGMA_F[0],
