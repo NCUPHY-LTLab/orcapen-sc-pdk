@@ -64,8 +64,9 @@ gf.clear_cache()
 Reuse `flip_chip_pad_coupon()` unchanged. Each bump has its existing positive
 body and UBM footprint; only source-declared physical Entities are registered.
 Upper Ground is root-owned: the D1 recipe `GROUND`, the whole D1 face, facing
-outward -Z. Lower pad's locator remains nonmetal and unexcited. Source intent is Ground-to-Ground contact away from
-the central Pad; shared Net membership alone does not prove native contact.
+outward -Z. Lower pad's locator remains nonmetal and unexcited. Source intent
+is Ground-to-Ground contact away from the central Pad; shared Net membership
+alone does not prove native contact.
 
 ```{python}
 #| id: gmc-flip-chip-source

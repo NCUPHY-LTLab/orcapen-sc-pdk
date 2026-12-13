@@ -27,7 +27,8 @@ flip_chip = get_layer_stack(overrides={"D0_TOP_M1": {"thickness": 4.0}})
 
 M1 of a face holds the signal drawn on its `M1_DRAW` and the ground the PDK
 recipe makes there from the die and the ground mask. Setting M1 to 4 µm
-therefore makes **both the signal and the ground** 4 µm thick. To thicken only the signal, use M2 as in
+therefore makes **both the signal and the ground** 4 µm thick. To thicken only
+the signal, use M2 as in
 [Thicken only the signal trace](#thicken-only-the-signal-trace).
 
 The builder moves M2 to M4 onto the new M1 surface and keeps the Z facts of
