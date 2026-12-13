@@ -28,6 +28,8 @@ notebooks/
   SCGSimExamples/
     ComponentSimulation/
       SimplePad/
+      FloatingPad/
+      FloatingPadDirectCoupling/
       CircularPad/
       CpwFiniteGround/
       CpwMeanderAirbridge/
@@ -79,6 +81,8 @@ and its AEDT 2024.2 run on this pin is not yet recorded. The other AEDT
 examples still carry the API of their earlier checkpoints and do not run on
 this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The SimplePad
 local-interface Q2D example waits for SCGSim 3.1.0 (NCUPHY-LTLab/scgsim#188).
+The FloatingPad and FloatingPadDirectCoupling Palace examples
+(NCUPHY-LTLab/orcapen-sc-pdk#123) use the pinned API and have not been run yet.
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own
 declared checkpoints. Ordinary project dependencies and pins are not silently
