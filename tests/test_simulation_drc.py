@@ -44,6 +44,19 @@ CELL_NETS = {
             "AIRBRIDGE/PIER_PLUS",
         ),
     },
+    "floating_pad_coupon": {
+        "pad_a": ("QUBIT/PAD_A",),
+        "pad_b": ("QUBIT/PAD_B",),
+        "ground": ("GROUND",),
+    },
+    "direct_coupled_floating_pads_coupon": {
+        "q1_pad_a": ("Q1/PAD_A",),
+        "q1_pad_b": ("Q1/PAD_B",),
+        "bus": ("BUS/CENTER",),
+        "q2_pad_a": ("Q2/PAD_A",),
+        "q2_pad_b": ("Q2/PAD_B",),
+        "ground": ("GROUND",),
+    },
     "flip_chip_pad_coupon": {
         "pad": ("LOWER_PAD_DIE/PAD",),
         "ground": (

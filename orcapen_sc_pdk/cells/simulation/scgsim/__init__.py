@@ -10,6 +10,10 @@ from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import (
     finite_ground_cpw_coupon,
     get_cpw_meander_airbridge_source_records,
 )
+from orcapen_sc_pdk.cells.simulation.scgsim.floating_pad import (
+    direct_coupled_floating_pads_coupon,
+    floating_pad_coupon,
+)
 from orcapen_sc_pdk.cells.simulation.scgsim.simple_pad import (
     circular_pad_capacitor,
     square_pad_capacitor,
@@ -35,8 +39,10 @@ __all__ = [
     "cpw_airbridge_coupon",
     "cpw_meander_airbridge_lumped_coupon",
     "cpw_meander_airbridge_wave_coupon",
+    "direct_coupled_floating_pads_coupon",
     "finite_ground_cpw_coupon",
     "flip_chip_pad_coupon",
+    "floating_pad_coupon",
     "get_cpw_meander_airbridge_source_records",
     "get_tsv_source_records",
     "interpolation_spline_strip",

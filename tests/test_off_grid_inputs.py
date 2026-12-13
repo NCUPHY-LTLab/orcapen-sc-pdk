@@ -130,6 +130,17 @@ DEFAULT_PLUS_OFF = {
         "airbridge_via_size",
     ),
     "square_pad_capacitor": ("pad_side_um", "gap_um", "die_side_um", "junction_width_um"),
+    "floating_square_pad_pair": ("pad_side_um", "pad_gap_um", "junction_width_um"),
+    "floating_pad_coupon": ("gap_um", "die_side_um"),
+    "direct_coupled_floating_pads_coupon": (
+        "gap_um",
+        "bus_length_um",
+        "crossbar_gap_um",
+        "ground_border_um",
+        "die_height_um",
+    ),
+    "cpw_t_end": ("crossbar_length_um", "crossbar_width_um", "clearance_um"),
+    "cpw_coupling_bus": ("length_um", "crossbar_length_um", "crossbar_width_um", "clearance_um"),
     "circular_pad_capacitor": (
         "outer_radius_um",
         "inner_radius_um",

@@ -7,7 +7,8 @@ made at `origin/develop` before that change (the tuple-versus-list form of
 every value included); the test builds the same cells now and compares the
 dictionaries. Issue #136 then gave the CPW coupons and the flip-chip coupon a
 recipe `GROUND` in place of their drawn grounds, so their entries are the
-build after that change.
+build after that change. Issue #123 added the floating pad pair, its two
+coupons and the CPW coupling bus; their entries are their first build.
 """
 
 import json
@@ -17,8 +18,10 @@ from pathlib import Path
 import gdsfactory as gf
 import pytest
 
+from orcapen_sc_pdk.cells.layout import cpw_bus, pad_pair
 from orcapen_sc_pdk.cells.simulation.scgsim import (
     cpw_coupons,
+    floating_pad,
     simple_pad,
     spline_strip,
     test_components,
@@ -63,6 +66,13 @@ CASES: dict[str, tuple[Callable[..., gf.Component], dict]] = {
     "bspline_strip/simulation": (spline_strip.bspline_strip, SIMULATION),
     "flip_chip_pad_coupon/default": (test_components.flip_chip_pad_coupon, {}),
     "cpw_airbridge_coupon/default": (test_components.cpw_airbridge_coupon, {}),
+    "floating_square_pad_pair/default": (pad_pair.floating_square_pad_pair, {}),
+    "floating_pad_coupon/default": (floating_pad.floating_pad_coupon, {}),
+    "cpw_coupling_bus/default": (cpw_bus.cpw_coupling_bus, {}),
+    "direct_coupled_floating_pads_coupon/default": (
+        floating_pad.direct_coupled_floating_pads_coupon,
+        {},
+    ),
 }
 
 
