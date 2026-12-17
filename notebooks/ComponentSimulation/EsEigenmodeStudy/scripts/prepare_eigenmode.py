@@ -1,0 +1,206 @@
+"""Prepare a case's Eigenmode run for F1 from its finished Electrostatic run, on the same mesh.
+
+1. Resolve the case's Electrostatic run; it must be complete, or this stops and says so.
+2. From its last pass, C_Σ and the junction inductance L (``junction_inductance.py``).
+3. Rebuild the plan with L on the junction sheet and mesh it for Eigenmode. SCGSim has no call
+   that hands one simulation another's mesh, and the mesh does not depend on the problem or on
+   L, so the rebuild must give the same file: its SHA-256 is compared with the one the
+   Electrostatic handoff sealed, and a different mesh stops the step before any config is written.
+4. Write the config and a Slurm handoff (SCGSim's ``run_palace.sbatch``): job name
+   ``orcapen-<case>-eigenmode``; nodes, tasks, CPUs per task, partition and account from the
+   command line, with no default for the last two (the Human chooses each); Open MPI over
+   ``ob1`` and TCP on ``ib0``; ``srun --mpi=pmix --cpu-bind=cores``. Before Palace starts, the
+   job checks that Python 3.12 or newer is ``python3`` (the receipt recorder needs it) and that
+   ``metadata/palace_resource_record.json``, which the archive leaves out, has been put back.
+5. Record ``eigenmode_record.json``: L, the C_Σ and pass it came from, the Electrostatic handoff
+   id, both handoffs' mesh SHA-256, the Slurm request and the versions.
+
+    python prepare_eigenmode.py --case-root <case> --palace-executable <F1 palace-*.bin> \
+        --nodes <N> --ntasks <ranks> --cpus-per-task <threads> \
+        --partition <partition> --account <account> [--time ...] [--mem ...] [--setup ...]
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import UTC, datetime
+from pathlib import Path
+
+from junction_inductance import JunctionInductance, c_sigma_f, inductance_for_f01
+from study_runs import CompletedRun, StudyError, completed_run
+from study_setup import (
+    COUPONS,
+    EIGENMODE_RECORD,
+    EIGENMODE_RUN,
+    ES_RECORD,
+    build_plan,
+    eigenmode_sim,
+    shared_settings,
+    versions,
+)
+
+# isort: split
+# The benchmark's helpers, importable once study_setup has put its scripts folder on the path.
+from common import sha256, write_json
+from mesh_inspection import inspect_mesh
+
+MESH_INSPECTION = "eigenmode_mesh_inspection.json"
+RESOURCE_RECORD = "metadata/palace_resource_record.json"
+LAUNCHER = ("srun", "--mpi=pmix", "--cpu-bind=cores")
+OPEN_MPI = (
+    "export OMPI_MCA_pml=ob1",
+    "export OMPI_MCA_btl=self,sm,tcp",
+    "export OMPI_MCA_btl_tcp_if_include=ib0",
+)
+JOB_CHECKS = (
+    "python3 -c 'import sys; assert sys.version_info >= (3, 12), "
+    '"the receipt recorder needs Python >= 3.12 as python3, found " + sys.version\'',
+    f"test -f {RESOURCE_RECORD} || {{ echo 'put palace_resource_record.json, uploaded beside "
+    f"the archive, at {RESOURCE_RECORD}' >&2; false; }}",
+)
+
+
+def main() -> None:
+    """Derive L from the finished Electrostatic run, remesh, check the mesh, hand off, record."""
+    arguments = parse_arguments()
+    case_root = arguments.case_root
+    electrostatic = completed_run(
+        case_root, ES_RECORD, "prepare_electrostatic.py, then the Electrostatic run"
+    )
+    coupon = COUPONS[electrostatic.record["settings"]["coupon"]]
+    run_dir = case_root / EIGENMODE_RUN
+    if run_dir.exists():
+        raise FileExistsError(f"{run_dir} exists; this case's Eigenmode run is already prepared")
+    last_pass, c_matrix_f = last_capacitance(electrostatic, coupon.terminals)
+    inductance = inductance_for_f01(c_sigma_f(coupon.terminals, c_matrix_f, coupon.junction))
+    sim = eigenmode_sim(coupon, build_plan(coupon, inductance.inductance_h), run_dir)
+    require_same_mesh(sha256(sim.mesh()), electrostatic)
+    sim.write_config()
+    resources = slurm_resources(arguments, case_root.name)
+    handoff = sim.prepare_handoff(
+        profile="slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
+        executable=arguments.palace_executable,
+        resources=resources,
+        setup_commands=(*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
+    )
+    inspection = inspect_mesh(Path(handoff.run_dir), handoff.handoff_id)
+    write_json(case_root / MESH_INSPECTION, inspection)
+    require_same_mesh(inspection["mesh_sha256"], electrostatic)
+    write_json(
+        case_root / EIGENMODE_RECORD,
+        record(arguments, electrostatic, last_pass, c_matrix_f, inductance, handoff, inspection)
+        | {"settings": shared_settings(coupon), "resources": resources},
+    )
+    print_next_step(handoff, inductance)
+
+
+def parse_arguments() -> argparse.Namespace:
+    """The case and the F1 request; partition and account have no default."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--case-root", type=Path, required=True)
+    parser.add_argument(
+        "--palace-executable", required=True, help="the F1 path of the PR #1123 palace-*.bin"
+    )
+    parser.add_argument("--nodes", type=int, required=True)
+    parser.add_argument("--ntasks", type=int, required=True, help="MPI ranks in total")
+    parser.add_argument("--cpus-per-task", type=int, required=True, help="OpenMP threads per rank")
+    parser.add_argument("--partition", required=True)
+    parser.add_argument("--account", required=True)
+    parser.add_argument("--time", help="Slurm time limit, for example 12:00:00")
+    parser.add_argument("--mem", help="memory per node; --mem or --mem-per-cpu for 2+ nodes")
+    parser.add_argument("--mem-per-cpu")
+    parser.add_argument(
+        "--setup", action="append", default=[], help="a job setup line, e.g. module load ..."
+    )
+    return parser.parse_args()
+
+
+def last_capacitance(run: CompletedRun, terminals: tuple[str, ...]) -> tuple[int, list]:
+    """The last pass's number and its Maxwell C (F) over ``terminals``, from the run's result."""
+    last_pass = run.passes()[-1][0]
+    matrix = run.resolved.electrostatic_result().capacitance.matrix_f(order=terminals)
+    return last_pass, matrix.tolist()
+
+
+def require_same_mesh(mesh_sha256: str, electrostatic: CompletedRun) -> None:
+    """Stop unless the Eigenmode mesh is the one the Electrostatic handoff sealed."""
+    sealed = electrostatic.mesh_sha256()
+    if mesh_sha256 != sealed:
+        raise StudyError(
+            f"the Eigenmode mesh (SHA-256 {mesh_sha256}) is not the Electrostatic run's "
+            f"({sealed}); "
+            "prepare on the host, checkout and environment that prepared the Electrostatic run. "
+            "The Eigenmode folder is left for inspection; remove it before trying again."
+        )
+
+
+def slurm_resources(arguments: argparse.Namespace, case: str) -> dict:
+    """The ``#SBATCH`` request and launcher SCGSim writes into ``run_palace.sbatch``."""
+    optional = {"time": arguments.time, "mem": arguments.mem, "mem_per_cpu": arguments.mem_per_cpu}
+    return {
+        "job_name": f"orcapen-{case}-eigenmode",
+        "nodes": arguments.nodes,
+        "ntasks": arguments.ntasks,
+        "cpus_per_task": arguments.cpus_per_task,
+        "partition": arguments.partition,
+        "account": arguments.account,
+        **{key: value for key, value in optional.items() if value is not None},
+        "launcher": LAUNCHER,
+        "command_style": "binary",
+    }
+
+
+def record(
+    arguments: argparse.Namespace,
+    electrostatic: CompletedRun,
+    last_pass: int,
+    c_matrix_f: list,
+    inductance: JunctionInductance,
+    handoff,
+    inspection: dict,
+) -> dict:
+    """L and where it came from, the shared mesh, the handoff and the job request."""
+    return {
+        "step": "eigenmode",
+        "prepared_utc": datetime.now(UTC).isoformat(),
+        "run_folder": EIGENMODE_RUN,
+        "handoff_id": handoff.handoff_id,
+        "mesh_sha256": inspection["mesh_sha256"],
+        "mesh_is_the_handoff_seal": inspection["verdict"]["mesh_is_the_handoff_seal"],
+        "electrostatic": {
+            "handoff_id": electrostatic.record["handoff_id"],
+            "mesh_sha256": electrostatic.mesh_sha256(),
+            "pass": last_pass,
+            "stop": electrostatic.stop(),
+            "capacitance_matrix_f": c_matrix_f,
+        },
+        "same_initial_mesh": inspection["mesh_sha256"] == electrostatic.mesh_sha256(),
+        "inductance_rule": "C_Σ from the last Electrostatic pass; f01 = √(8 E_J E_C) − E_C",
+        "inductance": inductance.to_payload(),
+        "palace_executable": arguments.palace_executable,
+        "setup_commands": [*arguments.setup, *OPEN_MPI, *JOB_CHECKS],
+        "script": str(Path(handoff.script_path).relative_to(Path(handoff.run_dir).parent)),
+        "archive": Path(handoff.archive_path).name,
+        "versions": versions(),
+    }
+
+
+def print_next_step(handoff, inductance: JunctionInductance) -> None:
+    """L, and what to upload to F1."""
+    print(
+        {
+            "handoff_id": handoff.handoff_id,
+            "inductance_nh": inductance.inductance_h * 1e9,
+            "c_sigma_ff": inductance.c_sigma_f * 1e15,
+            "linear_frequency_ghz": inductance.linear_frequency_hz / 1e9,
+        }
+    )
+    print(f"upload: {handoff.archive_path} and {handoff.resource_record_path}")
+    print(f"job script for approval: {handoff.script_path}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except StudyError as error:
+        raise SystemExit(f"stopped: {error}") from None

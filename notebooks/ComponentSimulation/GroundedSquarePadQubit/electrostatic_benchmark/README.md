@@ -113,6 +113,10 @@ disagree:
    `python mode_spr.py --case-root <run 04 case> --label run04 --route B --match-case-root <run 04 case>`.
    Runs 05 and 06 use `--route A` and `--route B`; `--match-case-root` is
    always run 04, where one matched inductance is fitted for all runs.
+   The circuit mode and the band split are in `circuit_mode_spr.py`, which
+   also takes two floating terminals for the
+   [ES-vs-Eigenmode study](../../EsEigenmodeStudy/README.md); with one
+   terminal it gives the recorded frequencies and mode voltages bit for bit.
 6. **Q2D correction at read time** (no new solve), with the F records in `orcapen_sc_pdk/surface_epr_corrections/`:
    `python corrected_reanalysis.py --case-root <case> --record <F.json>... --output out.json`
    compares raw and corrected values;

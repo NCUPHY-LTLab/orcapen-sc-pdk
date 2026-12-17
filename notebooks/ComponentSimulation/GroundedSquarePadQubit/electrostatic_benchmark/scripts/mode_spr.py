@@ -50,12 +50,10 @@ import math
 from pathlib import Path
 from typing import Any
 
-import numpy as np
+from circuit_mode_spr import band_split, electrostatic_shares, linear_mode
 from common import DATA_DIR, PREPARE_RECORD_FILE
 from run_identity import require_label_names_run, require_route
 from scgsim.palace import inspect_run_trustworthiness, resolve_palace_result
-from scnsim import CircuitPlan, CircuitRun, LinearModesSpec, components
-from scnsim import units as u
 
 RESULTS = DATA_DIR
 REFERENCE_FILE = RESULTS / "simplepad_eigenmode_reference_per_pass.csv"
@@ -67,7 +65,6 @@ JUNCTION_SOURCE = (
     "palace_eigenmode_bands_prepare_run.ipynb cell 7 (PORT_INDUCTANCE_H = 10e-9, no C); "
     "reference config LumpedPort L = 1e-08, no C"
 )
-KINDS = ("MA", "MS", "SA")
 FEMTO = 1e-15
 COLUMNS = (
     "run", "pass", "elements", "c_pad_pad_ff", "c_j_ff", "c_sigma_ff", "l_nh", "f_formula_ghz",
@@ -220,51 +217,13 @@ def fitted_inductance(
 
 def scnsim_mode(c_pad_pad_f: float, inductance_h: float) -> tuple[float, float]:
     """SCNSim's one mode of the pad's C and the junction's L: its frequency and the pad voltage."""
-    plan = CircuitPlan(id="simplepad_junction")
-    bus = plan.bus(id=TERMINAL)
-    # SCNSim's capacitance_network needs at least two terminals; a one-terminal Maxwell matrix
-    # referenced to ground is exactly one capacitor C_pad,pad from the pad to ground.
-    maxwell = plan.add(components.capacitor(id="es_maxwell_c", capacitance=c_pad_pad_f * u.F))
-    plan.branch(id="es_maxwell_c_branch", at=bus, elements=(maxwell,), end=plan.ground)
-    junction = plan.add(components.inductor(id="junction", inductance=inductance_h * u.H))
-    plan.branch(id="junction_branch", at=bus, elements=(junction,), end=plan.ground)
-    run = CircuitRun(plan=plan, storage="memory")
-    try:
-        result = run.evaluate(run.original, LinearModesSpec())
-    finally:
-        run.close()
-    frequencies = np.asarray(result.frequencies.to("Hz").magnitude, dtype=float)
-    shapes = np.asarray(result.shapes.to("V").magnitude, dtype=float)
-    if frequencies.size != 1:
-        raise ValueError(f"expected one mode, SCNSim gave {frequencies.size}")
-    return float(frequencies[0]), float(shapes[list(result.nodes).index(TERMINAL), 0])
+    mode = linear_mode((TERMINAL,), [[c_pad_pad_f]], inductance_h, (TERMINAL, None))
+    return mode.frequency_hz, mode.voltages[TERMINAL]
 
 
 def bands(es: Any, energies: Any, scale: float) -> dict[tuple[str, str], float]:
     """Per type: band 0, 1, 2, band 1+2 and the whole surface, each times ``scale``."""
-    by_index = {region.index: region for region in es.regions}
-    values = {}
-    for kind in KINDS:
-        rows = [
-            region
-            for region in es.regions
-            if region.kind == "surface" and region.selection.interface_type == kind
-        ]
-        whole = [region for region in rows if region.selection.margin_um is None]
-        inner = [region for region in rows if region.selection.margin_um == 0.5]
-        outer = [region for region in rows if region.selection.margin_um == 1.0]
-
-        def total(regions: list) -> float:
-            return sum(energies.participation[region] for region in regions)
-
-        banded = [by_index[region.selection.baseline_index] for region in inner]
-        m05, m10 = total(inner), total(outer)
-        values[(kind, "band0")] = scale * (total(banded) - m05)
-        values[(kind, "band1")] = scale * (m05 - m10)
-        values[(kind, "band2")] = scale * m10
-        values[(kind, "band1+band2")] = scale * m05
-        values[(kind, "whole_surface")] = scale * total(whole)
-    return values
+    return band_split(electrostatic_shares(es, energies), scale)
 
 
 def reference_rows(route: str) -> dict[int, dict[str, str]]:

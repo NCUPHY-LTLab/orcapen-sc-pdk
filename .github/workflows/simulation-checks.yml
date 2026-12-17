@@ -28,12 +28,14 @@ jobs:
           version: "0.11.33"
           enable-cache: true
 
-      - name: Install locked package with SCGSim
-        run: uv sync --locked --no-default-groups --group dev --group palace-notebooks --python "3.12"
+      - name: Install locked package with SCGSim and SCNSim
+        run: >-
+          uv sync --locked --no-default-groups --group dev --group palace-notebooks
+          --group circuit-notebooks --python "3.12"
 
       # A broken install must fail here rather than let the test skip.
-      - name: SCGSim imports
-        run: uv run --no-sync python -c "import scgsim; print(scgsim.__version__)"
+      - name: SCGSim and SCNSim import
+        run: uv run --no-sync python -c "import scgsim, scnsim; print(scgsim.__version__)"
 
       - name: Simulation components pass simulation_drc
         run: >-
@@ -43,3 +45,4 @@ jobs:
           tests/test_cell_main_blocks.py
           tests/test_grounded_square_pad_qubit_electrostatic_benchmark.py
           tests/test_floating_pad_notebooks.py
+          tests/test_es_eigenmode_study.py
