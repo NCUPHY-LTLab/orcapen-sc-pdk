@@ -247,3 +247,18 @@ def test_eigenmode_preparation_refuses_a_case_without_a_finished_electrostatic_r
     with pytest.raises(study_runs.StudyError, match="is not a complete run of handoff 0{64}"):
         prepare.main()
     assert not (case / "eigenmode").exists()
+
+
+def test_eigenmode_srun_gets_the_threads_per_rank():
+    """srun on Slurm 22.05 does not inherit --cpus-per-task from the job; without the flag every
+    rank's OpenMP threads share one core under --cpu-bind=cores."""
+    needs("scgsim", "gdsfactory")
+    prepare = study_module("prepare_eigenmode")
+    arguments = prepare.argparse.Namespace(
+        nodes=4, ntasks=28, cpus_per_task=16, partition="p", account="a",
+        time=None, mem=None, mem_per_cpu=None,
+    )  # fmt: skip
+    launcher = prepare.slurm_resources(arguments, "case")["launcher"]
+    assert launcher[0] == "srun"
+    assert "--cpus-per-task=16" in launcher
+    assert {"--mpi=pmix", "--cpu-bind=cores"} <= set(launcher)

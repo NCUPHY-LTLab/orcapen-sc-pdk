@@ -126,7 +126,8 @@ do the floating coupon first.
    upload. Partition and account have no default, and more than one node
    needs `--mem` or `--mem-per-cpu`. The job is named
    `orcapen-<case>-eigenmode`, sets Open MPI to `ob1` with TCP on `ib0`, and
-   starts Palace with `srun --mpi=pmix --cpu-bind=cores`. Show the generated
+   starts Palace with `srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>`
+   (Slurm 22.05's `srun` does not inherit the job's CPUs per task). Show the generated
    `eigenmode/run_palace.sbatch` and its cost to I-LI before submitting it.
 4. **Run Eigenmode on F1.** SCGSim's archive leaves out
    `metadata/palace_resource_record.json`; upload it beside the archive, and
