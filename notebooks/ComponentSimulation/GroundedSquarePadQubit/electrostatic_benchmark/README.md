@@ -63,6 +63,27 @@ Steps 3 to 5 write their tables into `GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR` and re
 Eigenmode reference table from it. To keep the recorded `data/` unchanged,
 copy it to a new folder and point `GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR` there.
 
+## Shared Linux hosts
+
+For standalone use, leave `PALACE_LOCK_FILE` unset and launch as below.
+On a managed host, use the run root assigned by the operator. Before launching,
+export `PALACE_LOCK_FILE` with the absolute path supplied by the operator.
+All participating launchers must use the same persistent, writable file on a
+local filesystem with `flock` support. Create it once outside all run folders
+and cleanup paths. Keep the file in place between runs so the inode stays the same.
+
+The benchmark and the ES step of `EsEigenmodeStudy` both use `scripts/launch.sh`.
+With `PALACE_LOCK_FILE` set, the launcher takes an exclusive, nonblocking
+lock before checking for at least 40 GiB of available memory and active Palace
+processes visible across users. A competing
+launcher exits immediately. If the lock or either check fails, see
+`../launch/launcher.log` relative to the run directory and retry when ready.
+The launcher returns the foreground run script's exit status. On success or
+failure the lock is released automatically, even with `--bind`.
+
+Direct calls to `run_palace.sh` bypass these checks. Input preparation, result
+inspection and scheduled jobs do not acquire this lock.
+
 ## Steps
 
 Run the scripts from `scripts/`; they import their sibling modules.

@@ -19,6 +19,13 @@ Read only the sources relevant to the task:
 - `LESSONS.md` for supported layout parameter scope, cross-repository
   documentation links and SCGSim handoffs.
 
+Before a managed simulation, read the operator's local simulation operations
+guide. Use its work directory and, for a heavy local Palace solve, export its
+shared `PALACE_LOCK_FILE` in the launching shell. If either required setting
+is unavailable, stop and ask the operator. Keep site settings outside Git.
+See [local launch settings](notebooks/ComponentSimulation/GroundedSquarePadQubit/electrostatic_benchmark/README.md#shared-linux-hosts)
+for coverage and standalone use.
+
 Package usage starts at `docs/usage/index.md`.
 
 ## Implementation and Documentation
