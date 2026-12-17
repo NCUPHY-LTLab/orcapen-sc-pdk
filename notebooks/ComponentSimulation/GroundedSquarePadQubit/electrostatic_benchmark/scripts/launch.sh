@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Start a prepared Grounded Square Pad Qubit ES run (grounded_square_pad_qubit_es.py) with its memory guard.
 #
-# 1. Refuse to start while any Palace solve (palace-*.bin) is running: others' jobs are not disturbed.
+# 1. Refuse to start while any Palace solve (a process named palace-*.bin) is running: others' jobs are not disturbed.
 # 2. Start mem_guard.sh for RUN_DIR (stop this run's Palace below 40 GB MemAvailable; poll 2 s,
 #    since saving the fields of a pass can add memory quickly). Linux only (/proc).
 # 3. With --bind, bind the ranks to physical cores through the environment the run script passes
@@ -28,6 +28,11 @@ exec >> "$LOG_DIR/launcher.log" 2>&1
 
 echo "$(date -Is) launcher $$ for $RUN_DIR $BIND"
 threshold_gib=40
+# Match the process name, not the command line: an ssh or tail command that only mentions a
+# palace-*.bin path is not a solver. Linux truncates the name to 15 characters (palace-x86_64.bin
+# shows up as palace-x86_64.b, palace-aarch64.bin as palace-aarch64.), so any 15-character
+# palace- name counts too.
+SOLVER='palace-.*\.bin|palace-.{8}'
 if [[ ${PALACE_LOCK_FILE+x} ]]; then
   if [[ $PALACE_LOCK_FILE != /* || ! -f $PALACE_LOCK_FILE ]]; then
     echo "PALACE_LOCK_FILE must name an existing file by absolute path"
@@ -48,12 +53,14 @@ if [[ ${PALACE_LOCK_FILE+x} ]]; then
     echo "Cannot confirm at least $threshold_gib GiB MemAvailable"
     exit 3
   fi
+else
+  echo "PALACE_LOCK_FILE is unset: this launch takes no shared lock"
 fi
 
 uptime
-if pgrep -f 'palace-.*\.bin' > /dev/null; then
+if pgrep -x "$SOLVER" > /dev/null; then
   echo "$(date -Is) a Palace solve is running; not starting:"
-  pgrep -fa 'palace-.*\.bin'
+  pgrep -a -x "$SOLVER"
   exit 3
 elif [[ $? != 1 ]]; then
   echo "Cannot check for existing Palace processes"
@@ -70,7 +77,7 @@ if [ "$BIND" = "--bind" ]; then
     sleep 120
     {
       echo "$(date -Is) binding of $RUN_DIR"
-      for pid in $(pgrep -f 'palace-.*\.bin'); do
+      for pid in $(pgrep -x "$SOLVER"); do
         case "$(readlink "/proc/$pid/cwd" 2>/dev/null)/" in "$RUN_DIR"/*) ;; *) continue ;; esac
         echo "rank pid $pid"
         for task in /proc/$pid/task/*; do

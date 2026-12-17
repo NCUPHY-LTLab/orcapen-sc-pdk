@@ -13,7 +13,9 @@ RUN_DIR=$(realpath "${1:?usage: mem_guard.sh RUN_DIR [THRESHOLD_GB] [INTERVAL_S]
 THRESHOLD_GB=${2:-40}
 INTERVAL_S=${3:-5}
 launcher_pid=${4:-}
-PATTERN='palace-.*\.bin'
+# Process name, not command line (Linux truncates it to 15 characters: palace-x86_64.b, palace-aarch64.), so a
+# shell or tail in RUN_DIR whose command line mentions palace-*.bin is never signalled.
+PATTERN='palace-.*\.bin|palace-.{8}'
 threshold_kb=$((THRESHOLD_GB * 1024 * 1024))
 seen=0
 last_log=0
@@ -22,7 +24,7 @@ lowest_kb=""  # the lowest MemAvailable since the last line, so a short peak is 
 # PIDs of Palace ranks whose /proc/<pid>/cwd is RUN_DIR or below it.
 run_palace_pids() {
   local pid cwd
-  for pid in $(pgrep -f "$PATTERN"); do
+  for pid in $(pgrep -x "$PATTERN"); do
     cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || continue
     case "$cwd/" in
       "$RUN_DIR"/*) echo "$pid" ;;
