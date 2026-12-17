@@ -64,7 +64,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
 if WORKFLOW_ACTION in {"run", "analyze_handoff", "save_from_returned"}:
     from scgsim.palace import inspect_run_trustworthiness, resolve_palace_result
 
-RUN_ID = f"simple_pad_palace_eigenmode_v2_{uuid4().hex}"
+RUN_ID = f"grounded_square_pad_qubit_palace_eigenmode_v2_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "GroundedSquarePadQubit"
 RUN_ROOT = OUTPUT_ROOT / RUN_ID
 if WORKFLOW_ACTION not in {
@@ -275,12 +275,12 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff", "save_from_returned"}:
     RETURNED_RUN_DIR = (
         HANDOFF.run_dir
         if WORKFLOW_ACTION == "run"
-        else Path(os.environ["SIMPLE_PAD_RETURNED_RUN_DIR"])
+        else Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_RETURNED_RUN_DIR"])
     )
     EXPECTED_HANDOFF_ID = (
         HANDOFF.handoff_id
         if WORKFLOW_ACTION == "run"
-        else os.environ["SIMPLE_PAD_PALACE_HANDOFF_ID"]
+        else os.environ["GROUNDED_SQUARE_PAD_QUBIT_PALACE_HANDOFF_ID"]
     )
     report = inspect_run_trustworthiness(RETURNED_RUN_DIR)
     display(report.show_run_trustworthiness(show_details=True))
@@ -313,7 +313,7 @@ The explicit save path is caller-owned and opened exclusively to avoid overwrite
 ```{python}
 #| id: pem-save-epr
 if WORKFLOW_ACTION == "save_from_returned":
-    EPR_SAVE_PATH = Path(os.environ["SIMPLE_PAD_PALACE_EPR_SAVE_PATH"])
+    EPR_SAVE_PATH = Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_PALACE_EPR_SAVE_PATH"])
     epr = result.epr_result()
     with EPR_SAVE_PATH.open("x", encoding="utf-8") as stream:
         json.dump(epr.to_payload(), stream, indent=2)
@@ -329,7 +329,7 @@ returned result. Existing files are never silently reused as a save fallback.
 ```{python}
 #| id: pem-offline-epr
 if WORKFLOW_ACTION in {"save_from_returned", "analyze_saved_epr"}:
-    EPR_SAVE_PATH = Path(os.environ["SIMPLE_PAD_PALACE_EPR_SAVE_PATH"])
+    EPR_SAVE_PATH = Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_PALACE_EPR_SAVE_PATH"])
     saved_epr = resolve_epr_result(EPR_SAVE_PATH)
     SURFACE_DEFAULTS = {}  # Caller may explicitly supply MA/MS/SA film assumptions.
     GROUP_OVERRIDES = {}  # Use real Group IDs from saved_epr; never fabricate IDs.

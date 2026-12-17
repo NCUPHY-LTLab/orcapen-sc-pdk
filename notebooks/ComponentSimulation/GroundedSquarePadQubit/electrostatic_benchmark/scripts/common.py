@@ -3,8 +3,8 @@
 Nothing here knows a host: the run root, the Palace install and the data folder come from
 environment variables (or the command line of each script).
 
-    SIMPLEPAD_RUN_ROOT      folder that holds one case folder per run (prepare writes there)
-    SIMPLEPAD_DATA_DIR      folder of the result tables (default: ../data next to scripts/)
+    GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT      folder that holds one case folder per run (prepare writes there)
+    GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR      folder of the result tables (default: ../data next to scripts/)
     PALACE_EXECUTABLE       path of the Palace wrapper (the PR #1123 build)
     PALACE_SETUP_COMMAND    shell command that sets up that build's environment (optional)
     PALACE_LABEL            free-text identity of the build, written to the prepare record
@@ -19,7 +19,7 @@ import subprocess
 from pathlib import Path
 
 RECIPE_DIR = Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("SIMPLEPAD_DATA_DIR", RECIPE_DIR.parent / "data"))
+DATA_DIR = Path(os.environ.get("GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR", RECIPE_DIR.parent / "data"))
 
 RUN_FOLDER = "palace"  # the Palace run folder under a case folder
 PREPARE_RECORD_FILE = "prepare_record.json"
@@ -29,10 +29,10 @@ PALACE_LABEL = os.environ.get("PALACE_LABEL", "awslabs/palace PR #1123 head 1736
 
 
 def run_root() -> Path:
-    """The folder that holds the case folders, from ``SIMPLEPAD_RUN_ROOT``."""
-    value = os.environ.get("SIMPLEPAD_RUN_ROOT")
+    """The folder that holds the case folders, from ``GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT``."""
+    value = os.environ.get("GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT")
     if not value:
-        raise SystemExit("set SIMPLEPAD_RUN_ROOT to the folder that should hold the run folders")
+        raise SystemExit("set GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT to the folder that should hold the run folders")
     return Path(value)
 
 

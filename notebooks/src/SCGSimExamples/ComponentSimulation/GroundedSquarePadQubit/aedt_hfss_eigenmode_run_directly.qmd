@@ -170,7 +170,7 @@ display(sim.input_summary().data["backend"]["lumped_elements"])
 
 ```{python}
 #| id: hem-direct-identity
-RUN_ID = f"simple_pad_aedt_hfss_eigenmode_{uuid4().hex}"
+RUN_ID = f"grounded_square_pad_qubit_aedt_hfss_eigenmode_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "GroundedSquarePadQubit"
 RUN_DIR = OUTPUT_ROOT / RUN_ID
 RESOURCES = AedtResources(cores=4, ram_limit_percent=30)

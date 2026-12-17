@@ -16,7 +16,7 @@ off-diagonal C_ab in fF (negative) as the value; each terminal's C_aa is the ``c
 
     python per_pass_table.py --case-root <case root> --label <run label>
 
-writes ``<label>_per_pass.csv`` into ``SIMPLEPAD_DATA_DIR``.
+writes ``<label>_per_pass.csv`` into ``GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR``.
 """
 
 from __future__ import annotations

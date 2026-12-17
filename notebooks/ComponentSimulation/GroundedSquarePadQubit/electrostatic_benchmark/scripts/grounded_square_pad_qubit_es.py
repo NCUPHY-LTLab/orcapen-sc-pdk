@@ -2,7 +2,7 @@
 
 The benchmark separates "Electrostatic as a method" from any particular chip geometry. Everything
 is copied from the Grounded Square Pad Qubit Eigenmode reference, OrcaPen's ``notebooks/SCGSimExamples/SurfaceBands/
-GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb`` at OrcaPen 596779e, run as a conforming-AMR
+SimplePad/palace_eigenmode_bands_prepare_run.ipynb`` at OrcaPen 596779e (the path as it was then), run as a conforming-AMR
 experiment (2026-11-26; per-pass values in ``simplepad_band_convergence_amr.csv``, rows "Route B
 C-AMR" and "Route A C-AMR"):
 
@@ -28,7 +28,7 @@ reference ran SCGSim 4c3edca, OrcaPen 596779e and Palace 0.18.1, 30 x 2).
 
 Each stage's wall time is recorded (component, plan preparation, mesh, config, handoff).
 
-    export SIMPLEPAD_RUN_ROOT=<folder for the runs>
+    export GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT=<folder for the runs>
     export PALACE_EXECUTABLE=<path of the PR #1123 bin/palace>
     export PALACE_SETUP_COMMAND="source <path of that build's activate.sh>"   # optional
     python grounded_square_pad_qubit_es.py --run 04     # then 05, 06
@@ -70,7 +70,7 @@ from orcapen_sc_pdk import (
 from orcapen_sc_pdk.tech import get_single_die_layer_stack
 
 REFERENCE = {
-    "notebook": "orcapen-sc-pdk 596779e notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/"
+    "notebook": "orcapen-sc-pdk 596779e notebooks/SCGSimExamples/SurfaceBands/SimplePad/"
     "palace_eigenmode_bands_prepare_run.ipynb",
     "experiment": "OrcaPen conforming-AMR experiment of the Grounded Square Pad Qubit notebook (2026-11-26)",
     "per_pass_csv": "simplepad_band_convergence_amr.csv (rows 'Route B C-AMR' and 'Route A C-AMR')",

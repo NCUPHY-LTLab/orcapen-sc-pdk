@@ -84,7 +84,7 @@ from orcapen_sc_pdk import (
 from orcapen_sc_pdk.tech import get_single_die_layer_stack
 
 WORKFLOW_ACTION = "run"  # AUTHORING_ONLY | prepare_handoff | run | analyze_handoff
-RUN_ID = f"floating_pad_direct_coupling_palace_electrostatic_{uuid4().hex}"
+RUN_ID = f"bus_coupled_floating_qubits_palace_electrostatic_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "BusCoupledFloatingQubits"
 RUN_ROOT = OUTPUT_ROOT / RUN_ID
 if WORKFLOW_ACTION not in {"AUTHORING_ONLY", "prepare_handoff", "run", "analyze_handoff"}:
@@ -316,12 +316,12 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
     RETURNED_RUN_DIR = (
         HANDOFF.run_dir
         if WORKFLOW_ACTION == "run"
-        else Path(os.environ["FLOATING_PAD_DIRECT_COUPLING_RETURNED_RUN_DIR"])
+        else Path(os.environ["BUS_COUPLED_FLOATING_QUBITS_RETURNED_RUN_DIR"])
     )
     EXPECTED_HANDOFF_ID = (
         HANDOFF.handoff_id
         if WORKFLOW_ACTION == "run"
-        else os.environ["FLOATING_PAD_DIRECT_COUPLING_PALACE_HANDOFF_ID"]
+        else os.environ["BUS_COUPLED_FLOATING_QUBITS_PALACE_HANDOFF_ID"]
     )
     report = inspect_run_trustworthiness(RETURNED_RUN_DIR)
     display(report.show_run_trustworthiness(show_details=True))

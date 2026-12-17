@@ -18,7 +18,7 @@ Route B reference.
     python grounded_square_pad_qubit_report.py --case-root <run 04, 05 or 06 case folder> --route B --label run04
     python grounded_square_pad_qubit_report.py --write-reference --reference-table <csv> --reference-runs <folder>
 
-The summary is written to ``<SIMPLEPAD_DATA_DIR>/<label>_simplepad_summary.json``.
+The summary is written to ``<GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR>/<label>_simplepad_summary.json``.
 """
 
 from __future__ import annotations

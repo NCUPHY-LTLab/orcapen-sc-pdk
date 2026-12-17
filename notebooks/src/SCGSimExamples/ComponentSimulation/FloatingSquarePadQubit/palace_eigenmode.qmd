@@ -61,7 +61,7 @@ from orcapen_sc_pdk import (
 )
 from orcapen_sc_pdk.tech import get_single_die_layer_stack
 
-RUN_ID = f"floating_pad_palace_eigenmode_{uuid4().hex}"
+RUN_ID = f"floating_square_pad_qubit_palace_eigenmode_{uuid4().hex}"
 RUN_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "FloatingSquarePadQubit" / RUN_ID
 display({"scgsim_version": importlib.metadata.version("scgsim"), "run_id": RUN_ID})
 ```

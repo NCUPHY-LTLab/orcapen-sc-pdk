@@ -68,7 +68,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
 if WORKFLOW_ACTION in {"run", "analyze_handoff", "save_from_returned"}:
     from scgsim.palace import inspect_run_trustworthiness, resolve_palace_result
 
-RUN_ID = f"circular_pad_palace_eigenmode_v2_{uuid4().hex}"
+RUN_ID = f"grounded_circular_pad_qubit_palace_eigenmode_v2_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "GroundedCircularPadQubit"
 RUN_ROOT = OUTPUT_ROOT / RUN_ID
 if WORKFLOW_ACTION not in {
@@ -282,9 +282,9 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
 
 ## Analyze Returned Run
 
-In a fresh analysis kernel, set `CIRCULAR_PAD_RETURNED_RUN_DIR` to the actual
+In a fresh analysis kernel, set `GROUNDED_CIRCULAR_PAD_QUBIT_RETURNED_RUN_DIR` to the actual
 returned folder and supply its independently retained preparation ID through
-`CIRCULAR_PAD_PALACE_HANDOFF_ID`. There is no historical-path or identity default.
+`GROUNDED_CIRCULAR_PAD_QUBIT_PALACE_HANDOFF_ID`. There is no historical-path or identity default.
 Missing inputs fail natively; failed/partial
 results stay failed/partial and never become a strict completed result.
 Analyze does not build, mesh or solve.
@@ -299,12 +299,12 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff", "save_from_returned"}:
     RETURNED_RUN_DIR = (
         HANDOFF.run_dir
         if WORKFLOW_ACTION == "run"
-        else Path(os.environ["CIRCULAR_PAD_RETURNED_RUN_DIR"])
+        else Path(os.environ["GROUNDED_CIRCULAR_PAD_QUBIT_RETURNED_RUN_DIR"])
     )
     EXPECTED_HANDOFF_ID = (
         HANDOFF.handoff_id
         if WORKFLOW_ACTION == "run"
-        else os.environ["CIRCULAR_PAD_PALACE_HANDOFF_ID"]
+        else os.environ["GROUNDED_CIRCULAR_PAD_QUBIT_PALACE_HANDOFF_ID"]
     )
     report = inspect_run_trustworthiness(RETURNED_RUN_DIR)
     display(report.show_run_trustworthiness(show_details=True))
@@ -343,7 +343,7 @@ The caller-owned save destination is opened exclusively to avoid overwrite.
 ```{python}
 #| id: cpe-save-epr
 if WORKFLOW_ACTION == "save_from_returned":
-    EPR_SAVE_PATH = Path(os.environ["CIRCULAR_PAD_PALACE_EPR_SAVE_PATH"])
+    EPR_SAVE_PATH = Path(os.environ["GROUNDED_CIRCULAR_PAD_QUBIT_PALACE_EPR_SAVE_PATH"])
     epr = result.epr_result()
     with EPR_SAVE_PATH.open("x", encoding="utf-8") as stream:
         json.dump(epr.to_payload(), stream, indent=2)
@@ -359,7 +359,7 @@ returned result. Existing files are never silently reused as a save fallback.
 ```{python}
 #| id: cpe-offline-epr
 if WORKFLOW_ACTION in {"save_from_returned", "analyze_saved_epr"}:
-    EPR_SAVE_PATH = Path(os.environ["CIRCULAR_PAD_PALACE_EPR_SAVE_PATH"])
+    EPR_SAVE_PATH = Path(os.environ["GROUNDED_CIRCULAR_PAD_QUBIT_PALACE_EPR_SAVE_PATH"])
     saved_epr = resolve_epr_result(EPR_SAVE_PATH)
     SURFACE_DEFAULTS = {}  # Explicit MA/MS/SA film assumptions, if requested.
     GROUP_OVERRIDES = {}  # Real saved Group IDs only.

@@ -33,7 +33,7 @@ For each pass of a run prepared by ``grounded_square_pad_qubit_es.py``:
    difference from the reference at that L and whether it is within 1 MHz.
    With one grounded terminal the mode SPR does not depend on L.
 
-Writes ``<SIMPLEPAD_DATA_DIR>/<label>_mode_spr.csv`` (long, one row per pass, type and band, kind
+Writes ``<GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR>/<label>_mode_spr.csv`` (long, one row per pass, type and band, kind
 ``raw``); ``mode_spr_corrected.py`` adds the corrected rows in an environment with the corrected
 SCGSim. Evidence only.
 
@@ -63,7 +63,7 @@ TERMINAL = "pad"
 JUNCTION_INDUCTANCE_H = 10e-9  # the reference's lumped port, see the module docstring
 JUNCTION_CAPACITANCE_F = 0.0  # the reference has no lumped C
 JUNCTION_SOURCE = (
-    "OrcaPen 596779e notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/"
+    "OrcaPen 596779e notebooks/SCGSimExamples/SurfaceBands/SimplePad/"
     "palace_eigenmode_bands_prepare_run.ipynb cell 7 (PORT_INDUCTANCE_H = 10e-9, no C); "
     "reference config LumpedPort L = 1e-08, no C"
 )

@@ -55,12 +55,12 @@ from orcapen_sc_pdk import get_interface_preset_records, get_material_records
 
 ## Setup and Run Controls
 
-Choose `AUTHORING_ONLY`, `prepare_handoff`, `run`, or `analyze_handoff`. Preparation writes a portable request; only `run` invokes the generated native script. For returned analysis, set `SIMPLEPAD_Q2D_RETURNED_RUN_DIR` to the actual immutable returned directory and `SIMPLEPAD_MODEL_INPUT_PATH` to its retained source `model-input.json`. Retain that returned directory independently for the Palace example.
+Choose `AUTHORING_ONLY`, `prepare_handoff`, `run`, or `analyze_handoff`. Preparation writes a portable request; only `run` invokes the generated native script. For returned analysis, set `GROUNDED_SQUARE_PAD_QUBIT_Q2D_RETURNED_RUN_DIR` to the actual immutable returned directory and `GROUNDED_SQUARE_PAD_QUBIT_MODEL_INPUT_PATH` to its retained source `model-input.json`. Retain that returned directory independently for the Palace example.
 
 ```{python}
 #| id: local-q2d-controls
 WORKFLOW_ACTION = "prepare_handoff"
-RUN_ID = f"simplepad_local_q2d_{uuid4().hex}"
+RUN_ID = f"grounded_square_pad_qubit_local_q2d_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "GroundedSquarePadQubitLocalInterfaces"
 RUN_DIR = OUTPUT_ROOT / RUN_ID / "handoff"
 SOURCE_OUTPUT_DIR = OUTPUT_ROOT / RUN_ID / "source-inputs"
@@ -68,7 +68,7 @@ FACTOR_OUTPUT_DIR = OUTPUT_ROOT / RUN_ID / "returned-factors"
 if WORKFLOW_ACTION not in {"AUTHORING_ONLY", "prepare_handoff", "run", "analyze_handoff"}:
     raise ValueError("Unknown WORKFLOW_ACTION")
 MODEL_PATH = (
-    Path(os.environ["SIMPLEPAD_MODEL_INPUT_PATH"])
+    Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_MODEL_INPUT_PATH"])
     if WORKFLOW_ACTION == "analyze_handoff"
     else Path("grounded_square_pad_qubit_interface_model.json")
 )
@@ -266,7 +266,7 @@ Check: retain the handoff and source-input files. Changing to `run` is a separat
 if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
     RETURNED_RUN_DIR = (
         HANDOFF.run_dir if WORKFLOW_ACTION == "run"
-        else Path(os.environ["SIMPLEPAD_Q2D_RETURNED_RUN_DIR"])
+        else Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_Q2D_RETURNED_RUN_DIR"])
     )
     result = resolve_results(RETURNED_RUN_DIR)
     result.show_all_results(show_details=True)

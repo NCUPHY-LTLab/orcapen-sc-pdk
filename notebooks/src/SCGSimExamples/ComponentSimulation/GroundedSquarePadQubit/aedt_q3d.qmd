@@ -198,7 +198,7 @@ Si interval. The nonmetal junction locator is excluded from Q3D bodies.
 
 ```{python}
 #| id: q3d-controls
-RUN_ID = f"simple_pad_aedt_q3d_{uuid4().hex}"
+RUN_ID = f"grounded_square_pad_qubit_aedt_q3d_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "GroundedSquarePadQubit"
 RUN_DIR = OUTPUT_ROOT / RUN_ID
 ```
@@ -328,7 +328,7 @@ if WORKFLOW_ACTION == "prepare_only":
 ### Read a returned run
 
 In a fresh kernel, choose `analyze_handoff` and set
-`SIMPLE_PAD_RETURNED_RUN_DIR` to the actual returned directory.
+`GROUNDED_SQUARE_PAD_QUBIT_RETURNED_RUN_DIR` to the actual returned directory.
 Strict resolution reads retained inputs, receipt and native observations.
 
 ```{python}
@@ -337,7 +337,7 @@ if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
     RETURNED_RUN_DIR = (
         HANDOFF.run_dir
         if WORKFLOW_ACTION == "run"
-        else Path(os.environ["SIMPLE_PAD_RETURNED_RUN_DIR"])
+        else Path(os.environ["GROUNDED_SQUARE_PAD_QUBIT_RETURNED_RUN_DIR"])
     )
     result = resolve_results(RETURNED_RUN_DIR)
     # Trust/identity and native numerical/performance evidence precede physics.

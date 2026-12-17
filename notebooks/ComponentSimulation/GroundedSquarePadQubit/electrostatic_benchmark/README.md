@@ -53,15 +53,15 @@ The solve uses the Palace build of
 ## Environment variables
 
 ```bash
-export SIMPLEPAD_RUN_ROOT=/path/to/runs                         # one case folder per run
+export GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT=/path/to/runs                         # one case folder per run
 export PALACE_EXECUTABLE=/path/to/palace-pr1123/bin/palace
 export PALACE_SETUP_COMMAND="source /path/to/palace-pr1123/activate.sh"   # optional
-export SIMPLEPAD_DATA_DIR=/path/to/tables                       # default: ../data
+export GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR=/path/to/tables                       # default: ../data
 ```
 
-Steps 3 to 5 write their tables into `SIMPLEPAD_DATA_DIR` and read the
+Steps 3 to 5 write their tables into `GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR` and read the
 Eigenmode reference table from it. To keep the recorded `data/` unchanged,
-copy it to a new folder and point `SIMPLEPAD_DATA_DIR` there.
+copy it to a new folder and point `GROUNDED_SQUARE_PAD_QUBIT_DATA_DIR` there.
 
 ## Steps
 
@@ -94,7 +94,7 @@ disagree:
    record matched and names the `palace.msh` on disk now. The submit verdict
    requires a positive, finite minSICN and no threshold of its own.
 2. **Launch** (Linux):
-   `nohup ./launch.sh $SIMPLEPAD_RUN_ROOT/simplepad-es-run04-route-b/palace --bind > /dev/null 2>&1 &`.
+   `nohup ./launch.sh $GROUNDED_SQUARE_PAD_QUBIT_RUN_ROOT/simplepad-es-run04-route-b/palace --bind > /dev/null 2>&1 &`.
    It refuses to start while another Palace solve runs, starts `mem_guard.sh`
    (stops this run's Palace below 40 GB of available memory) and, with
    `--bind`, binds one Open MPI rank to each physical core through

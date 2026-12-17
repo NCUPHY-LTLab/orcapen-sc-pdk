@@ -79,7 +79,7 @@ L1_H = 10e-9
 DETUNING_IN_ANHARMONICITIES = 0.75  # k in f01,1 − f01,2 = k·|α_1|
 QUBIT_CAPACITANCE_RECORD = Path("<qubit_capacitance.json printed by the Electrostatic notebook>")
 
-RUN_ID = f"floating_pad_direct_coupling_palace_eigenmode_{uuid4().hex}"
+RUN_ID = f"bus_coupled_floating_qubits_palace_eigenmode_{uuid4().hex}"
 RUN_ROOT = (
     Path.cwd() / ".artifacts" / "SCGSimExamples" / "BusCoupledFloatingQubits" / RUN_ID
 )
