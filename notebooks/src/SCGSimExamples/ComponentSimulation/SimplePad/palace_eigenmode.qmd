@@ -14,7 +14,7 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 ![Square-pad coupon: 200 µm pad, 20 µm gap and 1000 µm die.](../../_images/square-pad.png)
 
-This synthetic `square_pad_capacitor` linear LC model uses a 200 µm pad,
+This synthetic `grounded_square_pad_qubit_coupon` linear LC model uses a 200 µm pad,
 20 µm gap and 1000 µm die with current PDK 100 nm Al above 500 µm Si.
 Its nonmetal east locator spans x=99.999–120.001, y=-1–1 µm and binds a
 linear 10 nH inductive branch, with no added capacitance. This is distinct
@@ -91,7 +91,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     component = gf.get_component(
-        "square_pad_capacitor",
+        "grounded_square_pad_qubit_coupon",
         pad_side_um=PAD_SIDE_UM,
         gap_um=GAP_UM,
         die_side_um=DIE_SIDE_UM,

@@ -1,10 +1,10 @@
-"""Floating-pad qubit coupons: one floating pad pair, and two coupled through a CPW bus.
+"""Floating qubit coupons: one floating square pad qubit, and two coupled through a CPW bus.
 
-The single coupon places `floating_square_pad_pair` in one ground opening on
+The single coupon places `floating_square_pad_qubit` in one ground opening on
 a die; the 2Q coupon places two, each in its own opening, joined by
 `cpw_coupling_bus`. The defaults are SimplePad's pad, junction sheet and
 pad-to-ground gap. The ground is not drawn: the PDK recipe makes it the die
-minus the openings (R19). Each pair declares its pads and junction port and
+minus the openings (R19). Each qubit declares its pads and junction port and
 the bus its centre conductor; the caller binds the Nets and the junction
 inductances.
 """
@@ -13,14 +13,14 @@ import gdsfactory as gf
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.cpw_bus import cpw_coupling_bus
-from orcapen_sc_pdk.cells.layout.pad_pair import floating_square_pad_pair
+from orcapen_sc_pdk.cells.layout.floating_square_pad_qubit import floating_square_pad_qubit
 from orcapen_sc_pdk.helpers.layout import check_finite_positive, require_on_grid
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
-@gf.cell(tags=["simulation", "qubit", "floating_pad", "single_die"])
-def floating_pad_coupon(
+@gf.cell(tags=["simulation", "qubit", "floating", "single_die"])
+def floating_square_pad_qubit_coupon(
     pad_side_um: float = 200.0,
     pad_gap_um: float = 20.0,
     junction_width_um: float = 2.0,
@@ -28,14 +28,14 @@ def floating_pad_coupon(
     die_side_um: float = 1000.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return one floating pad pair in a ground opening, centred on a square die.
+    """Return one floating square pad qubit in a ground opening, centred on a square die.
 
-    The pair is placed as ``QUBIT``, so its Entities are ``QUBIT/PAD_A`` and
+    The qubit is placed as ``QUBIT``, so its Entities are ``QUBIT/PAD_A`` and
     ``QUBIT/PAD_B`` and its junction port is ``QUBIT/o_junction_lumped``. The
-    opening clears ``gap_um`` around the pair on every side: 460 × 240 µm with
+    opening clears ``gap_um`` around the qubit on every side: 460 × 240 µm with
     the defaults. Neither pad touches the ground.
 
-    The pad and sheet parameters go to ``floating_square_pad_pair``, which
+    The pad and sheet parameters go to ``floating_square_pad_qubit``, which
     checks them. ``gap_um`` is at least 2 grid steps; ``die_side_um`` is a
     whole even number of grid steps, since the die is centred on the origin,
     and exceeds the longer side of the opening.
@@ -46,7 +46,7 @@ def floating_pad_coupon(
         junction_width_um: width of the junction sheet, in µm.
         gap_um: distance from the pads to the ground on every side, in µm.
         die_side_um: side of the square die, in µm.
-        curve_sampling: passed to the pair and recorded; nothing here is curved.
+        curve_sampling: passed to the qubit and recorded; nothing here is curved.
     """
     for name, value in (("gap_um", gap_um), ("die_side_um", die_side_um)):
         check_finite_positive(name, value, drawn=True)
@@ -57,7 +57,7 @@ def floating_pad_coupon(
             f"die_side_um must be an even number of grid steps ({gf.kcl.dbu} um), "
             f"got {die_side_um!r} um."
         )
-    pair = floating_square_pad_pair(
+    pair = floating_square_pad_qubit(
         pad_side_um=pad_side_um,
         pad_gap_um=pad_gap_um,
         junction_width_um=junction_width_um,
@@ -75,7 +75,7 @@ def floating_pad_coupon(
     # Qubit
     c.add_ref(pair, name="QUBIT")
 
-    # Ground opening around the pair; the recipe makes the ground the die minus it
+    # Ground opening around the qubit; the recipe makes the ground the die minus it
     c << gf.components.rectangle(size=opening, centered=True, layer=LAYER.D0_TOP_GROUND_MASK)
 
     # Die
@@ -98,8 +98,8 @@ def floating_pad_coupon(
     return c
 
 
-@gf.cell(tags=["simulation", "qubit", "floating_pad", "coupling", "single_die"])
-def direct_coupled_floating_pads_coupon(
+@gf.cell(tags=["simulation", "qubit", "floating", "coupling", "single_die"])
+def bus_coupled_floating_qubits_coupon(
     pad_side_um: float = 200.0,
     pad_gap_um: float = 20.0,
     junction_width_um: float = 2.0,
@@ -110,16 +110,18 @@ def direct_coupled_floating_pads_coupon(
     die_height_um: float = 1000.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return two floating pad pairs, each in its own ground opening, coupled by a floating CPW bus.
+    """Return two floating square pad qubits coupled by a floating CPW bus.
+
+    Each qubit sits in its own ground opening.
 
     ``Q1`` is on the left, the bus runs along x, and ``Q2`` is on the right: the
-    same pair moved, not mirrored, so both junction ports point from ``PAD_A``
+    same qubit moved, not mirrored, so both junction ports point from ``PAD_A``
     to ``PAD_B``. The bus is ``cpw_coupling_bus`` placed as ``BUS``: the PDK
     ``cpw`` line, ``bus_length_um`` long, with a crossbar as long as a pad side
     at each end and ``gap_um`` of ground clearance around each crossbar. Its
     centre conductor ``BUS/CENTER`` touches nothing. ``Q1/PAD_B`` faces the
     bus's ``o1`` and ``Q2/PAD_A`` its ``o2``, ``crossbar_gap_um`` away. Each
-    qubit's opening clears ``gap_um`` around its pair and reaches the crossbar
+    qubit's opening clears ``gap_um`` around its qubit and reaches the crossbar
     in front of it; the bus's mask joins the two openings. The die is
     ``ground_border_um`` wider than the openings on each side and
     ``die_height_um`` tall, so its width follows ``bus_length_um``.
@@ -130,7 +132,7 @@ def direct_coupled_floating_pads_coupon(
     defaults draw a 1526 × 1000 µm die; ``ground_border_um`` is the single
     coupon's border, (1000 − 460) / 2 µm.
 
-    The pad and sheet parameters go to ``floating_square_pad_pair``, which
+    The pad and sheet parameters go to ``floating_square_pad_qubit``, which
     checks them. Every other length is at least 2 grid steps and on the grid.
     ``bus_length_um`` and ``die_height_um`` are centred on the origin, so each
     is a whole even number of grid steps. ``bus_length_um`` exceeds 2 ×
@@ -139,14 +141,14 @@ def direct_coupled_floating_pads_coupon(
 
     Args:
         pad_side_um: side of each square pad, and length of each crossbar, in µm.
-        pad_gap_um: distance between the two pads of a pair, in µm.
+        pad_gap_um: distance between the two pads of a qubit, in µm.
         junction_width_um: width of each junction sheet, in µm.
         gap_um: distance from the pads, and from each crossbar, to the ground, in µm.
         bus_length_um: length of the bus line between its two crossbars, in µm.
         crossbar_gap_um: distance from each crossbar to the pad it faces, in µm.
         ground_border_um: ground beyond the openings at each end of the die, in µm.
         die_height_um: height of the die, in µm.
-        curve_sampling: passed to the pairs and the bus and recorded; nothing here is curved.
+        curve_sampling: passed to the qubits and the bus and recorded; nothing here is curved.
     """
     for name, value in (
         ("gap_um", gap_um),
@@ -169,7 +171,7 @@ def direct_coupled_floating_pads_coupon(
             f"bus_length_um must exceed twice gap_um, {2 * gap_um!r} um, so the two qubit "
             f"openings stay apart, got {bus_length_um!r} um."
         )
-    pair = floating_square_pad_pair(
+    pair = floating_square_pad_qubit(
         pad_side_um=pad_side_um,
         pad_gap_um=pad_gap_um,
         junction_width_um=junction_width_um,
@@ -200,7 +202,7 @@ def direct_coupled_floating_pads_coupon(
         qubit = c.add_ref(pair, name=name)
         qubit.dmove((x, 0.0))
 
-    # Ground openings: gap_um around each pair, reaching the crossbar in front of it
+    # Ground openings: gap_um around each qubit, reaching the crossbar in front of it
     inner = min(pair_offset - pair.xsize / 2 - gap_um, crossbar_front)
     outer = pair_offset + pair.xsize / 2 + gap_um
     half_height = opening_height / 2
@@ -232,7 +234,7 @@ def direct_coupled_floating_pads_coupon(
     return c
 
 
-__all__ = ["direct_coupled_floating_pads_coupon", "floating_pad_coupon"]
+__all__ = ["bus_coupled_floating_qubits_coupon", "floating_square_pad_qubit_coupon"]
 
 
 if __name__ == "__main__":
@@ -244,7 +246,7 @@ if __name__ == "__main__":
     RUN_SIMULATION_DRC = False
 
     activate()
-    component = direct_coupled_floating_pads_coupon()
+    component = bus_coupled_floating_qubits_coupon()
     show(component)
     if RUN_SIMULATION_DRC:
         check_simulation_drc(component)

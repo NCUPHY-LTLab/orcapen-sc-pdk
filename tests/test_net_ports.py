@@ -6,7 +6,7 @@ import pytest
 from orcapen_sc_pdk.cells.layout.qubit import kosen2024_flip_chip_xmon_qubit
 from orcapen_sc_pdk.cells.simulation.scgsim.tsv import (
     get_tsv_source_records,
-    tsv_grounded_simple_pad,
+    tsv_grounded_square_pad_qubit,
 )
 from orcapen_sc_pdk.helpers.assembly import place_flip_chip_ground_short_bumps
 from orcapen_sc_pdk.pdk import PDK
@@ -19,7 +19,7 @@ VARIANTS = [
     ("disk_flip_chip_qubit", {"include_ground": False}),
     ("disk_flip_chip_qubit", {"tc_grounded_sides": ()}),
     ("disk_flip_chip_qubit", {"include_tc": False}),
-    ("circular_pad_capacitor", {"inner_radius_um": 80.0}),
+    ("grounded_circular_pad_qubit_coupon", {"inner_radius_um": 80.0}),
     (
         "airbridge",
         {
@@ -88,16 +88,16 @@ def test_cells_with_selector_points_are_labelled() -> None:
     assert labelled == {
         "airbridge",
         "bspline_strip",
-        "circular_pad_capacitor",
+        "grounded_circular_pad_qubit_coupon",
         "cpw_airbridge_coupon",
         "cpw_coupling_bus",
         "disk_flip_chip_qubit",
         "finite_ground_cpw_coupon",
-        "floating_square_pad_pair",
+        "floating_square_pad_qubit",
         "indium_bump",
         "interpolation_spline_strip",
         "kosen2024_flip_chip_xmon_qubit",
-        "square_pad_capacitor",
+        "grounded_square_pad_qubit_coupon",
         "straight_to_circular_strip",
     }
 
@@ -186,7 +186,7 @@ def test_ground_short_coupon_carries_no_child_net_ports() -> None:
 
 def test_tsv_source_records_skip_net_ports() -> None:
     PDK.activate()
-    component = tsv_grounded_simple_pad().copy()
+    component = tsv_grounded_square_pad_qubit().copy()
     component.add_port(
         name="net:PAD",
         center=(0.0, 0.0),

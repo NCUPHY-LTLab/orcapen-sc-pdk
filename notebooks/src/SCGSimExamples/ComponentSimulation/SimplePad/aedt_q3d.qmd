@@ -63,7 +63,7 @@ stack supplies Al 0.1 µm above Si 500 µm; its nonmetal locator is not a Q3D bo
 if WORKFLOW_ACTION != "analyze_handoff":
     orcapen_sc_pdk.activate()
     gf.clear_cache()
-    component = gf.get_component("square_pad_capacitor")
+    component = gf.get_component("grounded_square_pad_qubit_coupon")
 ```
 
 ```{python}

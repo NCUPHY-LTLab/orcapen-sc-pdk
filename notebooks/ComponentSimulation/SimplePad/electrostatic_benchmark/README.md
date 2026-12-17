@@ -3,7 +3,7 @@
 This folder holds the recorded per-pass data, the run scripts and the report
 generator of the SimplePad benchmark that compares Palace **Electrostatic**
 (capacitance, then a circuit mode) with Palace **Eigenmode** on the same
-OrcaPen `square_pad_capacitor`. What it compares, the versions and the results
+OrcaPen `grounded_square_pad_qubit_coupon`. What it compares, the versions and the results
 are on the [benchmark page](../../../../docs/simulation/simplepad-electrostatic-benchmark.qmd);
 this README says how to rerun each step.
 

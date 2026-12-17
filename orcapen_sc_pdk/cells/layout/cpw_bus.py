@@ -200,7 +200,7 @@ if __name__ == "__main__":
 
     activate()
     # The bus draws no ground, so SCGSim models it only on a die: the 2Q coupon places it.
-    component = gf.get_component("direct_coupled_floating_pads_coupon")
+    component = gf.get_component("bus_coupled_floating_qubits_coupon")
     show(component)
     if RUN_SIMULATION_DRC:
         check_simulation_drc(component)

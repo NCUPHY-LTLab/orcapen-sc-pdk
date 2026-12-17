@@ -78,25 +78,28 @@ def strip_detail(x: float) -> Panel:
 
 IMAGES = (
     Image(
-        "01", "square_pad_capacitor", "simple_pad.py", panels=(Panel("Die and pad"), pad_detail())
+        "01",
+        "grounded_square_pad_qubit_coupon",
+        "grounded_pad_qubit_coupon.py",
+        panels=(Panel("Die and pad"), pad_detail()),
     ),
     Image(
         "02",
-        "circular_pad_capacitor",
-        "simple_pad.py",
+        "grounded_circular_pad_qubit_coupon",
+        "grounded_pad_qubit_coupon.py",
         panels=(Panel("Die and disk"), pad_detail()),
     ),
     Image(
         "03",
-        "circular_pad_capacitor",
-        "simple_pad.py",
+        "grounded_circular_pad_qubit_coupon",
+        "grounded_pad_qubit_coupon.py",
         {"inner_radius_um": 80.0},
         (Panel("Die and annulus"), pad_detail()),
     ),
     Image(
         "04a",
         "straight_to_circular_strip",
-        "simple_pad.py",
+        "grounded_pad_qubit_coupon.py",
         panels=(Panel("Die and strip"), strip_detail(0.0)),
     ),
     Image(

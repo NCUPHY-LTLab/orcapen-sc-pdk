@@ -8,7 +8,7 @@ sidebar: simulation
 
 ## 比較什麼 {#compared}
 
-兩種求解器使用同一個版圖：OrcaPen 的 `square_pad_capacitor`，pad 200 µm、間隙 20 µm、晶片 1000 µm，單晶片堆疊、0.1 µm 鋁。真空邊界外擴 (250, 250, 1000) µm。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜，在距離每條間隙邊緣 0.5 與 1.0 µm 處分出內縮帶區。**band 1** 是 0.5 到 1.0 µm，**band 2** 是 1.0 µm 以外，**band 1+2** 是兩者相加。
+兩種求解器使用同一個版圖：OrcaPen 的 `grounded_square_pad_qubit_coupon`，pad 200 µm、間隙 20 µm、晶片 1000 µm，單晶片堆疊、0.1 µm 鋁。真空邊界外擴 (250, 250, 1000) µm。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜，在距離每條間隙邊緣 0.5 與 1.0 µm 處分出內縮帶區。**band 1** 是 0.5 到 1.0 µm，**band 2** 是 1.0 µm 以外，**band 1+2** 是兩者相加。
 
 - **本徵模態**是基準：使用 [SimplePad 內縮帶區 notebook](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd)，接面為線性 10 nH，兩條 Route 都以協調式自適應網格加密（C-AMR）求解；另列非協調式加密（NC-AMR）作為對照。
 - **靜電**只換求解器。pad 是唯一的端點，接地維持 0 V。求得的電容與接面電感組成電路，得出模態；再以模態電壓算出每層薄膜的參與率（**mode SPR**）。只有一個接地端點時，mode SPR 等於該薄膜佔電容的比例，與電感值無關。

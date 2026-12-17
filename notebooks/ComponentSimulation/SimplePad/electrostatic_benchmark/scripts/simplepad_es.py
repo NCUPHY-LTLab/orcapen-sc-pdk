@@ -6,7 +6,7 @@ SimplePad/palace_eigenmode_bands_prepare_run.ipynb`` at OrcaPen 596779e, run as 
 experiment (2026-11-26; per-pass values in ``simplepad_band_convergence_amr.csv``, rows "Route B
 C-AMR" and "Route A C-AMR"):
 
-- OrcaPen ``square_pad_capacitor``: 200 µm pad, 20 µm gap, 1000 µm die, 2 µm junction sheet;
+- OrcaPen ``grounded_square_pad_qubit_coupon``: 200 µm pad, 20 µm gap, 1000 µm die, 2 µm junction sheet;
   single-die stack, 0.1 µm Al; vacuum padding (250, 250, 1000) µm; LiteratureCentral MA, MS, SA
   films with 0.5 and 1.0 µm margins;
 - run 04, Route B: SCGSim's default ``FeatureRecipe``; run 05, Route A: ``FeatureRecipe(
@@ -168,11 +168,11 @@ def parse_arguments() -> argparse.Namespace:
 
 
 def build_component() -> gf.Component:
-    """The reference's ``square_pad_capacitor``, under the OrcaPen PDK."""
+    """The reference's ``grounded_square_pad_qubit_coupon``, under the OrcaPen PDK."""
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     return gf.get_component(
-        "square_pad_capacitor",
+        "grounded_square_pad_qubit_coupon",
         pad_side_um=PAD_SIDE_UM,
         gap_um=GAP_UM,
         die_side_um=DIE_SIDE_UM,

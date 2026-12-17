@@ -18,11 +18,11 @@ from pathlib import Path
 import gdsfactory as gf
 import pytest
 
-from orcapen_sc_pdk.cells.layout import cpw_bus, pad_pair
+from orcapen_sc_pdk.cells.layout import cpw_bus, floating_square_pad_qubit
 from orcapen_sc_pdk.cells.simulation.scgsim import (
     cpw_coupons,
-    floating_pad,
-    simple_pad,
+    floating_qubit_coupon,
+    grounded_pad_qubit_coupon,
     spline_strip,
     test_components,
 )
@@ -52,11 +52,26 @@ CASES: dict[str, tuple[Callable[..., gf.Component], dict]] = {
         cpw_coupons.finite_ground_cpw_coupon,
         {"signal_width_um": 12.0, "gap_um": 8.0, "ground_width_um": 100.0},
     ),
-    "square_pad_capacitor/default": (simple_pad.square_pad_capacitor, {}),
-    "circular_pad_capacitor/default": (simple_pad.circular_pad_capacitor, {}),
-    "circular_pad_capacitor/simulation": (simple_pad.circular_pad_capacitor, SIMULATION),
-    "straight_to_circular_strip/default": (simple_pad.straight_to_circular_strip, {}),
-    "straight_to_circular_strip/simulation": (simple_pad.straight_to_circular_strip, SIMULATION),
+    "grounded_square_pad_qubit_coupon/default": (
+        grounded_pad_qubit_coupon.grounded_square_pad_qubit_coupon,
+        {},
+    ),
+    "grounded_circular_pad_qubit_coupon/default": (
+        grounded_pad_qubit_coupon.grounded_circular_pad_qubit_coupon,
+        {},
+    ),
+    "grounded_circular_pad_qubit_coupon/simulation": (
+        grounded_pad_qubit_coupon.grounded_circular_pad_qubit_coupon,
+        SIMULATION,
+    ),
+    "straight_to_circular_strip/default": (
+        grounded_pad_qubit_coupon.straight_to_circular_strip,
+        {},
+    ),
+    "straight_to_circular_strip/simulation": (
+        grounded_pad_qubit_coupon.straight_to_circular_strip,
+        SIMULATION,
+    ),
     "interpolation_spline_strip/default": (spline_strip.interpolation_spline_strip, {}),
     "interpolation_spline_strip/simulation": (
         spline_strip.interpolation_spline_strip,
@@ -66,11 +81,14 @@ CASES: dict[str, tuple[Callable[..., gf.Component], dict]] = {
     "bspline_strip/simulation": (spline_strip.bspline_strip, SIMULATION),
     "flip_chip_pad_coupon/default": (test_components.flip_chip_pad_coupon, {}),
     "cpw_airbridge_coupon/default": (test_components.cpw_airbridge_coupon, {}),
-    "floating_square_pad_pair/default": (pad_pair.floating_square_pad_pair, {}),
-    "floating_pad_coupon/default": (floating_pad.floating_pad_coupon, {}),
+    "floating_square_pad_qubit/default": (floating_square_pad_qubit.floating_square_pad_qubit, {}),
+    "floating_square_pad_qubit_coupon/default": (
+        floating_qubit_coupon.floating_square_pad_qubit_coupon,
+        {},
+    ),
     "cpw_coupling_bus/default": (cpw_bus.cpw_coupling_bus, {}),
-    "direct_coupled_floating_pads_coupon/default": (
-        floating_pad.direct_coupled_floating_pads_coupon,
+    "bus_coupled_floating_qubits_coupon/default": (
+        floating_qubit_coupon.bus_coupled_floating_qubits_coupon,
         {},
     ),
 }

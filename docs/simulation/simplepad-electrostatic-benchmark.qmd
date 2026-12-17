@@ -12,7 +12,7 @@ to rebuild the report from the recorded data.
 
 ## What is compared {#compared}
 
-Both solvers model the same layout: OrcaPen's `square_pad_capacitor` with a
+Both solvers model the same layout: OrcaPen's `grounded_square_pad_qubit_coupon` with a
 200 µm pad, a 20 µm gap and a 1000 µm die, on the single-die stack with 0.1 µm
 aluminium. Vacuum padding is (250, 250, 1000) µm. The LiteratureCentral
 metal–air (MA), metal–substrate (MS) and substrate–air (SA) films carry inset

@@ -1,4 +1,4 @@
-"""Public single-die capacitor geometry for the SCGSim beginner workflows."""
+"""Grounded pad qubit coupons for the SCGSim beginner workflows, and the circular-arc strip."""
 
 from math import sqrt
 
@@ -10,15 +10,18 @@ from orcapen_sc_pdk.ports import add_junction_lumped_port, add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
-@gf.cell(tags=["simulation", "capacitor", "simple_pad", "single_die"])
-def square_pad_capacitor(
+@gf.cell(tags=["simulation", "qubit", "grounded", "square_pad", "single_die"])
+def grounded_square_pad_qubit_coupon(
     pad_side_um: float = 200.0,
     gap_um: float = 20.0,
     die_side_um: float = 1000.0,
     junction_width_um: float = 2.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return one square island surrounded by same-face ground.
+    """Return a grounded square pad qubit: one square island surrounded by same-face ground.
+
+    The island is the qubit's pad, a junction sheet joins it to the ground and the
+    cell sits on a single die, so it is a simulation coupon.
 
     Defaults are explicit synthetic teaching inputs, not a measured qubit or
     fabrication target. The east-edge sheet is a non-metal locator; its optional
@@ -95,8 +98,8 @@ def square_pad_capacitor(
     return component
 
 
-@gf.cell(tags=["simulation", "capacitor", "circular_pad", "single_die", "circular_arc"])
-def circular_pad_capacitor(
+@gf.cell(tags=["simulation", "qubit", "grounded", "circular_pad", "single_die", "circular_arc"])
+def grounded_circular_pad_qubit_coupon(
     outer_radius_um: float = 100.0,
     inner_radius_um: float = 0.0,
     gap_um: float = 20.0,
@@ -104,7 +107,10 @@ def circular_pad_capacitor(
     junction_width_um: float = 2.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return a public disk or annular electrode surrounded by Ground.
+    """Return a grounded circular pad qubit: a disk or annular pad surrounded by Ground.
+
+    A junction sheet joins the pad to the Ground and the cell sits on a single die,
+    so it is a simulation coupon.
 
     An inner radius of zero selects a disk; 80 um selects the requested ring
     with the default 100 um outer radius. The inner hole is unmetalized, not
@@ -372,7 +378,11 @@ def straight_to_circular_strip(
     return component
 
 
-__all__ = ["square_pad_capacitor", "circular_pad_capacitor", "straight_to_circular_strip"]
+__all__ = [
+    "grounded_square_pad_qubit_coupon",
+    "grounded_circular_pad_qubit_coupon",
+    "straight_to_circular_strip",
+]
 
 
 if __name__ == "__main__":
@@ -384,7 +394,7 @@ if __name__ == "__main__":
     RUN_SIMULATION_DRC = False
 
     activate()
-    component = circular_pad_capacitor()
+    component = grounded_circular_pad_qubit_coupon()
     show(component)
     if RUN_SIMULATION_DRC:
         check_simulation_drc(component)

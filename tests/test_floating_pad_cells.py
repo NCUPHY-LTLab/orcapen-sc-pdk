@@ -116,7 +116,7 @@ def assert_constructed(
 def test_the_pair_is_two_pads_and_the_sheet_between_them(build: str, sampling: str) -> None:
     PDK.activate()
     settings = {**PAIR_DEFAULTS, **PAIR_BUILDS[build]}
-    pair = PDK.get_component("floating_square_pad_pair", **settings, curve_sampling=sampling)
+    pair = PDK.get_component("floating_square_pad_qubit", **settings, curve_sampling=sampling)
     pads, sheet = pair_shapes(settings)
 
     # No ground mask and no die: the pair draws no ground.
@@ -133,7 +133,9 @@ def test_the_pair_is_two_pads_and_the_sheet_between_them(build: str, sampling: s
 def test_the_single_coupon_clears_gap_um_around_one_pair(build: str, sampling: str) -> None:
     PDK.activate()
     settings = {**PAIR_DEFAULTS, "gap_um": 20.0, "die_side_um": 1000.0, **SINGLE_BUILDS[build]}
-    coupon = PDK.get_component("floating_pad_coupon", **settings, curve_sampling=sampling)
+    coupon = PDK.get_component(
+        "floating_square_pad_qubit_coupon", **settings, curve_sampling=sampling
+    )
     side, gap, die = settings["pad_side_um"], settings["gap_um"], settings["die_side_um"]
     pads, sheet = pair_shapes(settings)
     opening = centred_box(2 * side + settings["pad_gap_um"] + 2 * gap, side + 2 * gap)
@@ -146,7 +148,7 @@ def test_the_single_coupon_clears_gap_um_around_one_pair(build: str, sampling: s
 
 def test_the_default_single_coupon_opening_is_460_by_240() -> None:
     PDK.activate()
-    coupon = PDK.get_component("floating_pad_coupon")
+    coupon = PDK.get_component("floating_square_pad_qubit_coupon")
     assert (coupon.get_region(MASK, merge=True) ^ centred_box(460.0, 240.0)).is_empty()
 
 
@@ -216,7 +218,7 @@ def test_the_2q_coupon_couples_two_openings_through_the_bus(build: str, sampling
     PDK.activate()
     settings = {**TWO_QUBIT_DEFAULTS, **TWO_QUBIT_BUILDS[build]}
     coupon = PDK.get_component(
-        "direct_coupled_floating_pads_coupon", **settings, curve_sampling=sampling
+        "bus_coupled_floating_qubits_coupon", **settings, curve_sampling=sampling
     )
     side, gap, length = settings["pad_side_um"], settings["gap_um"], settings["bus_length_um"]
     bus_settings = {
@@ -259,7 +261,7 @@ def test_the_2q_coupon_couples_two_openings_through_the_bus(build: str, sampling
 def test_the_2q_die_follows_the_bus_length(length: float) -> None:
     """At the defaults the openings span length + 940 µm, with 270 µm of ground at each end."""
     PDK.activate()
-    coupon = PDK.get_component("direct_coupled_floating_pads_coupon", bus_length_um=length)
+    coupon = PDK.get_component("bus_coupled_floating_qubits_coupon", bus_length_um=length)
     die = coupon.get_region(DIE, merge=True)
     assert (die ^ centred_box(length + 1480.0, 1000.0)).is_empty()
 
@@ -267,17 +269,21 @@ def test_the_2q_die_follows_the_bus_length(length: float) -> None:
 REFUSALS = [
     # Centred on an axis, these lengths need two equal halves on the grid.
     *(
-        ("floating_square_pad_pair", {name: value + STEP}, f"^{name} must be an even number")
+        ("floating_square_pad_qubit", {name: value + STEP}, f"^{name} must be an even number")
         for name, value in PAIR_DEFAULTS.items()
     ),
     (
-        "floating_square_pad_pair",
+        "floating_square_pad_qubit",
         {"junction_width_um": 200.002},
         "^junction_width_um must be at most pad_side_um",
     ),
-    ("floating_pad_coupon", {"die_side_um": 1000.001}, "^die_side_um must be an even number"),
     (
-        "floating_pad_coupon",
+        "floating_square_pad_qubit_coupon",
+        {"die_side_um": 1000.001},
+        "^die_side_um must be an even number",
+    ),
+    (
+        "floating_square_pad_qubit_coupon",
         {"die_side_um": 460.0},
         "^die_side_um must exceed the longer side of the ground opening",
     ),
@@ -293,22 +299,22 @@ REFUSALS = [
     ),
     ("cpw_coupling_bus", {"length_um": 46.001}, "^length_um must be an even number"),
     (
-        "direct_coupled_floating_pads_coupon",
+        "bus_coupled_floating_qubits_coupon",
         {"bus_length_um": 46.001},
         "^bus_length_um must be an even number",
     ),
     (
-        "direct_coupled_floating_pads_coupon",
+        "bus_coupled_floating_qubits_coupon",
         {"bus_length_um": 40.0},
         "^bus_length_um must exceed twice gap_um",
     ),
     (
-        "direct_coupled_floating_pads_coupon",
+        "bus_coupled_floating_qubits_coupon",
         {"die_height_um": 1000.001},
         "^die_height_um must be an even number",
     ),
     (
-        "direct_coupled_floating_pads_coupon",
+        "bus_coupled_floating_qubits_coupon",
         {"die_height_um": 240.0},
         "^die_height_um must exceed the ground openings' height",
     ),

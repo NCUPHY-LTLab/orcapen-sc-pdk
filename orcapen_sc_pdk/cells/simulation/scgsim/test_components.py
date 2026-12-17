@@ -10,13 +10,15 @@ import gdsfactory as gf
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
-from orcapen_sc_pdk.cells.simulation.scgsim.simple_pad import square_pad_capacitor
+from orcapen_sc_pdk.cells.simulation.scgsim.grounded_pad_qubit_coupon import (
+    grounded_square_pad_qubit_coupon,
+)
 from orcapen_sc_pdk.helpers.layout import conductor_region
 from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
-@gf.cell(tags=["simulation", "chip", "simple_pad", "flip_chip", "bump"])
+@gf.cell(tags=["simulation", "chip", "grounded", "qubit", "flip_chip", "bump"])
 def flip_chip_pad_coupon(
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
@@ -29,7 +31,7 @@ def flip_chip_pad_coupon(
     existing UBM source footprints.
     """
     c = gf.Component()
-    lower = c << square_pad_capacitor(curve_sampling=curve_sampling)
+    lower = c << grounded_square_pad_qubit_coupon(curve_sampling=curve_sampling)
     lower.name = "LOWER_PAD_DIE"
     upper_substrate = c << gf.components.rectangle(
         size=(1000.0, 1000.0), centered=True, layer=LAYER.D1_SUBSTRATE_AREA

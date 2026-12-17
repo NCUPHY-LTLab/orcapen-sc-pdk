@@ -15,7 +15,7 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 ![Circular-pad coupon: 100 µm radius, 20 µm gap and 1000 µm die.](../../_images/circular-pad.png)
 
 
-This synthetic `circular_pad_capacitor` linear LC model uses radius 100 µm,
+This synthetic `grounded_circular_pad_qubit_coupon` linear LC model uses radius 100 µm,
 radial gap 20 µm, a 1000 µm die, current PDK 100 nm Al and 500 µm Si.
 The east-facing nonmetal locator binds the linear 10 nH inductive branch,
 with no added capacitive branch. It is not ordinary CPW, generic RLC or a
@@ -99,7 +99,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     component = gf.get_component(
-        "circular_pad_capacitor",
+        "grounded_circular_pad_qubit_coupon",
         outer_radius_um=OUTER_RADIUS_UM,
         inner_radius_um=INNER_RADIUS_UM,
         gap_um=GAP_UM,

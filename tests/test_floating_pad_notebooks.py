@@ -111,7 +111,7 @@ def test_a_record_of_another_bus_length_is_refused_by_name(tmp_path, monkeypatch
 
     def other_bus_length(namespace):
         other = gf.get_component(
-            "direct_coupled_floating_pads_coupon",
+            "bus_coupled_floating_qubits_coupon",
             bus_length_um=namespace["BUS_LENGTH_UM"] + 2.0,
         )
         return geometry(other, "not checked: the settings differ first")

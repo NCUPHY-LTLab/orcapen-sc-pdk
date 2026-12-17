@@ -33,7 +33,7 @@ Net 是你宣告為同一個電氣節點的一組導體，例如 `signal` 或 `g
 
 模型在版圖結束的地方結束：PDK 的檢查與範例不在 cell 之外加基板（`coupon_padding_um=0.0`）。所以你交出的 cell 就是求解的範圍，範圍外的東西不在模型裡。
 
-PDK 的模擬用 cell 大多是試片（coupon），也就是一個結構放在自己的晶片上。例如 `square_pad_capacitor()` 是 1000 µm 晶片上、間隙 20 µm 的 200 µm 焊墊；`finite_ground_cpw_coupon()` 是一段 500 µm、接地寬度有限的 CPW，其接地由 SCGSim 從晶片與遮罩導出。`small_airbridge_chip()` 則是一顆有兩個饋入端的小型完整晶片。請把影響你要計算的物理量的場所在之處都包含進來，並畫出決定模型外框的東西，例如晶片：只在一個點碰到外框的導體會被拒絕。
+PDK 的模擬用 cell 大多是試片（coupon），也就是一個結構放在自己的晶片上。例如 `grounded_square_pad_qubit_coupon()` 是 1000 µm 晶片上、間隙 20 µm 的 200 µm 焊墊；`finite_ground_cpw_coupon()` 是一段 500 µm、接地寬度有限的 CPW，其接地由 SCGSim 從晶片與遮罩導出。`small_airbridge_chip()` 則是一顆有兩個饋入端的小型完整晶片。請把影響你要計算的物理量的場所在之處都包含進來，並畫出決定模型外框的東西，例如晶片：只在一個點碰到外框的導體會被拒絕。
 
 ## 覆晶與多層接觸 {#flip-chip-and-multilevel}
 

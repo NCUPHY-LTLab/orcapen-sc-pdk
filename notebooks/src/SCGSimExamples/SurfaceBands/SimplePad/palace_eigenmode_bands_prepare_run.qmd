@@ -81,7 +81,7 @@ JUNCTION_WIDTH_UM = 2.0
 orcapen_sc_pdk.activate()
 gf.clear_cache()
 component = gf.get_component(
-    "square_pad_capacitor",
+    "grounded_square_pad_qubit_coupon",
     pad_side_um=PAD_SIDE_UM,
     gap_um=GAP_UM,
     die_side_um=DIE_SIDE_UM,

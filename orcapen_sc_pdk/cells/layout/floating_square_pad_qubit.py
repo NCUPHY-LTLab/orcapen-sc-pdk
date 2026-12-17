@@ -1,4 +1,4 @@
-"""Two floating square pads joined by a junction sheet: the island pair of a floating qubit."""
+"""A floating qubit drawn as an LC: two square pads joined by a junction sheet."""
 
 import gdsfactory as gf
 
@@ -8,25 +8,27 @@ from orcapen_sc_pdk.ports import add_junction_lumped_port, add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
-@gf.cell(tags=["layout", "qubit", "floating_pad", "junction"])
-def floating_square_pad_pair(
+@gf.cell(tags=["layout", "qubit", "floating", "junction"])
+def floating_square_pad_qubit(
     pad_side_um: float = 200.0,
     pad_gap_um: float = 20.0,
     junction_width_um: float = 2.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return two square pads side by side with a junction sheet across the gap between them.
+    """Return a floating square pad qubit: two square pads joined by a junction sheet.
+
+    The pads sit side by side and the sheet spans the gap between them.
 
     The pads are ``PAD_A`` on the left and ``PAD_B`` on the right, both on
-    ``D0_TOP_M1_DRAW`` and neither grounded; the pair is centred on the origin.
+    ``D0_TOP_M1_DRAW`` and neither grounded; the qubit is centred on the origin.
     The junction sheet on ``D0_TOP_SIM_BOUNDARY`` spans the gap and runs 1 grid
     step into each pad, so it lands on both after the GDS round trip; its port
     ``o_junction_lumped`` sits at the origin and points from ``PAD_A`` to
     ``PAD_B``. The sheet is not metal, and its inductance belongs to the
     simulation that uses it. The cell draws no ground and no die: place it in
-    a ground opening on a die, as ``floating_pad_coupon`` does.
+    a ground opening on a die, as ``floating_square_pad_qubit_coupon`` does.
 
-    The defaults are SimplePad's (``square_pad_capacitor``) pad and junction
+    The defaults are SimplePad's (``grounded_square_pad_qubit_coupon``) pad and junction
     sheet, with the pad-to-ground gap of SimplePad as the gap between the pads.
     The pads and the sheet are centred on an axis, so each length is a whole
     even number of grid steps, at least 2 grid steps; the sheet is no wider
@@ -101,7 +103,7 @@ def floating_square_pad_pair(
     return c
 
 
-__all__ = ["floating_square_pad_pair"]
+__all__ = ["floating_square_pad_qubit"]
 
 
 if __name__ == "__main__":
@@ -113,8 +115,8 @@ if __name__ == "__main__":
     RUN_SIMULATION_DRC = False
 
     activate()
-    # The pair draws no ground, so SCGSim models it only on a die: the single coupon places it.
-    component = gf.get_component("floating_pad_coupon")
+    # The qubit draws no ground, so SCGSim models it only on a die: the single coupon places it.
+    component = gf.get_component("floating_square_pad_qubit_coupon")
     show(component)
     if RUN_SIMULATION_DRC:
         check_simulation_drc(component)

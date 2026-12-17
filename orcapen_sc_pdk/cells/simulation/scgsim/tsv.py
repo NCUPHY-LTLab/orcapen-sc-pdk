@@ -507,8 +507,8 @@ def _grounded_system(
     return c
 
 
-@gf.cell(tags=["simulation", "tsv", "simple_pad", "single_die"])
-def tsv_grounded_simple_pad(
+@gf.cell(tags=["simulation", "tsv", "qubit", "grounded", "single_die"])
+def tsv_grounded_square_pad_qubit(
     die: Literal["D0", "D1"] = "D0",
     pad_side_um: float = 200.0,
     gap_um: float = 20.0,
@@ -519,7 +519,9 @@ def tsv_grounded_simple_pad(
     tsv_offset_um: float = 300.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Positive top/back Ground with four hollow TSVs and an east pad locator.
+    """Grounded square pad qubit with positive top/back Ground and four hollow TSVs.
+
+    The junction sheet is a non-metal locator on the pad's east edge.
 
     Each length in µm is on the 1 nm grid.
     """

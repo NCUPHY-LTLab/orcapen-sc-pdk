@@ -16,11 +16,13 @@ def main() -> None:
         raise ValueError("README installation block must be a complete bash fence")
     source = (root / "orcapen_sc_pdk/tech.py").read_text()
     layer_map = next(
-        node for node in ast.parse(source).body
+        node
+        for node in ast.parse(source).body
         if isinstance(node, ast.ClassDef) and node.name == "LayerMapOrpenSCPDK"
     )
     fields = {
-        node.target.id: node for node in layer_map.body
+        node.target.id: node
+        for node in layer_map.body
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
     }
     start = fields["D0_BOTTOM_M1_DRAW"].lineno - 1

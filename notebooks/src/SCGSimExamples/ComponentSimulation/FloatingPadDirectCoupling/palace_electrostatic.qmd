@@ -14,7 +14,7 @@ scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
 
 This is the [Floating Pad Electrostatic example](../FloatingPad/palace_electrostatic.qmd)
 with two qubits coupled through a CPW bus. The
-`direct_coupled_floating_pads_coupon` places two floating pad pairs, `Q1` and
+`bus_coupled_floating_qubits_coupon` places two floating pad pairs, `Q1` and
 `Q2`, each in its own ground opening, and between them a straight CPW line
 (the PDK `cpw`: 10 µm centre conductor, 6 µm gaps) with a 200 × 10 µm crossbar
 at each end. `Q1/PAD_B` and `Q2/PAD_A` each face a crossbar across 20 µm. The
@@ -111,7 +111,7 @@ if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
     orcapen_sc_pdk.activate()
     gf.clear_cache()
     component = gf.get_component(
-        "direct_coupled_floating_pads_coupon",
+        "bus_coupled_floating_qubits_coupon",
         pad_side_um=PAD_SIDE_UM,
         pad_gap_um=PAD_GAP_UM,
         junction_width_um=JUNCTION_WIDTH_UM,

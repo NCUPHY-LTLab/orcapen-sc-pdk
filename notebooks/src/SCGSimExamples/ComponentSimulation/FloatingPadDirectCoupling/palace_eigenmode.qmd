@@ -14,7 +14,7 @@ scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
 
 This is the [Floating Pad Eigenmode example](../FloatingPad/palace_eigenmode.qmd)
 with two qubits coupled through a CPW bus. The
-`direct_coupled_floating_pads_coupon` places two floating pad pairs, `Q1` and
+`bus_coupled_floating_qubits_coupon` places two floating pad pairs, `Q1` and
 `Q2`, each in its own ground opening, and between them a straight CPW line
 (the PDK `cpw`) with a 200 × 10 µm crossbar at each end, 20 µm from
 `Q1/PAD_B` and `Q2/PAD_A`. The bus's centre conductor, `BUS/CENTER`, floats.
@@ -105,7 +105,7 @@ QUBITS = ("Q1", "Q2")
 orcapen_sc_pdk.activate()
 gf.clear_cache()
 component = gf.get_component(
-    "direct_coupled_floating_pads_coupon",
+    "bus_coupled_floating_qubits_coupon",
     pad_side_um=PAD_SIDE_UM,
     pad_gap_um=PAD_GAP_UM,
     junction_width_um=JUNCTION_WIDTH_UM,

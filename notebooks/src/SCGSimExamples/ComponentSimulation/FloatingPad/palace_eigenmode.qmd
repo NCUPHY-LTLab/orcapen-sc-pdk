@@ -13,7 +13,7 @@ scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
 ---
 
 This is the [SimplePad inset-band example](../../SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd)
-with the pad made floating. The `floating_pad_coupon` places two 200 µm square
+with the pad made floating. The `floating_square_pad_qubit_coupon` places two 200 µm square
 pads, `PAD_A` and `PAD_B`, 20 µm apart in one 460 × 240 µm ground opening on a
 1000 µm die of 100 nm Al on 500 µm Si; neither pad touches the ground. A
 linear 10 nH lumped inductor on the 20.002 × 2 µm junction sheet joins the two
@@ -82,7 +82,7 @@ DIE_SIDE_UM = 1000.0
 orcapen_sc_pdk.activate()
 gf.clear_cache()
 component = gf.get_component(
-    "floating_pad_coupon",
+    "floating_square_pad_qubit_coupon",
     pad_side_um=PAD_SIDE_UM,
     pad_gap_um=PAD_GAP_UM,
     junction_width_um=JUNCTION_WIDTH_UM,
