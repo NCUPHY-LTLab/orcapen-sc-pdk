@@ -1,0 +1,220 @@
+---
+title: "Electrostatic against Eigenmode: surface participation"
+description: "Palace Electrostatic plus a circuit model against Palace Eigenmode on Floating and Grounded Square Pad Qubit coupons: what was compared, the surface participation pass by pass, the versions, and how to rebuild the figures."
+sidebar: simulation
+---
+
+On two public OrcaPen coupons, the qubit mode's surface participation from
+Palace Electrostatic followed by a circuit model is within ±0.30 % of Palace
+Eigenmode in band 1+2 and band 2, and within ±0.54 % after the Q2D edge
+correction, at the last adaptive-mesh pass. Electrostatic solved a fifth to a
+quarter as many unknowns and used 5.6 and 2.4 core-hours, against 455 and 386
+for Eigenmode. Both solvers started from the same mesh, refined it with the
+same settings and ran the same Palace build, the one in
+[awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123). This page
+says what was compared, what came out at each pass, with which versions, and
+how to rebuild the figures from the recorded data.
+
+## What is compared {#compared}
+
+The two coupons are OrcaPen cells at their default parameters, each on a
+1000 µm die with 20 µm of bare substrate between every pad and the ground:
+
+- **Floating Square Pad Qubit** (`floating_square_pad_qubit_coupon`): two
+  200 µm square pads 20 µm apart. Neither touches the ground, so the
+  Electrostatic run has two terminals.
+- **Grounded Square Pad Qubit** (`grounded_square_pad_qubit_coupon`): one
+  200 µm square pad whose junction crosses the gap to the ground. The
+  Electrostatic run has one terminal.
+
+::: {#fig-layouts layout-ncol=2}
+
+![Floating Square Pad Qubit](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/layout.png){#fig-layout-floating}
+
+![Grounded Square Pad Qubit](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/layout.png){#fig-layout-grounded}
+
+The two coupons, drawn from the cells' own polygons: the whole die (left of
+each plate) and the 20 × 2 µm junction sheet (right). The ground is the die
+minus the opening, as the PDK builds it.
+:::
+
+Both use the single-die stack with 0.1 µm aluminium drawn as a solid
+(Route B) and (250, 250, 1000) µm of vacuum around the die. The
+LiteratureCentral metal–air (MA), metal–substrate (MS) and substrate–air (SA)
+films are cut into bands at 0.5 and 1.0 µm from each gap edge. **Band 2** is
+the film beyond 1.0 µm, **band 1** lies from 0.5 to 1.0 µm and **band 1+2** is
+their sum. **Q2D w10** is band 2 + F·band 1, where F is the
+[edge-correction factor](../start/materials.qmd#edge-correction-factors) of
+OrcaPen's 2D cross-section record for 10 µm strips across a 10 µm gap; F·band 1
+stands in for the first micrometre from the edge, which a 3D mesh resolves
+poorly. Band 0, the strip within 0.5 µm of the edge, is left out by design:
+surface participation is judged on band 1+2 and band 2, so band 0 appears only
+in the raw tables.
+
+- **Eigenmode** puts a linear inductance L on the junction sheet and solves
+  for one mode, with Palace's target frequency at 1 GHz.
+- **Electrostatic** leaves the junction open and holds each pad as a terminal,
+  with the ground at 0 V. Its capacitance matrix C goes into a circuit with the
+  same L across the junction; the circuit's mode gives the pad voltages v, and
+  each film's share of the mode energy is ½vᵀC~p~v / ½vᵀCv, where C~p~ is the
+  film's participation-weighted capacitance matrix that the Palace build of
+  awslabs/palace#1123 writes. This is the **mode SPR**. With one grounded
+  terminal it equals the film's share of the capacitance, whatever L is.
+- **L** is the inductance that makes the transmon transition
+  f01 = √(8E~J~E~C~) − E~C~ equal 4.5 GHz, with E~C~ = e²/2C~Σ~ from the
+  total capacitance C~Σ~ of the last Electrostatic pass and
+  E~J~ = (Φ~0~/2π)²/L: 19.249 nH for Floating (C~Σ~ = 56.04 fF across
+  the two pads) and 12.042 nH for Grounded (C~Σ~ = 95.07 fF). Both solvers
+  compare the linear mode of that L and C, near 4.85 and 4.70 GHz.
+
+The two runs of a coupon read the same initial mesh file, built with SCGSim's
+default `FeatureRecipe`; its SHA-256 is in each coupon's `comparison.json`.
+Each solver then refines the mesh by its own error estimate, with conforming
+adaptive mesh refinement (AMR): a fraction 0.35 of the elements per pass,
+tolerance 0.02, at most 10 refinements, FEM order 2, linear-solver tolerance
+1e-6 and no field output. Palace stopped every run at its tolerance. The
+difference is (Electrostatic − Eigenmode) / Eigenmode, at equal pass numbers
+and at each run's last pass.
+
+## Results {#results}
+
+### The runs {#runs}
+
+Each run stopped after 6 passes with its error indicator below 0.02.
+Electrostatic ran on one workstation with 30 MPI ranks × 1 thread; Eigenmode
+ran on a Slurm cluster with 4 nodes × 7 ranks × 16 threads (448 cores).
+
+| Coupon | Solver | Last error indicator | Elements | Unknowns | Palace time | Core-hours | Peak memory, largest node |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Floating | Electrostatic | 0.0169 | 10.9 M | 15.4 M | 670 s on 30 cores | 5.6 | 159 GiB, 1 node |
+| Floating | Eigenmode | 0.0176 | 9.79 M | 63.7 M | 3,652 s on 448 cores | 455 | 154 GiB, of 4 nodes |
+| Grounded | Electrostatic | 0.0173 | 6.23 M | 8.81 M | 285 s on 30 cores | 2.4 | 92 GiB, 1 node |
+| Grounded | Eigenmode | 0.0173 | 6.31 M | 41.0 M | 3,098 s on 448 cores | 386 | 99 GiB, of 4 nodes |
+
+: Last pass of each run. Unknowns are second-order H1 for Electrostatic and second-order Nédélec for Eigenmode. Electrostatic core-hours are Palace time × 30 cores; Eigenmode core-hours are the Slurm job's CPU time. Memory is Palace's own peak per node. {tbl-colwidths="[10,13,11,9,9,18,10,20]"}
+
+### Last pass {#last-pass}
+
+| Quantity | Floating Square Pad Qubit | Grounded Square Pad Qubit |
+| --- | --- | --- |
+| Mode frequency at L: Electrostatic circuit / Eigenmode | 4.8456 / 4.8374 GHz (+0.17 %) | 4.7037 / 4.6911 GHz (+0.27 %) |
+| C~Σ~: Electrostatic / from the Eigenmode frequency and L | 56.04 / 56.23 fF (−0.34 %) | 95.07 / 95.58 fF (−0.54 %) |
+| L that puts the Electrostatic mode on the Eigenmode frequency / L | 19.315 / 19.249 nH (+0.34 %) | 12.107 / 12.042 nH (+0.54 %) |
+| SA: band 1+2, band 2, Q2D w10 | −0.11 %, −0.13 %, −0.07 % | −0.005 %, −0.03 %, +0.05 % |
+| MA: band 1+2, band 2, Q2D w10 | +0.28 %, +0.22 %, +0.54 % | +0.26 %, +0.21 %, +0.43 % |
+| MS: band 1+2, band 2, Q2D w10 | +0.30 %, +0.25 %, +0.44 % | +0.24 %, +0.19 %, +0.35 % |
+
+: Both runs of each coupon end at pass 6. The first three rows show one offset three ways, since the Eigenmode C~Σ~ comes from its frequency and L. {tbl-colwidths="[40,30,30]"}
+
+### Pass by pass {#per-pass}
+
+On Grounded Square Pad Qubit, every quantity in the tables is within ±0.54 %
+at every pass; band 1+2 and band 2 stay between −0.03 % and +0.26 %, and
+Q2D w10 between +0.05 % and +0.43 %. On Floating Square Pad Qubit the
+differences are largest at passes 2 and 3: band 1+2 and band 2 reach −0.89 %
+and +0.51 %, Q2D w10 −1.41 % and +2.15 %. They shrink to the last-pass values
+above by pass 6.
+
+![Floating Square Pad Qubit: the difference at each pass, and at the last pass on the right.](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/error_per_pass.png){#fig-error-floating}
+
+![Grounded Square Pad Qubit: the difference at each pass, and at the last pass on the right.](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/error_per_pass.png){#fig-error-grounded}
+
+Each run's own values follow, with the change from the pass before beneath
+them. From pass 5 to pass 6, band 1+2 and band 2 changed by −0.15 % to
+−0.64 % in every run, and Q2D w10 by −1.29 % to +0.04 %.
+
+::: {.panel-tabset}
+
+#### Floating SA
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/values_per_pass_SA.png){fig-alt="Floating Square Pad Qubit, SA: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+#### Floating MA
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/values_per_pass_MA.png){fig-alt="Floating Square Pad Qubit, MA: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+#### Floating MS
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/values_per_pass_MS.png){fig-alt="Floating Square Pad Qubit, MS: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+#### Grounded SA
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/values_per_pass_SA.png){fig-alt="Grounded Square Pad Qubit, SA: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+#### Grounded MA
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/values_per_pass_MA.png){fig-alt="Grounded Square Pad Qubit, MA: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+#### Grounded MS
+
+![](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/values_per_pass_MS.png){fig-alt="Grounded Square Pad Qubit, MS: Electrostatic and Eigenmode values per pass and their change from the previous pass."}
+
+:::
+
+### Observations not yet verified {#observations}
+
+Two patterns stand out in the data. Neither cause has been checked.
+
+- **The frequency offset hardly moves with the mesh.** It is +0.26 % to
+  +0.27 % on Grounded and +0.16 % to +0.20 % on Floating at every pass. One
+  hypothesis is lead inductance: the current path into the junction sheet adds
+  inductance in Eigenmode that the circuit's lumped L leaves out.
+- **The meshes part ways only on Floating.** On Grounded the two solvers'
+  meshes stay within 1.3 % of each other in element count at every pass
+  (6.23 M against 6.31 M at pass 6). On Floating they differ from pass 2
+  (0.53 M against 0.44 M elements) to pass 6 (10.9 M against 9.79 M), the
+  passes where Floating's differences are largest.
+
+::: {.callout-note title="What the comparison does not settle"}
+The times, core-hours and memory are not like for like: the solvers ran on
+different machines with different core counts, and the Eigenmode memory is
+the largest of four nodes. Each coupon has one run per solver. The
+percentages are measurements, not acceptance thresholds.
+:::
+
+## Versions {#versions}
+
+| Part | Version |
+| --- | --- |
+| OrcaPen SC PDK | Floating Electrostatic prepared at [`7ba2c4a`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/7ba2c4ac8bcdbcc5915c54d630003e5d09028019); every other run, and the comparison, at [`e725451`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/commit/e725451d99f24237831d4b5c8124f56be785dfa5) |
+| SCGSim, geometry, meshing and results | 3.0.0rc6, [`e841f5b`](https://github.com/NCUPHY-LTLab/scgsim/commit/e841f5b185ea99e7f54509a54ffb492328e0ce8a) |
+| SCNSim, circuit mode | 1.0.0a3, [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
+| Gmsh, gdsfactory | 4.15.2, 9.48.0 |
+| Palace, both solvers | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at `1736ad5`, CPU builds: the workstation's for Electrostatic (Open MPI 5.0.10), the cluster's for Eigenmode |
+| Q2D edge correction | `orcapen_sc_pdk/surface_epr_corrections/literature_central_w10um_g10um.json` |
+
+## Rebuild the figures {#rebuild}
+
+The charts are drawn from the recorded tables alone, without a solver. From
+the repository root:
+
+```bash
+cd notebooks/ComponentSimulation/EsEigenmodeStudy/scripts
+uv run --group palace-notebooks python plot_comparison.py --tables ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+```
+
+It reads each folder's `comparison.csv` and `values.csv` and writes
+`error_per_pass.png` and `values_per_pass_<SA|MA|MS>.png` beside them. The
+layout plates come from the cells of your checkout, not from the tables:
+
+```bash
+uv run --group palace-notebooks python plot_layouts.py
+```
+
+To rerun the study itself (prepare, Electrostatic on a workstation, Eigenmode
+on a Slurm cluster, compare), follow the
+[study folder's README](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/develop/notebooks/ComponentSimulation/EsEigenmodeStudy).
+
+## Data {#data}
+
+Each coupon's folder holds the same files, beside the figures above.
+
+| File | Floating | Grounded | Contents |
+| --- | --- | --- | --- |
+| `comparison.csv` | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.csv) | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.csv) | Electrostatic, Eigenmode and their difference for every quantity, band and correction, at equal passes and at the last pass |
+| `values.csv` | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/values.csv) | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/values.csv) | Each run's value of every quantity at every pass |
+| `passes.csv` | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/passes.csv) | [csv](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/passes.csv) | Elements, unknowns, error indicator, Palace time and peak memory per node, per pass |
+| `comparison.json` | [json](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.json) | [json](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.json) | Initial-mesh SHA-256, why each run stopped, versions, the Palace builds, L and the Q2D records used |
+| `eigenmode_sacct_<job>.txt` | [txt](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/eigenmode_sacct_2147269.txt) | [txt](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/eigenmode_sacct_2147943.txt) | Slurm accounting of the Eigenmode job; its first row gives the core-hours |
+
+: {tbl-colwidths="[24,10,10,56]"}

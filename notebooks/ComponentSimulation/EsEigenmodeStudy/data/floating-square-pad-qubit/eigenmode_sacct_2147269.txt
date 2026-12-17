@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|ElapsedRaw|CPUTimeRAW|MaxRSS|NNodes|NCPUS
+2147269|orcapen-floating-square-pad-qubit-eigenmode|COMPLETED|0:0|3656|1637888||4|448
+2147269.batch|batch|COMPLETED|0:0|3656|409472|5.08M|1|112
+2147269.extern|extern|COMPLETED|0:0|3656|1637888|0|4|448
+2147269.0|palace-x86_64.bin|COMPLETED|0:0|3653|1636544|18537.23M|4|448
