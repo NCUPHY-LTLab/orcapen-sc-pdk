@@ -80,7 +80,7 @@ source-only envelope is not a solver boundary or evidence of a native solve.
 ```{python}
 #| id: gch-circular-sources
 disk = gf.get_component(
-    "circular_pad_capacitor",
+    "grounded_circular_pad_qubit_coupon",
     outer_radius_um=100.0,
     inner_radius_um=0.0,
     gap_um=20.0,
@@ -88,7 +88,7 @@ disk = gf.get_component(
     junction_width_um=2.0,
 )
 annulus = gf.get_component(
-    "circular_pad_capacitor",
+    "grounded_circular_pad_qubit_coupon",
     outer_radius_um=100.0,
     inner_radius_um=80.0,
     gap_um=20.0,

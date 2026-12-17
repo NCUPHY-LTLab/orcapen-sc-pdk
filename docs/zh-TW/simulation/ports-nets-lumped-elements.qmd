@@ -28,7 +28,7 @@ cell 的連接埠用來連接版圖，但它們不會變成模擬的連接埠。
 
 [類型登錄表](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/port_metadata.py)也宣告 `sim_cpw`、`sim_terminal`、`sim_wave` 與 `sim_current`。啟用 PDK 時會將這些字串註冊至 GDSFactory；單有類型標籤並不等於 Palace 或 AEDT 指派。
 
-例如，[SimplePad](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)會在 `D0_TOP_SIM_BOUNDARY` 畫出非金屬東側間隙薄片，並以 `o_junction_lumped` 定位。在根為 `chip` 的 plan 中，這片是 `chip/o_junction_lumped`；它的電感是 plan 的[集總元件](#lumped-elements)，不屬於版圖。
+例如，[grounded square pad qubit](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)會在 `D0_TOP_SIM_BOUNDARY` 畫出非金屬東側間隙薄片，並以 `o_junction_lumped` 定位。在根為 `chip` 的 plan 中，這片是 `chip/o_junction_lumped`；它的電感是 plan 的[集總元件](#lumped-elements)，不屬於版圖。
 
 Q2D 模型須依[橫截面模擬](requirements/q2d-cross-section.qmd)教學建立原生截面導體與參考分組；幾何連接埠不是該模型的電壓源定義。
 

@@ -141,8 +141,8 @@ overlap.
 
 The only exception is a cell whose own ground has a special design. It goes on
 the test's exception list with its reason; the list is empty. Five simulation
-cells drew their ground on `DRAW`, and in `square_pad_capacitor` and
-`circular_pad_capacitor` no record read it
+cells drew their ground on `DRAW`, and in `grounded_square_pad_qubit_coupon` and
+`grounded_circular_pad_qubit_coupon` no record read it
 ([#136](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/136)).
 
 ![**Problem.** One panel per layer: the pad and a hand-drawn ground on `DRAW`,

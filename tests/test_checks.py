@@ -22,4 +22,4 @@ def test_a_missing_scgsim_names_the_dependency_group(monkeypatch) -> None:
     # A None entry fails the import as an environment without SCGSim does.
     monkeypatch.setitem(sys.modules, "scgsim.geometry", None)
     with pytest.raises(ModuleNotFoundError, match="palace-notebooks"):
-        check_simulation_drc(PDK.get_component("square_pad_capacitor"))
+        check_simulation_drc(PDK.get_component("grounded_square_pad_qubit_coupon"))

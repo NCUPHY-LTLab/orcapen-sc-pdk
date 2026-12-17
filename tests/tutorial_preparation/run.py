@@ -29,17 +29,23 @@ EXAMPLES = REPO / "notebooks" / "SCGSimExamples" / "ComponentSimulation"
 # case -> (notebook, id of the handoff cell where preparation ends)
 # Q2D (CrossSectionSimulation) waits for SCGSim support, see orcapen-sc-pdk#66.
 CASES = {
-    "simplepad-hfss-eigenmode": (
-        "SimplePad/aedt_hfss_eigenmode_prepare.ipynb",
+    "grounded-square-pad-qubit-hfss-eigenmode": (
+        "GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb",
         "hem-prepare-handoff",
     ),
     "cpw-finite-ground-hfss-eigenmode": (
         "CpwFiniteGround/aedt_hfss_eigenmode.ipynb",
         "hfss-eigenmode-10",
     ),
-    "simplepad-q3d": ("SimplePad/aedt_q3d.ipynb", "q3d-handoff"),
-    "circularpad-palace-eigenmode": ("CircularPad/palace_eigenmode.ipynb", "cpe-handoff"),
-    "simplepad-palace-eigenmode": ("SimplePad/palace_eigenmode.ipynb", "pem-handoff"),
+    "grounded-square-pad-qubit-q3d": ("GroundedSquarePadQubit/aedt_q3d.ipynb", "q3d-handoff"),
+    "grounded-circular-pad-qubit-palace-eigenmode": (
+        "GroundedCircularPadQubit/palace_eigenmode.ipynb",
+        "cpe-handoff",
+    ),
+    "grounded-square-pad-qubit-palace-eigenmode": (
+        "GroundedSquarePadQubit/palace_eigenmode.ipynb",
+        "pem-handoff",
+    ),
     "cpw-finite-ground-palace-eigenmode": (
         "CpwFiniteGround/palace_eigenmode.ipynb",
         "fcpe-handoff",

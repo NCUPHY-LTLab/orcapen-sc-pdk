@@ -64,14 +64,14 @@ geometry and outward direction; it does not assign a native terminal or RLC.
 ```{python}
 #| id: gso-root-components
 square = gf.get_component(
-    "square_pad_capacitor",
+    "grounded_square_pad_qubit_coupon",
     pad_side_um=200.0,
     gap_um=20.0,
     die_side_um=1000.0,
     junction_width_um=2.0,
 )
 circle = gf.get_component(
-    "circular_pad_capacitor",
+    "grounded_circular_pad_qubit_coupon",
     outer_radius_um=100.0,
     inner_radius_um=0.0,
     gap_um=20.0,

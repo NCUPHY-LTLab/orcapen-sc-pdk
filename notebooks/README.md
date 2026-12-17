@@ -27,10 +27,10 @@ complete solver example. Neither is presented as a finished full workflow.
 notebooks/
   SCGSimExamples/
     ComponentSimulation/
-      SimplePad/
-      FloatingPad/
-      FloatingPadDirectCoupling/
-      CircularPad/
+      GroundedSquarePadQubit/
+      FloatingSquarePadQubit/
+      BusCoupledFloatingQubits/
+      GroundedCircularPadQubit/
       CpwFiniteGround/
       CpwMeanderAirbridge/
       GeometrySemantics/
@@ -70,18 +70,18 @@ never copy historical output into a changed source as proof of execution.
 
 The repository pins
 [SCGSim v3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6)
-(`4c3edca`). The Palace and geometry examples (SimplePad, CircularPad and
+(`4c3edca`). The Palace and geometry examples (Grounded Square Pad Qubit, Grounded Circular Pad Qubit and
 CpwFiniteGround Palace, Kosen2024 Xmon Palace, GeometrySemantics, and the
-SimplePad Palace inset-band example) use its API and run on stock Palace
-0.18.1. So do these AEDT examples, which run with AEDT 2024.2: SimplePad HFSS
+Grounded Square Pad Qubit Palace inset-band example) use its API and run on stock Palace
+0.18.1. So do these AEDT examples, which run with AEDT 2024.2: Grounded Square Pad Qubit HFSS
 Eigenmode (Prepare Handoff, Run, Run Directly and Analyze) and Q3D, and
 CpwFiniteGround HFSS Eigenmode. The CpwFiniteGround Q2D cross-section example
 uses its API too: it prepares its AEDT handoff on this pin without opening AEDT,
 and its AEDT 2024.2 run on this pin is not yet recorded. The other AEDT
 examples still carry the API of their earlier checkpoints and do not run on
-this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The SimplePad
+this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The Grounded Square Pad Qubit
 local-interface Q2D example waits for SCGSim 3.1.0 (NCUPHY-LTLab/scgsim#188).
-The FloatingPad and FloatingPadDirectCoupling Palace examples
+The Floating Square Pad Qubit and Bus-Coupled Floating Qubits Palace examples
 (NCUPHY-LTLab/orcapen-sc-pdk#123) use the pinned API and have not been run yet.
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own

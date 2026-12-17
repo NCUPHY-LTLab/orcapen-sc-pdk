@@ -95,7 +95,7 @@ SCGSim 以 PDK 配方產生一個表面的接地：die 減去該表面的 `GROUN
 - 開口裡必須接地的金屬要併入接地：子 cell 用 `ground_plane_contributions`，cell 自己用 `include_layer`。
 - 要畫遮罩，不能只畫蝕刻。以蝕刻宣告的接地只從 die 挖掉間隙，因此也蓋住訊號線，Simulation DRC 會拒絕這個重疊。製程用的蝕刻是 `GROUND_MASK − DRAW`，由 R13 推導。
 
-唯一的例外是元件本身的接地有特殊設計的 cell。它要列在測試的例外清單上並附上理由；目前清單是空的。曾有五個模擬 cell 把接地畫在 `DRAW` 上，其中 `square_pad_capacitor` 與 `circular_pad_capacitor` 畫的接地沒有任何紀錄讀取（[#136](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/136)）。
+唯一的例外是元件本身的接地有特殊設計的 cell。它要列在測試的例外清單上並附上理由；目前清單是空的。曾有五個模擬 cell 把接地畫在 `DRAW` 上，其中 `grounded_square_pad_qubit_coupon` 與 `grounded_circular_pad_qubit_coupon` 畫的接地沒有任何紀錄讀取（[#136](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/136)）。
 
 ![**問題。** 每個圖層一個面板：`DRAW` 上的 pad 與手畫的接地、`GROUND_MASK` 上的開口，以及 `SUBSTRATE_AREA` 上的 die。最後一個面板以紅色標出畫在遮罩外的金屬，那裡配方本來就會產生接地。](../_static/images/contributing/zh-TW/r19-problem.svg)
 

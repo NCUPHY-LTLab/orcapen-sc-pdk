@@ -866,7 +866,7 @@ def launcher(
     )
 
     # The lumped-port sheet spans the end gap and lands one database unit on
-    # the ground and on the pad, as the square_pad_capacitor sheet does, so it
+    # the ground and on the pad, as the grounded_square_pad_qubit_coupon sheet does, so it
     # touches exactly the two conductors it joins. It stops short of the pad's
     # sides: a sheet as wide as the pad leaves edges as short as its landing on
     # the pad's side walls, which SCGSim's meshing check refuses below 10 grid

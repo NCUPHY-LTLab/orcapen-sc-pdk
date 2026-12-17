@@ -43,7 +43,7 @@ also declares `sim_cpw`, `sim_terminal`, `sim_wave`, and `sim_current`.
 PDK activation registers these strings with GDSFactory; a type label alone is
 not a Palace or AEDT assignment.
 
-For example, [SimplePad](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)
+For example, [grounded square pad qubit](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)
 draws a nonmetal east-gap sheet on `D0_TOP_SIM_BOUNDARY` and locates it with
 `o_junction_lumped`. In a plan whose root is `chip`, the sheet is
 `chip/o_junction_lumped`; its inductance is a [lumped element](#lumped-elements)

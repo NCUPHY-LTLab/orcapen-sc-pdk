@@ -29,8 +29,8 @@ BUMP_NAMES = ("BUMP_MM", "BUMP_MP", "BUMP_PM", "BUMP_PP")
 
 # Each cell with the Nets its simulations use, by Entity path below the cell.
 CELL_NETS = {
-    "square_pad_capacitor": {"pad": ("PAD",), "ground": ("GROUND",)},
-    "circular_pad_capacitor": {"pad": ("PAD",), "ground": ("GROUND",)},
+    "grounded_square_pad_qubit_coupon": {"pad": ("PAD",), "ground": ("GROUND",)},
+    "grounded_circular_pad_qubit_coupon": {"pad": ("PAD",), "ground": ("GROUND",)},
     "straight_to_circular_strip": {"trace": ("TRACE",)},
     "interpolation_spline_strip": {"trace": ("TRACE",)},
     "bspline_strip": {"trace": ("TRACE",)},
@@ -44,12 +44,12 @@ CELL_NETS = {
             "AIRBRIDGE/PIER_PLUS",
         ),
     },
-    "floating_pad_coupon": {
+    "floating_square_pad_qubit_coupon": {
         "pad_a": ("QUBIT/PAD_A",),
         "pad_b": ("QUBIT/PAD_B",),
         "ground": ("GROUND",),
     },
-    "direct_coupled_floating_pads_coupon": {
+    "bus_coupled_floating_qubits_coupon": {
         "q1_pad_a": ("Q1/PAD_A",),
         "q1_pad_b": ("Q1/PAD_B",),
         "bus": ("BUS/CENTER",),

@@ -129,10 +129,15 @@ DEFAULT_PLUS_OFF = {
         "airbridge_width",
         "airbridge_via_size",
     ),
-    "square_pad_capacitor": ("pad_side_um", "gap_um", "die_side_um", "junction_width_um"),
-    "floating_square_pad_pair": ("pad_side_um", "pad_gap_um", "junction_width_um"),
-    "floating_pad_coupon": ("gap_um", "die_side_um"),
-    "direct_coupled_floating_pads_coupon": (
+    "grounded_square_pad_qubit_coupon": (
+        "pad_side_um",
+        "gap_um",
+        "die_side_um",
+        "junction_width_um",
+    ),
+    "floating_square_pad_qubit": ("pad_side_um", "pad_gap_um", "junction_width_um"),
+    "floating_square_pad_qubit_coupon": ("gap_um", "die_side_um"),
+    "bus_coupled_floating_qubits_coupon": (
         "gap_um",
         "bus_length_um",
         "crossbar_gap_um",
@@ -141,7 +146,7 @@ DEFAULT_PLUS_OFF = {
     ),
     "cpw_t_end": ("crossbar_length_um", "crossbar_width_um", "clearance_um"),
     "cpw_coupling_bus": ("length_um", "crossbar_length_um", "crossbar_width_um", "clearance_um"),
-    "circular_pad_capacitor": (
+    "grounded_circular_pad_qubit_coupon": (
         "outer_radius_um",
         "inner_radius_um",
         "gap_um",
@@ -163,7 +168,7 @@ DEFAULT_PLUS_OFF = {
         "wall_thickness_um",
         "landing_outer_radius_um",
     ),
-    "tsv_grounded_simple_pad": (
+    "tsv_grounded_square_pad_qubit": (
         "pad_side_um",
         "gap_um",
         "die_side_um",

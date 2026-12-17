@@ -72,9 +72,9 @@ DRAWN_SIZES = {
         "indium_bump_size",
         "under_bump_size",
     ),
-    "floating_square_pad_pair": ("pad_side_um", "pad_gap_um", "junction_width_um"),
-    "floating_pad_coupon": ("gap_um", "die_side_um"),
-    "direct_coupled_floating_pads_coupon": (
+    "floating_square_pad_qubit": ("pad_side_um", "pad_gap_um", "junction_width_um"),
+    "floating_square_pad_qubit_coupon": ("gap_um", "die_side_um"),
+    "bus_coupled_floating_qubits_coupon": (
         "gap_um",
         "bus_length_um",
         "crossbar_gap_um",

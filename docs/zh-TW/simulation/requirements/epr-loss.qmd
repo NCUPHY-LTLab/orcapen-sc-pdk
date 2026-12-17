@@ -43,11 +43,11 @@ Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven T
 
 | 任務 | 教學／路線 | 下載 | 能否在 3.0.0rc6 執行 |
 | --- | --- | --- | --- |
-| 焊墊 LC 模態及表面／塊材貢獻 | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 遠離間隙邊緣的表面列 | [SimplePad Palace 內縮帶區](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) | [見下方](#surfacebands-downloads) | 可以 |
-| HFSS 原生場積分評估 | [準備交接（Prepare Handoff）→ 執行既有交接包（Run）→ 分析（Analyze）](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | [SimplePad HFSS 路線](eigenmode.qmd#simplepad-hfss-handoff-sequence) | 可以 |
-| HFSS 原生場積分評估 | [直接執行（Run Directly）](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 局部介面修正因子 | [Q2D 介面因子](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) | [見下方](#surfacebands-downloads) | 不能（見[下方](#local-interface-correction)） |
+| 焊墊 LC 模態及表面／塊材貢獻 | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 遠離間隙邊緣的表面列 | [Grounded Square Pad Qubit Palace 內縮帶區](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) | [見下方](#surfacebands-downloads) | 可以 |
+| HFSS 原生場積分評估 | [準備交接（Prepare Handoff）→ 執行既有交接包（Run）→ 分析（Analyze）](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Grounded Square Pad Qubit HFSS 路線](eigenmode.qmd#grounded-square-pad-qubit-hfss-handoff-sequence) | 可以 |
+| HFSS 原生場積分評估 | [直接執行（Run Directly）](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | 可以 |
+| 局部介面修正因子 | [Q2D 介面因子](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) | [見下方](#surfacebands-downloads) | 不能（見[下方](#local-interface-correction)） |
 
 ## 判讀參與率與損耗
 
@@ -55,7 +55,7 @@ Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven T
 
 Palace 本徵模態執行的 `result.epr_result()` 會回傳參與率；不必重新求解，就能換用其他損耗假設計算（見[判讀結果](../run-and-read-results.qmd#read-the-result)）。
 
-請由[SimplePad HFSS 路線](eigenmode.qmd#simplepad-hfss-handoff-sequence)選擇分開使用「準備交接（Prepare Handoff）→ 執行既有交接包（Run）」，或在一份筆記本中「直接執行（Run Directly）」。兩條路線都能接續共用的[分析（Analyze）筆記本](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a>。
+請由[Grounded Square Pad Qubit HFSS 路線](eigenmode.qmd#grounded-square-pad-qubit-hfss-handoff-sequence)選擇分開使用「準備交接（Prepare Handoff）→ 執行既有交接包（Run）」，或在一份筆記本中「直接執行（Run Directly）」。兩條路線都能接續共用的[分析（Analyze）筆記本](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a>。
 
 「分析」也將兩項選用操作分開；只有需要這些額外分析時才執行。
 
@@ -67,7 +67,7 @@ Palace 本徵模態執行的 `result.epr_result()` 會回傳參與率；不必�
 
 ## 局部介面修正 {#local-interface-correction}
 
-Q2D 範例為 SimplePad 的直線間隙邊緣準備局部介面場因子，用來修正靠近邊緣的帶區。進行幾何修正時，請同時檢查所選的原始母區帶、取樣區域、保留區域與回傳 Q2D 因子。
+Q2D 範例為 Grounded Square Pad Qubit 的直線間隙邊緣準備局部介面場因子，用來修正靠近邊緣的帶區。進行幾何修正時，請同時檢查所選的原始母區帶、取樣區域、保留區域與回傳 Q2D 因子。
 
 ::: {.callout-warning title="不能在 SCGSim 3.0.0rc6 執行"}
 把這些因子與 Palace 帶區結合的修正階段不在 SCGSim 3.0.0rc6 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。這本 notebook 保留下來，供閱讀它的模型。
@@ -81,8 +81,8 @@ Q2D 範例為 SimplePad 的直線間隙邊緣準備局部介面場因子，用�
 
 | 教學 | 下載 |
 | --- | --- |
-| Q2D 局部介面 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> |
-| Palace 內縮帶區 — 準備與執行 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> |
-| Palace 內縮帶區 — 分析 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> |
+| Q2D 局部介面 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> |
+| Palace 內縮帶區 — 準備與執行 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> |
+| Palace 內縮帶區 — 分析 | <a href="../../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> |
 
-請將<a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>模型 JSON</a>與 Q2D 筆記本或 QMD 放在一起。
+請將<a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json" download>模型 JSON</a>與 Q2D 筆記本或 QMD 放在一起。

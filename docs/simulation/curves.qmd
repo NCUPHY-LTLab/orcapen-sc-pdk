@@ -25,12 +25,12 @@ An arc gets the share of its full circle's segments that its angle covers.
 
 ```python
 from orcapen_sc_pdk import activate
-from orcapen_sc_pdk.cells import circular_pad_capacitor
+from orcapen_sc_pdk.cells import grounded_circular_pad_qubit_coupon
 
 activate()
 
-for_fabrication = circular_pad_capacitor(outer_radius_um=100)
-for_simulation = circular_pad_capacitor(outer_radius_um=100, curve_sampling="simulation")
+for_fabrication = grounded_circular_pad_qubit_coupon(outer_radius_um=100)
+for_simulation = grounded_circular_pad_qubit_coupon(outer_radius_um=100, curve_sampling="simulation")
 print(for_simulation.info["curve_sampling"])
 ```
 
@@ -71,7 +71,7 @@ SCGSim 3.0.0rc6 builds straight edges and circular arcs exactly:
   too; it only costs the mesher more.
 - **A circular arc declared as an arc** in the cell's `component_semantics`
   is built as the true arc rather than the drawn chords; Palace meshes it and
-  AEDT imports it as an arc. `circular_pad_capacitor()` declares its pad and
+  AEDT imports it as an arc. `grounded_circular_pad_qubit_coupon()` declares its pad and
   its ground opening this way.
 - **A spline declared as a spline** stops the build with
   `UnsupportedCurveError`, because the offset of a spline has no exact form.

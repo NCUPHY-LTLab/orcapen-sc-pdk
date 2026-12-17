@@ -36,4 +36,4 @@ gives the complete example and the old-to-new pair table.
 
 ## Simulation-data snapshot
 
-Simulation data uses independent `data-YYYY.MM.DD-rN` releases. The [data-2026.11.01-r1 snapshot](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1) contains four SimplePad cases; each retains its recorded PDK, SCGSim and solver versions.
+Simulation data uses independent `data-YYYY.MM.DD-rN` releases. The [data-2026.11.01-r1 snapshot](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1) contains four Grounded Square Pad Qubit cases; each retains its recorded PDK, SCGSim and solver versions.

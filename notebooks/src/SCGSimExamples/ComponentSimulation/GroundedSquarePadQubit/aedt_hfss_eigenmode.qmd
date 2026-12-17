@@ -1,0 +1,20 @@
+---
+title: "Grounded Square Pad Qubit HFSS：本徵模態與表面 EPR"
+lang: zh-TW
+jupyter: python3
+execute:
+  enabled: false
+---
+
+以正方形焊墊（Grounded Square Pad Qubit）示範 HFSS 本徵模態（Eigenmode）與表面能量參與率（Surface EPR）。可依執行方式選擇兩條路線，兩者都能接續使用 Analyze 檢視回傳結果。
+
+| 路線 | 步驟 | 適用情況 |
+| --- | --- | --- |
+| 準備後執行 | [準備交接包（Prepare Handoff）](aedt_hfss_eigenmode_prepare.qmd) → [執行已準備交接包（Run）](aedt_hfss_eigenmode_run.qmd) → [分析（Analyze）](aedt_hfss_eigenmode_analyze.qmd) | 分開建立交接包與執行，或將交接包交給另一台主機。 |
+| 直接執行（Run Directly） | [直接執行](aedt_hfss_eigenmode_run_directly.qmd) → [分析（Analyze）](aedt_hfss_eigenmode_analyze.qmd) | 在已授權 AEDT 的同一環境內準備並執行模型。 |
+
+分開執行時，準備交接包（Prepare Handoff）建立模型並封裝設定；執行（Run）只使用既有交接包，不重建版圖或改變設定。直接執行（Run Directly）則在同一份筆記本中準備並執行模型，不需要先執行其他筆記本。
+
+兩條路線沿用 200 µm 焊墊、20 µm 間隙、1000 µm 晶片、10 nH 線性接面，以及相同的模態搜尋與自適應設定。執行與分析階段不重新建立模型輸入。
+
+安裝指令及公開版本見 Prepare Handoff。已保存場的授權 AEDT 評估與離線薄膜損耗重分析，分別列在 Analyze 的兩個選用章節；主分析流程不啟動它們。

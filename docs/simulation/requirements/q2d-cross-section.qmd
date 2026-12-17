@@ -11,7 +11,7 @@ bends, and device corners need their own three-dimensional interpretation.
 The finite-ground CPW example uses an earlier SCGSim API and is being moved to
 the current version
 ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). The
-SimplePad local-interface example feeds a correction stage that is not in
+Grounded Square Pad Qubit local-interface example feeds a correction stage that is not in
 SCGSim 3.0.0rc6
 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). Both pages
 stay for their models. SCGSim 3.0.0rc6 does extract line parameters with
@@ -34,10 +34,10 @@ impedance or propagation quantities.
 
 ### Local interface fields
 
-The [SimplePad local-interface Q2D tutorial](../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd)
+The [Grounded Square Pad Qubit local-interface Q2D tutorial](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd)
 defines explicit MA/MS/SA regions and field-integral unions. Download its
-<a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a>
-and <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>shared model JSON</a>
+<a href="../../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a>
+and <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json" download>shared model JSON</a>
 together.
 
 Its finite truncation and straight-edge model are explicit assumptions;
@@ -53,6 +53,6 @@ SCGSim 3.0.0rc6 has no Palace cross-section calculation
 
 | Tutorial | Downloads |
 | --- | --- |
-| Q2D local interfaces | <a href="../../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> |
+| Q2D local interfaces | <a href="../../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> |
 
-Download the shared <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>model JSON</a> beside the notebook or QMD.
+Download the shared <a href="../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json" download>model JSON</a> beside the notebook or QMD.

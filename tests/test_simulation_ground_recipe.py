@@ -97,12 +97,12 @@ RECIPE_FACES = [
 def test_the_sweep_finds_the_simulation_cells() -> None:
     """Guards the checks below against passing because the sweep found nothing."""
     assert {
-        "circular_pad_capacitor",
+        "grounded_circular_pad_qubit_coupon",
         "cpw_airbridge_coupon",
         "finite_ground_cpw_coupon",
         "flip_chip_pad_coupon",
         "small_airbridge_chip",
-        "square_pad_capacitor",
+        "grounded_square_pad_qubit_coupon",
     } <= set(CELLS)
     assert [face.name for face in RECIPE_FACES] == ["D0_TOP", "D1_BOTTOM"]
 

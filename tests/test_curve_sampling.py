@@ -63,7 +63,7 @@ def test_circle_count_and_radius_rule():
 @pytest.mark.parametrize(
     "name",
     [
-        "circular_pad_capacitor",
+        "grounded_circular_pad_qubit_coupon",
         "rounded_end_metal_segment",
         "rounded_rectangle",
         "bend_circular",
@@ -87,7 +87,9 @@ def test_explicit_sampling_is_resolved_and_recorded():
     pdk.activate()
     assert curves.resolve_sampling("simulation") == ("diameter", None)
     assert curves.resolve_sampling("fabrication") == curves.FABRICATION
-    cell = pdk.get_pdk().get_component("circular_pad_capacitor", curve_sampling=(64, None))
+    cell = pdk.get_pdk().get_component(
+        "grounded_circular_pad_qubit_coupon", curve_sampling=(64, None)
+    )
     assert cell.info["curve_sampling"]["points_per_circle"] == 64
 
 

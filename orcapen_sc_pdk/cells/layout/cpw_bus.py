@@ -35,8 +35,9 @@ def cpw_t_end(
     ground (R19) and declares no conductor: the crossbar belongs to the line it
     ends.
 
-    The defaults are a crossbar as long as a SimplePad pad side, as wide as the
-    PDK ``cpw`` centre conductor, with SimplePad's 20 µm gap as its clearance.
+    The defaults are a crossbar as long as the pad side of
+    ``grounded_square_pad_qubit_coupon``, as wide as the PDK ``cpw`` centre
+    conductor, with that cell's 20 µm gap as its clearance.
     Each length is at least 2 grid steps and on the grid; the crossbar is
     centred on the axis, so its length is a whole even number of grid steps,
     and at least the width of the line it ends.
@@ -200,7 +201,7 @@ if __name__ == "__main__":
 
     activate()
     # The bus draws no ground, so SCGSim models it only on a die: the 2Q coupon places it.
-    component = gf.get_component("direct_coupled_floating_pads_coupon")
+    component = gf.get_component("bus_coupled_floating_qubits_coupon")
     show(component)
     if RUN_SIMULATION_DRC:
         check_simulation_drc(component)

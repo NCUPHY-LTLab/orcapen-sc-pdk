@@ -20,7 +20,7 @@ Entity, `GROUND`, that the PDK recipe makes from the die and the ground mask)
 and 500 × 182 µm substrate area. This new model explicitly uses current PDK
 100 nm Al above 500 µm Si, not the historical HFSS Nb/sheet declaration.
 It has no ports or lumped loads; this notebook owns final Signal/Ground Nets.
-Palace numerical controls reuse the canonical SimplePad recipe; the 3 GHz
+Palace numerical controls reuse the canonical Grounded Square Pad Qubit recipe; the 3 GHz
 lower-bound/two-mode search and six-pass maximum inherit the existing HFSS
 CPW recipe. No setup-equivalence or mode-identity claim follows.
 

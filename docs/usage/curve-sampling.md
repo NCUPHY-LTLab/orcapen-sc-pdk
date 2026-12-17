@@ -25,17 +25,17 @@ W6/G7 圓頭金屬的直徑為 6 µm，因此半圓使用 8 段、9 個頂點；
 
 ```python
 from orcapen_sc_pdk import activate
-from orcapen_sc_pdk.cells import circular_pad_capacitor
+from orcapen_sc_pdk.cells import grounded_circular_pad_qubit_coupon
 
 activate()
 
-coarse = circular_pad_capacitor(outer_radius_um=100, curve_sampling="simulation")
-fine = circular_pad_capacitor(outer_radius_um=100)  # 預設為 "fabrication"
+coarse = grounded_circular_pad_qubit_coupon(outer_radius_um=100, curve_sampling="simulation")
+fine = grounded_circular_pad_qubit_coupon(outer_radius_um=100)  # 預設為 "fabrication"
 
 print(coarse.info["curve_sampling"])
 ```
 
-同一個程序切換設定時，不必清除快取。再選回相同參數與取樣設定，會重用該設定的快取元件。也可用 `PDK.get_component("circular_pad_capacitor", curve_sampling="simulation")` 依名稱建立。
+同一個程序切換設定時，不必清除快取。再選回相同參數與取樣設定，會重用該設定的快取元件。也可用 `PDK.get_component("grounded_circular_pad_qubit_coupon", curve_sampling="simulation")` 依名稱建立。
 
 ## 覆寫與重現
 
@@ -43,7 +43,7 @@ print(coarse.info["curve_sampling"])
 
 ```python
 # 固定完整圓 64 段。
-component = circular_pad_capacitor(
+component = grounded_circular_pad_qubit_coupon(
     outer_radius_um=100,
     curve_sampling=(64, None),
 )

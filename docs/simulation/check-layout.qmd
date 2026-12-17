@@ -31,7 +31,7 @@ from orcapen_sc_pdk import activate
 from orcapen_sc_pdk.checks import check_simulation_drc
 
 activate()
-component = gf.get_component("square_pad_capacitor", curve_sampling="simulation")
+component = gf.get_component("grounded_square_pad_qubit_coupon", curve_sampling="simulation")
 check_simulation_drc(component, nets={"pad": ("PAD",), "ground": ("GROUND",)})
 ```
 
