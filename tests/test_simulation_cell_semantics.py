@@ -7,7 +7,7 @@ made at `origin/develop` before that change (the tuple-versus-list form of
 every value included); the test builds the same cells now and compares the
 dictionaries. Issue #136 then gave the CPW coupons and the flip-chip coupon a
 recipe `GROUND` in place of their drawn grounds, so their entries are the
-build after that change. Issue #123 added the floating pad pair, its two
+build after that change. Issue #123 added the floating square pad qubit, its two
 coupons and the CPW coupling bus; their entries are their first build.
 """
 

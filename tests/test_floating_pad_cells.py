@@ -1,4 +1,4 @@
-"""The floating pad pair, the CPW coupling bus and the two coupons draw the shapes of Issue #123.
+"""The floating square pad qubit, the CPW bus and the two coupons draw the shapes of Issue #123.
 
 The pair is two square pads on `D0_TOP_M1_DRAW`, centred at x = ±(pad_side + pad_gap)/2, and a
 junction sheet of (pad_gap + 2 grid steps) × junction_width on `D0_TOP_SIM_BOUNDARY` at the

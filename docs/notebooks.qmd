@@ -76,9 +76,9 @@ version's API; an example that does not says why on its page.
 | Question | Solver | Runs on 3.0.0rc6 |
 | --- | --- | --- |
 | [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Yes |
-| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The SimplePad example; the finite-CPW example also asks for AC R/L and does not |
+| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The Grounded Square Pad Qubit example; the finite-CPW example also asks for AC R/L and does not |
 | [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | Yes |
-| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The SimplePad and finite-CPW examples; not the loaded meander or the TSV |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The Grounded Square Pad Qubit and finite-CPW examples; not the loaded meander or the TSV |
 | [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Yes |
 | [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Yes |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | No example yet |

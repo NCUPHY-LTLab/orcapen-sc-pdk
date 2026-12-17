@@ -71,9 +71,9 @@ Palace 0.18.1 與 AEDT 2024.2。範例使用該版本的 API 時，稱為「能�
 | 問題 | 求解器 | 能否在 3.0.0rc6 執行 |
 | --- | --- | --- |
 | [電容](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | 可以 |
-| [電容](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D，C 與 G | SimplePad 範例可以；有限 CPW 範例還要求 AC R/L，不能執行 |
+| [電容](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D，C 與 G | Grounded Square Pad Qubit 範例可以；有限 CPW 範例還要求 AC R/L，不能執行 |
 | [共振與本徵模態](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | 可以 |
-| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | SimplePad 與有限 CPW 範例可以；負載蜿蜒線與 TSV 不能 |
+| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | Grounded Square Pad Qubit 與有限 CPW 範例可以；負載蜿蜒線與 TSV 不能 |
 | [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | Palace Eigenmode 加 Surface EPR | 可以 |
 | [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode 加 Surface EPR | 可以 |
 | [S 參數與連接埠](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | 目前沒有範例 |

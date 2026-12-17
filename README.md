@@ -58,7 +58,7 @@ upgrading a 1.x project, read the upgrade notes in
 
 - [Documentation site](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/)
 - [Simulation cases and downloads](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/simulation/downloads.html)
-- [SimplePad simulation data](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1)
+- [Grounded Square Pad Qubit simulation data](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1) (recorded under its former name SimplePad)
 - [GitHub repository](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk)
 
 Simulation data uses independent `data-YYYY.MM.DD-rN` releases. Each case keeps

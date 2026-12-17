@@ -1,4 +1,4 @@
-"""The SimplePad benchmark's mesh inspection reads SCGSim's mesh records.
+"""The Grounded Square Pad Qubit benchmark's mesh inspection reads SCGSim's mesh records.
 
 The run folder is written the way SCGSim writes it (mesh manifest, quality report, handoff
 metadata, resource record with its archive read-back); only the mesh bytes are a stand-in, since
@@ -17,7 +17,8 @@ import pytest
 
 SCRIPT = (
     Path(__file__).resolve().parents[1]
-    / "notebooks/ComponentSimulation/SimplePad/electrostatic_benchmark/scripts/mesh_inspection.py"
+    / "notebooks/ComponentSimulation/GroundedSquarePadQubit"
+    / "electrostatic_benchmark/scripts/mesh_inspection.py"
 )
 spec = importlib.util.spec_from_file_location("mesh_inspection", SCRIPT)
 mesh_inspection = importlib.util.module_from_spec(spec)

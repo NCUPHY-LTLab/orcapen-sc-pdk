@@ -108,4 +108,4 @@ resolved.show_all_results()
 rows = resolved.physics_results()
 ```
 
-`physics_results()` 回傳 S 參數、模態頻率與 Q，或 C/G 矩陣，單位與導體、連接埠的順序都依 AEDT；使用這些資料列時請保留該順序。HFSS 執行所保存場的 EPR 另外計算，做法見 [SimplePad HFSS 分析 notebook](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb)。
+`physics_results()` 回傳 S 參數、模態頻率與 Q，或 C/G 矩陣，單位與導體、連接埠的順序都依 AEDT；使用這些資料列時請保留該順序。HFSS 執行所保存場的 EPR 另外計算，做法見 [Grounded Square Pad Qubit HFSS 分析 notebook](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb)。

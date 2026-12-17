@@ -4,7 +4,7 @@ sidebar: simulation
 ---
 
 Calculate a pad island's capacitance relative to surrounding ground.
-Start with SimplePad when you need an explicit conductor/reference arrangement
+Start with Grounded Square Pad Qubit when you need an explicit conductor/reference arrangement
 rather than a full-wave transmission model.
 
 ## Model and prerequisites
@@ -24,9 +24,9 @@ capacitance is the conductors' alone.
 
 | Backend | Tutorial | What to inspect | Runs on 3.0.0rc6 |
 | --- | --- | --- | --- |
-| Palace | [SimplePad electrostatic](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Potential reference, boundaries, mesh, and returned capacitance | Yes |
+| Palace | [Grounded Square Pad Qubit electrostatic](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Potential reference, boundaries, mesh, and returned capacitance | Yes |
 | Palace | [Xmon, Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | A flip-chip qubit, with its metal as zero-thickness sheets (Route A) or with its thickness (Route B) | Yes |
-| AEDT Q3D | [SimplePad extraction](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Native material/Net assignments and ordered matrix entries | Yes |
+| AEDT Q3D | [Grounded Square Pad Qubit extraction](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Native material/Net assignments and ordered matrix entries | Yes |
 | AEDT Q3D | [Finite CPW extraction](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Finite conductor arrangement and the tutorial's enabled matrix families | No: it also asks for AC R/L ([below](#not-available)) |
 | AEDT Q3D | [Xmon boundary alignment](../../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) | An open and a grounded exterior around the same coupon | No: it uses an earlier SCGSim API ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
 

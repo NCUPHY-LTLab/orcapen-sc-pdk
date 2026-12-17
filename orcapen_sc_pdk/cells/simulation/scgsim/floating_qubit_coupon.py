@@ -2,8 +2,8 @@
 
 The single coupon places `floating_square_pad_qubit` in one ground opening on
 a die; the 2Q coupon places two, each in its own opening, joined by
-`cpw_coupling_bus`. The defaults are SimplePad's pad, junction sheet and
-pad-to-ground gap. The ground is not drawn: the PDK recipe makes it the die
+`cpw_coupling_bus`. The defaults are the pad, junction sheet and pad-to-ground
+gap of `grounded_square_pad_qubit_coupon`. The ground is not drawn: the PDK recipe makes it the die
 minus the openings (R19). Each qubit declares its pads and junction port and
 the bus its centre conductor; the caller binds the Nets and the junction
 inductances.

@@ -168,5 +168,5 @@ rows = resolved.physics_results()
 matrices, in AEDT's units and AEDT's order of conductors and ports; keep that
 order when you use the rows. The EPR of the fields an HFSS run saved is
 computed in a separate step, which the
-[SimplePad HFSS Analyze notebook](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb)
+[Grounded Square Pad Qubit HFSS Analyze notebook](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb)
 shows.

@@ -28,8 +28,8 @@ def floating_square_pad_qubit(
     simulation that uses it. The cell draws no ground and no die: place it in
     a ground opening on a die, as ``floating_square_pad_qubit_coupon`` does.
 
-    The defaults are SimplePad's (``grounded_square_pad_qubit_coupon``) pad and junction
-    sheet, with the pad-to-ground gap of SimplePad as the gap between the pads.
+    The defaults are the pad and junction sheet of ``grounded_square_pad_qubit_coupon``, with
+    that cell's pad-to-ground gap as the gap between the pads.
     The pads and the sheet are centred on an axis, so each length is a whole
     even number of grid steps, at least 2 grid steps; the sheet is no wider
     than a pad. ``curve_sampling`` is recorded; the cell draws no curve.

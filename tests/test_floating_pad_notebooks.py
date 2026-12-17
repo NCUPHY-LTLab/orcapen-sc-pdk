@@ -21,7 +21,7 @@ pytest.importorskip("scgsim", reason="needs the palace-notebooks dependency grou
 
 NOTEBOOK = (
     Path(__file__).parents[1]
-    / "notebooks/SCGSimExamples/ComponentSimulation/FloatingPadDirectCoupling"
+    / "notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits"
     / "palace_eigenmode.ipynb"
 )
 CELLS_UP_TO_THE_INDUCTANCES = (

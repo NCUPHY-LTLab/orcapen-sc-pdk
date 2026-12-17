@@ -1,12 +1,12 @@
 ---
 title: "Downloads and recorded data"
-description: "Every simulation example with its view and downloads and whether it runs on the pinned SCGSim, and the recorded SimplePad data."
+description: "Every simulation example with its view and downloads and whether it runs on the pinned SCGSim, and the recorded Grounded Square Pad Qubit data."
 sidebar: simulation
 ---
 
 This page lists every simulation example once: its view, its notebook (IPYNB)
 and its editable source (QMD), and whether it runs on SCGSim 3.0.0rc6, the
-version this repository pins. It then gives the SimplePad data recorded on
+version this repository pins. It then gives the Grounded Square Pad Qubit data recorded on
 2026-11-01. [Choose a Simulation](../notebooks.qmd) says which example answers
 which question.
 
@@ -17,32 +17,32 @@ is the source; the IPYNB is generated from it.
 
 ## Examples {#examples}
 
-### SimplePad {#simplepad}
+### Grounded Square Pad Qubit {#grounded-square-pad-qubit}
 
 | Example | View and download | Runs on 3.0.0rc6 |
 | --- | --- | --- |
-| Palace Electrostatic | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| HFSS Eigenmode: workflow map and optional analyses | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| HFSS Eigenmode: Prepare Handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> | Yes |
-| HFSS Eigenmode: Run prepared handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> | Yes |
-| HFSS Eigenmode: Analyze returned run | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
-| HFSS Eigenmode: Run Directly | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Q3D capacitance | [View](../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Electrostatic | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: workflow map and optional analyses | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Prepare Handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Run prepared handoff | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Analyze returned run | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
+| HFSS Eigenmode: Run Directly | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q3D capacitance | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | Yes |
 
-### SimplePad surface bands {#simplepad-surface-bands}
-
-| Example | View and download | Runs on 3.0.0rc6 |
-| --- | --- | --- |
-| Palace inset bands: prepare and run | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Palace inset bands: analyze | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 3.0.0rc6 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
-
-### CircularPad {#circularpad}
+### Grounded Square Pad Qubit surface bands {#grounded-square-pad-qubit-surface-bands}
 
 | Example | View and download | Runs on 3.0.0rc6 |
 | --- | --- | --- |
-| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace inset bands: prepare and run | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Palace inset bands: analyze | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 3.0.0rc6 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
+
+### Grounded Circular Pad Qubit {#grounded-circular-pad-qubit}
+
+| Example | View and download | Runs on 3.0.0rc6 |
+| --- | --- | --- |
+| Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 
 ### Finite-ground CPW {#finite-ground-cpw}
 
@@ -95,7 +95,7 @@ The CPW–meander and TSV QMDs also need their source-input companion beside
 them: <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/_source_input.qmd" data-noresolveinput download>CPW–meander</a>
 and <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/_source_input.qmd" data-noresolveinput download>TSV</a>.
 The generated IPYNBs already include its cells. Put the
-<a href="../notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json" download>model JSON</a>
+<a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json" download>model JSON</a>
 beside the Q2D local-interface notebook or QMD; it holds that example's
 geometry and numeric controls. [TSV workflows and model
 inspection](tsv-model-inspection.qmd) describes the three TSV models.
@@ -109,9 +109,9 @@ Read their run status and model definitions with any numerical comparison.
 The [public component inventory](../notebooks/Public_Docs/component_gallery.ipynb)
 shows the PDK's layouts without simulating them.
 
-## Recorded SimplePad data {#recorded-data}
+## Recorded Grounded Square Pad Qubit data {#recorded-data}
 
-Four SimplePad cases from the data snapshot `data-2026.11.01-r1`, with their
+Four Grounded Square Pad Qubit cases from the data snapshot `data-2026.11.01-r1`, with their
 inputs and results.
 
 ::: {.callout-warning title="Historical data"}
@@ -144,11 +144,11 @@ For Palace Eigenmode results, download both parts and follow the [Release instru
 
 ### Source record {#source-records}
 
-The [SimplePad source run records](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)
+The [Grounded Square Pad Qubit source run records (recorded under their former name SimplePad)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/15083c730d0a7ba925f18818e0b7206bb28c9e8e/notebooks/ComponentSimulation/SimplePad/evidence/run_set.json)
 give each run's versions, settings and files.
 
 ### Electrostatic against Eigenmode {#electrostatic-benchmark}
 
-The SimplePad benchmark of Palace Electrostatic against Eigenmode keeps its
+The Grounded Square Pad Qubit benchmark of Palace Electrostatic against Eigenmode keeps its
 per-pass data, scripts and report generator in this repository; see
-[SimplePad: Electrostatic against Eigenmode](simplepad-electrostatic-benchmark.qmd).
+[Grounded Square Pad Qubit: Electrostatic against Eigenmode](grounded-square-pad-qubit-electrostatic-benchmark.qmd).

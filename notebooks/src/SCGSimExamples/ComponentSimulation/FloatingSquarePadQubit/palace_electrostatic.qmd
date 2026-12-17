@@ -1,0 +1,314 @@
+---
+title: "Floating Square Pad Qubit — Palace Electrostatic"
+jupyter:
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+  simulation_notebook:
+    kind: single
+execute:
+  enabled: false
+scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
+---
+
+This is the [Grounded Square Pad Qubit Electrostatic example](../GroundedSquarePadQubit/palace_electrostatic.qmd)
+with the pad made floating. The `floating_square_pad_qubit_coupon` places two 200 µm square
+pads, `PAD_A` and `PAD_B`, 20 µm apart in one 460 × 240 µm ground opening on a
+1000 µm die; neither pad touches the ground. The current PDK supplies 100 nm Al
+above 500 µm Si. The 20.002 × 2 µm junction sheet between the pads is nonmetal,
+and Electrostatic leaves it open, so it adds no L or C here. The exterior
+remains natural, not grounded.
+
+Each pad is a terminal: Electrostatic holds one at 1 V and every other
+conductor at 0 V, in turn, and returns the 2 × 2 Maxwell capacitance matrix C
+of `pad_a` and `pad_b`. The junction sees
+C_Σ = C_ab + C_ag·C_bg / (C_ag + C_bg), where C_ab = −C[a][b] is the
+capacitance between the pads and C_ag = C[a][a] + C[a][b] and
+C_bg = C[b][b] + C[a][b] are each pad's capacitance to ground. With a junction
+inductance L the linear mode is at f = 1 / (2π √(L·C_Σ)).
+
+The Surface-EPR films carry the inset bands of the
+[Grounded Square Pad Qubit inset-band example](../../SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd),
+at 0.5 and 1 µm from each gap edge, so this notebook and the
+[Eigenmode notebook](palace_eigenmode.qmd) beside it report the same surfaces.
+Both notebooks also use the adaptive mesh settings of the Grounded Square Pad Qubit benchmark;
+**Generate Config** gives them.
+LiteratureCentral MA/MS/SA films are model assumptions, not measured loss.
+
+This example uses SCGSim [`cd3eecd`](https://github.com/NCUPHY-LTLab/scgsim/commit/cd3eecd284282a44600de96fa33a0b5320a92b6b),
+the revision this repository pins. The Grounded Square Pad Qubit benchmark ran Electrostatic
+with these films and bands on the Palace build of
+[awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) (`1736ad5`).
+This notebook has not been run yet.
+
+The default `run` action builds, prepares and solves this case, then reads its returned
+results. Choose `AUTHORING_ONLY` for non-solving inputs or `prepare_handoff`
+for a portable run package. Documentation rendering executes no code.
+
+```{python}
+#| id: fp-es-imports
+import importlib.metadata
+import os
+import subprocess
+from pathlib import Path
+from uuid import uuid4
+
+import gdsfactory as gf
+from IPython.display import display
+from scgsim.geometry import GeometryPlan
+from scgsim.meshing import DELAUNAY, MesherOptions
+from scgsim.palace import ElectrostaticSim, inspect_run_trustworthiness, resolve_palace_result
+
+import orcapen_sc_pdk
+from orcapen_sc_pdk import (
+    get_interface_preset_records,
+    get_material_records,
+    validate_interface_preset_records,
+)
+from orcapen_sc_pdk.tech import get_single_die_layer_stack
+
+WORKFLOW_ACTION = "run"  # AUTHORING_ONLY | prepare_handoff | run | analyze_handoff
+RUN_ID = f"floating_pad_palace_electrostatic_{uuid4().hex}"
+OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "FloatingSquarePadQubit"
+RUN_ROOT = OUTPUT_ROOT / RUN_ID
+if WORKFLOW_ACTION not in {"AUTHORING_ONLY", "prepare_handoff", "run", "analyze_handoff"}:
+    raise ValueError("Unknown WORKFLOW_ACTION")
+display({"scgsim_version": importlib.metadata.version("scgsim"), "run_id": RUN_ID})
+```
+
+## Build Component Coupon
+
+The pair is placed as `QUBIT` and declares its own pads, so the plan registers
+that placement and names the pads `chip/QUBIT/PAD_A` and `chip/QUBIT/PAD_B`.
+Each pad is its own Net; the ground the PDK recipe makes is a third.
+
+```{python}
+#| id: fp-es-component
+if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
+    PAD_SIDE_UM = 200.0
+    PAD_GAP_UM = 20.0
+    JUNCTION_WIDTH_UM = 2.0
+    GAP_UM = 20.0
+    DIE_SIDE_UM = 1000.0
+    orcapen_sc_pdk.activate()
+    gf.clear_cache()
+    component = gf.get_component(
+        "floating_square_pad_qubit_coupon",
+        pad_side_um=PAD_SIDE_UM,
+        pad_gap_um=PAD_GAP_UM,
+        junction_width_um=JUNCTION_WIDTH_UM,
+        gap_um=GAP_UM,
+        die_side_um=DIE_SIDE_UM,
+    )
+    layer_stack = get_single_die_layer_stack()
+    plan = GeometryPlan(
+        component=component,
+        root_id="chip",
+        layer_stack=layer_stack,
+        material_records=get_material_records(),
+        coupon_padding_um=0.0,
+    )
+    plan.register_instance("chip/QUBIT", component.insts["QUBIT"])
+    plan.set_nets(
+        {
+            "pad_a": ("chip/QUBIT/PAD_A",),
+            "pad_b": ("chip/QUBIT/PAD_B",),
+            "ground": ("chip/GROUND",),
+        }
+    )
+    plan.set_vacuum_region(padding=(250.0, 250.0, 1000.0))
+    display(component)
+    display({"bbox_um": str(component.dbbox()), "entities": [e.semantic_id for e in plan.entities]})
+```
+
+## Configure EPR / Problem
+
+`unassigned_conductor_policy="error"` refuses a conductor that no terminal or
+ground names, so neither pad is grounded by default.
+
+```{python}
+#| id: fp-es-problem
+if WORKFLOW_ACTION in {"AUTHORING_ONLY", "prepare_handoff", "run"}:
+    ROUTE = "B"
+    # Band edges, measured from each gap edge, strictly increasing.
+    INSET_MARGINS_UM = (0.5, 1.0)
+    records = validate_interface_preset_records(get_interface_preset_records())
+    preset_names = {kind: f"LiteratureCentral_{kind}" for kind in ("MA", "MS", "SA")}
+    interface_presets = {kind: records[name] for kind, name in preset_names.items()}
+    # Surface EPR and its bands change the geometry, so the plan holds them; prepare() after.
+    plan.set_surface_epr(
+        {
+            kind: {
+                "thickness": record["thickness"],
+                "permittivity": record["permittivity"],
+                "loss_tangent": record["loss_tangent"],
+                "source": record["source"],
+                "preset": preset_names[kind],
+                "inset_margins_um": INSET_MARGINS_UM,
+            }
+            for kind, record in interface_presets.items()
+        }
+    )
+    snapshot = plan.prepare()
+    sim = ElectrostaticSim()
+    sim.set_route(ROUTE)
+    sim.set_plan(snapshot)
+    sim.set_output_dir(RUN_ROOT)
+    TERMINAL_NETS = ("pad_a", "pad_b")
+    # Save the field of every terminal; a count of some terminals but not all is refused.
+    SAVE_FIELDS = "all"
+    EXTERIOR_BOUNDARY_POLICY = "none"
+    for net in TERMINAL_NETS:
+        sim.add_terminal(net, net_id=net)
+    sim.add_ground(net_id="ground")
+    sim.set_electrostatic(
+        save_fields=SAVE_FIELDS,
+        unassigned_conductor_policy="error",
+        exterior_boundary_policy=EXTERIOR_BOUNDARY_POLICY,
+    )
+    display(
+        {
+            "route": ROUTE,
+            "terminal_nets": TERMINAL_NETS,
+            "ground_net": "ground",
+            "save_fields": SAVE_FIELDS,
+            "exterior_boundary_policy": EXTERIOR_BOUNDARY_POLICY,
+            "inset_margins_um": INSET_MARGINS_UM,
+            "interface_presets": interface_presets,
+        }
+    )
+```
+
+## Build Mesh
+
+```{python}
+#| id: fp-es-mesh
+if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
+    # SCGSim's default sizing (FeatureRecipe) also sizes the band faces.
+    # Geometry order is distinct from field FEM order. Meshing runs on one thread.
+    GEOMETRY_ORDER = 1
+    HIGH_ORDER_OPTIMIZE = True
+    sim.set_mesh(
+        mesher=MesherOptions(
+            algorithm_3d=DELAUNAY,
+            geometry_order=GEOMETRY_ORDER,
+            high_order_optimize=HIGH_ORDER_OPTIMIZE,
+        ),
+    )
+    MESH_PATH = sim.mesh()
+    display(MESH_PATH)
+```
+
+## Generate Config
+
+The adaptive settings are those of the Grounded Square Pad Qubit
+Electrostatic-against-Eigenmode benchmark
+(`notebooks/ComponentSimulation/GroundedSquarePadQubit/electrostatic_benchmark/`), and the
+[Eigenmode notebook](palace_eigenmode.qmd) beside this one uses the same: FEM
+order 2, conforming refinement with update fraction 0.35, tolerance 0.02 and at
+most 10 passes on Route B. The two solvers can then be compared pass by pass.
+
+```{python}
+#| id: fp-es-config
+if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
+    FEM_ORDER = 2
+    LINEAR_TOLERANCE = 1e-6
+    MAX_ITERATIONS = 2000
+    AMR_MAX_PASSES = 10
+    AMR_TOLERANCE = 0.02
+    # Each pass refines the elements that hold this share of the estimated error.
+    AMR_UPDATE_FRACTION = 0.35
+    # Conforming refinement in both solvers, as the Grounded Square Pad Qubit benchmark compared them.
+    AMR_NONCONFORMAL = False
+    SAVE_ADAPT_ITERATIONS = True
+    sim.set_numerical(
+        order=FEM_ORDER,
+        tolerance=LINEAR_TOLERANCE,
+        max_iterations=MAX_ITERATIONS,
+        solver_type="Default",
+        preconditioner="Default",
+        device="CPU",
+        amr_max_passes=AMR_MAX_PASSES,
+        amr_tolerance=AMR_TOLERANCE,
+        amr_update_fraction=AMR_UPDATE_FRACTION,
+        amr_nonconformal=AMR_NONCONFORMAL,
+        save_adapt_iterations=SAVE_ADAPT_ITERATIONS,
+        output_paraview=True,
+        output_grid_function=False,
+    )
+    CONFIG_PATH = sim.write_config()
+    display(CONFIG_PATH)
+    display(sim.mesh_summary())
+```
+
+## Prepare Handoff
+
+Preparation performs real local geometry and meshing, but does not start
+Palace. Only the explicit `run` action invokes the generated handoff script.
+Retain its handoff ID independently of the returned package.
+
+::: {.callout-warning title="Prepare the required Palace wrapper before running"}
+Select an actual MPI wrapper, not a direct ELF: the generated script supplies
+`-np 8 -nt 1`. This notebook does not install Palace.
+:::
+
+```{python}
+#| id: fp-es-handoff
+if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
+    MACHINE_PROFILE = "direct-local"
+    PALACE_EXECUTABLE = os.environ["PALACE_EXECUTABLE"]
+    SETUP_COMMANDS = tuple(os.environ.get("PALACE_SETUP_COMMANDS", "").splitlines())
+    RESOURCES = {"processes": 8, "threads": 1, "command_style": "wrapper"}
+    HANDOFF = sim.prepare_handoff(
+        profile=MACHINE_PROFILE,
+        executable=PALACE_EXECUTABLE,
+        resources=RESOURCES,
+        setup_commands=SETUP_COMMANDS,
+    )
+    display(HANDOFF)
+    display({"retain_independently": HANDOFF.handoff_id})
+    if WORKFLOW_ACTION == "run":
+        subprocess.run([str(HANDOFF.script_path)], cwd=HANDOFF.run_dir, check=True)
+```
+
+## Analyze Returned Run
+
+Start a fresh analysis kernel. Supply the actual returned directory and the
+independently retained preparation ID through the named environment inputs;
+missing inputs fail natively. Partial inspection is evidence only and does
+not substitute for strict completed-result resolution.
+
+```{python}
+#| id: fp-es-trust
+if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
+    RETURNED_RUN_DIR = (
+        HANDOFF.run_dir
+        if WORKFLOW_ACTION == "run"
+        else Path(os.environ["FLOATING_PAD_RETURNED_RUN_DIR"])
+    )
+    EXPECTED_HANDOFF_ID = (
+        HANDOFF.handoff_id
+        if WORKFLOW_ACTION == "run"
+        else os.environ["FLOATING_PAD_PALACE_HANDOFF_ID"]
+    )
+    report = inspect_run_trustworthiness(RETURNED_RUN_DIR)
+    display(report.show_run_trustworthiness(show_details=True))
+    display(report.show_simulation_benchmark(show_details=True))
+    if report.completeness == "complete":
+        result = resolve_palace_result(RETURNED_RUN_DIR, expected_handoff_id=EXPECTED_HANDOFF_ID)
+```
+
+### Physics Analysis Results
+
+The physics quantities the run reports for `pad_a` and `pad_b`, from the last
+pass read.
+
+```{python}
+#| id: fp-es-physics
+if WORKFLOW_ACTION in {"run", "analyze_handoff"}:
+    if report.completeness == "complete":
+        display(result.show_physics_quantities(ranking_limit=None))
+    else:
+        display(report.show_physics_quantities(ranking_limit=None))
+```

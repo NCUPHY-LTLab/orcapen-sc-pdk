@@ -13,9 +13,9 @@ physical system you want to calculate.
 | --- | --- | --- | --- |
 | Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [SimplePad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [SimplePad HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb) | [Below](#simplepad-hfss-handoff-sequence) | Yes |
-| Curved pad boundary | [CircularPad Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Below](#grounded-square-pad-qubit-hfss-handoff-sequence) | Yes |
+| Curved pad boundary | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Yes |
 | Closed TSV model | [TSV HFSS Eigenmode](../tsv-model-inspection.qmd) | — | No ([TSV](../tsv-model-inspection.qmd)) |
 
@@ -31,20 +31,20 @@ Palace Eigenmode makes it a lumped port with its R, L and C; HFSS Eigenmode
 makes an inductance without resistance a junction and any other element a
 Lumped RLC.
 
-For SimplePad HFSS, choose a separated Prepare Handoff → Run prepared package
+For Grounded Square Pad Qubit HFSS, choose a separated Prepare Handoff → Run prepared package
 route, or prepare and execute in one Run Directly notebook. Both routes can
 continue to Analyze with an explicit returned run path in a fresh kernel.
 
-## SimplePad HFSS routes {#simplepad-hfss-handoff-sequence}
+## Grounded Square Pad Qubit HFSS routes {#grounded-square-pad-qubit-hfss-handoff-sequence}
 
 | Stage | Purpose | Notebook downloads |
 | --- | --- | --- |
-| Prepare Handoff | Define geometry, stack, Nets, junction, mode search, adaptation, EPR, resources, and fresh output. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> |
-| Run prepared package | Execute only the prepared handoff with its prepared settings. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> |
-| Analyze | In a fresh kernel, inspect an explicit returned path, actual mode/pass, reports, and EPR plots. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> |
-| Run Directly | Prepare and execute this example in one AEDT-enabled notebook; continue with Analyze for returned results. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> |
+| Prepare Handoff | Define geometry, stack, Nets, junction, mode search, adaptation, EPR, resources, and fresh output. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.qmd" data-noresolveinput download>QMD</a> |
+| Run prepared package | Execute only the prepared handoff with its prepared settings. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.qmd" data-noresolveinput download>QMD</a> |
+| Analyze | In a fresh kernel, inspect an explicit returned path, actual mode/pass, reports, and EPR plots. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.qmd" data-noresolveinput download>QMD</a> |
+| Run Directly | Prepare and execute this example in one AEDT-enabled notebook; continue with Analyze for returned results. | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> |
 
-The [workflow map](../../notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb)
+The [workflow map](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb)
 also links the optional saved-field and detached loss-analysis steps.
 
 ## Loaded modes {#loaded-modes}
