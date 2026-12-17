@@ -27,16 +27,9 @@ The two coupons are OrcaPen cells at their default parameters, each on a
   200 µm square pad whose junction crosses the gap to the ground. The
   Electrostatic run has one terminal.
 
-::: {#fig-layouts layout-ncol=2}
+![Floating Square Pad Qubit, drawn from the cell's own polygons: the whole die, and the 20 × 2 µm junction sheet between the two pads. The ground is the die minus the opening, as the PDK builds it.](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/layout.png){#fig-layout-floating}
 
-![Floating Square Pad Qubit](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/layout.png){#fig-layout-floating}
-
-![Grounded Square Pad Qubit](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/layout.png){#fig-layout-grounded}
-
-The two coupons, drawn from the cells' own polygons: the whole die (left of
-each plate) and the 20 × 2 µm junction sheet (right). The ground is the die
-minus the opening, as the PDK builds it.
-:::
+![Grounded Square Pad Qubit, drawn the same way: the junction sheet crosses the gap from the pad to the ground.](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/layout.png){#fig-layout-grounded}
 
 Both use the single-die stack with 0.1 µm aluminium drawn as a solid
 (Route B) and (250, 250, 1000) µm of vacuum around the die. The
@@ -84,14 +77,21 @@ Each run stopped after 6 passes with its error indicator below 0.02.
 Electrostatic ran on one workstation with 30 MPI ranks × 1 thread; Eigenmode
 ran on a Slurm cluster with 4 nodes × 7 ranks × 16 threads (448 cores).
 
-| Coupon | Solver | Last error indicator | Elements | Unknowns | Palace time | Core-hours | Peak memory, largest node |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Floating | Electrostatic | 0.0169 | 10.9 M | 15.4 M | 670 s on 30 cores | 5.6 | 159 GiB, 1 node |
-| Floating | Eigenmode | 0.0176 | 9.79 M | 63.7 M | 3,652 s on 448 cores | 455 | 154 GiB, of 4 nodes |
-| Grounded | Electrostatic | 0.0173 | 6.23 M | 8.81 M | 285 s on 30 cores | 2.4 | 92 GiB, 1 node |
-| Grounded | Eigenmode | 0.0173 | 6.31 M | 41.0 M | 3,098 s on 448 cores | 386 | 99 GiB, of 4 nodes |
+| Last pass | Floating, Electrostatic | Floating, Eigenmode | Grounded, Electrostatic | Grounded, Eigenmode |
+| --- | --- | --- | --- | --- |
+| Error indicator | 0.0169 | 0.0176 | 0.0173 | 0.0173 |
+| Elements | 10.9 M | 9.79 M | 6.23 M | 6.31 M |
+| Unknowns | 15.4 M | 63.7 M | 8.81 M | 41.0 M |
+| Palace time | 670 s | 3,652 s | 285 s | 3,098 s |
+| Cores | 30 | 448 | 30 | 448 |
+| Core-hours | 5.6 | 455 | 2.4 | 386 |
+| Peak memory per node | 159 GiB, 1 node | 154 GiB, largest of 4 | 92 GiB, 1 node | 99 GiB, largest of 4 |
 
-: Last pass of each run. Unknowns are second-order H1 for Electrostatic and second-order Nédélec for Eigenmode. Electrostatic core-hours are Palace time × 30 cores; Eigenmode core-hours are the Slurm job's CPU time. Memory is Palace's own peak per node. {tbl-colwidths="[10,13,11,9,9,18,10,20]"}
+: {tbl-colwidths="[24,19,19,19,19]"}
+
+Unknowns are second-order H1 for Electrostatic and second-order Nédélec for
+Eigenmode. Electrostatic core-hours are Palace time × 30 cores; Eigenmode
+core-hours are the Slurm job's CPU time. Memory is Palace's own peak per node.
 
 ### Last pass {#last-pass}
 
@@ -108,8 +108,8 @@ ran on a Slurm cluster with 4 nodes × 7 ranks × 16 threads (448 cores).
 
 ### Pass by pass {#per-pass}
 
-On Grounded Square Pad Qubit, every quantity in the tables is within ±0.54 %
-at every pass; band 1+2 and band 2 stay between −0.03 % and +0.26 %, and
+On Grounded Square Pad Qubit, every quantity in `comparison.csv` is within
+±0.54 % at every pass; band 1+2 and band 2 stay between −0.03 % and +0.26 %, and
 Q2D w10 between +0.05 % and +0.43 %. On Floating Square Pad Qubit the
 differences are largest at passes 2 and 3: band 1+2 and band 2 reach −0.89 %
 and +0.51 %, Q2D w10 −1.41 % and +2.15 %. They shrink to the last-pass values
@@ -190,7 +190,8 @@ the repository root:
 
 ```bash
 cd notebooks/ComponentSimulation/EsEigenmodeStudy/scripts
-uv run --group palace-notebooks python plot_comparison.py --tables ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+uv run --group palace-notebooks python plot_comparison.py --tables \
+    ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
 ```
 
 It reads each folder's `comparison.csv` and `values.csv` and writes
@@ -217,4 +218,4 @@ Each coupon's folder holds the same files, beside the figures above.
 | `comparison.json` | [json](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.json) | [json](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.json) | Initial-mesh SHA-256, why each run stopped, versions, the Palace builds, L and the Q2D records used |
 | `eigenmode_sacct_<job>.txt` | [txt](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/eigenmode_sacct_2147269.txt) | [txt](../notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/eigenmode_sacct_2147943.txt) | Slurm accounting of the Eigenmode job; its first row gives the core-hours |
 
-: {tbl-colwidths="[24,10,10,56]"}
+: {tbl-colwidths="[30,10,12,48]"}

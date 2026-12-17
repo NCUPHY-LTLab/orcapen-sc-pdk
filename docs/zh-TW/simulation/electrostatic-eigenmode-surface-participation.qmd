@@ -13,16 +13,11 @@ sidebar: simulation
 - **Floating Square Pad Qubit**（`floating_square_pad_qubit_coupon`）：兩個 200 µm 的方形 pad，相距 20 µm。兩個 pad 都不接地，所以靜電求解有兩個端點。
 - **Grounded Square Pad Qubit**（`grounded_square_pad_qubit_coupon`）：一個 200 µm 的方形 pad，接面跨過間隙接到接地。靜電求解有一個端點。
 
-::: {#fig-layouts layout-ncol=2}
+![Floating Square Pad Qubit，直接由 cell 自己的多邊形畫出：整個晶片，以及兩個 pad 之間 20 × 2 µm 的接面薄片。接地依 PDK 的做法，是晶片減去開口。](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/layout.png){#fig-layout-floating}
 
-![Floating Square Pad Qubit](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/layout.png){#fig-layout-floating}
+![Grounded Square Pad Qubit，畫法相同：接面薄片從 pad 跨過間隙接到接地。](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/layout.png){#fig-layout-grounded}
 
-![Grounded Square Pad Qubit](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/layout.png){#fig-layout-grounded}
-
-兩個 coupon，直接由 cell 自己的多邊形畫出：每張圖左邊是整個晶片，右邊是 20 × 2 µm 的接面薄片。接地依 PDK 的做法，是晶片減去開口。
-:::
-
-兩者都使用單晶片堆疊，0.1 µm 的鋁畫成實體（Route B），晶片四周外擴 (250, 250, 1000) µm 的真空。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜，在距離每條間隙邊緣 0.5 與 1.0 µm 處切成帶區。**band 2** 是 1.0 µm 以外的薄膜，**band 1** 是 0.5 到 1.0 µm，**band 1+2** 是兩者相加。**Q2D w10** 是 band 2 + F·band 1，其中 F 是 OrcaPen 二維截面紀錄（10 µm 寬的導線、10 µm 間隙）的[邊緣修正係數](../start/materials.qmd)；F·band 1 代表離邊緣最近的 1 µm，這一段三維網格解析得不好。band 0 是離邊緣 0.5 µm 以內的窄帶，依設計不列入：表面參與率只看 band 1+2 與 band 2，band 0 只留在原始資料表中。
+兩者都使用單晶片堆疊，0.1 µm 的鋁畫成實體（Route B），晶片四周外擴 (250, 250, 1000) µm 的真空。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜，在距離每條間隙邊緣 0.5 與 1.0 µm 處切成帶區。**band 2** 是 1.0 µm 以外的薄膜，**band 1** 是 0.5 到 1.0 µm，**band 1+2** 是兩者相加。**Q2D w10** 是 band 2 + F·band 1，其中 F 是 OrcaPen 二維截面紀錄（10 µm 寬的導線、10 µm 間隙）的[邊緣修正係數](../start/materials.qmd#邊緣修正係數)；F·band 1 代表離邊緣最近的 1 µm，這一段三維網格解析得不好。band 0 是離邊緣 0.5 µm 以內的窄帶，依設計不列入：表面參與率只看 band 1+2 與 band 2，band 0 只留在原始資料表中。
 
 - **本徵模態**在接面薄片上放線性電感 L，求一個模態，Palace 的目標頻率設為 1 GHz。
 - **靜電**讓接面保持開路，每個 pad 當作一個端點，接地維持 0 V。求得的電容矩陣 C 與跨在接面上的同一個 L 組成電路；電路的模態給出 pad 電壓 v，每層薄膜佔模態能量的比例是 ½vᵀC~p~v / ½vᵀCv，其中 C~p~ 是 awslabs/palace#1123 的 Palace build 寫出的、該薄膜的參與加權電容矩陣。這就是 **mode SPR**。只有一個接地端點時，它等於該薄膜佔電容的比例，與 L 無關。
@@ -36,14 +31,19 @@ sidebar: simulation
 
 每次求解都在第 6 輪停止，誤差指標低於 0.02。靜電在一台工作站上以 30 個 MPI rank × 1 條執行緒執行；本徵模態在 Slurm 叢集上以 4 個節點 × 7 個 rank × 16 條執行緒（448 核心）執行。
 
-| Coupon | 求解器 | 最後的誤差指標 | 元素數 | 未知數 | Palace 時間 | core-hour | 峰值記憶體（最大的節點） |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Floating | 靜電 | 0.0169 | 10.9 M | 15.4 M | 670 s，30 核心 | 5.6 | 159 GiB，1 個節點 |
-| Floating | 本徵模態 | 0.0176 | 9.79 M | 63.7 M | 3,652 s，448 核心 | 455 | 154 GiB，共 4 個節點 |
-| Grounded | 靜電 | 0.0173 | 6.23 M | 8.81 M | 285 s，30 核心 | 2.4 | 92 GiB，1 個節點 |
-| Grounded | 本徵模態 | 0.0173 | 6.31 M | 41.0 M | 3,098 s，448 核心 | 386 | 99 GiB，共 4 個節點 |
+| 最後一輪 | Floating，靜電 | Floating，本徵模態 | Grounded，靜電 | Grounded，本徵模態 |
+| --- | --- | --- | --- | --- |
+| 誤差指標 | 0.0169 | 0.0176 | 0.0173 | 0.0173 |
+| 元素數 | 10.9 M | 9.79 M | 6.23 M | 6.31 M |
+| 未知數 | 15.4 M | 63.7 M | 8.81 M | 41.0 M |
+| Palace 時間 | 670 s | 3,652 s | 285 s | 3,098 s |
+| 核心數 | 30 | 448 | 30 | 448 |
+| core-hour | 5.6 | 455 | 2.4 | 386 |
+| 每節點峰值記憶體 | 159 GiB，1 個節點 | 154 GiB，4 個節點中最大的 | 92 GiB，1 個節點 | 99 GiB，4 個節點中最大的 |
 
-: 各次求解的最後一輪。靜電的未知數是二階 H1，本徵模態是二階 Nédélec。靜電的 core-hour 是 Palace 時間 × 30 核心；本徵模態的 core-hour 是 Slurm job 的 CPU 時間。記憶體是 Palace 自己記錄的每節點峰值。 {tbl-colwidths="[10,11,11,9,9,18,10,22]"}
+: {tbl-colwidths="[24,19,19,19,19]"}
+
+靜電的未知數是二階 H1，本徵模態是二階 Nédélec。靜電的 core-hour 是 Palace 時間 × 30 核心；本徵模態的 core-hour 是 Slurm job 的 CPU 時間。記憶體是 Palace 自己記錄的每節點峰值。
 
 ### 最後一輪 {#last-pass}
 
@@ -60,7 +60,7 @@ sidebar: simulation
 
 ### 每一輪 {#per-pass}
 
-在 Grounded Square Pad Qubit 上，資料表中的每個量在每一輪都相差 ±0.54 % 以內；band 1+2 與 band 2 介於 −0.03 % 與 +0.26 % 之間，Q2D w10 介於 +0.05 % 與 +0.43 % 之間。Floating Square Pad Qubit 的差值在第 2、3 輪最大：band 1+2 與 band 2 達到 −0.89 % 與 +0.51 %，Q2D w10 達到 −1.41 % 與 +2.15 %；到第 6 輪縮小為上表的最後一輪數值。
+在 Grounded Square Pad Qubit 上，`comparison.csv` 中的每個量在每一輪都相差 ±0.54 % 以內；band 1+2 與 band 2 介於 −0.03 % 與 +0.26 % 之間，Q2D w10 介於 +0.05 % 與 +0.43 % 之間。Floating Square Pad Qubit 的差值在第 2、3 輪最大：band 1+2 與 band 2 達到 −0.89 % 與 +0.51 %，Q2D w10 達到 −1.41 % 與 +2.15 %；到第 6 輪縮小為上表的最後一輪數值。
 
 ![Floating Square Pad Qubit：每一輪的差值，最右邊是最後一輪。](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/error_per_pass.png){#fig-error-floating}
 
@@ -124,7 +124,8 @@ sidebar: simulation
 
 ```bash
 cd notebooks/ComponentSimulation/EsEigenmodeStudy/scripts
-uv run --group palace-notebooks python plot_comparison.py --tables ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+uv run --group palace-notebooks python plot_comparison.py --tables \
+    ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
 ```
 
 它讀取每個資料夾的 `comparison.csv` 與 `values.csv`，並在旁邊寫出 `error_per_pass.png` 與 `values_per_pass_<SA|MA|MS>.png`。版圖圖則由你目前 checkout 的 cell 產生，不是由資料表產生：
@@ -147,4 +148,4 @@ uv run --group palace-notebooks python plot_layouts.py
 | `comparison.json` | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.json) | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.json) | 初始網格的 SHA-256、每次求解停止的原因、版本、Palace build、L，以及使用的 Q2D 紀錄 |
 | `eigenmode_sacct_<job>.txt` | [txt](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/eigenmode_sacct_2147269.txt) | [txt](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/eigenmode_sacct_2147943.txt) | 本徵模態 job 的 Slurm 計帳紀錄；第一列給出 core-hour |
 
-: {tbl-colwidths="[24,10,10,56]"}
+: {tbl-colwidths="[30,10,12,48]"}

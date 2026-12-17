@@ -269,7 +269,8 @@ Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
 Redraw them without a solver, from `scripts/`:
 
 ```bash
-uv run --group palace-notebooks python plot_comparison.py --tables ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+uv run --group palace-notebooks python plot_comparison.py --tables \
+    ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
 uv run --group palace-notebooks python plot_layouts.py
 ```
 
