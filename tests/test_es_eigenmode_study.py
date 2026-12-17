@@ -12,6 +12,8 @@
 - The F1 job script names the case and the attempt, and gives srun the threads per rank.
 - The comparison reads the Eigenmode run F1 returned, not the prepared folder, and counts the
   F1 job's core-hours once, from the parent row of its sacct record.
+- The report page's charts still draw from the tables committed in ``data/<case>/``, with the
+  command the page gives.
 
 The matrices below are test inputs, not results. The L rule needs only NumPy; the rest needs
 SCGSim and SCNSim (the `palace-notebooks` and `circuit-notebooks` groups), which the
@@ -23,6 +25,7 @@ import importlib
 import json
 import math
 import re
+import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -32,6 +35,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY_SCRIPTS = ROOT / "notebooks/ComponentSimulation/EsEigenmodeStudy/scripts"
+STUDY_DATA = ROOT / "notebooks/ComponentSimulation/EsEigenmodeStudy/data"
 BENCHMARK = ROOT / "notebooks/ComponentSimulation/GroundedSquarePadQubit/electrostatic_benchmark"
 FEMTO = 1e-15
 PLANCK = 6.62607015e-34
@@ -369,3 +373,29 @@ def test_core_hours_are_the_parent_jobs_cpu_time_counted_once(tmp_path):
     assert (cost["elapsed_s"], cost["nodes"], cost["cpus"]) == (3656, 4, 448)
     with pytest.raises(study_runs.StudyError, match="eigenmode_sacct_2147270.txt is missing"):
         compare.eigenmode_compute(attempt, returned_run("2147270"))
+
+
+# --- The report's charts -----------------------------------------------------------------------
+
+
+def test_report_charts_draw_from_the_committed_tables(tmp_path, monkeypatch):
+    """The report page shows the charts plot_comparison.py draws from each case's committed
+    comparison.csv and values.csv, and tells readers to rebuild them with one call over both
+    case folders. Copies of the tables keep the committed charts untouched."""
+    needs("matplotlib")
+    plot = study_module("plot_comparison")
+    folders = []
+    for case in ("floating-square-pad-qubit", "grounded-square-pad-qubit"):
+        folders.append(tmp_path / case)
+        folders[-1].mkdir()
+        for table in ("comparison.csv", "values.csv"):
+            shutil.copy(STUDY_DATA / case / table, folders[-1] / table)
+    monkeypatch.setattr(sys, "argv", ["plot_comparison.py", "--tables", *map(str, folders)])
+    plot.main()
+    for folder in folders:
+        assert sorted(path.name for path in folder.glob("*.png")) == [
+            "error_per_pass.png",
+            "values_per_pass_MA.png",
+            "values_per_pass_MS.png",
+            "values_per_pass_SA.png",
+        ]

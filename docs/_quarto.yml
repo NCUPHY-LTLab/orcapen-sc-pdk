@@ -172,6 +172,7 @@ website:
             - simulation/run-and-read-results.qmd
             - simulation/downloads.qmd
             - simulation/grounded-square-pad-qubit-electrostatic-benchmark.qmd
+            - simulation/electrostatic-eigenmode-surface-participation.qmd
             - simulation/tsv-model-inspection.qmd
         - section: Example notebooks
           contents:

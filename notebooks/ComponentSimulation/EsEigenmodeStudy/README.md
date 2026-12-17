@@ -5,8 +5,10 @@ This folder holds the tooling of the study in
 the qubit mode's surface participation (**mode SPR**) from Palace
 **Electrostatic** (ES) is from Palace **Eigenmode**, on the same OrcaPen coupon
 and the same initial mesh. The Floating Square Pad Qubit comes first, then the
-Grounded Square Pad Qubit. The runs, their data and the report page come later;
-this README says how to prepare, run and compare them.
+Grounded Square Pad Qubit. This README says how to prepare, run and compare
+them. Both coupons have been run once; their tables are in `data/`, and the
+report page is
+[Electrostatic against Eigenmode: surface participation](../../../docs/simulation/electrostatic-eigenmode-surface-participation.qmd).
 
 ```text
 EsEigenmodeStudy/
@@ -19,7 +21,9 @@ EsEigenmodeStudy/
     study_runs.py              reads an attempt back and refuses unfinished runs
     compare_runs.py            step 5: the comparison tables and each run's compute
     plot_comparison.py         step 6: the per-pass charts
+    plot_layouts.py            the report's layout plate of each coupon, from the cell
     record_sacct.sh            step 4: Slurm accounting after the F1 job
+  data/<case>/                 the report's tables, charts and layout plate (see Recorded data)
 ```
 
 It reuses the
@@ -63,6 +67,10 @@ band 0, band 1, band 2 and band 1+2, and the Q2D-corrected total band 2 + F·ban
 with OrcaPen's w = g = 10 µm and 20 µm F records, beside SCGSim's own corrected
 total for ES. The error is (ES − Eigenmode)/Eigenmode. Field maps and the old
 band rule are not part of the study (decided on #144).
+
+SPR convergence is judged on band 1+2 and band 2 only (decided on #144,
+2026-12-18): band 0 need not converge. The tables keep every band; the charts show
+band 1+2, band 2 and Q2D w10 (band 2 + F·band 1 with the 10 µm record).
 
 ## Environment
 
@@ -218,7 +226,8 @@ do the floating coupon first.
    are core-hours, not SU: the site's billing rate turns them into SU, and
    this study does not apply it. The ES run is local, so it gets Palace's total
    wall time and its processes × threads instead.
-6. **Charts** (from the tables alone):
+6. **Charts** (from the tables alone; give several folders to draw each one's
+   charts):
 
    ```bash
    python plot_comparison.py --tables "$ATTEMPT/analysis"
@@ -245,3 +254,26 @@ Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
 | `analysis/passes.csv` | step 5 | elements, unknowns, error indicator, time and peak memory per pass |
 | `analysis/comparison.json` | step 5 | case and attempt, handoff ids, mesh SHA-256, L, why each run stopped, versions, the approval, and each run's compute (ES wall time and processes × threads, Eigenmode core-hours) |
 | `analysis/*.png` | step 6 | the error chart and the per-interface value charts |
+
+## Recorded data
+
+`data/<case>/` holds what the report page shows for each coupon:
+
+| File | Contents |
+| --- | --- |
+| `comparison.csv`, `values.csv`, `passes.csv`, `comparison.json` | step 5's tables, copied from `analysis/` with private paths removed from `comparison.json` |
+| `eigenmode_sacct_<job>.txt` | step 4's Slurm accounting of the Eigenmode job |
+| `error_per_pass.png`, `values_per_pass_<MA\|MS\|SA>.png` | step 6's charts, drawn from the tables above |
+| `layout.png` | the coupon at its default parameters, drawn by `plot_layouts.py` from the cell |
+
+Redraw them without a solver, from `scripts/`:
+
+```bash
+uv run --group palace-notebooks python plot_comparison.py --tables \
+    ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+uv run --group palace-notebooks python plot_layouts.py
+```
+
+The first reads only the committed tables. The second builds each coupon from
+this checkout, so it shows the cell as it is now; the runs used the cell at
+the checkout `comparison.json` records.

@@ -1,0 +1,5 @@
+JobID|JobName|State|ExitCode|ElapsedRaw|CPUTimeRAW|MaxRSS|NNodes|NCPUS
+2147943|orcapen-grounded-square-pad-qubit-eigenmode|COMPLETED|0:0|3102|1389696||4|448
+2147943.batch|batch|COMPLETED|0:0|3102|347424|5.08M|1|112
+2147943.extern|extern|COMPLETED|0:0|3102|1389696|0|4|448
+2147943.0|palace-x86_64.bin|COMPLETED|0:0|3100|1388800|11799.81M|4|448
