@@ -124,4 +124,4 @@ Palace 本徵模態結果請下載兩個分卷，並依[Release 說明](https://
 
 ### 靜電對本徵模態 {#electrostatic-benchmark}
 
-Grounded Square Pad Qubit 的 Palace 靜電對本徵模態 benchmark，其逐輪資料、腳本與報告產生器都放在本 repository；請見 [Grounded Square Pad Qubit：靜電對本徵模態](grounded-square-pad-qubit-electrostatic-benchmark.qmd)。
+在 Grounded 與 Floating Square Pad Qubit 上比較 Palace 靜電與本徵模態，其逐輪資料與圖表腳本都放在本 repository；請見[靜電對本徵模態：表面參與率](electrostatic-eigenmode-surface-participation.qmd)。先前 Grounded Square Pad Qubit 的 Route A 對 Route B benchmark，收在該頁的[細節](electrostatic-eigenmode-surface-participation.qmd#details)。

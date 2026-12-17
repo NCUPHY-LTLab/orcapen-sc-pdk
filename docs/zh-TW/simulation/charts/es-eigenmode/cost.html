@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每次求解的未知數、時間、core-hour 與記憶體</title>
+<script src="../../../en/simulation/charts/plotly.min.js"></script>
+<style>html, body { margin: 0; height: 100%; } #chart { width: 100%; height: 100%; }</style>
+</head>
+<body>
+<div id="chart" role="img" aria-label="每次求解的未知數、時間、core-hour 與記憶體"></div>
+<script>
+(() => {
+  const figure = {"data":[{"cliponaxis":false,"customdata":["",""],"hovertemplate":"<b>靜電<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>未知數<br>（百萬）<\/extra>","legendgroup":"electrostatic","marker":{"color":"#257de0","cornerradius":4,"line":{"width":0}},"name":"靜電","showlegend":true,"text":["8.8","15.4"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[8.81494,15.44066],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"customdata":["",""],"hovertemplate":"<b>本徵模態<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>未知數<br>（百萬）<\/extra>","legendgroup":"eigenmode","marker":{"color":"#f47230","cornerradius":4,"line":{"width":0}},"name":"本徵模態","showlegend":true,"text":["41.0","63.7"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[41.028774,63.688498],"type":"bar","xaxis":"x","yaxis":"y"},{"cliponaxis":false,"customdata":["",""],"hovertemplate":"<b>靜電<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>Palace 時間<br>（s）<\/extra>","legendgroup":"electrostatic","marker":{"color":"#257de0","cornerradius":4,"line":{"width":0}},"name":"靜電","showlegend":false,"text":["285","670"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[285.16362548,670.211574218],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"customdata":["",""],"hovertemplate":"<b>本徵模態<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>Palace 時間<br>（s）<\/extra>","legendgroup":"eigenmode","marker":{"color":"#f47230","cornerradius":4,"line":{"width":0}},"name":"本徵模態","showlegend":false,"text":["3,098","3,652"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[3098.241999867,3652.468240277],"type":"bar","xaxis":"x2","yaxis":"y2"},{"cliponaxis":false,"customdata":["Palace 時間 × 30 核心","Palace 時間 × 30 核心"],"hovertemplate":"<b>靜電<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>core-hour<\/extra>","legendgroup":"electrostatic","marker":{"color":"#257de0","cornerradius":4,"line":{"width":0}},"name":"靜電","showlegend":false,"text":["2.4","5.6"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[2.376363545666667,5.585096451816667],"type":"bar","xaxis":"x3","yaxis":"y3"},{"cliponaxis":false,"customdata":["Slurm CPU 時間，4 個節點 × 112 核心","Slurm CPU 時間，4 個節點 × 112 核心"],"hovertemplate":"<b>本徵模態<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>core-hour<\/extra>","legendgroup":"eigenmode","marker":{"color":"#f47230","cornerradius":4,"line":{"width":0}},"name":"本徵模態","showlegend":false,"text":["386","455"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[386.02666666666664,454.9688888888889],"type":"bar","xaxis":"x3","yaxis":"y3"},{"cliponaxis":false,"customdata":["一個節點","一個節點"],"hovertemplate":"<b>靜電<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>每節點峰值<br>記憶體（GiB）<\/extra>","legendgroup":"electrostatic","marker":{"color":"#257de0","cornerradius":4,"line":{"width":0}},"name":"靜電","showlegend":false,"text":["92","159"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[91.951171875,159.39712524414062],"type":"bar","xaxis":"x4","yaxis":"y4"},{"cliponaxis":false,"customdata":["4 個節點中最大的","4 個節點中最大的"],"hovertemplate":"<b>本徵模態<\/b>, %{x}<br>%{text}<br>%{customdata}<extra>每節點峰值<br>記憶體（GiB）<\/extra>","legendgroup":"eigenmode","marker":{"color":"#f47230","cornerradius":4,"line":{"width":0}},"name":"本徵模態","showlegend":false,"text":["99","154"],"textfont":{"color":"#2b2b2b","size":11},"textposition":"outside","x":["Grounded","Floating"],"y":[99.23584747314453,153.83291244506836],"type":"bar","xaxis":"x4","yaxis":"y4"}],"layout":{"template":{"data":{"scatter":[{"type":"scatter"}]}},"xaxis":{"anchor":"y","domain":[0.0,0.19],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":false,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","tickangle":0},"yaxis":{"anchor":"x","domain":[0.0,1.0],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":true,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","rangemode":"tozero"},"xaxis2":{"anchor":"y2","domain":[0.27,0.46],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":false,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","tickangle":0},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":true,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","rangemode":"tozero"},"xaxis3":{"anchor":"y3","domain":[0.54,0.73],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":false,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","tickangle":0},"yaxis3":{"anchor":"x3","domain":[0.0,1.0],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":true,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","rangemode":"tozero"},"xaxis4":{"anchor":"y4","domain":[0.81,1.0],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":false,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","tickangle":0},"yaxis4":{"anchor":"x4","domain":[0.0,1.0],"tickfont":{"color":"#666666","size":12},"title":{"font":{"color":"#666666","size":12}},"showgrid":true,"gridcolor":"#e7e7e7","linecolor":"#c2c2c2","showline":true,"zeroline":false,"tickcolor":"#c2c2c2","ticks":"outside","rangemode":"tozero"},"annotations":[{"font":{"size":13,"color":"#2b2b2b"},"showarrow":false,"text":"未知數<br>（百萬）","x":0.095,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"color":"#2b2b2b"},"showarrow":false,"text":"Palace 時間<br>（s）","x":0.365,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"color":"#2b2b2b"},"showarrow":false,"text":"core-hour","x":0.635,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{"size":13,"color":"#2b2b2b"},"showarrow":false,"text":"每節點峰值<br>記憶體（GiB）","x":0.905,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"font":{"family":"system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif","size":13,"color":"#2b2b2b"},"legend":{"font":{"color":"#2b2b2b"},"orientation":"h","x":0,"y":1,"yref":"container","yanchor":"top","bgcolor":"rgba(0,0,0,0)"},"hoverlabel":{"font":{"family":"system-ui, -apple-system, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif","color":"#2b2b2b"},"bgcolor":"#faf8f8","bordercolor":"#c2c2c2"},"margin":{"l":64,"r":16,"t":100,"b":48},"paper_bgcolor":"#faf8f8","plot_bgcolor":"#faf8f8","uirevision":"keep","uniformtext":{"minsize":11,"mode":"show"},"barmode":"group","bargap":0.3,"bargroupgap":0.08}};
+  const themes = {"light":{"data":[{"marker.color":"#257de0","textfont.color":"#2b2b2b"},{"marker.color":"#f47230","textfont.color":"#2b2b2b"},{"marker.color":"#257de0","textfont.color":"#2b2b2b"},{"marker.color":"#f47230","textfont.color":"#2b2b2b"},{"marker.color":"#257de0","textfont.color":"#2b2b2b"},{"marker.color":"#f47230","textfont.color":"#2b2b2b"},{"marker.color":"#257de0","textfont.color":"#2b2b2b"},{"marker.color":"#f47230","textfont.color":"#2b2b2b"}],"layout":{"xaxis.tickfont.color":"#666666","xaxis.title.font.color":"#666666","xaxis.gridcolor":"#e7e7e7","xaxis.linecolor":"#c2c2c2","xaxis.tickcolor":"#c2c2c2","yaxis.tickfont.color":"#666666","yaxis.title.font.color":"#666666","yaxis.gridcolor":"#e7e7e7","yaxis.linecolor":"#c2c2c2","yaxis.tickcolor":"#c2c2c2","xaxis2.tickfont.color":"#666666","xaxis2.title.font.color":"#666666","xaxis2.gridcolor":"#e7e7e7","xaxis2.linecolor":"#c2c2c2","xaxis2.tickcolor":"#c2c2c2","yaxis2.tickfont.color":"#666666","yaxis2.title.font.color":"#666666","yaxis2.gridcolor":"#e7e7e7","yaxis2.linecolor":"#c2c2c2","yaxis2.tickcolor":"#c2c2c2","xaxis3.tickfont.color":"#666666","xaxis3.title.font.color":"#666666","xaxis3.gridcolor":"#e7e7e7","xaxis3.linecolor":"#c2c2c2","xaxis3.tickcolor":"#c2c2c2","yaxis3.tickfont.color":"#666666","yaxis3.title.font.color":"#666666","yaxis3.gridcolor":"#e7e7e7","yaxis3.linecolor":"#c2c2c2","yaxis3.tickcolor":"#c2c2c2","xaxis4.tickfont.color":"#666666","xaxis4.title.font.color":"#666666","xaxis4.gridcolor":"#e7e7e7","xaxis4.linecolor":"#c2c2c2","xaxis4.tickcolor":"#c2c2c2","yaxis4.tickfont.color":"#666666","yaxis4.title.font.color":"#666666","yaxis4.gridcolor":"#e7e7e7","yaxis4.linecolor":"#c2c2c2","yaxis4.tickcolor":"#c2c2c2","annotations[0].font.color":"#2b2b2b","annotations[1].font.color":"#2b2b2b","annotations[2].font.color":"#2b2b2b","annotations[3].font.color":"#2b2b2b","font.color":"#2b2b2b","legend.font.color":"#2b2b2b","hoverlabel.font.color":"#2b2b2b","hoverlabel.bgcolor":"#faf8f8","hoverlabel.bordercolor":"#c2c2c2","paper_bgcolor":"#faf8f8","plot_bgcolor":"#faf8f8"},"surface":"#faf8f8"},"dark":{"data":[{"marker.color":"#338ced","textfont.color":"#ebebec"},{"marker.color":"#e76624","textfont.color":"#ebebec"},{"marker.color":"#338ced","textfont.color":"#ebebec"},{"marker.color":"#e76624","textfont.color":"#ebebec"},{"marker.color":"#338ced","textfont.color":"#ebebec"},{"marker.color":"#e76624","textfont.color":"#ebebec"},{"marker.color":"#338ced","textfont.color":"#ebebec"},{"marker.color":"#e76624","textfont.color":"#ebebec"}],"layout":{"xaxis.tickfont.color":"#9c9c9c","xaxis.title.font.color":"#9c9c9c","xaxis.gridcolor":"#303030","xaxis.linecolor":"#474747","xaxis.tickcolor":"#474747","yaxis.tickfont.color":"#9c9c9c","yaxis.title.font.color":"#9c9c9c","yaxis.gridcolor":"#303030","yaxis.linecolor":"#474747","yaxis.tickcolor":"#474747","xaxis2.tickfont.color":"#9c9c9c","xaxis2.title.font.color":"#9c9c9c","xaxis2.gridcolor":"#303030","xaxis2.linecolor":"#474747","xaxis2.tickcolor":"#474747","yaxis2.tickfont.color":"#9c9c9c","yaxis2.title.font.color":"#9c9c9c","yaxis2.gridcolor":"#303030","yaxis2.linecolor":"#474747","yaxis2.tickcolor":"#474747","xaxis3.tickfont.color":"#9c9c9c","xaxis3.title.font.color":"#9c9c9c","xaxis3.gridcolor":"#303030","xaxis3.linecolor":"#474747","xaxis3.tickcolor":"#474747","yaxis3.tickfont.color":"#9c9c9c","yaxis3.title.font.color":"#9c9c9c","yaxis3.gridcolor":"#303030","yaxis3.linecolor":"#474747","yaxis3.tickcolor":"#474747","xaxis4.tickfont.color":"#9c9c9c","xaxis4.title.font.color":"#9c9c9c","xaxis4.gridcolor":"#303030","xaxis4.linecolor":"#474747","xaxis4.tickcolor":"#474747","yaxis4.tickfont.color":"#9c9c9c","yaxis4.title.font.color":"#9c9c9c","yaxis4.gridcolor":"#303030","yaxis4.linecolor":"#474747","yaxis4.tickcolor":"#474747","annotations[0].font.color":"#ebebec","annotations[1].font.color":"#ebebec","annotations[2].font.color":"#ebebec","annotations[3].font.color":"#ebebec","font.color":"#ebebec","legend.font.color":"#ebebec","hoverlabel.font.color":"#ebebec","hoverlabel.bgcolor":"#161618","hoverlabel.bordercolor":"#474747","paper_bgcolor":"#161618","plot_bgcolor":"#161618"},"surface":"#161618"}};
+  const config = {"responsive":true,"displaylogo":false,"modeBarButtonsToRemove":["select2d","lasso2d","autoScale2d"],"toImageButtonOptions":{"format":"png","scale":2}};
+  const chart = document.getElementById('chart');
+  const system = matchMedia('(prefers-color-scheme: dark)');
+  let shown;
+
+  function host() {
+    // The docs page that embeds this chart, when there is one on the same site.
+    try {
+      return window.parent !== window ? window.parent.document : null;
+    } catch (error) {
+      return null;
+    }
+  }
+  function mode() {
+    const page = host();
+    if (page) {
+      const scheme = page.documentElement.style.colorScheme;
+      if (scheme === 'dark' || scheme === 'light') return scheme;
+      if (page.body && page.body.classList.contains('quarto-dark')) return 'dark';
+      if (page.body && page.body.classList.contains('quarto-light')) return 'light';
+    }
+    return system.matches ? 'dark' : 'light';
+  }
+  function setPath(target, path, value) {
+    const keys = path.replace(/\[(\d+)\]/g, '.$1').split('.');
+    let node = target;
+    for (const key of keys.slice(0, -1)) node = node[key];
+    node[keys[keys.length - 1]] = value;
+  }
+  function draw() {
+    const next = mode();
+    if (next === shown) return;
+    shown = next;
+    const theme = themes[next];
+    const view = structuredClone(figure);
+    theme.data.forEach((patch, index) => {
+      for (const [path, value] of Object.entries(patch)) setPath(view.data[index], path, value);
+    });
+    for (const [path, value] of Object.entries(theme.layout)) setPath(view.layout, path, value);
+    document.documentElement.style.colorScheme = next;
+    document.body.style.background = theme.surface;
+    Plotly.react(chart, view.data, view.layout, config);
+  }
+
+  draw();
+  system.addEventListener('change', draw);
+  const page = host();
+  if (page) {
+    const watch = new MutationObserver(draw);
+    watch.observe(page.documentElement, {attributes: true, attributeFilter: ['style', 'class']});
+    if (page.body) watch.observe(page.body, {attributes: true, attributeFilter: ['class']});
+  }
+})();
+</script>
+</body>
+</html>
