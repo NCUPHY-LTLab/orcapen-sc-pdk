@@ -9,7 +9,9 @@
 4. Write the config and a Slurm handoff (SCGSim's ``run_palace.sbatch``): job name
    ``orcapen-<case>-eigenmode``; nodes, tasks, CPUs per task, partition and account from the
    command line, with no default for the last two (the Human chooses each); Open MPI over
-   ``ob1`` and TCP on ``ib0``; ``srun --mpi=pmix --cpu-bind=cores``. Before Palace starts, the
+   ``ob1`` and TCP on ``ib0``; ``srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>``
+   (srun on F1's Slurm 22.05 does not inherit the job's CPUs per task, so without the flag every
+   rank's threads would share one core). Before Palace starts, the
    job checks that Python 3.12 or newer is ``python3`` (the receipt recorder needs it) and that
    ``metadata/palace_resource_record.json``, which the archive leaves out, has been put back.
 5. Record ``eigenmode_record.json``: L, the C_Σ and pass it came from, the Electrostatic handoff
@@ -145,7 +147,7 @@ def slurm_resources(arguments: argparse.Namespace, case: str) -> dict:
         "partition": arguments.partition,
         "account": arguments.account,
         **{key: value for key, value in optional.items() if value is not None},
-        "launcher": LAUNCHER,
+        "launcher": (*LAUNCHER, f"--cpus-per-task={arguments.cpus_per_task}"),
         "command_style": "binary",
     }
 
