@@ -13,7 +13,7 @@ This module only builds and configures; preparing, reading back and comparing ar
 It reuses the Grounded Square Pad Qubit benchmark's helpers (``common``, ``mesh_inspection``,
 ``circuit_mode_spr``) from that benchmark's ``scripts/`` folder.
 
-    ES_EIGENMODE_STUDY_RUN_ROOT   folder that holds one case folder per prepared study case
+    ES_EIGENMODE_STUDY_RUN_ROOT   folder that holds <case>/<attempt>/ for each prepared attempt
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from __future__ import annotations
 import importlib.metadata
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -46,12 +47,19 @@ BENCHMARK_SCRIPTS = (
 # The benchmark's scripts import their siblings by name; put them on the path once, here.
 sys.path.insert(0, str(BENCHMARK_SCRIPTS))
 
-# --- Case folder layout ----------------------------------------------------------------------
-ES_RUN = "electrostatic"  # SCGSim run folder; its archive is electrostatic.tar.gz beside it
-EIGENMODE_RUN = "eigenmode"
+# --- Attempt folder layout: <run root>/<case>/<attempt>/ ------------------------------------
+# One attempt holds both runs: the Eigenmode step checks its mesh against this attempt's ES handoff.
+ES_RUN = "electrostatic"  # SCGSim run folder, run in place; its archive is electrostatic.tar.gz
+EIGENMODE_RUN = "eigenmode"  # prepared for F1 and archived; nothing writes to it afterwards
+# What F1 returns: the run folder eigenmode/, a copy of eigenmode.tar.gz beside it (SCGSim resolves
+# a run only beside its archive and checks the archive's SHA-256) and eigenmode_sacct_<job>.txt.
+RETURNED = "returned"
 ES_RECORD = "electrostatic_record.json"
 EIGENMODE_RECORD = "eigenmode_record.json"
 ANALYSIS = "analysis"
+# A case or attempt name becomes a folder and part of the Slurm job name: letters, digits, '.',
+# '_' and '-', starting with a letter or digit (so never '.' or '..'), at most 64 characters.
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 
 
 class Coupon(NamedTuple):

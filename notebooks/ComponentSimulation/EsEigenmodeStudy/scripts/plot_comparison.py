@@ -7,7 +7,7 @@
   change from the pass before, in % (bottom row), for bands 0, 1, 2, 1+2 and the Q2D w10 total.
   The change gets its own panel under the value rather than a second y axis.
 
-    python plot_comparison.py --tables <case>/analysis
+    python plot_comparison.py --tables <attempt>/analysis
 """
 
 from __future__ import annotations

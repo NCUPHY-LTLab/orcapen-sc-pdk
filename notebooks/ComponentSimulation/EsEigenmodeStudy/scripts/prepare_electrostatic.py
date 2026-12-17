@@ -1,16 +1,18 @@
-"""Prepare the Electrostatic run of one study case: mesh, config and handoff; Palace does not start.
+"""Prepare one study attempt's Electrostatic run: mesh, config and handoff; Palace does not start.
 
-The case folder ``<ES_EIGENMODE_STUDY_RUN_ROOT>/<case>`` gets the SCGSim run folder
-``electrostatic/`` (and its archive beside it), the benchmark's mesh inspection and
-``electrostatic_record.json``: the handoff id, the SHA-256 of the initial mesh the Eigenmode run
-must reuse, the settings, the versions and the Palace build. The run is for the workstation:
-30 MPI x 1 OpenMP through the Palace PR #1123 wrapper, started by the Grounded Square Pad Qubit
-benchmark's ``launch.sh --bind``, whose command this script prints.
+Each attempt of a case gets its own folder, ``<ES_EIGENMODE_STUDY_RUN_ROOT>/<case>/<attempt>``,
+named by ``--attempt``; an attempt folder that exists is refused, so a new try never overwrites an
+earlier one. It gets the SCGSim run folder ``electrostatic/`` (and its archive beside it), the
+benchmark's mesh inspection and ``electrostatic_record.json``: the case and attempt, the handoff
+id, the SHA-256 of the initial mesh the Eigenmode run must reuse, the settings, the versions and
+the Palace build. The run is for the workstation: 30 MPI x 1 OpenMP through the Palace PR #1123
+wrapper, started by the Grounded Square Pad Qubit benchmark's ``launch.sh --bind``, whose command
+this script prints.
 
     export ES_EIGENMODE_STUDY_RUN_ROOT=<folder for the cases>
     export PALACE_EXECUTABLE=<path of the PR #1123 bin/palace>
     export PALACE_SETUP_COMMAND="source <that build's activate.sh>"   # optional
-    python prepare_electrostatic.py --coupon floating_square_pad_qubit_coupon
+    python prepare_electrostatic.py --coupon floating_square_pad_qubit_coupon --attempt <id>
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ from study_setup import (
     ES_RECORD,
     ES_RESOURCES,
     ES_RUN,
+    NAME,
     build_plan,
     electrostatic_sim,
     run_root,
@@ -43,17 +46,15 @@ MESH_INSPECTION = "electrostatic_mesh_inspection.json"
 
 
 def main() -> None:
-    """Build, mesh, configure and hand off one case's Electrostatic run, then record it."""
+    """Build, mesh, configure and hand off one attempt's Electrostatic run, then record it."""
     arguments = parse_arguments()
     coupon = COUPONS[arguments.coupon]
-    case_root = run_root() / (arguments.case or coupon.case_prefix)
-    if case_root.exists():
-        raise FileExistsError(f"{case_root} exists; choose a new --case")
-    case_root.mkdir(parents=True)
+    case = arguments.case or coupon.case_prefix
+    attempt_root = new_attempt_folder(case, arguments.attempt)
     stages: dict[str, float] = {}
     started = time.perf_counter()
     sim = electrostatic_sim(
-        coupon, build_plan(coupon, ES_DECLARED_INDUCTANCE_H), case_root / ES_RUN
+        coupon, build_plan(coupon, ES_DECLARED_INDUCTANCE_H), attempt_root / ES_RUN
     )
     stages["plan_s"] = time.perf_counter() - started
     mark = time.perf_counter()
@@ -67,17 +68,41 @@ def main() -> None:
         setup_commands=(palace_setup_command(),) if palace_setup_command() else (),
     )
     inspection = inspect_mesh(Path(handoff.run_dir), handoff.handoff_id)
-    write_json(case_root / MESH_INSPECTION, inspection)
-    write_json(case_root / ES_RECORD, record(coupon, handoff, inspection, stages))
-    print_next_step(case_root, handoff, inspection)
+    write_json(attempt_root / MESH_INSPECTION, inspection)
+    identity = {"case": case, "attempt": arguments.attempt}
+    write_json(attempt_root / ES_RECORD, identity | record(coupon, handoff, inspection, stages))
+    print_next_step(attempt_root, handoff, inspection)
 
 
 def parse_arguments() -> argparse.Namespace:
-    """The coupon, and optionally the case folder's name."""
+    """The coupon, the attempt ID, and optionally the case folder's name."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--coupon", choices=tuple(COUPONS), required=True)
-    parser.add_argument("--case", help="case folder name (default: the coupon's case prefix)")
+    parser.add_argument(
+        "--attempt", type=folder_name, required=True, help="this attempt's ID, new for the case"
+    )
+    parser.add_argument(
+        "--case", type=folder_name, help="case folder name (default: the coupon's case prefix)"
+    )
     return parser.parse_args()
+
+
+def folder_name(value: str) -> str:
+    """A case or attempt name as ``NAME`` allows it; otherwise the command line says what is."""
+    if not NAME.fullmatch(value):
+        raise argparse.ArgumentTypeError(
+            f"{value!r}: use 1 to 64 of A-Z a-z 0-9 . _ -, starting with a letter or digit"
+        )
+    return value
+
+
+def new_attempt_folder(case: str, attempt: str) -> Path:
+    """Create ``<run root>/<case>/<attempt>``; an attempt that exists is refused, never reused."""
+    attempt_root = run_root() / case / attempt
+    if attempt_root.exists():
+        raise FileExistsError(f"{attempt_root} exists; choose a new --attempt")
+    attempt_root.mkdir(parents=True)
+    return attempt_root
 
 
 def record(coupon, handoff, inspection: dict, stages: dict) -> dict:
@@ -100,12 +125,12 @@ def record(coupon, handoff, inspection: dict, stages: dict) -> dict:
     }
 
 
-def print_next_step(case_root: Path, handoff, inspection: dict) -> None:
+def print_next_step(attempt_root: Path, handoff, inspection: dict) -> None:
     """The run folder, the mesh verdict and the launch command."""
     launch = BENCHMARK_SCRIPTS / "launch.sh"
     print(
         {
-            "case_root": str(case_root),
+            "attempt_root": str(attempt_root),
             "handoff_id": handoff.handoff_id,
             "mesh_sha256": inspection["mesh_sha256"],
             "mesh_verdict": inspection["verdict"],
