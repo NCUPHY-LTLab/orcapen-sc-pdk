@@ -29,9 +29,10 @@ exec >> "$LOG_DIR/launcher.log" 2>&1
 echo "$(date -Is) launcher $$ for $RUN_DIR $BIND"
 threshold_gib=40
 # Match the process name, not the command line: an ssh or tail command that only mentions a
-# palace-*.bin path is not a solver. Linux truncates the name to 15 characters, so
-# palace-x86_64.bin shows up as palace-x86_64.b.
-SOLVER='palace-.*\.b(in)?'
+# palace-*.bin path is not a solver. Linux truncates the name to 15 characters (palace-x86_64.bin
+# shows up as palace-x86_64.b, palace-aarch64.bin as palace-aarch64.), so any 15-character
+# palace- name counts too.
+SOLVER='palace-.*\.bin|palace-.{8}'
 if [[ ${PALACE_LOCK_FILE+x} ]]; then
   if [[ $PALACE_LOCK_FILE != /* || ! -f $PALACE_LOCK_FILE ]]; then
     echo "PALACE_LOCK_FILE must name an existing file by absolute path"

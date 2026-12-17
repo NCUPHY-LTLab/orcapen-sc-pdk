@@ -13,9 +13,9 @@ RUN_DIR=$(realpath "${1:?usage: mem_guard.sh RUN_DIR [THRESHOLD_GB] [INTERVAL_S]
 THRESHOLD_GB=${2:-40}
 INTERVAL_S=${3:-5}
 launcher_pid=${4:-}
-# Process name, not command line (Linux truncates it to 15 characters: palace-x86_64.b), so a
+# Process name, not command line (Linux truncates it to 15 characters: palace-x86_64.b, palace-aarch64.), so a
 # shell or tail in RUN_DIR whose command line mentions palace-*.bin is never signalled.
-PATTERN='palace-.*\.b(in)?'
+PATTERN='palace-.*\.bin|palace-.{8}'
 threshold_kb=$((THRESHOLD_GB * 1024 * 1024))
 seen=0
 last_log=0

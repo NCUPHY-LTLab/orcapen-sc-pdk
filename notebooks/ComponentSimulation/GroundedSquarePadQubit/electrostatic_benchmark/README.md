@@ -78,7 +78,8 @@ lock before checking for at least 40 GiB of available memory and active Palace
 processes visible across users. A competing
 launcher exits immediately. Without it, the launcher writes one line to
 `launcher.log` saying it takes no shared lock. Only processes named
-`palace-*.bin` count as running solves; a command line that merely mentions such
+`palace-*.bin` count as running solves (Linux cuts process names at 15
+characters, so any 15-character `palace-` name counts too); a command line that merely mentions such
 a path does not. If the lock or either check fails, see
 `../launch/launcher.log` relative to the run directory and retry when ready.
 The launcher returns the foreground run script's exit status. On success or

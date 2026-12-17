@@ -151,19 +151,24 @@ def test_command_line_mentioning_solver_is_not_a_solver(real_pgrep, launcher, tm
     run = tmp_path / "run"
     run.mkdir()
     _script(run / "run_palace.sh", "touch started")
-    with subprocess.Popen(["/bin/sleep", "30", "tail -f /x/palace-x86_64.bin.log"]) as other:
+    # A shell that waits on stdin; its command line only mentions the solver path.
+    with subprocess.Popen(
+        ["/bin/bash", "-c", "read -r _ # tail -f /x/palace-x86_64.bin.log"], stdin=subprocess.PIPE
+    ) as other:
         try:
             subprocess.run([launcher, run], check=True, timeout=5)
+            assert other.poll() is None
         finally:
             other.kill()
     assert (run / "started").exists()
 
 
-def test_process_named_as_solver_is_refused(real_pgrep, launcher, tmp_path):
+@pytest.mark.parametrize("name", ["palace-x86_64.bin", "palace-aarch64.bin", "palace-a.bin"])
+def test_process_named_as_solver_is_refused(real_pgrep, launcher, tmp_path, name):
     run = tmp_path / "run"
     run.mkdir()
     _script(run / "run_palace.sh", "touch started")
-    solver = tmp_path / "palace-x86_64.bin"
+    solver = tmp_path / name
     shutil.copy2("/bin/sleep", solver)
     with subprocess.Popen([solver, "30"]) as other:
         try:
