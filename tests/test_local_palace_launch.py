@@ -129,6 +129,50 @@ def test_standalone_needs_no_shared_lock(launcher, tmp_path, monkeypatch):
     assert (run / "started").exists()
 
 
+def test_unset_lock_is_logged(launcher, tmp_path, monkeypatch):
+    run = tmp_path / "run"
+    run.mkdir()
+    _script(run / "run_palace.sh", "touch started")
+    monkeypatch.delenv("PALACE_LOCK_FILE")
+    subprocess.run([launcher, run], check=True, timeout=5)
+    assert (run / "started").exists()
+    log = (tmp_path / "launch/launcher.log").read_text()
+    assert "PALACE_LOCK_FILE is unset: this launch takes no shared lock" in log
+
+
+@pytest.fixture
+def real_pgrep(launcher):
+    if not (Path("/proc/self/comm").exists() and shutil.which("pgrep")):
+        pytest.skip("needs /proc and pgrep")
+    (launcher.parent / "pgrep").unlink()
+
+
+def test_command_line_mentioning_solver_is_not_a_solver(real_pgrep, launcher, tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    _script(run / "run_palace.sh", "touch started")
+    with subprocess.Popen(["/bin/sleep", "30", "tail -f /x/palace-x86_64.bin.log"]) as other:
+        try:
+            subprocess.run([launcher, run], check=True, timeout=5)
+        finally:
+            other.kill()
+    assert (run / "started").exists()
+
+
+def test_process_named_as_solver_is_refused(real_pgrep, launcher, tmp_path):
+    run = tmp_path / "run"
+    run.mkdir()
+    _script(run / "run_palace.sh", "touch started")
+    solver = tmp_path / "palace-x86_64.bin"
+    shutil.copy2("/bin/sleep", solver)
+    with subprocess.Popen([solver, "30"]) as other:
+        try:
+            assert subprocess.run([launcher, run], timeout=5).returncode == 3
+        finally:
+            other.kill()
+    assert not (run / "started").exists()
+
+
 def _script(path, body):
     path.write_text(f"#!/usr/bin/env bash\n{body}\n")
     path.chmod(0o755)

@@ -76,7 +76,10 @@ The benchmark and the ES step of `EsEigenmodeStudy` both use `scripts/launch.sh`
 With `PALACE_LOCK_FILE` set, the launcher takes an exclusive, nonblocking
 lock before checking for at least 40 GiB of available memory and active Palace
 processes visible across users. A competing
-launcher exits immediately. If the lock or either check fails, see
+launcher exits immediately. Without it, the launcher writes one line to
+`launcher.log` saying it takes no shared lock. Only processes named
+`palace-*.bin` count as running solves; a command line that merely mentions such
+a path does not. If the lock or either check fails, see
 `../launch/launcher.log` relative to the run directory and retry when ready.
 The launcher returns the foreground run script's exit status. On success or
 failure the lock is released automatically, even with `--bind`.
