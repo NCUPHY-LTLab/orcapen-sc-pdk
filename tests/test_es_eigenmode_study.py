@@ -6,8 +6,12 @@
 - The one-terminal case against the Grounded Square Pad Qubit benchmark's recorded tables: the
   generalised circuit gives the recorded frequencies and mode voltages bit for bit, and the
   chain gives the recorded mode SPR.
-- Preparing the Eigenmode run of a case whose Electrostatic run is missing or unfinished stops
-  with a message that says so, and writes nothing.
+- Preparing the Eigenmode run of an attempt whose Electrostatic run is missing or unfinished
+  stops with a message that says so, and writes nothing.
+- Each attempt of a case has its own folder: an existing attempt is refused, never overwritten.
+- The F1 job script names the case and the attempt, and gives srun the threads per rank.
+- The comparison reads the Eigenmode run F1 returned, not the prepared folder, and counts the
+  F1 job's core-hours once, from the parent row of its sacct record.
 
 The matrices below are test inputs, not results. The L rule needs only NumPy; the rest needs
 SCGSim and SCNSim (the `palace-notebooks` and `circuit-notebooks` groups), which the
@@ -18,8 +22,10 @@ import csv
 import importlib
 import json
 import math
+import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -221,44 +227,145 @@ def test_one_terminal_chain_reproduces_the_recorded_mode_spr():
             assert value == pytest.approx(recorded[key], rel=1e-12, abs=1e-24), (number, key)
 
 
-# --- Eigenmode preparation needs a finished Electrostatic run -----------------------------------
+# --- Attempts, preparation and the F1 job --------------------------------------------------------
+
+CASE = "floating-square-pad-qubit"
 
 
-def test_eigenmode_preparation_refuses_a_case_without_a_finished_electrostatic_run(
+def test_two_attempts_of_one_case_keep_their_own_folders(tmp_path, monkeypatch):
+    """<run root>/<case>/<attempt>: a second attempt sits beside the first, and preparing an
+    attempt that exists stops before anything is built, leaving the earlier files as they were.
+    The attempt ID is required (no clock default) and must be a folder and job-name word."""
+    needs("scgsim", "gdsfactory")
+    prepare = study_module("prepare_electrostatic")
+    monkeypatch.setenv("ES_EIGENMODE_STUDY_RUN_ROOT", str(tmp_path))
+    first = prepare.new_attempt_folder(CASE, "a1")
+    (first / "electrostatic_record.json").write_text("the first attempt's record")
+    second = prepare.new_attempt_folder(CASE, "a2")
+    assert sorted((tmp_path / CASE).iterdir()) == [first, second]
+    arguments = ["prepare_electrostatic.py", "--coupon", "floating_square_pad_qubit_coupon"]
+    monkeypatch.setattr(sys, "argv", [*arguments, "--attempt", "a1"])
+    with pytest.raises(FileExistsError, match="choose a new --attempt"):
+        prepare.main()
+    assert [path.name for path in first.iterdir()] == ["electrostatic_record.json"]
+    assert (first / "electrostatic_record.json").read_text() == "the first attempt's record"
+    for attempt in ([], ["--attempt", ".."], ["--attempt", "a/b"], ["--attempt", "a b"]):
+        monkeypatch.setattr(sys, "argv", [*arguments, *attempt])
+        with pytest.raises(SystemExit):
+            prepare.main()
+    assert sorted((tmp_path / CASE).iterdir()) == [first, second]
+
+
+def test_eigenmode_preparation_refuses_an_attempt_without_a_finished_electrostatic_run(
     tmp_path, monkeypatch
 ):
     needs("scgsim", "gdsfactory")
     prepare = study_module("prepare_eigenmode")
     study_runs = study_module("study_runs")
-    case = tmp_path / "case"
-    case.mkdir()
+    attempt = tmp_path / CASE / "a1"
+    attempt.mkdir(parents=True)
     arguments = [
-        "prepare_eigenmode.py", "--case-root", str(case), "--palace-executable", "palace.bin",
+        "prepare_eigenmode.py", "--attempt-root", str(attempt), "--palace-executable", "palace.bin",
         "--nodes", "1", "--ntasks", "2", "--cpus-per-task", "1",
         "--partition", "chosen-by-the-human", "--account", "chosen-by-the-human",
+        "--approval", "https://github.com/OWNER/REPO/issues/1#issuecomment-1",
     ]  # fmt: skip
     monkeypatch.setattr(sys, "argv", arguments)
     with pytest.raises(study_runs.StudyError, match="electrostatic_record.json is missing"):
         prepare.main()
-    # Prepared but never run (or not returned): the folder holds no returned receipt.
-    (case / "electrostatic").mkdir()
+    # Prepared but never run: the folder holds no returned receipt.
+    (attempt / "electrostatic").mkdir()
     record = {"run_folder": "electrostatic", "handoff_id": "0" * 64, "settings": {}}
-    (case / "electrostatic_record.json").write_text(json.dumps(record))
+    (attempt / "electrostatic_record.json").write_text(json.dumps(record))
     with pytest.raises(study_runs.StudyError, match="is not a complete run of handoff 0{64}"):
         prepare.main()
-    assert not (case / "eigenmode").exists()
+    assert not (attempt / "eigenmode").exists()
 
 
-def test_eigenmode_srun_gets_the_threads_per_rank():
-    """srun on Slurm 22.05 does not inherit --cpus-per-task from the job; without the flag every
-    rank's OpenMP threads share one core under --cpu-bind=cores."""
+def test_eigenmode_job_script_names_the_attempt_and_gives_srun_the_threads():
+    """The job script as SCGSim renders it into run_palace.sbatch from the study's request (the
+    handoff writes this text; building one would need Gmsh). The job name carries the case and
+    the attempt. srun on Slurm 22.05 does not inherit --cpus-per-task from the job; without the
+    flag every rank's OpenMP threads share one core under --cpu-bind=cores."""
     needs("scgsim", "gdsfactory")
+    from scgsim.palace.run.script import ExecutionSettings, render_script
+
     prepare = study_module("prepare_eigenmode")
     arguments = prepare.argparse.Namespace(
         nodes=4, ntasks=28, cpus_per_task=16, partition="p", account="a",
-        time=None, mem=None, mem_per_cpu=None,
+        time=None, mem="500G", mem_per_cpu=None,
     )  # fmt: skip
-    launcher = prepare.slurm_resources(arguments, "case")["launcher"]
-    assert launcher[0] == "srun"
-    assert "--cpus-per-task=16" in launcher
-    assert {"--mpi=pmix", "--cpu-bind=cores"} <= set(launcher)
+    resources = prepare.slurm_resources(arguments, prepare.job_name(CASE, "2026-12-17.a2"))
+    execution = ExecutionSettings(
+        profile="slurm-multi-node",
+        executable="palace.bin",
+        resources=resources,
+        setup_commands=(*prepare.OPEN_MPI, *prepare.JOB_CHECKS),
+        petsc_options=(),
+    )
+    script = render_script(execution, config_schema="test-input", convergence_declared=False)
+    job_name = f"orcapen-{CASE}-2026-12-17.a2-eigenmode"
+    assert f"#SBATCH --job-name={job_name}" in script.splitlines()
+    assert re.fullmatch(r"[A-Za-z0-9._-]+", job_name)
+    (srun,) = [line for line in script.splitlines() if "srun " in line]
+    assert "srun --mpi=pmix --cpu-bind=cores --cpus-per-task=16 " in srun
+    with pytest.raises(study_module("study_runs").StudyError, match="'a b' is not a name"):
+        prepare.job_name(CASE, "a b")
+
+
+# --- The comparison reads what F1 returned -------------------------------------------------------
+
+
+def test_comparison_reads_the_returned_eigenmode_run_not_the_prepared_one(tmp_path, monkeypatch):
+    """The prepared eigenmode/ and its archive are inputs; F1's run comes back to
+    returned/eigenmode. With nothing returned yet the comparison stops on that folder (SCGSim's
+    own refusal) and touches neither the prepared folder nor its archive."""
+    needs("scgsim", "scnsim", "gdsfactory")
+    compare = study_module("compare_runs")
+    study_runs = study_module("study_runs")
+    attempt = tmp_path / CASE / "a1"
+    (attempt / "eigenmode" / "metadata").mkdir(parents=True)
+    (attempt / "eigenmode" / "metadata" / "handoff.json").write_text("as prepared")
+    (attempt / "eigenmode.tar.gz").write_bytes(b"as prepared")
+    record = {"run_folder": "eigenmode", "handoff_id": "1" * 64}
+    (attempt / "eigenmode_record.json").write_text(json.dumps(record))
+    monkeypatch.setattr(sys, "argv", ["compare_runs.py", "--attempt-root", str(attempt)])
+    returned = re.escape(str(attempt / "returned" / "eigenmode"))
+    with pytest.raises(study_runs.StudyError, match=f"{returned} is not a complete run of handoff"):
+        compare.main()
+    assert (attempt / "eigenmode" / "metadata" / "handoff.json").read_text() == "as prepared"
+    assert (attempt / "eigenmode.tar.gz").read_bytes() == b"as prepared"
+    assert sorted(path.name for path in attempt.iterdir()) == [
+        "eigenmode", "eigenmode.tar.gz", "eigenmode_record.json",
+    ]  # fmt: skip
+
+
+def test_core_hours_are_the_parent_jobs_cpu_time_counted_once(tmp_path):
+    """record_sacct.sh's file for job 2147269, returned beside the run: the parent row's
+    CPUTimeRAW is 3656 s × 448 CPUs = 1637888 CPU-s, and 1637888 / 3600 = 454.9689 core-hours.
+    The .batch, .extern and .0 steps lie within the parent's time and are not added (with them
+    the sum would be 5297248 CPU-s)."""
+    needs("scgsim", "scnsim", "gdsfactory")
+    compare = study_module("compare_runs")
+    study_runs = study_module("study_runs")
+    attempt = tmp_path / CASE / "a1"
+    (attempt / "returned").mkdir(parents=True)
+    (attempt / "returned" / "eigenmode_sacct_2147269.txt").write_text(
+        "JobID|JobName|State|ExitCode|ElapsedRaw|CPUTimeRAW|MaxRSS|NNodes|NCPUS\n"
+        f"2147269|orcapen-{CASE}-a1-eigenmode|COMPLETED|0:0|3656|1637888||4|448\n"
+        "2147269.batch|batch|COMPLETED|0:0|3656|409472|812M|1|112\n"
+        "2147269.extern|extern|COMPLETED|0:0|3656|1637888|1M|4|448\n"
+        "2147269.0|palace.bin|COMPLETED|0:0|3600|1612800|96211M|4|448\n"
+    )
+
+    def returned_run(job_id):
+        """The one field read here of a resolved run: the job its returned receipt names."""
+        receipt = SimpleNamespace(job_identity={"job_id": job_id, "job_name": "orcapen-..."})
+        return SimpleNamespace(resolved=SimpleNamespace(returned_receipt=receipt))
+
+    cost = compare.eigenmode_compute(attempt, returned_run("2147269"))
+    assert cost["cpu_time_s"] == 1637888 == 3656 * 448
+    assert cost["core_hours"] == pytest.approx(454.968889, abs=1e-6)
+    assert (cost["elapsed_s"], cost["nodes"], cost["cpus"]) == (3656, 4, 448)
+    with pytest.raises(study_runs.StudyError, match="eigenmode_sacct_2147270.txt is missing"):
+        compare.eigenmode_compute(attempt, returned_run("2147270"))

@@ -14,10 +14,10 @@ EsEigenmodeStudy/
   scripts/
     study_setup.py             the case: coupon, plan, settings both solvers share
     junction_inductance.py     the L rule (C_Σ → E_C → E_J → L)
-    prepare_electrostatic.py   step 1: ES mesh, config and handoff
+    prepare_electrostatic.py   step 1: a new attempt folder; ES mesh, config and handoff
     prepare_eigenmode.py       step 3: L from the ES result, the same mesh, the F1 handoff
-    study_runs.py              reads a case back and refuses unfinished runs
-    compare_runs.py            step 5: the comparison tables
+    study_runs.py              reads an attempt back and refuses unfinished runs
+    compare_runs.py            step 5: the comparison tables and each run's compute
     plot_comparison.py         step 6: the per-pass charts
     record_sacct.sh            step 4: Slurm accounting after the F1 job
 ```
@@ -73,13 +73,13 @@ uv sync --group palace-notebooks --group circuit-notebooks
 ```
 
 It pins SCGSim and SCNSim as `pyproject.toml` says. Prepare the ES and the
-Eigenmode run of one case on the same host, checkout and environment: the
+Eigenmode run of one attempt on the same host, checkout and environment: the
 Eigenmode step rebuilds the mesh and stops if its SHA-256 differs. `launch.sh`
 reads `/proc`, so the ES launch needs Linux. The F1 job needs the Palace
-PR #1123 build on F1 and Python 3.12 or newer as `python3`.
+PR #1123 build on F1 and Python 3.12 or newer as `python3` (step 3).
 
 ```bash
-export ES_EIGENMODE_STUDY_RUN_ROOT=/path/to/cases          # one case folder per coupon
+export ES_EIGENMODE_STUDY_RUN_ROOT=/path/to/cases          # <case>/<attempt>/ for each attempt
 export PALACE_EXECUTABLE=/path/to/palace-pr1123/bin/palace  # the workstation wrapper, for ES
 export PALACE_SETUP_COMMAND="source /path/to/palace-pr1123/activate.sh"   # optional
 export PALACE_LABEL="awslabs/palace PR #1123 head <commit>"   # optional: the build's name in the record
@@ -89,27 +89,43 @@ For managed local ES runs, configure the
 [shared Palace lock](../GroundedSquarePadQubit/electrostatic_benchmark/README.md#shared-linux-hosts)
 in the shell that launches the prepared run.
 
+## Attempts
+
+Each try of a case is an **attempt**, with an ID you choose on the command
+line (`--attempt`) and its own folder, `<run root>/<case>/<attempt>/`. Step 1
+refuses an attempt folder that exists, so a new try never overwrites an earlier
+one; give each try a new ID, for example the date and a counter
+(`2026-12-17.1`). An ID, like a case name, uses letters, digits, `.`, `_` and
+`-`, starts with a letter or digit and has at most 64 characters, because it
+becomes a folder name and part of the Slurm job name. The ES and the Eigenmode
+run of one attempt share its folder: the Eigenmode step checks its rebuilt mesh
+against that attempt's ES handoff.
+
+Case folders prepared before attempts existed (`<run root>/<case>/` with the
+runs directly inside) are compared with the checkout that prepared them.
+
 ## Steps
 
-Run the scripts from `scripts/`. Each case goes through the steps in order;
+Run the scripts from `scripts/`. Each attempt goes through the steps in order;
 do the floating coupon first.
 
-1. **Prepare ES** (mesh, config and handoff; Palace does not start):
+1. **Prepare ES** (a new attempt folder, then mesh, config and handoff; Palace
+   does not start):
 
    ```bash
-   python prepare_electrostatic.py --coupon floating_square_pad_qubit_coupon
+   python prepare_electrostatic.py --coupon floating_square_pad_qubit_coupon --attempt <attempt>
+   ATTEMPT=$ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit/<attempt>
    ```
 
-   It writes the case folder `$ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit`
-   (`--case NAME` chooses another name) and prints its launch command. The
-   grounded case is `--coupon grounded_square_pad_qubit_coupon`.
+   It writes the attempt folder `$ATTEMPT` (`--case NAME` chooses another case
+   name than the coupon's) and prints its launch command. The grounded case is
+   `--coupon grounded_square_pad_qubit_coupon`.
 2. **Run ES on the workstation**, 30 MPI × 1 OpenMP, with the command step 1
    printed:
 
    ```bash
    nohup ../../GroundedSquarePadQubit/electrostatic_benchmark/scripts/launch.sh \
-       $ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit/electrostatic --bind \
-       > /dev/null 2>&1 &
+       "$ATTEMPT/electrostatic" --bind > /dev/null 2>&1 &
    ```
 
    It refuses to start while another Palace solve runs, and its memory guard
@@ -117,67 +133,115 @@ do the floating coupon first.
 3. **Prepare Eigenmode** for F1, once the ES run has finished:
 
    ```bash
-   python prepare_eigenmode.py --case-root $ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit \
+   python prepare_eigenmode.py --attempt-root "$ATTEMPT" \
        --palace-executable <F1 path of the PR #1123 palace-*.bin> \
        --nodes <N> --ntasks <ranks> --cpus-per-task <threads> \
-       --partition <partition> --account <account> [--time <limit>] \
+       --partition <partition> --account <account> \
+       --approval <URL of the approving comment, or a one-line note> [--time <limit>] \
        [--mem <per node> | --mem-per-cpu <per CPU>] [--setup "module load ..."]
    ```
 
    It stops with a message if the ES run is missing or not complete. It
-   writes `eigenmode_record.json` with L, the C_Σ and pass it came from, the ES
-   handoff id and both handoffs' mesh SHA-256, and prints L and the files to
-   upload. Partition and account have no default, and more than one node
-   needs `--mem` or `--mem-per-cpu`. The job is named
-   `orcapen-<case>-eigenmode`, sets Open MPI to `ob1` with TCP on `ib0`, and
-   starts Palace with `srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>`
-   (Slurm 22.05's `srun` does not inherit the job's CPUs per task). Show the generated
+   writes `eigenmode_record.json` with the case and attempt, L, the C_Σ and
+   pass it came from, the ES handoff id, both handoffs' mesh SHA-256 and the
+   approval, and prints L and the files to upload. Partition, account and
+   approval have no default, and more than one node needs `--mem` or
+   `--mem-per-cpu`. The job is named `orcapen-<case>-<attempt>-eigenmode`, so
+   Slurm's accounting leads back to the attempt; it sets Open MPI to `ob1` with
+   TCP on `ib0`, and starts Palace with
+   `srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>` (Slurm 22.05's
+   `srun` does not inherit the job's CPUs per task). Show the generated
    `eigenmode/run_palace.sbatch` and its cost to I-LI before submitting it.
-4. **Run Eigenmode on F1.** SCGSim's archive leaves out
-   `metadata/palace_resource_record.json`; upload it beside the archive, and
-   the job refuses to start without it:
+
+   The job runs SCGSim's receipt recorder with the compute node's `python3`,
+   which must be Python 3.12 or newer; the job checks it and stops before
+   Palace starts otherwise. When the site's default `python3` is older, add a
+   `--setup` line that puts a 3.12 interpreter first, for example:
+
+   ```bash
+   --setup 'python3() { <site python3.12> "$@"; }'
+   ```
+
+4. **Run Eigenmode on F1.** Transfers go through the site's data-transfer node
+   with `sftp -b`, which stops at the first failing command and does not
+   prompt, so the login must not need a password typed in. Use a new
+   `<remote dir>` for each attempt: `mkdir` fails on one that exists. SCGSim's
+   archive leaves out `metadata/palace_resource_record.json`; upload it beside
+   the archive, and the job refuses to start without it:
 
    ```bash
    # workstation → F1: the archive, the record it leaves out, and the accounting script
-   scp <case>/eigenmode.tar.gz <case>/eigenmode/metadata/palace_resource_record.json \
-       scripts/record_sacct.sh <F1>:<dir>/
+   sftp -b - <dtn host> <<EOF
+   mkdir <remote dir>
+   cd <remote dir>
+   put $ATTEMPT/eigenmode.tar.gz
+   put $ATTEMPT/eigenmode/metadata/palace_resource_record.json
+   put record_sacct.sh
+   EOF
    # on F1
-   cd <dir> && tar -xzf eigenmode.tar.gz && mv palace_resource_record.json eigenmode/metadata/
+   cd <remote dir> && tar -xzf eigenmode.tar.gz && mv palace_resource_record.json eigenmode/metadata/
    cd eigenmode && sbatch run_palace.sbatch
    # on F1, after the job has ended: ElapsedRaw, CPUTimeRAW, MaxRSS beside the run
-   <dir>/record_sacct.sh <job id> <dir>/eigenmode
+   bash <remote dir>/record_sacct.sh <job id> <remote dir>/eigenmode
    ```
 
-   Copy the whole `eigenmode/` folder back over the prepared one, beside its
-   archive, and `eigenmode_sacct_<job id>.txt` into the case folder.
-5. **Compare** (reads both runs; writes `<case>/analysis/`):
+   Bring the results back into the attempt's `returned/` folder, apart from
+   the prepared `eigenmode/` and `eigenmode.tar.gz`, which stay as they were
+   uploaded:
 
    ```bash
-   python compare_runs.py --case-root $ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit
+   # F1 → workstation: the run folder and its accounting
+   mkdir "$ATTEMPT/returned"
+   sftp -b - <dtn host> <<EOF
+   lcd $ATTEMPT/returned
+   cd <remote dir>
+   get -R eigenmode
+   get eigenmode_sacct_<job id>.txt
+   EOF
+   cp "$ATTEMPT/eigenmode.tar.gz" "$ATTEMPT/returned/"
    ```
 
+   The copy of the archive is there because SCGSim reads a returned run only
+   beside its archive, named like the run folder, and checks the archive's
+   SHA-256 against the run's own record.
+5. **Compare** (reads `returned/eigenmode` and the ES run; writes
+   `$ATTEMPT/analysis/`):
+
+   ```bash
+   python compare_runs.py --attempt-root "$ATTEMPT"
+   ```
+
+   Besides the tables, `comparison.json` records what each run used. For
+   Eigenmode it is the F1 job's core-hours: the parent job's `CPUTimeRAW / 3600`
+   from `eigenmode_sacct_<job id>.txt`, for the job the returned run's receipt
+   names, counted once (the job steps' time lies within the parent's). These
+   are core-hours, not SU: the site's billing rate turns them into SU, and
+   this study does not apply it. The ES run is local, so it gets Palace's total
+   wall time and its processes × threads instead.
 6. **Charts** (from the tables alone):
 
    ```bash
-   python plot_comparison.py --tables $ES_EIGENMODE_STUDY_RUN_ROOT/floating-square-pad-qubit/analysis
+   python plot_comparison.py --tables "$ATTEMPT/analysis"
    ```
 
 Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
 
-## Case folder
+## Attempt folder
 
 | Path | Written by | Contents |
 | --- | --- | --- |
 | `electrostatic/`, `electrostatic.tar.gz` | step 1, then the run | SCGSim's ES run folder and its archive |
-| `electrostatic_record.json` | step 1 | handoff id, initial-mesh SHA-256, settings, versions, Palace build |
+| `electrostatic_record.json` | step 1 | case, attempt, handoff id, initial-mesh SHA-256, settings, versions, Palace build |
 | `electrostatic_mesh_inspection.json` | step 1 | the benchmark's check of the sealed mesh and its quality report |
 | `launch/` | step 2 | launcher, memory-guard and Palace output logs |
-| `eigenmode/`, `eigenmode.tar.gz` | step 3, then F1 | SCGSim's Eigenmode run folder and its archive |
-| `eigenmode_record.json` | step 3 | L and its C_Σ, ES handoff id, both mesh SHA-256, the Slurm request |
+| `eigenmode/`, `eigenmode.tar.gz` | step 3 | SCGSim's Eigenmode run folder and its archive, as uploaded; nothing writes to them afterwards |
+| `eigenmode_record.json` | step 3 | case, attempt, L and its C_Σ, ES handoff id, both mesh SHA-256, the Slurm request, the approval |
 | `eigenmode_mesh_inspection.json` | step 3 | as for ES |
-| `eigenmode_sacct_<job>.txt` | step 4 | Slurm's ElapsedRaw, CPUTimeRAW and MaxRSS per job step |
+| `returned/eigenmode/` | step 4 | the Eigenmode run folder F1 returned |
+| `returned/eigenmode.tar.gz` | step 4 | a copy of the prepared archive, which SCGSim checks the returned run against |
+| `returned/eigenmode_sacct_<job>.txt` | step 4 | Slurm's ElapsedRaw, CPUTimeRAW and MaxRSS per job step |
 | `analysis/comparison.csv` | step 5 | ES against Eigenmode per quantity, at equal passes and last passes |
 | `analysis/values.csv` | step 5 | every pass of each run on its own |
 | `analysis/passes.csv` | step 5 | elements, unknowns, error indicator, time and peak memory per pass |
-| `analysis/comparison.json` | step 5 | handoff ids, mesh SHA-256, L, why each run stopped, versions |
+| `analysis/comparison.json` | step 5 | case and attempt, handoff ids, mesh SHA-256, L, why each run stopped, versions, the approval, and each run's compute (ES wall time and processes × threads, Eigenmode core-hours) |
 | `analysis/*.png` | step 6 | the error chart and the per-interface value charts |

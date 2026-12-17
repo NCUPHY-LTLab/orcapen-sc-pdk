@@ -1,4 +1,4 @@
-"""Compare a case's finished Electrostatic and Eigenmode runs, pass by pass, into tables.
+"""Compare an attempt's finished Electrostatic and Eigenmode runs, pass by pass, into tables.
 
 Each Electrostatic (ES) pass gives its mode SPR (surface participation ratio of the qubit mode)
 by the benchmark's chain: SCGSim's Maxwell C → an SCNSim circuit with the case's L across the
@@ -15,13 +15,19 @@ the mode's frequency and Palace's surface participations. Both are split into th
   (``es_scgsim``; SCGSim corrects Electrostatic runs only).
 
 ``error`` is (ES − Eigenmode)/Eigenmode. Rows compare equal pass numbers (``comparison`` =
-``pass``) and each run's last pass (``last``). Written to ``<case>/analysis`` unless ``--out``:
+``pass``) and each run's last pass (``last``). Written to ``<attempt>/analysis`` unless ``--out``:
 ``comparison.csv``; ``values.csv``, every pass of each run on its own (a run may have more passes
 than the other); ``passes.csv``, the size, error indicator, time and memory of every pass; and
-``comparison.json``, the identities, L, stop reasons and versions. ``plot_comparison.py`` draws
-the charts from these tables.
+``comparison.json``, the identities, L, stop reasons, versions, the approval and what each run
+cost. ``plot_comparison.py`` draws the charts from these tables.
 
-    python compare_runs.py --case-root <case>
+The Eigenmode run is read from ``<attempt>/returned/eigenmode``, what F1 returned, never from the
+prepared ``eigenmode/``. Its cost is the F1 job's core-hours: the parent job's CPUTimeRAW / 3600
+from ``returned/eigenmode_sacct_<job>.txt`` (``record_sacct.sh``), for the job the returned
+receipt names. The Electrostatic run is local: Palace's total wall time and its processes ×
+threads.
+
+    python compare_runs.py --attempt-root <run root>/<case>/<attempt>
 """
 
 from __future__ import annotations
@@ -38,7 +44,16 @@ from typing import Any
 from junction_inductance import c_sigma_f, inductance_for_frequency
 from scgsim.semantics import read_surface_epr_correction
 from study_runs import CompletedRun, StudyError, completed_run
-from study_setup import ANALYSIS, COUPONS, EIGENMODE_RECORD, ES_RECORD, Coupon
+from study_setup import (
+    ANALYSIS,
+    COUPONS,
+    EIGENMODE_RECORD,
+    EIGENMODE_RUN,
+    ES_RECORD,
+    ES_RUN,
+    RETURNED,
+    Coupon,
+)
 
 # isort: split
 # The benchmark's circuit and band split; study_setup has put its folder on the path.
@@ -51,7 +66,7 @@ F_RECORDS = {
 KINDS = ("MA", "MS", "SA")
 EIGENMODE_MODE = 1  # the one mode the Eigenmode run solves for
 COLUMNS = (
-    "case", "comparison", "es_pass", "eig_pass", "quantity", "interface", "band",
+    "case", "attempt", "comparison", "es_pass", "eig_pass", "quantity", "interface", "band",
     "es", "eig", "error", "es_scgsim",
 )  # fmt: skip
 VALUE_COLUMNS = ("solver", "pass", "quantity", "interface", "band", "value")
@@ -74,12 +89,24 @@ class PassValues:
 
 
 def main() -> None:
-    """Read both runs of the case, compare them pass by pass, and write the tables."""
+    """Read both runs of the attempt, compare them pass by pass, and write the tables."""
     arguments = parse_arguments()
-    case_root = arguments.case_root
-    electrostatic = completed_run(case_root, ES_RECORD, "prepare_electrostatic.py and its run")
-    eigenmode = completed_run(case_root, EIGENMODE_RECORD, "prepare_eigenmode.py and its run")
+    attempt_root = arguments.attempt_root
+    # The Eigenmode run comes back last, so it is the one most likely missing: read it first.
+    eigenmode = completed_run(
+        attempt_root,
+        EIGENMODE_RECORD,
+        f"{RETURNED}/{EIGENMODE_RUN}",
+        "prepare_eigenmode.py, then its F1 run returned to returned/",
+    )
+    electrostatic = completed_run(
+        attempt_root, ES_RECORD, ES_RUN, "prepare_electrostatic.py and its run"
+    )
     require_one_case(electrostatic, eigenmode)
+    compute = {
+        "electrostatic": electrostatic_compute(electrostatic),
+        "eigenmode": eigenmode_compute(attempt_root, eigenmode),
+    }
     coupon = COUPONS[electrostatic.record["settings"]["coupon"]]
     inductance_h = eigenmode.record["inductance"]["inductance_h"]
     records = correction_records()
@@ -91,22 +118,25 @@ def main() -> None:
         eigenmode_pass(eigenmode, number, iteration, inductance_h, records)
         for number, iteration in eigenmode.passes()
     ]
-    rows = comparison_rows(case_root.name, es_passes, eig_passes, inductance_h)
-    out = arguments.out or case_root / ANALYSIS
+    identity = {key: electrostatic.record[key] for key in ("case", "attempt")}
+    rows = comparison_rows(identity, es_passes, eig_passes, inductance_h)
+    out = arguments.out or attempt_root / ANALYSIS
     out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "comparison.csv", COLUMNS, rows)
     write_csv(out / "values.csv", VALUE_COLUMNS, value_rows(es_passes, eig_passes))
     write_csv(out / "passes.csv", PASS_COLUMNS, pass_rows(electrostatic, eigenmode))
-    summary = case_summary(case_root, electrostatic, eigenmode, records)
+    summary = identity | case_summary(electrostatic, eigenmode, records) | {"compute": compute}
     (out / "comparison.json").write_text(json.dumps(summary, indent=2, default=str) + "\n")
     print(f"{len(rows)} comparison rows -> {out}")
 
 
 def parse_arguments() -> argparse.Namespace:
-    """The case folder, and where to write the tables."""
+    """The attempt folder, and where to write the tables."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--case-root", type=Path, required=True)
-    parser.add_argument("--out", type=Path, help="output folder (default: <case>/analysis)")
+    parser.add_argument(
+        "--attempt-root", type=Path, required=True, help="<run root>/<case>/<attempt>"
+    )
+    parser.add_argument("--out", type=Path, help="output folder (default: <attempt>/analysis)")
     return parser.parse_args()
 
 
@@ -123,6 +153,58 @@ def require_one_case(electrostatic: CompletedRun, eigenmode: CompletedRun) -> No
             f"the runs' initial meshes differ: Electrostatic {electrostatic.mesh_sha256()}, "
             f"Eigenmode {eigenmode.mesh_sha256()}"
         )
+
+
+def electrostatic_compute(electrostatic: CompletedRun) -> dict[str, Any]:
+    """The local run's cost as Palace recorded it: total wall time, processes × threads."""
+    cost = electrostatic.resolved.cost
+    return {
+        "wall_s": electrostatic.resolved.performance.durations["Total"],
+        "processes": cost.mpi_size,
+        "threads": cost.openmp_threads,
+        "processes_x_threads": cost.mpi_size * cost.openmp_threads,
+        "source": "palace.json: ElapsedTime Total, Problem MPISize and OpenMPThreads",
+    }
+
+
+def eigenmode_compute(attempt_root: Path, eigenmode: CompletedRun) -> dict[str, Any]:
+    """The F1 job's accounting, from the sacct record of the job the returned receipt names."""
+    job_id = eigenmode.resolved.returned_receipt.job_identity["job_id"]
+    path = attempt_root / RETURNED / f"{EIGENMODE_RUN}_sacct_{job_id}.txt"
+    if not path.is_file():
+        raise StudyError(
+            f"{path} is missing: run record_sacct.sh {job_id} on F1 once the job has ended, "
+            f"and return its file to {path.parent}"
+        )
+    return parent_job_cost(path, job_id)
+
+
+def parent_job_cost(path: Path, job_id: str) -> dict[str, Any]:
+    """Core-hours of job ``job_id``: its parent row's CPUTimeRAW / 3600, counted once.
+
+    ``record_sacct.sh`` writes ``sacct --parsable2``: a header, the parent job's row, then its
+    steps (``.batch``, ``.extern``, ``.0``). CPUTimeRAW is elapsed seconds × allocated CPUs, and
+    each step's time lies within the parent's, so only the parent row counts. Core-hours are
+    usage, not SU billing: the site's rate turns them into SU, and it is not applied here.
+    """
+    with path.open(newline="") as handle:
+        parents = [row for row in csv.DictReader(handle, delimiter="|") if row["JobID"] == job_id]
+    if len(parents) != 1:
+        raise StudyError(f"{path} has {len(parents)} rows for job {job_id}, not its parent row")
+    (parent,) = parents
+    cpu_time_s = int(parent["CPUTimeRAW"])
+    return {
+        "job_id": job_id,
+        "job_name": parent["JobName"],
+        "state": parent["State"],
+        "elapsed_s": int(parent["ElapsedRaw"]),
+        "nodes": int(parent["NNodes"]),
+        "cpus": int(parent["NCPUS"]),
+        "cpu_time_s": cpu_time_s,
+        "core_hours": cpu_time_s / 3600,
+        "core_hours_rule": "parent job CPUTimeRAW / 3600, counted once; not SU billing",
+        "source": path.name,
+    }
 
 
 def correction_records() -> dict[str, Any]:
@@ -216,7 +298,10 @@ def q2d_totals(
 
 
 def comparison_rows(
-    case: str, es_passes: list[PassValues], eig_passes: list[PassValues], inductance_h: float
+    identity: dict[str, str],
+    es_passes: list[PassValues],
+    eig_passes: list[PassValues],
+    inductance_h: float,
 ) -> list[dict[str, Any]]:
     """Rows at every pass number both runs have, then at each run's last pass."""
     eig_by_number = {values.pass_number: values for values in eig_passes}
@@ -228,8 +313,7 @@ def comparison_rows(
     pairs.append(("last", es_passes[-1], eig_passes[-1]))
     rows = []
     for comparison, es, eig in pairs:
-        head = {
-            "case": case,
+        head = identity | {
             "comparison": comparison,
             "es_pass": es.pass_number,
             "eig_pass": eig.pass_number,
@@ -315,11 +399,10 @@ def pass_rows(electrostatic: CompletedRun, eigenmode: CompletedRun) -> list[dict
 
 
 def case_summary(
-    case_root: Path, electrostatic: CompletedRun, eigenmode: CompletedRun, records: dict
+    electrostatic: CompletedRun, eigenmode: CompletedRun, records: dict
 ) -> dict[str, Any]:
     """Which runs were compared, on which mesh, with which L, how each stopped, and versions."""
     return {
-        "case": case_root.name,
         "coupon": electrostatic.record["settings"]["coupon"],
         "mesh_sha256": electrostatic.mesh_sha256(),
         "electrostatic": {
@@ -333,6 +416,7 @@ def case_summary(
             "stop": eigenmode.stop(),
             "versions": eigenmode.record["versions"],
             "palace_executable": eigenmode.record["palace_executable"],
+            "approval": eigenmode.record["approval"],
         },
         "inductance": eigenmode.record["inductance"],
         "inductance_from_electrostatic_pass": eigenmode.record["electrostatic"]["pass"],
