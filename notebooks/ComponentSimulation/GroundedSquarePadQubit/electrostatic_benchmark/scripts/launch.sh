@@ -19,7 +19,7 @@
 #
 # Usage: nohup launch.sh RUN_DIR [--bind] > /dev/null 2>&1 &
 set -u
-RUN_DIR=$(realpath "${1:?usage: launch.sh RUN_DIR [--bind]}")
+RUN_DIR=$(realpath "${1:?usage: launch.sh RUN_DIR [--bind]}") || exit 2
 BIND=${2:-}
 RECIPE_DIR=$(dirname "$(realpath "$0")")
 LOG_DIR="$(dirname "$RUN_DIR")/launch"
@@ -27,13 +27,40 @@ mkdir -p "$LOG_DIR"
 exec >> "$LOG_DIR/launcher.log" 2>&1
 
 echo "$(date -Is) launcher $$ for $RUN_DIR $BIND"
+threshold_gib=40
+if [[ ${PALACE_LOCK_FILE+x} ]]; then
+  if [[ $PALACE_LOCK_FILE != /* || ! -f $PALACE_LOCK_FILE ]]; then
+    echo "PALACE_LOCK_FILE must name an existing file by absolute path"
+    exit 2
+  fi
+  lock_path=$(realpath "$PALACE_LOCK_FILE") || exit 2
+  if [[ $lock_path == "$RUN_DIR"/* ]]; then
+    echo "Keep PALACE_LOCK_FILE outside the run directory"
+    exit 2
+  fi
+  exec 9>>"$lock_path" || exit 2
+  if ! flock -n 9; then
+    echo "Cannot acquire the shared Palace lock: $lock_path"
+    exit 3
+  fi
+  available_kib=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo) || exit 2
+  if [[ ! $available_kib =~ ^[0-9]+$ ]] || (( available_kib < threshold_gib * 1024 * 1024 )); then
+    echo "Cannot confirm at least $threshold_gib GiB MemAvailable"
+    exit 3
+  fi
+fi
+
 uptime
 if pgrep -f 'palace-.*\.bin' > /dev/null; then
   echo "$(date -Is) a Palace solve is running; not starting:"
   pgrep -fa 'palace-.*\.bin'
   exit 3
+elif [[ $? != 1 ]]; then
+  echo "Cannot check for existing Palace processes"
+  exit 2
 fi
 
+# Neither background helper may keep the launcher's lock after the run exits.
 if [ "$BIND" = "--bind" ]; then
   threads=$(sed -n 's/^PALACE_THREADS=//p' "$RUN_DIR/run_palace.sh")
   if [ "$threads" -gt 1 ]; then export PRTE_MCA_rmaps_default_mapping_policy="slot:PE=$threads"
@@ -51,10 +78,10 @@ if [ "$BIND" = "--bind" ]; then
         done
       done
     } > "$LOG_DIR/binding.txt"
-  ) &
+  ) 9>&- &
 fi
 
-nohup "$RECIPE_DIR/mem_guard.sh" "$RUN_DIR" 40 2 >> "$LOG_DIR/mem_guard.log" 2>&1 &
+nohup "$RECIPE_DIR/mem_guard.sh" "$RUN_DIR" "$threshold_gib" 2 "$$" 9>&- >> "$LOG_DIR/mem_guard.log" 2>&1 &
 echo "$(date -Is) guard pid $!; starting $RUN_DIR/run_palace.sh"
 cd "$RUN_DIR" || exit 2
 ./run_palace.sh > "$LOG_DIR/run_palace.out" 2>&1

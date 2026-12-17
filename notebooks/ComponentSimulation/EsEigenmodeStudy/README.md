@@ -85,6 +85,10 @@ export PALACE_SETUP_COMMAND="source /path/to/palace-pr1123/activate.sh"   # opti
 export PALACE_LABEL="awslabs/palace PR #1123 head <commit>"   # optional: the build's name in the record
 ```
 
+For managed local ES runs, configure the
+[shared Palace lock](../GroundedSquarePadQubit/electrostatic_benchmark/README.md#shared-linux-hosts)
+in the shell that launches the prepared run.
+
 ## Steps
 
 Run the scripts from `scripts/`. Each case goes through the steps in order;

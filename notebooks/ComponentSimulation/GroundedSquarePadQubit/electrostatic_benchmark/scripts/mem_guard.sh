@@ -7,11 +7,12 @@
 # SIGKILL to any still alive 30 s later. Palace of another run (another working directory) is never
 # touched. Every finished AMR pass stays readable through inspect_run_trustworthiness.
 #
-# Usage: mem_guard.sh RUN_DIR [THRESHOLD_GB=40] [INTERVAL_S=5]
+# Usage: mem_guard.sh RUN_DIR [THRESHOLD_GB=40] [INTERVAL_S=5] [LAUNCHER_PID]
 set -u
 RUN_DIR=$(realpath "${1:?usage: mem_guard.sh RUN_DIR [THRESHOLD_GB] [INTERVAL_S]}")
 THRESHOLD_GB=${2:-40}
 INTERVAL_S=${3:-5}
+launcher_pid=${4:-}
 PATTERN='palace-.*\.bin'
 threshold_kb=$((THRESHOLD_GB * 1024 * 1024))
 seen=0
@@ -55,6 +56,10 @@ while true; do
       fi
       exit 0
     fi
+  elif [[ -n $launcher_pid && ! -d /proc/$launcher_pid ]]; then
+    # A failed start can exit before the guard sees its first rank.
+    echo "$(date -Is) launcher exited and no ranks remain; guard exits"
+    exit 0
   elif [ "$seen" -eq 1 ]; then
     echo "$(date -Is) Palace of this run ended; guard exits"
     exit 0
