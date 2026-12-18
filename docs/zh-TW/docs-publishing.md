@@ -23,6 +23,8 @@ uv run python scripts/check_docs_navigation.py docs/_site
 python -m http.server --directory docs/_site 8000 --bind 127.0.0.1
 ```
 
+發布後請執行 `uv run python scripts/check_pinned_links.py`。它會請求 `README.md` 與 `docs/` 中所有指向 tag、commit 或帶版本文件網站的連結，任何一個不是 200 就以非零狀態結束。它不屬於 PR 的 CI。本儲存庫自己的 tag 尚未建立時，加上 `--skip-current-version`，這些連結會另外列出。
+
 ## 編輯筆記本指南
 
 正式教學來源位於 `notebooks/src/`，供下載的筆記本位於 `notebooks/`。只有在配對筆記本需要更新時，才使用同步工具明確指定 `--generate`。修改可執行範例前，請確認相符的 SCGSim 版本與使用說明。

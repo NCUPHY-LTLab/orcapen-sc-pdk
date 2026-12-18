@@ -122,7 +122,7 @@ SCGSim 的公開文件定義了 Entity ID、Net 與 sidecar。逐一多邊形的
 ## 相關頁面 {#related}
 
 - [PDK 與模擬職責](pdk-responsibilities.md)：OrcaPen、SCGSim 與使用套件的設計專案各自負責什麼。
-- [為什麼自行開發 SCGSim](https://ncuphy-ltlab.github.io/scgsim/v3.0.0-dev/zh-TW/docs/start/why-scgsim.html)：同一個問題，問的是與 OrcaPen 搭配的模擬套件。
+- [為什麼自行開發 SCGSim](https://ncuphy-ltlab.github.io/scgsim/v4.1.0/zh-TW/docs/start/why-scgsim.html)：同一個問題，問的是與 OrcaPen 搭配的模擬套件。
 - [SCGSim 文件](https://ncuphy-ltlab.github.io/scgsim/)。
 
 [op-pyproject]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/2c334db4d37823fcdf05654e70317eca0fdb94ab/pyproject.toml#L25-L61

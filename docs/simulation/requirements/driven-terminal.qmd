@@ -10,7 +10,7 @@ SCGSim 3.0.0rc6 calculates S-parameters with HFSS Driven Terminal and two
 lumped ports. No example in this repository runs on that version yet: the
 examples below wait for their coupons to declare `component_semantics`, or for
 wave ports. SCGSim's
-[S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/s-parameters-hfss.qmd)
+[S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/s-parameters-hfss.qmd)
 gives the form of a two-port request. Among the PDK's cells,
 `small_airbridge_chip()` draws two port sheets, `o_lumped_left` and
 `o_lumped_right`, and the [`simulation-drc` CI job](../check-layout.qmd#in-ci)

@@ -151,7 +151,13 @@ gh release view "v$VERSION"
 )
 ```
 
-它會印出 `$VERSION`。把結果記在發布 Issue，然後關閉它。
+它會印出 `$VERSION`。接著檢查指向固定外部版本的連結仍然有效（它會逐一請求，所以不屬於 PR 的 CI）：
+
+```bash
+uv run python scripts/check_pinned_links.py
+```
+
+有任何連結不是 200 時，它會以非零狀態結束，並印出檔案、行號與網址。把結果記在發布 Issue，然後關閉它。
 
 ### 9. 把 `main` 帶回 `develop`
 

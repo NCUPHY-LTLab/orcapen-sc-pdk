@@ -16,7 +16,7 @@ SCGSim 3.0.0rc6
 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). Both pages
 stay for their models. SCGSim 3.0.0rc6 does extract line parameters with
 Q2D: its
-[Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/line-parameters-q2d.qmd)
+[Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/line-parameters-q2d.qmd)
 guide shows the calls.
 :::
 

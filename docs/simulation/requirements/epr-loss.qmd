@@ -52,7 +52,7 @@ conductor edges that face bare substrate, and reports a row for the whole
 surface and one for each margin. The rows overlap, so do not add the rows of one
 surface. Each band must be at least 10 grid steps wide, 0.01 µm on the PDK's
 grid. SCGSim's
-[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/surface-epr.qmd)
+[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/concepts/surface-epr.qmd)
 explains the rows and why the strip at the gap edge matters.
 
 ## Choose a tutorial
