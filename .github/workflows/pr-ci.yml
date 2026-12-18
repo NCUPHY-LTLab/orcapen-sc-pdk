@@ -1,9 +1,20 @@
+# `orcapen-ci` is a required status check on develop and main. GitHub counts a
+# skipped required check as passed, so this job must never be skipped: every
+# run builds the documentation and prepares the tutorials, draft or not, and
+# the aggregate reports unless the run is cancelled. Before this, a fix round
+# (convert to draft, push, mark Ready) could leave the draft-time run as the
+# surviving one, with documentation, tutorials and `orcapen-ci` all skipped.
+#
+# Editing a pull request's description or title does not start a run: the
+# checks depend on the code only. Changing the base branch does not start one
+# either; push a commit or close and reopen the pull request to test against
+# the new base.
 name: OrcaPen PR checks
 
 on:
   pull_request:
     branches: [develop, main]
-    types: [opened, reopened, synchronize, ready_for_review, edited]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   contents: read
@@ -20,15 +31,13 @@ jobs:
     uses: ./.github/workflows/simulation-checks.yml
 
   docs:
-    if: ${{ !github.event.pull_request.draft }}
     uses: ./.github/workflows/docs-build.yml
 
   tutorials:
-    if: ${{ !github.event.pull_request.draft }}
     uses: ./.github/workflows/tutorial-preparation.yml
 
   orcapen-ci:
-    if: ${{ always() && !github.event.pull_request.draft }}
+    if: ${{ !cancelled() }}
     needs: [package, simulation, docs, tutorials]
     runs-on: ubuntu-latest
     timeout-minutes: 2
