@@ -31,6 +31,9 @@
 #    run SHA against a PR's current head SHA, because GitHub records the PR head
 #    (not the test merge commit) as the run SHA for these events. A match must
 #    be unique; the gate then reads everything from the API.
+# 3. The snapshot comparison before `success` quotes both sides and says why
+#    it stops. The template's unquoted right side is read as a pattern, so a
+#    pull request with labels never passed (tests/test_cross_review_gate.py).
 name: Cross-review gate
 
 on:
@@ -243,7 +246,10 @@ jobs:
           if [[ "$state" == success ]]; then
             snapshot='.state, .head.sha, .base.ref, .base.sha, .changed_files, ([.labels[].name] | sort)'
             current=$(gh api "repos/$R/pulls/$NUM")
-            [[ $(jq -c "$snapshot" <<<"$pr") == $(jq -c "$snapshot" <<<"$current") ]] || exit 1
+            # Quote both sides. Unquoted, bash reads the right side as a pattern, and a
+            # label list such as ["release"] is then a bracket expression that does not
+            # match itself: a pull request with any label could never pass.
+            [[ "$(jq -c "$snapshot" <<<"$pr")" == "$(jq -c "$snapshot" <<<"$current")" ]] || { echo "The pull request changed during evaluation; the gate stays pending." >&2; exit 1; }
           fi
           gh api "repos/$R/statuses/$head" -f state="$state" -f context=cross-review-gate \
             -f description="$desc" -f target_url="$status_url" >/dev/null
