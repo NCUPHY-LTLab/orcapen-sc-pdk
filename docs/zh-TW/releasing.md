@@ -95,11 +95,12 @@ CI（`orcapen-ci`）與 `cross-review-gate` 都通過後才合併。請用合併
 
 ```bash
 git fetch origin
-gh run list --workflow pages.yml --branch main --commit "$(git rev-parse origin/main)"
-gh run watch <run-id>
+PAGES_RUN=$(gh run list --workflow pages.yml --branch main \
+  --commit "$(git rev-parse origin/main)" --json databaseId --jq '.[0].databaseId // empty')
+test -n "$PAGES_RUN" && gh run watch "$PAGES_RUN" --exit-status
 ```
 
-這次執行必須是 `success`；沒有它，發布工作流程會拒絕標籤。
+等待結束時必須是 `success`；沒有它，發布工作流程會拒絕標籤。若 `PAGES_RUN` 是空的，表示執行還沒開始，過幾秒再列一次。
 
 ### 6. 在 `main` 打標籤
 
@@ -108,24 +109,25 @@ gh run watch <run-id>
 ```bash
 git tag "v$VERSION" origin/main
 git push origin "v$VERSION"
-gh run list --workflow release.yml --branch "v$VERSION"
+RUN=$(gh run list --workflow release.yml --branch "v$VERSION" --json databaseId --jq '.[0].databaseId // empty')
+test -n "$RUN" && gh run watch "$RUN" --exit-status
 ```
 
-推送後會啟動 **Prepare release**（`.github/workflows/release.yml`）。它檢查標籤等於 `pyproject.toml` 的版本、標籤所在的提交就是 `main` HEAD，且該提交有一次成功的 `main` Pages 執行。接著它把那次執行的網站封裝成 `docs-site.tar.gz`、建置 wheel 與 sdist、寫出 `SHA256SUMS`，並把這四個檔案上傳為 `release-candidate-v$VERSION` 產物。若檢查失敗，不會發布任何東西：把失敗記在發布 Issue，標籤留給維護者決定是否移動或刪除。
+推送後會啟動 **Prepare release**（`.github/workflows/release.yml`）。它檢查標籤等於 `pyproject.toml` 的版本、標籤所在的提交就是 `main` HEAD，且該提交有一次成功的 `main` Pages 執行。接著它把那次執行的網站封裝成 `docs-site.tar.gz`、建置 wheel 與 sdist、寫出 `SHA256SUMS`，並把這四個檔案上傳為 `release-candidate-v$VERSION` 產物。產物要到等待結束且為 `success` 時才存在，之後再進行第 7 步。若 `RUN` 是空的，過幾秒再列一次。若檢查失敗，不會發布任何東西：把失敗記在發布 Issue，標籤留給維護者決定是否移動或刪除。
 
 ### 7. 發布 GitHub Release
 
 ```bash
-RUN=$(gh run list --workflow release.yml --branch "v$VERSION" --json databaseId --jq '.[0].databaseId')
-gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "release-v$VERSION"
-(cd "release-v$VERSION" && shasum -a 256 -c SHA256SUMS)
+ASSETS=$(mktemp -d)
+gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
+(cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
 gh release create "v$VERSION" --verify-tag --latest \
   --title "OrcaPen SC PDK $VERSION" \
   --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
-  "release-v$VERSION/docs-site.tar.gz" "release-v$VERSION"/dist/* "release-v$VERSION/SHA256SUMS"
+  "$ASSETS/docs-site.tar.gz" "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
 ```
 
-`notes.md` 是第 2 步審閱過的草稿。`--generate-notes` 會在後面附上自上一個套件標籤以來、依 label 分組的 PR 清單。`--latest` 讓套件版本保持標示為 Latest，即使有較新的資料發布。
+`RUN` 是第 6 步的 Prepare release 執行。`notes.md` 是第 2 步審閱過的草稿。`--generate-notes` 會在後面附上自上一個套件標籤以來、依 label 分組的 PR 清單。`--latest` 讓套件版本保持標示為 Latest，即使有較新的資料發布。
 
 ### 8. 檢查發布結果
 
@@ -138,13 +140,15 @@ gh release view "v$VERSION"
 
 `docs-release.json` 的 `packageVersion` 是 `$VERSION`。兩個版本選單都把 `$VERSION` 列為最新，並列出每個較早的版本；打開其中一個，例如 `/v$PREVIOUS/`。Release 有四個檔案。
 
-接著在乾淨的專案中從標籤安裝：
+接著在乾淨的專案中從標籤安裝。括號讓它在子 shell 中執行，目前的 shell 仍留在儲存庫內，供第 9 步使用：
 
 ```bash
-cd "$(mktemp -d)"
-uv init --python 3.12
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v$VERSION"
-uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
+(
+  cd "$(mktemp -d)" &&
+  uv init --python 3.12 &&
+  uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v$VERSION" &&
+  uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
+)
 ```
 
 它會印出 `$VERSION`。把結果記在發布 Issue，然後關閉它。

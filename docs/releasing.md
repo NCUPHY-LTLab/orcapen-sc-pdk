@@ -138,11 +138,14 @@ and later promotions would conflict.
 
 ```bash
 git fetch origin
-gh run list --workflow pages.yml --branch main --commit "$(git rev-parse origin/main)"
-gh run watch <run-id>
+PAGES_RUN=$(gh run list --workflow pages.yml --branch main \
+  --commit "$(git rev-parse origin/main)" --json databaseId --jq '.[0].databaseId // empty')
+test -n "$PAGES_RUN" && gh run watch "$PAGES_RUN" --exit-status
 ```
 
-The run must end in `success`; the release workflow refuses a tag without it.
+The watch must end in `success`; the release workflow refuses a tag without
+it. If `PAGES_RUN` is empty, the run has not started yet; list it again after a
+few seconds.
 
 ### 6. Tag `main`
 
@@ -152,7 +155,8 @@ Tag `main` HEAD with a lightweight tag, as earlier releases were
 ```bash
 git tag "v$VERSION" origin/main
 git push origin "v$VERSION"
-gh run list --workflow release.yml --branch "v$VERSION"
+RUN=$(gh run list --workflow release.yml --branch "v$VERSION" --json databaseId --jq '.[0].databaseId // empty')
+test -n "$RUN" && gh run watch "$RUN" --exit-status
 ```
 
 The push starts **Prepare release** (`.github/workflows/release.yml`). It
@@ -160,25 +164,28 @@ checks that the tag equals the `pyproject.toml` version, that the tagged commit
 is `main` HEAD and that a `main` Pages run succeeded for that commit. It then
 packages that run's site as `docs-site.tar.gz`, builds the wheel and sdist,
 writes `SHA256SUMS` and uploads all four as the artifact
-`release-candidate-v$VERSION`. If a check fails, nothing is published: record
-the failure on the release Issue and leave the tag for the maintainer, who
-decides whether to move or delete it.
+`release-candidate-v$VERSION`. The artifact exists only once the watch ends in
+`success`, so start step 7 after that. If `RUN` is empty, list the run again
+after a few seconds. If a check fails, nothing is published: record the failure
+on the release Issue and leave the tag for the maintainer, who decides whether
+to move or delete it.
 
 ### 7. Publish the GitHub release
 
 ```bash
-RUN=$(gh run list --workflow release.yml --branch "v$VERSION" --json databaseId --jq '.[0].databaseId')
-gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "release-v$VERSION"
-(cd "release-v$VERSION" && shasum -a 256 -c SHA256SUMS)
+ASSETS=$(mktemp -d)
+gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
+(cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
 gh release create "v$VERSION" --verify-tag --latest \
   --title "OrcaPen SC PDK $VERSION" \
   --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
-  "release-v$VERSION/docs-site.tar.gz" "release-v$VERSION"/dist/* "release-v$VERSION/SHA256SUMS"
+  "$ASSETS/docs-site.tar.gz" "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
 ```
 
-`notes.md` is the reviewed draft from step 2. `--generate-notes` appends the
-label-grouped list of pull requests since the previous package tag. `--latest`
-keeps the package release marked Latest even when a data release is newer.
+`RUN` is the Prepare release run from step 6, and `notes.md` is the reviewed
+draft from step 2. `--generate-notes` appends the label-grouped list of pull
+requests since the previous package tag. `--latest` keeps the package release
+marked Latest even when a data release is newer.
 
 ### 8. Check the release
 
@@ -193,13 +200,16 @@ gh release view "v$VERSION"
 list `$VERSION` as latest and every earlier edition; open one, such as
 `/v$PREVIOUS/en/`. The release shows the four files.
 
-Then install from the tag in a clean project:
+Then install from the tag in a clean project. The parentheses run it in a
+subshell, so the shell stays in the repository for step 9:
 
 ```bash
-cd "$(mktemp -d)"
-uv init --python 3.12
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v$VERSION"
-uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
+(
+  cd "$(mktemp -d)" &&
+  uv init --python 3.12 &&
+  uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v$VERSION" &&
+  uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
+)
 ```
 
 It prints `$VERSION`. Record the results on the release Issue and close it.
