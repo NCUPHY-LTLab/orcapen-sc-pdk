@@ -3,14 +3,15 @@ title: "Documentation versions"
 sidebar: overview
 ---
 
-This site documents OrcaPen **3.0.0**. Install it from the
-[`v3.0.0` tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v3.0.0) as described in
+This site documents OrcaPen **3.0.1**. Install it from the
+[`v3.0.1` tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v3.0.1) as described in
 [distribution and installation](../distribution.md). If your project uses
 2.0.0, read [Upgrading from 2.x](#upgrading-from-2x) first.
 
 | Version | Installation | Documentation |
 | --- | --- | --- |
-| 3.0.0 (current) | Release tag `v3.0.0` | This site |
+| 3.0.1 (current) | Release tag `v3.0.1` | This site |
+| 3.0.0 | [Release tag `v3.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.0) | [3.0.0 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.0/en/) |
 | 2.0.0 | [Release tag `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/en/) |
 | Preview (metadata 1.0.0) | [Public source preview](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/947a216d295d3ceadd1dc06bcd34e8aebf61ff0c) | Not archived |
 
