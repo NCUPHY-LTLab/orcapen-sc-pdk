@@ -185,7 +185,8 @@ marker lines shown there. In the template, the label comment asks for an
 impact label; a release pull request takes `release` instead. Under
 Acceptance, put one ticked box for each of items 1 to 6 above and for the
 checks and diff below, each with its evidence: the command's output line, or
-the CI run. The 3.0.2 preparation pull request did this. Boundaries stays empty.
+the CI run. The 3.0.2 preparation pull request did this. Boundaries stays empty
+unless a review finding was answered `document` or `observe`.
 Under CI change and Open decisions write "None." when nothing applies.
 
 ```bash
@@ -236,9 +237,9 @@ gh pr create --base main --head develop --label release \
 ```
 
 Use the pull request template. Link the release Issue on its `Issue:` line and
-write `Refs #$ISSUE`, so the Issue stays open until step 8. The 3.0.2 promotion
-pull request used the six headings below in place of the template's
-Acceptance list; it put the evidence under **Validation**. The body states:
+write `Refs #$ISSUE`, so the Issue stays open until step 8. The six headings
+below replace the template's Acceptance list, and the evidence goes under
+**Validation**, as in the 3.0.2 promotion pull request. The body states:
 
 - **Version and intent:** the version, the bump and why.
 - **Supported consumers:** who uses this release and how they install it.
@@ -403,7 +404,7 @@ uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@
 
 ### Highlights
 
-- One line per change a user notices, with its Issue and pull request (#168, #171).
+- One line per change a user notices, with its Issue and pull request (#168, #170).
 
 ### Breaking changes and how to upgrade
 

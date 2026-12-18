@@ -114,7 +114,7 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
-提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項，以及下面的檢查與差異，各放一個已勾選的方塊，並附證據：命令輸出的那一行，或 CI 的執行。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空；CI change 與 Open decisions 沒有內容時寫「None.」。
+提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項，以及下面的檢查與差異，各放一個已勾選的方塊，並附證據：命令輸出的那一行，或 CI 的執行。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。
 
 ```bash
 git add pyproject.toml uv.lock README.md docs/home/versions.md \
@@ -151,7 +151,7 @@ gh pr create --base main --head develop --label release \
   --title "Promote develop to main: OrcaPen SC PDK $VERSION" --body-file promotion.md
 ```
 
-使用 PR 範本。在 `Issue:` 那一行連到發布 Issue，並寫 `Refs #$ISSUE`，讓 Issue 保持開啟到第 8 步。3.0.2 的推進 PR 以下列六個標題取代範本的 Acceptance 清單，證據寫在**驗證**。內文寫明：
+使用 PR 範本。在 `Issue:` 那一行連到發布 Issue，並寫 `Refs #$ISSUE`，讓 Issue 保持開啟到第 8 步。下列六個標題取代範本的 Acceptance 清單，證據寫在**驗證**，3.0.2 的推進 PR 就是這樣寫。內文寫明：
 
 - **版本與目的**：版本、升哪一位，以及原因。
 - **支援的使用者**：誰會使用這一版，以及如何安裝。
@@ -285,7 +285,7 @@ uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@
 
 ### Highlights
 
-- One line per change a user notices, with its Issue and pull request (#168, #171).
+- One line per change a user notices, with its Issue and pull request (#168, #170).
 
 ### Breaking changes and how to upgrade
 
