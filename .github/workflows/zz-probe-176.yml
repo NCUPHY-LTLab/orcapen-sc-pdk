@@ -1,0 +1,10 @@
+name: Probe 176 minimal pull_request_target
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo minimal

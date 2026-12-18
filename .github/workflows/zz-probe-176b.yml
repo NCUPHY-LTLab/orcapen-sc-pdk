@@ -1,0 +1,14 @@
+name: Probe 176 job permissions pull_request_target
+on:
+  pull_request_target:
+    types: [opened, synchronize]
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      statuses: write
+      issues: write
+    steps:
+      - run: echo perms
