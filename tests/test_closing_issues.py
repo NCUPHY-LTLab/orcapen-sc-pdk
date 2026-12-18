@@ -62,6 +62,37 @@ class ClosingIssueTests(unittest.TestCase):
         )
         self.assertEqual(closes(body), [4])
 
+    def test_double_backtick_code_span_does_not_close(self):
+        # Review finding on #181: a quoted example in a longer code span.
+        self.assertEqual(closes("Example: ``Closes #176``"), [])
+        self.assertEqual(closes("``Fixes #1 with a ` inside`` and Closes #2"), [2])
+
+    def test_unmatched_backticks_stay_literal(self):
+        self.assertEqual(closes("A stray ` then Closes #3"), [3])
+        self.assertEqual(closes("``Closes #4` is not a span"), [4])
+
+    def test_fences_indented_up_to_three_spaces_do_not_close(self):
+        # Review finding on #181: a fence indented by two spaces.
+        for indent in ["", " ", "  ", "   "]:
+            with self.subTest(indent=len(indent)):
+                body = f"{indent}```\n{indent}Closes #5\n{indent}```\nCloses #6"
+                self.assertEqual(closes(body), [6])
+
+    def test_fence_closes_only_with_a_fence_at_least_as_long(self):
+        body = "````md\n```\nCloses #7\n````\nCloses #8"
+        self.assertEqual(closes(body), [8])
+        self.assertEqual(closes("~~~\n```\nCloses #9\n~~~\nFixes #10"), [10])
+
+    def test_unclosed_fence_runs_to_the_end(self):
+        self.assertEqual(closes("Closes #11\n```\nCloses #12"), [11])
+
+    def test_four_space_indented_code_block_does_not_close(self):
+        self.assertEqual(closes("Example:\n\n    Closes #13\n\nCloses #14"), [14])
+
+    def test_indented_paragraph_continuation_still_closes(self):
+        # An indented line right after text continues the paragraph.
+        self.assertEqual(closes("This PR\n    closes #15"), [15])
+
     def test_keyword_must_be_a_whole_word(self):
         self.assertEqual(closes("Encloses #1, prefixes #2, unresolved #3"), [])
 
