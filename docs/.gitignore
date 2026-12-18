@@ -4,3 +4,7 @@
 /objects.json
 /reference/
 **/*.quarto_ipynb
+# Generated from the pyproject.toml version by scripts/build_overview_snippets.py.
+/_variables.yml
+/askr-versions.json
+/assets/badges/docs.svg

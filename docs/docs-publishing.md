@@ -9,7 +9,10 @@ the pinned docs environment. The build does not execute notebooks or launch a so
 ## Build locally
 
 Generate the README and layer snippets first; Quarto scans those included files
-before pre-render hooks run.
+before pre-render hooks run. The same step writes the package version from
+`pyproject.toml` into `docs/_variables.yml`, the version menu and the docs
+badge. Pages write the current version as `{{{< var version >}}}`, never as a
+number.
 
 ```bash
 uv sync -p 3.12 --locked --group docs

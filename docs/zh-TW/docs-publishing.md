@@ -7,7 +7,7 @@ sidebar: development
 
 ## 本機建置
 
-請先產生 README 與圖層片段；Quarto 會在執行 pre-render hook 前掃描這些納入的檔案。
+請先產生 README 與圖層片段；Quarto 會在執行 pre-render hook 前掃描這些納入的檔案。同一步驟也會把 `pyproject.toml` 的套件版本寫入 `docs/_variables.yml`、版本選單與文件徽章。頁面中的目前版本一律寫成 `{{{< var version >}}}`，不要直接寫數字。
 
 ```bash
 uv sync -p 3.12 --locked --group docs
