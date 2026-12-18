@@ -1,0 +1,85 @@
+# GitHub closes the Issues a PR names with Closes, Fixes or Resolves only when
+# it merges into the default branch (main). This workflow does the same for a
+# PR merged into develop and comments on each Issue with the PR link. Refs
+# never closes; a PR closed without merging pushes nothing, so nothing runs;
+# merges into main keep GitHub's own behavior.
+#
+# It runs on the push to develop, so the workflow and the parser come from the
+# merged develop commit, never from a PR head. The PR description is untrusted:
+# it is read from the API and reaches the parser only through an environment
+# variable. pull_request_target is not used: GitHub's default Actions policy
+# blocks it in public repositories.
+name: Close Issues on merge into develop
+
+on:
+  push:
+    branches: [develop]
+
+permissions: {}
+
+concurrency:
+  group: close-issues-on-develop-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  close:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read       # sparse checkout of the parser; commit-to-PR lookup
+      pull-requests: read  # the merged PR's description
+      issues: write        # close the Issue and comment on it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Find the PR merged by this push
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          # Only a PR whose merge commit is exactly this push's head, merged into
+          # develop; a direct push or a merge into another branch closes nothing.
+          gh api "repos/$R/commits/$SHA/pulls" > "$RUNNER_TEMP/pulls.json"
+          number=$(jq -r --arg sha "$SHA" '[.[] | select(.merged_at != null
+            and .base.ref == "develop" and .merge_commit_sha == $sha)] | first | .number // empty' \
+            "$RUNNER_TEMP/pulls.json")
+          if [[ -z "$number" ]]; then
+            echo "No PR merged into develop at $SHA."
+            exit 0
+          fi
+          jq -r --argjson n "$number" '.[] | select(.number == $n) | .body // ""' \
+            "$RUNNER_TEMP/pulls.json" > "$RUNNER_TEMP/body.md"
+          printf 'number=%s\n' "$number" >> "$GITHUB_OUTPUT"
+
+      - name: Close the Issues it names
+        if: steps.pr.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+          PR: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          PR_BODY=$(cat "$RUNNER_TEMP/body.md")
+          export PR_BODY REPOSITORY="$R"
+          python3 .github/scripts/closing_issues.py > "$RUNNER_TEMP/issues.txt"
+          while read -r issue; do
+            if ! item=$(gh api "repos/$R/issues/$issue"); then
+              echo "::warning::#$issue cannot be read; not closed."
+            elif jq -e '.pull_request' <<<"$item" >/dev/null; then
+              echo "#$issue is a pull request; skipped."
+            elif [[ $(jq -r .state <<<"$item") != open ]]; then
+              echo "#$issue is already closed; skipped."
+            else
+              gh api "repos/$R/issues/$issue/comments" \
+                -f body="由 #$PR 合併進 \`develop\` 時自動關閉（$GITHUB_SERVER_URL/$R/pull/$PR）。" >/dev/null
+              gh api -X PATCH "repos/$R/issues/$issue" -f state=closed -f state_reason=completed >/dev/null
+              echo "Closed #$issue for #$PR."
+            fi
+          done < "$RUNNER_TEMP/issues.txt"

@@ -1,8 +1,8 @@
-# Required status `cross-review-gate`: the PR's current head commit has been
-# reviewed and nothing raised is still open. Every pass is tied to the full
-# head SHA read when the gate runs; a new push makes every earlier pass stale.
+# Optional status: strict by default. Only trusted path settings can make
+# independent review optional. Policy success is not a review receipt.
+# Critical also requires the configured Human on this exact head.
 #
-#   normal              -> Codex reviewed the head: the connector's Code Review
+#   high (default)      -> Codex reviewed the head: the connector's Code Review
 #                          summary comment carries codex-review-state:v1 with
 #                          code_review.commit_sha == head, status "completed" and
 #                          has_unresolved_findings == false (or the latest formal
@@ -13,17 +13,18 @@
 #                          ili-claude[bot] also approved the head
 #   label codex-fallback -> Codex's GitHub review is unavailable: a Codex-authored
 #                          PR passes on ili-claude[bot]'s approval of the head;
-#                          any other PR on ili-codex[bot]'s (ili-review-poller)
+#                          any other PR on ili-codex[bot]'s fallback review.
+#                          The bot's publisher receipt must bind the verdict to
+#                          the same full head SHA; commit_id alone is not enough.
 #
 # "Codex reviewed" is this harness's own condition. It is not a GitHub
 # APPROVED review and does not replace required approvals or CODEOWNERS; the
-# status text reports the two separately. A 👍, a Security Review state, a
-# running or unparsable state, or a state for another SHA never passes.
+# status text reports the two separately. A reaction or another SHA is not evidence.
 name: Cross-review gate
 
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
   issue_comment:
     types: [created, edited]
   workflow_run:
@@ -104,6 +105,8 @@ jobs:
       CODEX: ${{ vars.ILI_CODEX_BOT || 'ili-codex[bot]' }}
       CLAUDE: ${{ vars.ILI_CLAUDE_BOT || 'ili-claude[bot]' }}
       CONNECTOR: ${{ vars.CODEX_REVIEW_BOT || 'chatgpt-codex-connector[bot]' }}
+      REVIEW_PATHS: ${{ vars.ILI_REVIEW_PATHS }}
+      REVIEW_HUMAN: ${{ vars.ILI_REVIEW_HUMAN }}
     steps:
       - name: Evaluate
         run: |
@@ -116,6 +119,32 @@ jobs:
           # an earlier success as the result of this evaluation.
           gh api "repos/$R/statuses/$head" -f state=pending -f context=cross-review-gate \
             -f description='Refreshing review evidence' -f target_url="$status_url" >/dev/null
+          # Never take a downgrade from PR text, labels, or a checkout. Classify
+          # both sides of renames. Truncated/changing input leaves the gate pending.
+          export REVIEW_TIER=high
+          if [[ -n "${REVIEW_PATHS:-}" ]]; then
+            count=$(jq -er '.changed_files | numbers | select(. > 0)' <<<"$pr")
+            REVIEW_TIER=$(gh api --paginate "repos/$R/pulls/$NUM/files?per_page=100" |
+              jq -ser --argjson count "$count" --argjson policy "$REVIEW_PATHS" '
+                def tiers: ["low","standard","high","critical"];
+                def valid: type == "string" and length > 0 and (startswith("/") | not);
+                def rank($p):
+                  [ $policy | to_entries[] | .key as $tier | .value[]
+                    | . as $rule | select($p == $rule or
+                        (($rule | endswith("/")) and ($p | startswith($rule))))
+                    | tiers | index($tier) ] as $matches
+                  | if ($matches | length) == 0 then 2 else ($matches | max) end;
+                if ($policy | type != "object" or (keys - tiers | length > 0)
+                      or any(.[]; type != "array" or any(.[]; valid | not)))
+                then error("Invalid ILI_REVIEW_PATHS") else . end
+                | add
+                | if length != $count or (unique_by(.filename) | length) != $count
+                     or any(.[]; (.filename | valid | not) or
+                        ((.status == "renamed" or has("previous_filename")) and (.previous_filename | valid | not)))
+                  then error("Incomplete PR paths") else . end
+                | [ .[] | (.filename, .previous_filename // empty) | rank(.) ]
+                | max as $level | tiers[$level]')
+          fi
           reviews=$(gh api --paginate "repos/$R/pulls/$NUM/reviews" | jq -s 'add // []')
           reactions=$(gh api --paginate "repos/$R/issues/$NUM/reactions" | jq -s 'add // []')
           # Every page of review threads: an open finding after the 100th still counts.
@@ -133,8 +162,15 @@ jobs:
             --argjson reviews "$reviews" --argjson reactions "$reactions" --argjson threads "$threads" \
             --argjson comments "$comments" '
             def login: sub("\\[bot\\]$"; "");
-            def last_state($who): [$reviews[] | select(.user.login == $who and .commit_id == $head
-                and (.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))] | sort_by(.submitted_at) | last | .state // "NONE";
+            def receipt:
+              [(.body // "") | split("\n")[]
+                | try capture("^_(?<tool>Claude|Codex) cross-review of `(?<sha>[0-9a-f]{40})` with ili-bot\\._$") catch empty]
+              | last // {};
+            def last_state($who; $bind_receipt): [$reviews[] | select(.user.login == $who and .commit_id == $head
+                and (if $bind_receipt then receipt.sha == $head
+                  and receipt.tool == (if $who == $claude then "Claude" else "Codex" end) else true end)
+                and (.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))]
+              | sort_by(.submitted_at) | last | .state // "NONE";
             def short: $head[:7];
             # Code Review states from the connector summary comment, for this exact head only.
             def receipts: [$comments[] | select(.user.login == $connector
@@ -142,8 +178,9 @@ jobs:
                 | (.body | try (capture("codex-review-state:v1 (?<j>\\{.*\\}) -->").j | fromjson) catch null)
                 | .code_review? | select(type == "object" and .commit_sha == $head)];
             (receipts | any(.status == "completed" and .has_unresolved_findings == false)) as $clean
-            | (receipts | any(.status == "completed" and .has_unresolved_findings == true)) as $dirty
-            | (receipts | any(.status != "completed")) as $running
+            | (receipts | any(.has_unresolved_findings == true)) as $dirty
+            | (receipts | any(.status != "failed" and
+                (.status != "completed" or .has_unresolved_findings == null))) as $running
             # A formal connector review counts by its latest state on the head:
             # COMMENTED or APPROVED is reviewed, CHANGES_REQUESTED blocks, DISMISSED does not count.
             | ([$reviews[] | select(.user.login == $connector and .commit_id == $head)]
@@ -154,29 +191,50 @@ jobs:
             | "GitHub approve: \(if $gh_ok then "yes" else "no" end)" as $gh
             | (($labels | index("codex-fallback")) != null) as $fallback
             | (($labels | index("claude-review")) != null and $author != $claude) as $want_claude
+            | (if ($labels | index("risk:critical")) != null then "critical"
+               elif $ENV.REVIEW_TIER == "critical" then "critical"
+               elif ($labels | index("risk:high")) != null or $fallback or $want_claude then "high"
+               else ($ENV.REVIEW_TIER // "high") end) as $tier
+            | ($ENV.REVIEW_HUMAN // "") as $human
+            | ([$reviews[] | select(.user.login == $human and .user.type == "User"
+                  and .commit_id == $head and (.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))]
+                | sort_by(.submitted_at) | last | .state // "NONE") as $decision
             | ([$threads[] | select((.isResolved | not)
                 and (.comments.nodes[0].author.login // "" | login) == ($connector | login))] | length) as $open
             | ([$reactions[] | select(.user.login == $connector and .content == "+1")] | length > 0) as $thumbs
-            | (if $want_claude then last_state($claude) else "APPROVED" end) as $claude_state
+            | (if $want_claude then last_state($claude; $fallback) else "APPROVED" end) as $claude_state
             # Known open Codex findings block on every path: a fallback replaces an
             # unavailable reviewer, it does not clear what was already raised.
             | if $open > 0 then "failure|\($open) Codex finding(s) unresolved; \($gh)"
               elif $formal_state == "CHANGES_REQUESTED" then "failure|Codex requested changes on \(short); \($gh)"
               elif $dirty then "failure|Codex found unresolved issues on \(short); \($gh)"
+              elif ([$reviews[] | select(.commit_id == $head and .user.login != $author)]
+                      | group_by(.user.login) | any(.[]; map(select(.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))
+                        | sort_by(.submitted_at) | last | .state == "CHANGES_REQUESTED"))
+                then "failure|Changes requested on \(short); \($gh)"
+              elif $tier == "critical" and ($human == "" or $human == $author or $decision != "APPROVED")
+                then "pending|Critical: missing designated Human approval of \(short); \($gh)"
               elif $fallback then
                 (if $author == $codex then $claude else $codex end) as $sub
-                | last_state($sub) as $s
+                | last_state($sub; true) as $s
                 | if $s == "CHANGES_REQUESTED" then "failure|fallback: \($sub) requested changes on \(short); \($gh)"
                   elif $s != "APPROVED" then "pending|fallback: waiting for \($sub) to review \(short); \($gh)"
                   elif $sub != $claude and $claude_state != "APPROVED" then "pending|waiting for \($claude) to review \(short); \($gh)"
                   else "success|fallback: \($sub) approved \(short); \($gh)" end
               elif $claude_state == "CHANGES_REQUESTED" then "failure|\($claude) requested changes on \(short); \($gh)"
-              elif ($codex_done | not) and $running then "pending|Codex review of \(short) still running; \($gh)"
-              elif ($codex_done | not) and $thumbs then "pending|Codex 👍 is not tied to \(short); Human may merge by hand; \($gh)"
+              elif ($codex_done | not) and $tier == "low" then "success|Low risk: independent review not required on \(short); \($gh)"
+              elif $running then "pending|Codex review of \(short) still running; \($gh)"
+              elif ($codex_done | not) and $tier == "standard" then "success|Standard: no verified review on \(short), optional; \($gh)"
+              elif ($codex_done | not) and $thumbs then "pending|Codex +1 reaction is not tied to \(short); Human may merge by hand; \($gh)"
               elif $codex_done | not then "pending|Codex review of \(short) not confirmed yet; \($gh)"
               elif $claude_state != "APPROVED" then "pending|Codex reviewed \(short): yes; waiting for \($claude); \($gh)"
               else "success|Codex reviewed \(short): yes, no open findings; \($gh)" end')
           state=${result%%|*}; desc=${result#*|}
+          if [[ "$state" == success ]]; then
+            snapshot='.state, .head.sha, .base.ref, .base.sha, .changed_files, ([.labels[].name] | sort)'
+            current=$(gh api "repos/$R/pulls/$NUM")
+            [[ $(jq -c "$snapshot" <<<"$pr") == $(jq -c "$snapshot" <<<"$current") ]] || exit 1
+          fi
           gh api "repos/$R/statuses/$head" -f state="$state" -f context=cross-review-gate \
             -f description="$desc" -f target_url="$status_url" >/dev/null
           gh api -X DELETE "repos/$R/issues/$NUM/labels/review-done" >/dev/null 2>&1 || true
