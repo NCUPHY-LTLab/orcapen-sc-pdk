@@ -56,6 +56,17 @@ own facts:
   `orcapen-ci` never skips (`.github/workflows/pr-ci.yml`), and the Lead still
   reads `gh pr checks` and the diff before every merge. Keep per-PR auto-merge
   off.
+- **Code owner approval.** A pull request into `develop` that changes
+  `AGENTS.md`, `docs/releasing.md` or `.github/CODEOWNERS` also needs I-LI's
+  approving review as code owner (`.github/CODEOWNERS`, enforced by the
+  `develop` ruleset). The Lead does not merge it before that, and says on the
+  Issue that it waits for I-LI. Everything else, `.github/` included, merges on
+  the two required checks. Basis: I-LI on 2026-12-19, asked which files' pull
+  requests must wait for their own approval, chose 「只管規則檔（建議）」, that
+  is `AGENTS.md` and `docs/releasing.md`, over adding `.github/` or keeping
+  none. The Lead added `.github/CODEOWNERS` itself, so the list cannot change
+  without the same approval. `main` has no such rule: what reaches it has
+  already passed `develop`.
 - **Closing Issues.** A merge into `develop` closes the Issues named in a
   paragraph of the PR description that holds only closing references, such as
   `Closes #12` on a line of its own with blank lines around it

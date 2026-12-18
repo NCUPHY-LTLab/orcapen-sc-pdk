@@ -1,2 +1,7 @@
-# Workflow and repository policy changes require maintainer review.
-/.github/ @arfiligol
+# The repository owner approves changes to the rules the Lead works under: the
+# agent instructions, the release procedure and this file. Everything else,
+# workflows included, merges on CI and the review gate (AGENTS.md, "Code owner
+# approval").
+/AGENTS.md @arfiligol
+/docs/releasing.md @arfiligol
+/.github/CODEOWNERS @arfiligol
