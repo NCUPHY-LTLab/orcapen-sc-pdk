@@ -203,8 +203,24 @@ class DocsVersioningTests(unittest.TestCase):
         self.assertIn("uv run --group docs quarto render docs --no-execute", workflow)
         self.assertNotIn("--check", workflow)
         self.assertNotIn("just docs", workflow)
-        self.assertEqual(pr["jobs"]["docs"]["if"], "${{ !github.event.pull_request.draft }}")
         self.assertIn("refs/heads/main", pages["jobs"]["deploy"]["if"])
+
+    def test_required_pr_check_never_skips(self):
+        # GitHub counts a skipped required check as passed. So neither orcapen-ci
+        # nor a job it needs may depend on the pull request's draft state, and a
+        # description edit must not start a run that cancels a complete one.
+        pr = yaml.safe_load((ROOT / ".github/workflows/pr-ci.yml").read_text())
+        jobs = pr["jobs"]
+        aggregate = jobs["orcapen-ci"]
+        self.assertEqual(aggregate["if"], "${{ !cancelled() }}")
+        self.assertEqual(sorted(aggregate["needs"]), ["docs", "package", "simulation", "tutorials"])
+        for name in aggregate["needs"]:
+            self.assertNotIn("if", jobs[name], name)
+        triggers = pr[True]  # PyYAML reads the `on` key as the boolean True
+        self.assertEqual(
+            triggers["pull_request"]["types"],
+            ["opened", "reopened", "synchronize", "ready_for_review"],
+        )
 
     def test_release_reuses_exact_sha_pages_artifact(self):
         workflow = (ROOT / ".github/workflows/release.yml").read_text()

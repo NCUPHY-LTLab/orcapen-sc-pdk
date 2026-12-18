@@ -7,15 +7,30 @@ from importlib.util import find_spec
 
 import gdsfactory as gf
 from gdsfactory.technology import LayerViews
+from gdsfactory.typings import Layer
 
 from orcapen_sc_pdk.config import PATH
-from orcapen_sc_pdk.helper import layer_views_to_tuples
 from orcapen_sc_pdk.pdk import PDK
 from orcapen_sc_pdk.tech import LAYER, LAYER_VIEWS
 
 cells = import_module("orcapen_sc_pdk.cells")
 package = import_module("orcapen_sc_pdk")
 model_exports = import_module("orcapen_sc_pdk.models").__all__
+
+
+def layer_views_to_tuples(layer_views: LayerViews) -> dict[str, Layer]:
+    """Return layer-view names mapped to concrete ``(layer, datatype)`` tuples."""
+
+    def _flatten(items: dict) -> dict[str, Layer]:
+        layers: dict[str, Layer] = {}
+        for name, layer_view in items.items():
+            if layer_view.group_members:
+                layers.update(_flatten(layer_view.group_members))
+            elif layer_view.layer is not None:
+                layers[name] = layer_view.layer
+        return layers
+
+    return _flatten(layer_views.layer_views)
 
 
 def test_orpen_style_public_import_surface() -> None:
@@ -113,6 +128,13 @@ def test_pdk_registry_does_not_publish_generic_gf_cells() -> None:
 
 def test_q2d_fixture_module_is_retired() -> None:
     assert find_spec("orcapen_sc_pdk.cells.xs_chip") is None
+
+
+def test_shared_helpers_live_only_in_the_helpers_package() -> None:
+    # `helper.py` held one function that only this file used; a second place for
+    # helpers beside `helpers/` invites new code into the wrong one.
+    assert find_spec("orcapen_sc_pdk.helper") is None
+    assert find_spec("orcapen_sc_pdk.helpers") is not None
 
 
 def test_pdk_registry_contains_public_cpw_cross_sections() -> None:

@@ -20,12 +20,12 @@ with public examples that make handoff and inspection easier.
 
 Use Python 3.12 or 3.13 with [uv](https://docs.astral.sh/uv/).
 
-The commands below install OrcaPen **3.0.2** from its `v3.0.2` release tag.
+The commands below install OrcaPen **3.0.3** from its `v3.0.3` release tag.
 
 <!-- overview-install:start -->
 ```bash
 uv init --python 3.12
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v3.0.2"
+uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v3.0.3"
 uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
 ```
 <!-- overview-install:end -->
@@ -46,7 +46,7 @@ checkout in VS Code. Without a license, use KLayout with a local checkout.
 [Preview Cells](docs/start/preview-cells.qmd) covers KLayout's layer groups,
 dark canvas, and **Run Python File** button.
 
-The version command reports `3.0.2`. See [Get Started](docs/getting-started.md)
+The version command reports `3.0.3`. See [Get Started](docs/getting-started.md)
 for setup details. Contributors can use
 [Documentation & Website](docs/docs-publishing.md) to build the docs.
 
