@@ -1,8 +1,10 @@
 # GitHub closes the Issues a PR names with Closes, Fixes or Resolves only when
-# it merges into the default branch (main). This workflow does the same for a
-# PR merged into develop and comments on each Issue with the PR link. Refs
-# never closes; a PR closed without merging pushes nothing, so nothing runs;
-# merges into main keep GitHub's own behavior.
+# it merges into the default branch (main). This workflow closes Issues for a
+# PR merged into develop and comments on each Issue with the PR link. Rule: a
+# reference closes only on its own line at column 0, outside comments and code,
+# holding nothing but closing references ("Closes #12"); prose, quotes, lists,
+# indented or fenced code and Refs never close. A PR closed without merging
+# pushes nothing, so nothing runs; merges into main keep GitHub's behavior.
 #
 # It runs on the push to develop, so the workflow and the parser come from the
 # merged develop commit, never from a PR head. The PR description is untrusted:

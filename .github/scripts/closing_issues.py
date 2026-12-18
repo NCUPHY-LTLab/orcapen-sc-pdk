@@ -2,7 +2,13 @@
 
 GitHub closes the Issues a PR names with a closing keyword only when the PR
 merges into the default branch. close-issues-on-develop.yml runs this script
-for merges into develop so the same keywords close Issues there too.
+for merges into develop so Issues close there too.
+
+The rule: a reference closes only on a line of its own, starting at column 0
+outside HTML comments and fenced code, that holds nothing but closing
+references, for example "Closes #12" or "Fixes #3, #4 and resolves #5.".
+When unsure it closes nothing: a missed close costs one click, a wrong close
+marks unfinished work as done.
 
 Usage: PR_BODY=<description> REPOSITORY=<owner/repo> python closing_issues.py
 Prints one Issue number per line, in first-mention order, without repeats.
@@ -14,101 +20,58 @@ import os
 import re
 import sys
 
-# The keyword forms GitHub accepts, case-insensitive, with an optional colon.
-KEYWORDS = r"close|closes|closed|fix|fixes|fixed|resolve|resolves|resolved"
-
-# Hidden or quoted text is not a request to close: HTML comments (the PR
-# template's guidance) and Markdown code, following CommonMark's rules for
-# fenced blocks, indented blocks and code spans.
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
-FENCE = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
-INDENTED = re.compile(r"^(?: {4}|\t)")
-BACKTICKS = re.compile(r"`+")
-
-REFERENCE = re.compile(
-    rf"(?<![\w/-])(?:{KEYWORDS}):?[ \t]+"
+KEYWORD = r"(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?"
+TARGET = (
     r"(?:(?P<owner>[\w.-]+)/(?P<repo>[\w.-]+)#"
     r"|https://github\.com/(?P<url_owner>[\w.-]+)/(?P<url_repo>[\w.-]+)/issues/"
-    r"|#)"
-    r"(?P<number>[1-9]\d*)\b",
+    r"|#)(?P<number>[1-9]\d*)"
+)
+_TARGET_ONLY = re.sub(r"\(\?P<\w+>", "(?:", TARGET)
+_ITEM = rf"(?:{KEYWORD}[ \t]+)?{_TARGET_ONLY}"
+CLOSING_LINE = re.compile(
+    rf"{KEYWORD}[ \t]+{_TARGET_ONLY}(?:(?:[ \t]*,[ \t]*(?:and[ \t]+)?|[ \t]+and[ \t]+){_ITEM})*\.?",
     re.IGNORECASE,
 )
+REFERENCE = re.compile(TARGET)
+
+HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
+FENCE = re.compile(r"^ {0,3}(?P<fence>`{3,}|~{3,})(?P<info>.*)$")
 
 
-def _without_code_blocks(text: str) -> str:
-    """Blank fenced and indented code blocks, line by line."""
-    kept: list[str] = []
+def _lines_outside_fences(text: str) -> list[str]:
+    lines: list[str] = []
     fence = ""  # the opening fence while inside a fenced block
-    previous_blank = True  # an indented block cannot interrupt a paragraph
-    in_indented = False
     for line in text.splitlines():
+        match = FENCE.match(line)
         if fence:
-            closing = FENCE.match(line)
             if (
-                closing
-                and closing["fence"][0] == fence[0]
-                and len(closing["fence"]) >= len(fence)
-                and not closing["info"].strip()
+                match
+                and match["fence"][0] == fence[0]
+                and len(match["fence"]) >= len(fence)
+                and not match["info"].strip()
             ):
                 fence = ""
-            kept.append("")
-            previous_blank = False
-            continue
-        opening = FENCE.match(line)
-        # A backtick fence's info string cannot itself contain a backtick.
-        if opening and not (opening["fence"][0] == "`" and "`" in opening["info"]):
-            fence = opening["fence"]  # unclosed fences run to the end of the text
-            kept.append("")
-            in_indented = False
-            previous_blank = False
-            continue
-        blank = not line.strip()
-        if not blank and INDENTED.match(line) and (previous_blank or in_indented):
-            in_indented = True
-            kept.append("")
-            continue
-        if not blank:
-            in_indented = False
-        kept.append(line)
-        previous_blank = blank
-    return "\n".join(kept)
-
-
-def _without_code_spans(text: str) -> str:
-    """Blank code spans: a backtick run closed by the next run of equal length."""
-    parts: list[str] = []
-    position = 0
-    while (opening := BACKTICKS.search(text, position)) is not None:
-        width = len(opening.group())
-        closing = next(
-            (run for run in BACKTICKS.finditer(text, opening.end()) if len(run.group()) == width),
-            None,
-        )
-        if closing is None:  # an unmatched run is literal text
-            parts.append(text[position : opening.end()])
-            position = opening.end()
-            continue
-        parts.append(text[position : opening.start()] + " ")
-        position = closing.end()
-    parts.append(text[position:])
-    return "".join(parts)
-
-
-def visible_text(body: str) -> str:
-    return _without_code_spans(_without_code_blocks(HTML_COMMENT.sub(" ", body)))
+        elif match and not (match["fence"][0] == "`" and "`" in match["info"]):
+            fence = match["fence"]  # an unclosed fence runs to the end of the text
+        else:
+            lines.append(line)
+    return lines
 
 
 def closing_issue_numbers(body: str, repository: str) -> list[int]:
-    visible = visible_text(body)
     numbers: list[int] = []
-    for match in REFERENCE.finditer(visible):
-        owner = match["owner"] or match["url_owner"]
-        repo = match["repo"] or match["url_repo"]
-        if owner and f"{owner}/{repo}".lower() != repository.lower():
+    for line in _lines_outside_fences(HTML_COMMENT.sub(" ", body)):
+        line = line.rstrip()
+        if not CLOSING_LINE.fullmatch(line):
             continue
-        number = int(match["number"])
-        if number not in numbers:
-            numbers.append(number)
+        for match in REFERENCE.finditer(line):
+            owner = match["owner"] or match["url_owner"]
+            repo = match["repo"] or match["url_repo"]
+            if owner and f"{owner}/{repo}".lower() != repository.lower():
+                continue
+            number = int(match["number"])
+            if number not in numbers:
+                numbers.append(number)
     return numbers
 
 
