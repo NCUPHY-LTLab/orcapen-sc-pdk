@@ -11,32 +11,35 @@ Run one page with ``uv run pytest tests/test_docs_construction_examples.py -k <p
 """
 
 import re
-from functools import cache
 from pathlib import Path
 
 import pytest
+from docs_sweeps import (
+    CODE_BLOCK,
+    GUIDE,
+    connected_builds,
+    page_namespace,
+    python_blocks,
+    run_sweep,
+    short_edge_counts_of_rotated_builds,
+    strips_without_short_edge,
+    worker_pool,
+)
 
 DOCS = Path(__file__).parent.parent / "docs"
-GUIDE = DOCS / "contributing"
 CHINESE_GUIDE = DOCS / "zh-TW/contributing"
-CODE_BLOCK = re.compile(r"^```python\n(.*?)^```", re.MULTILINE | re.DOTALL)
 FIGURE = re.compile(r"!\[[^\]]*\]\(\.\./_static/images/contributing/([^/]+)/([^)\s]+)\)")
 
 PAGES = sorted(path.stem for path in GUIDE.glob("*.md") if CODE_BLOCK.search(path.read_text()))
 ANGLES = [step * 0.3 for step in range(1200)]  # 0° to 359.7° in 0.3° steps
+HALF_WIDTHS = [round(0.04 * step, 3) for step in range(1, 501)]  # the 500 on-grid half widths, µm
 
 
-def python_blocks(page: Path) -> list[str]:
-    return CODE_BLOCK.findall(page.read_text(encoding="utf-8"))
-
-
-@cache
-def page_namespace(page: str) -> dict:
-    """Run a page's examples once, in order, in a fresh namespace."""
-    namespace = {"__name__": f"docs_{page}"}
-    for block in python_blocks(GUIDE / f"{page}.md"):
-        exec(block, namespace)
-    return namespace
+@pytest.fixture(scope="module")
+def pool():
+    """The worker processes that build the sweeps' cases, started once for the file."""
+    with worker_pool() as workers:
+        yield workers
 
 
 @pytest.mark.parametrize("page", PAGES)
@@ -60,28 +63,28 @@ def test_both_editions_show_the_same_figures_in_their_language(page):
         assert (DOCS / "_static/images/contributing" / language / name).is_file(), name
 
 
-def test_rotating_a_merged_outline_leaves_no_short_edge():
+def test_rotating_a_merged_outline_leaves_no_short_edge(pool):
     """One outline (R4): the counts the page states for 1200 angles."""
-    page = page_namespace("one-outline")
-    short = page["short_edges"]
-    assert sum(short(page["rotated_parts"](angle)) > 0 for angle in ANGLES) == 12
-    assert sum(short(page["rotated_one_by_one"](angle)) > 0 for angle in ANGLES) == 28
-    assert sum(short(page["rotated_outline"](angle)) > 0 for angle in ANGLES) == 0
+    rows = run_sweep(pool, short_edge_counts_of_rotated_builds, ANGLES)
+    assert len(rows) == len(ANGLES)
+    assert sum(parts > 0 for parts, _, _ in rows) == 12
+    assert sum(one_by_one > 0 for _, one_by_one, _ in rows) == 28
+    assert sum(outline > 0 for _, _, outline in rows) == 0
 
 
-def test_connecting_in_the_local_frame_then_rotating_never_splits():
+def test_connecting_in_the_local_frame_then_rotating_never_splits(pool):
     """Placement (R10): the counts the page states for 1200 angles."""
-    page = page_namespace("placement")
-    polygons = page["polygons"]
-    assert sum(polygons(page["connected_at"](angle)) > 1 for angle in ANGLES) == 312
-    for angle in ANGLES:
-        outline = page["connected_then_rotated"](angle).get_region(page["LAYER"], merge=True)
-        assert outline.count() == 1, angle
-        assert outline.edges().with_length(0, 2, False).is_empty(), angle
+    rows = run_sweep(pool, connected_builds, ANGLES)
+    assert len(rows) == len(ANGLES)
+    assert sum(split > 1 for split, _, _ in rows) == 312
+    for angle, (_, outline_polygons, no_short_edge) in zip(ANGLES, rows, strict=True):
+        assert outline_polygons == 1, angle
+        assert no_short_edge, angle
 
 
-def test_shared_vertices_add_no_short_edge_at_any_width():
+def test_shared_vertices_add_no_short_edge_at_any_width(pool):
     """Curves (R12): the 500 on-grid half widths the page states."""
-    page = page_namespace("curves")
-    for half_width in (round(0.04 * step, 3) for step in range(1, 501)):
-        assert page["short_edges"](page["strip_on_shared_vertices"](half_width)).is_empty()
+    no_short_edge = run_sweep(pool, strips_without_short_edge, HALF_WIDTHS)
+    assert len(no_short_edge) == len(HALF_WIDTHS) == 500
+    for half_width, is_empty in zip(HALF_WIDTHS, no_short_edge, strict=True):
+        assert is_empty, half_width
