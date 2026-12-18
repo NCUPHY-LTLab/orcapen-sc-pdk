@@ -1,3 +1,13 @@
+"""Closing-reference rule of .github/scripts/closing_issues.py.
+
+Each fixture in fixtures/closing_issues is a pair: <name>.md is a PR
+description and <name>.html is what GitHub's Markdown API rendered from it,
+recorded with:
+
+    jq -n --rawfile t <name>.md --arg c NCUPHY-LTLab/orcapen-sc-pdk \\
+      '{text:$t,mode:"gfm",context:$c}' | gh api markdown --input - > <name>.html
+"""
+
 from __future__ import annotations
 
 import importlib.util
@@ -5,6 +15,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
+FIXTURES = ROOT / "tests/fixtures/closing_issues"
 SPEC = importlib.util.spec_from_file_location(
     "closing_issues", ROOT / ".github/scripts/closing_issues.py"
 )
@@ -15,96 +26,105 @@ SPEC.loader.exec_module(PARSER)
 REPOSITORY = "NCUPHY-LTLab/orcapen-sc-pdk"
 
 
-def closes(body: str) -> list[int]:
-    return PARSER.closing_issue_numbers(body, REPOSITORY)
+def closes(fixture: str) -> list[int]:
+    html = (FIXTURES / f"{fixture}.html").read_text()
+    return PARSER.closing_issue_numbers(html, REPOSITORY)
 
 
-class ClosingIssueTests(unittest.TestCase):
-    def test_every_github_keyword_form_closes(self):
-        keywords = ["close", "closes", "closed", "fix", "fixes", "fixed"]
-        keywords += ["resolve", "resolves", "resolved"]
-        for number, keyword in enumerate(keywords, start=1):
-            with self.subTest(keyword=keyword):
-                self.assertEqual(closes(f"{keyword} #{number}"), [number])
-                self.assertEqual(closes(f"{keyword.upper()}: #{number}"), [number])
+class FixturePairTests(unittest.TestCase):
+    def test_every_rendering_has_its_markdown(self):
+        rendered = {path.stem for path in FIXTURES.glob("*.html")}
+        written = {path.stem for path in FIXTURES.glob("*.md")}
+        self.assertEqual(rendered, written)
 
-    def test_refs_and_bare_mentions_do_not_close(self):
-        self.assertEqual(closes("Refs #12\nSee #13 and part of #14."), [])
 
-    def test_template_link_line_closes_only_named_issue(self):
-        body = (
-            "Issue: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/176\n\n"
-            "Closes #176\nRefs #174\n"
-        )
-        self.assertEqual(closes(body), [176])
+class AcceptedFormTests(unittest.TestCase):
+    def test_keyword_and_issue_in_their_own_paragraph_close(self):
+        self.assertEqual(closes("accepted_single"), [177])
 
-    def test_same_repository_long_forms_close(self):
-        body = (
-            "Fixes NCUPHY-LTLab/orcapen-sc-pdk#5\n"
-            "Resolves https://github.com/ncuphy-ltlab/orcapen-sc-pdk/issues/6"
-        )
-        self.assertEqual(closes(body), [5, 6])
+    def test_list_of_issues_with_and_without_own_keywords_closes(self):
+        self.assertEqual(closes("accepted_list"), [177, 176, 178])
 
-    def test_other_repository_references_are_ignored(self):
-        body = (
-            "Closes NCUPHY-LTLab/scgsim#7\n"
-            "Fixes https://github.com/NCUPHY-LTLab/scgsim/issues/8\n"
-            "Closes #9"
-        )
-        self.assertEqual(closes(body), [9])
+    def test_colon_and_full_issue_url_close(self):
+        self.assertEqual(closes("accepted_colon_url"), [176])
 
-    def test_comments_and_code_do_not_close(self):
-        body = (
-            "<!-- Closes #1 only when finished -->\n"
-            "```\nCloses #2\n```\n"
-            "Write `Closes #3` in the body.\n"
-            "Closes #4"
-        )
-        self.assertEqual(closes(body), [4])
+    def test_template_shaped_body_closes_only_the_closes_paragraph(self):
+        # The Issue: line, Refs, the HTML comment and the task list close nothing.
+        self.assertEqual(closes("template_body"), [177])
 
-    def test_double_backtick_code_span_does_not_close(self):
-        # Review finding on #181: a quoted example in a longer code span.
-        self.assertEqual(closes("Example: ``Closes #176``"), [])
-        self.assertEqual(closes("``Fixes #1 with a ` inside`` and Closes #2"), [2])
+    def test_pull_request_and_other_repository_links_are_skipped(self):
+        self.assertEqual(closes("mixed_links"), [177])
 
-    def test_unmatched_backticks_stay_literal(self):
-        self.assertEqual(closes("A stray ` then Closes #3"), [3])
-        self.assertEqual(closes("``Closes #4` is not a span"), [4])
 
-    def test_fences_indented_up_to_three_spaces_do_not_close(self):
-        # Review finding on #181: a fence indented by two spaces.
-        for indent in ["", " ", "  ", "   "]:
-            with self.subTest(indent=len(indent)):
-                body = f"{indent}```\n{indent}Closes #5\n{indent}```\nCloses #6"
-                self.assertEqual(closes(body), [6])
+class CodeTests(unittest.TestCase):
+    # Review findings on #181 and #183: quoted examples never close.
+    def test_double_backtick_code_span(self):
+        self.assertEqual(closes("double_backtick_span"), [])
 
-    def test_fence_closes_only_with_a_fence_at_least_as_long(self):
-        body = "````md\n```\nCloses #7\n````\nCloses #8"
-        self.assertEqual(closes(body), [8])
-        self.assertEqual(closes("~~~\n```\nCloses #9\n~~~\nFixes #10"), [10])
+    def test_indented_fence(self):
+        self.assertEqual(closes("indented_fence"), [])
 
-    def test_unclosed_fence_runs_to_the_end(self):
-        self.assertEqual(closes("Closes #11\n```\nCloses #12"), [11])
+    def test_quoted_indented_block(self):
+        self.assertEqual(closes("quoted_indented_block"), [])
 
-    def test_four_space_indented_code_block_does_not_close(self):
-        self.assertEqual(closes("Example:\n\n    Closes #13\n\nCloses #14"), [14])
+    def test_multiline_code_span(self):
+        self.assertEqual(closes("multiline_code_span"), [])
 
-    def test_indented_paragraph_continuation_still_closes(self):
-        # An indented line right after text continues the paragraph.
-        self.assertEqual(closes("This PR\n    closes #15"), [15])
+    def test_pre_block(self):
+        self.assertEqual(closes("pre_block"), [])
 
-    def test_keyword_must_be_a_whole_word(self):
-        self.assertEqual(closes("Encloses #1, prefixes #2, unresolved #3"), [])
 
-    def test_only_the_first_reference_after_a_keyword_closes(self):
-        # GitHub needs a keyword before each Issue.
-        self.assertEqual(closes("Closes #1, #2 and fixes #3"), [1, 3])
+class ProseTests(unittest.TestCase):
+    def test_keyword_mid_sentence(self):
+        self.assertEqual(closes("mid_sentence"), [])
 
-    def test_repeats_are_reported_once_in_order(self):
-        self.assertEqual(closes("Fixes #8\nCloses #3\nResolves #8"), [8, 3])
+    def test_keyword_paragraph_with_trailing_prose(self):
+        self.assertEqual(closes("trailing_prose"), [])
 
-    def test_empty_body_closes_nothing(self):
-        self.assertEqual(closes(""), [])
+    def test_line_break_joins_a_refs_line_into_prose(self):
+        # "Closes #177" directly followed by "Refs #176" is one paragraph.
+        self.assertEqual(closes("line_break"), [])
+
+    def test_emphasis(self):
+        self.assertEqual(closes("emphasis"), [])
+
+    def test_refs(self):
+        self.assertEqual(closes("refs_only"), [])
+
+    def test_number_without_an_issue_link(self):
+        self.assertEqual(closes("missing_issue"), [])
+
+
+class ContainerTests(unittest.TestCase):
+    def test_block_quote(self):
+        self.assertEqual(closes("block_quote"), [])
+
+    def test_list_item(self):
+        self.assertEqual(closes("list_item"), [])
+
+    def test_details(self):
+        self.assertEqual(closes("details_block"), [])
+
+    def test_html_comment(self):
+        self.assertEqual(closes("html_comment"), [])
+
+
+class TargetTests(unittest.TestCase):
+    def test_other_repository(self):
+        self.assertEqual(closes("cross_repository"), [])
+
+    def test_pull_request_number(self):
+        self.assertEqual(closes("pull_request_number"), [])
+
+
+class UnreadableHtmlTests(unittest.TestCase):
+    def test_unbalanced_html_fails(self):
+        for html in ["<p>Closes</div>", "<div><p>Closes</p>", "Closes #1"]:
+            with self.subTest(html=html), self.assertRaises(PARSER.UnreadableHtml):
+                PARSER.closing_issue_numbers(html, REPOSITORY)
+
+    def test_empty_rendering_closes_nothing(self):
+        self.assertEqual(PARSER.closing_issue_numbers("", REPOSITORY), [])
 
 
 if __name__ == "__main__":
