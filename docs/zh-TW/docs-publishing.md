@@ -41,4 +41,4 @@ python -m http.server --directory docs/_site 8000 --bind 127.0.0.1
 
 ## 保存已發布文件
 
-準備後續版本時，將各舊版本的 `docs-site.tar.gz` 加入 `docs/releases-history.json`，填入版本、標籤及該次 `SHA256SUMS` 記錄的 SHA-256。Pages 只下載清單指定的封存檔，並保存在 `vVERSION/`；Askr 版本選單會列出實際存在的文件版本。首次發布的歷史清單為空。
+準備後續版本時，將各舊版本的 `docs-site.tar.gz` 加入 `docs/releases-history.json`，填入版本、標籤及該次 `SHA256SUMS` 記錄的 SHA-256。Pages 只下載清單指定的封存檔，並保存在 `vVERSION/`；Askr 版本選單會列出實際存在的文件版本。首次發布的歷史清單為空。完整的發布步驟見[發布流程](releasing.md)。
