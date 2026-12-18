@@ -75,12 +75,24 @@ gh run list --branch develop --event push --commit "$(git rev-parse origin/devel
 The log lists the merges since the last release; release when it is not empty.
 Every run in the run list must end in `success`.
 
+The push checks on `develop` can still be running when you start. Steps 1 and
+2 may begin meanwhile. If a check fails, stop the release and fix `develop`
+first. Before step 3, list the runs again for the commit that the preparation
+pull request merged into `develop`; all of them must be `success`.
+
+Write the draft files the steps name (`release-issue.md`, `prepare.md`,
+`notes.md`, `promotion.md`, `sync.md`) in a directory outside the checkout, so
+that no `git` command can pick them up. The examples show them as bare file
+names.
+
 ## Release steps {#release-steps}
 
 ### 1. Open the release Issue {#open-the-release-issue}
 
 Preview the generated list. Its highest group decides the bump
-([labels](#labels)); "Other changes" alone means a PATCH.
+([labels](#labels)); "Other changes" alone means a PATCH. Set `VERSION` to the
+result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
+exists. Steps 2 to 9 read both variables, so set them again in any new shell.
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
@@ -122,11 +134,15 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    ```
 
 3. **Versions pages.** In `docs/home/versions.md` and
-   `docs/zh-TW/home/versions.md`, add the previous release's row under the
-   current row. Copy the row below it and change the version; the English page
-   links the `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`.
-4. **Earlier documentation.** Append the previous release's documentation
-   archive to `docs/releases-history.json`. Pages downloads each listed
+   `docs/zh-TW/home/versions.md`, add a row for `PREVIOUS` (the release that
+   was Latest until now) under the current row. Copy the row that is already
+   below the current row, from the same page, and change its version to
+   `$PREVIOUS` everywhere in the row. The English page links the
+   `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`. The two pages
+   word their rows differently, so copy each page's own row; do not carry the
+   text from one page to the other.
+4. **Earlier documentation.** Append the archive of `PREVIOUS` (not of
+   `VERSION`) as the last entry of `docs/releases-history.json`. Pages downloads each listed
    archive and serves it under `/v<version>/`
    ([Documentation & Website](docs-publishing.md#preserve-released-documentation)).
    This prints the SHA-256 for the entry:
@@ -136,7 +152,7 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
      awk '$2 == "docs-site.tar.gz" {print $1}'
    ```
 
-   The entry, here for 3.0.0:
+   The entry, here for `PREVIOUS` 3.0.0 (made while releasing 3.0.1):
 
    ```json
    {
@@ -150,20 +166,32 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 5. **For a MAJOR release,** an "Upgrading from N.x" section on both Versions
    pages (anchor `#upgrading-from-Nx`) with every breaking change and what
    users change, linked from Get Started, Overview and the README.
-6. **Pinned links.** Check that links to fixed external versions resolve. The
-   new tag does not exist yet, so its links are listed, not requested.
+6. **Pinned links.** Check that links to fixed external versions resolve. Two
+   kinds of link do not exist until this release is deployed, so the option
+   lists them as skipped and does not request them: this release's own tag
+   and edition, and the edition of the newest entry in
+   `docs/releases-history.json`, which item 3 has just linked as the earlier
+   documentation of `PREVIOUS`. Every other link must answer.
 
    ```bash
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
-Commit, push and open the pull request. Its body follows the pull request
-template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open until
-step 8) and the [release notes draft](#release-notes) between the two marker
-lines shown there.
+Commit, push and open the pull request. Add exactly the files listed below
+with the merge conditions, not `git commit -a`. Its body follows the pull
+request template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open
+until step 8) and the [release notes draft](#release-notes) between the two
+marker lines shown there. In the template, the label comment asks for an
+impact label; a release pull request takes `release` instead. Under
+Acceptance, put one ticked box for each of items 1 to 6 above and for the
+checks and diff below, each with its evidence: the command's output line, or
+the CI run. The 3.0.2 preparation pull request did this. Boundaries stays empty.
+Under CI change and Open decisions write "None." when nothing applies.
 
 ```bash
-git commit -am "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
+git add pyproject.toml uv.lock README.md docs/home/versions.md \
+  docs/zh-TW/home/versions.md docs/releases-history.json
+git commit -m "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
 git push -u origin "release/$ISSUE-prepare-$VERSION"
 gh pr create --base develop --label release \
   --title "Prepare develop for OrcaPen SC PDK $VERSION" --body-file prepare.md
@@ -172,13 +200,29 @@ gh pr create --base develop --label release \
 Merge it with a merge commit when all three hold:
 
 - `gh pr checks <pr>` lists `orcapen-ci` and `cross-review-gate` as `pass`.
-  `cross-review-gate` reports only after the Codex review is posted.
+  `cross-review-gate` reports only after the Codex review is posted. The
+  checks take about 20 minutes, so a wait of that length is normal. Watch them
+  with `gh pr checks <pr> --watch`.
 - `git diff --stat origin/develop...HEAD` lists only `pyproject.toml`,
   `uv.lock`, `README.md`, the two Versions pages and
   `docs/releases-history.json`, plus the pages that link the upgrade section
   for a MAJOR release. A release candidate leaves out
   `docs/releases-history.json`.
 - The release notes draft has every section of [Release notes](#release-notes).
+
+When Codex or a reviewer raises a finding, make a fix round. A plain push does
+not start a new Codex review, so do all of this:
+
+1. Answer each finding on the pull request and resolve its conversation. The
+   rulesets require every conversation to be resolved before a merge.
+2. Convert the pull request to a draft (`gh pr ready <pr> --undo`).
+3. Push the fixes.
+4. Mark the pull request Ready again (`gh pr ready <pr>`). Codex reviews again
+   when it becomes Ready.
+
+Editing the pull request description starts no CI run. CI starts when a pull
+request is opened, reopened, pushed to or marked Ready, so each fix round runs
+the checks again, about 20 minutes.
 
 ```bash
 gh pr merge <pr> --merge
@@ -192,7 +236,9 @@ gh pr create --base main --head develop --label release \
 ```
 
 Use the pull request template. Link the release Issue on its `Issue:` line and
-write `Refs #$ISSUE`, so the Issue stays open until step 8. The body states:
+write `Refs #$ISSUE`, so the Issue stays open until step 8. The 3.0.2 promotion
+pull request used the six headings below in place of the template's
+Acceptance list; it put the evidence under **Validation**. The body states:
 
 - **Version and intent:** the version, the bump and why.
 - **Supported consumers:** who uses this release and how they install it.
@@ -210,7 +256,9 @@ gh pr checks <promotion-pr>
 gh pr merge <promotion-pr> --merge
 ```
 
-Merge only when `orcapen-ci` and `cross-review-gate` show `pass`. Use a merge
+Merge only when `orcapen-ci` and `cross-review-gate` show `pass`; they take
+about 20 minutes, and a review finding is handled as in the fix round of
+step 2. Use a merge
 commit: a squash or rebase would put commits on `main` that `develop` lacks,
 and later promotions would conflict.
 
@@ -355,7 +403,7 @@ uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@
 
 ### Highlights
 
-- One line per change a user notices, with its Issue or pull request (#168).
+- One line per change a user notices, with its Issue and pull request (#168, #171).
 
 ### Breaking changes and how to upgrade
 
@@ -380,6 +428,11 @@ None.
 - **Opening sentence:** the bump and what projects on the previous release
   must do.
 - **Highlights:** the changes users notice, a few lines, not every pull request.
+  Name both the Issue and the pull request when a change has both, Issue
+  first, as in "(#177, #180)". A release with only tooling changes has no
+  change in the package or the documentation to report; give one line that
+  names the tooling, as release 3.0.2 did ("Repository tooling: CI runs both
+  Python versions in parallel, ...").
 - **Breaking changes and how to upgrade:** for a MAJOR release, each breaking
   change in one line and a link to the "Upgrading from N.x" section.
 - **Layouts to rebuild:** the cells and parameters whose layouts change, with
@@ -387,7 +440,9 @@ None.
   [rule fix](#version-numbers) of a PATCH.
 - **Known limits:** open problems users can meet, with their Issues.
 - **Assets:** the files attached in step 7; a release candidate has no
-  `docs-site.tar.gz`.
+  `docs-site.tar.gz`. Replace every `X.Y.Z` in the draft with `$VERSION`,
+  including the install command and the two package file names here, for
+  example `orcapen_sc_pdk-3.0.2.tar.gz`.
 
 ## MAJOR releases start with a release candidate {#major-releases-start-with-a-release-candidate}
 

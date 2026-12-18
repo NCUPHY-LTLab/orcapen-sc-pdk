@@ -10,6 +10,7 @@ docs build does. Not part of PR CI: the release runbook calls it.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import tomllib
@@ -85,6 +86,30 @@ def is_own_current_version(url: str, version: str) -> bool:
     return any(_starts_at_segment(url, prefix) for prefix in [*own_tag_paths, own_edition])
 
 
+def newest_archived_version(root: Path) -> str | None:
+    """Version of the last entry in docs/releases-history.json, if there is one."""
+    history = root / "docs" / "releases-history.json"
+    if not history.is_file():
+        return None
+    entries = json.loads(history.read_text(encoding="utf-8"))
+    return entries[-1]["version"] if entries else None
+
+
+def is_own_archived_edition(url: str, version: str) -> bool:
+    """True for the edition of the newest archived release: the Pages build
+    that serves it is the one this release's deployment runs."""
+    return _starts_at_segment(url, f"https://{OWN_PAGES_PREFIX}v{version}/")
+
+
+def skip_reason(url: str, version: str, archived_version: str | None) -> str | None:
+    """Why a link is not requested under --skip-current-version, or None."""
+    if is_own_current_version(url, version):
+        return f"unreleased {version}"
+    if archived_version and is_own_archived_edition(url, archived_version):
+        return f"edition of {archived_version} is served once {version} is deployed"
+    return None
+
+
 def _starts_at_segment(url: str, prefix: str) -> bool:
     return url.startswith(prefix) and (
         len(url) == len(prefix) or url[len(prefix)] in "/#?" or prefix.endswith("/")
@@ -116,18 +141,22 @@ def main() -> int:
         "--skip-current-version",
         action="store_true",
         help="report, but do not request, this repository's own tag and edition of the "
-        "pyproject version (they 404 until that release is published)",
+        "pyproject version, and the edition of the newest release in "
+        "docs/releases-history.json (they 404 until this release is deployed)",
     )
     arguments = parser.parse_args()
 
     version = current_version(ROOT)
     links = find_pinned_links(ROOT)
-    skipped = [
-        link
-        for link in links
-        if arguments.skip_current_version and is_own_current_version(link.url, version)
-    ]
-    checked = [link for link in links if link not in skipped]
+    archived_version = newest_archived_version(ROOT) if arguments.skip_current_version else None
+    reasons = {}
+    for link in links:
+        if arguments.skip_current_version:
+            reason = skip_reason(link.url, version, archived_version)
+            if reason:
+                reasons[link] = reason
+    skipped = list(reasons)
+    checked = [link for link in links if link not in reasons]
 
     results: dict[str, int | str] = {}
     failures = []
@@ -138,7 +167,7 @@ def main() -> int:
             failures.append(link)
             print(f"{link.path}:{link.line}: {results[link.url]} {link.url}")
     for link in skipped:
-        print(f"{link.path}:{link.line}: skipped (unreleased {version}) {link.url}")
+        print(f"{link.path}:{link.line}: skipped ({reasons[link]}) {link.url}")
 
     summary = f"{len(checked)} links checked ({len(results)} unique)"
     print(f"{summary}, {len(failures)} failed, {len(skipped)} skipped")

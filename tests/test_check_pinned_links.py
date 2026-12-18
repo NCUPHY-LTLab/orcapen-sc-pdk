@@ -1,8 +1,18 @@
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
-from scripts.check_pinned_links import find_pinned_links, is_own_current_version, is_pinned
+from scripts import check_pinned_links
+from scripts.check_pinned_links import (
+    find_pinned_links,
+    is_own_archived_edition,
+    is_own_current_version,
+    is_pinned,
+    newest_archived_version,
+)
 
 SHA = "e841f5b185ea99e7f54509a54ffb492328e0ce8a"
 
@@ -89,3 +99,74 @@ class PinnedLinkTests(unittest.TestCase):
         self.assertFalse(
             is_own_current_version("https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.1", "3.0.1")
         )
+
+
+PAGES = "https://ncuphy-ltlab.github.io/orcapen-sc-pdk"
+
+
+class ArchivedEditionTests(unittest.TestCase):
+    def test_newest_archived_version_is_the_last_history_entry(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.assertIsNone(newest_archived_version(root))
+            (root / "docs").mkdir()
+            history = root / "docs" / "releases-history.json"
+            history.write_text("[]")
+            self.assertIsNone(newest_archived_version(root))
+            history.write_text('[{"version": "3.0.0"}, {"version": "3.0.1"}]')
+            self.assertEqual(newest_archived_version(root), "3.0.1")
+
+    def test_only_this_repositorys_edition_of_that_version_matches(self):
+        self.assertTrue(is_own_archived_edition(f"{PAGES}/v3.0.1/", "3.0.1"))
+        self.assertTrue(is_own_archived_edition(f"{PAGES}/v3.0.1/en/", "3.0.1"))
+        self.assertFalse(is_own_archived_edition(f"{PAGES}/v3.0.0/en/", "3.0.1"))
+        self.assertFalse(is_own_archived_edition(f"{PAGES}/v3.0.10/", "3.0.1"))
+        self.assertFalse(is_own_archived_edition("https://o.github.io/r/v3.0.1/", "3.0.1"))
+
+    def run_main(self, arguments):
+        """Run the script on a small repository; return (exit code, output, requested URLs)."""
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "docs").mkdir()
+            (root / "pyproject.toml").write_text('[project]\nversion = "3.0.2"\n')
+            (root / "README.md").write_text("")
+            (root / "docs" / "releases-history.json").write_text(
+                '[{"version": "3.0.0"}, {"version": "3.0.1"}]'
+            )
+            (root / "docs" / "versions.md").write_text(
+                f"[old]({PAGES}/v3.0.0/en/)\n[previous]({PAGES}/v3.0.1/en/)\n"
+                f"[previous zh]({PAGES}/v3.0.1/)\n"
+                f"[own tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v3.0.2)\n"
+            )
+            requested = []
+
+            def answer(url):
+                requested.append(url)
+                return 404 if "/v3.0.1/" in url else 200
+
+            output = io.StringIO()
+            with (
+                mock.patch.object(check_pinned_links, "ROOT", root),
+                mock.patch.object(check_pinned_links, "status_of", answer),
+                mock.patch("sys.argv", ["check_pinned_links.py", *arguments]),
+                contextlib.redirect_stdout(output),
+            ):
+                code = check_pinned_links.main()
+        return code, output.getvalue(), requested
+
+    def test_skip_option_lists_the_previous_editions_as_skipped(self):
+        code, output, requested = self.run_main(["--skip-current-version"])
+        self.assertEqual(code, 0)
+        self.assertEqual(requested, [f"{PAGES}/v3.0.0/en/"])
+        self.assertIn("docs/versions.md:2: skipped (edition of 3.0.1 is served", output)
+        self.assertIn(f"{PAGES}/v3.0.1/en/", output)
+        self.assertIn("docs/versions.md:3: skipped", output)
+        self.assertIn("unreleased 3.0.2", output)
+        self.assertIn("1 links checked (1 unique), 0 failed, 3 skipped", output)
+
+    def test_without_the_option_every_link_must_resolve(self):
+        code, output, requested = self.run_main([])
+        self.assertEqual(code, 1)
+        self.assertEqual(len(requested), 4)
+        self.assertIn(f"docs/versions.md:2: 404 {PAGES}/v3.0.1/en/", output)
+        self.assertIn("4 links checked (4 unique), 2 failed, 0 skipped", output)
