@@ -212,7 +212,15 @@ subshell, so the shell stays in the repository for step 9:
 )
 ```
 
-It prints `$VERSION`. Record the results on the release Issue and close it.
+It prints `$VERSION`. Then check that the links to a fixed external version still
+resolve (it requests each one, so it is not part of PR CI):
+
+```bash
+uv run python scripts/check_pinned_links.py
+```
+
+It exits non-zero and prints the file, line and URL of any link that is not 200.
+Record the results on the release Issue and close it.
 
 ### 9. Bring `main` back to `develop`
 

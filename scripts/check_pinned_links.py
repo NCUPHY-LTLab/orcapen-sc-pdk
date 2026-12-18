@@ -24,7 +24,7 @@ URL = re.compile(r"https?://[^\s)\]>\"'`]+")
 # A pinned ref is a full commit, a release tag, or a data release tag.
 PINNED_REF = re.compile(r"[0-9a-f]{40}|v\d[\w.-]*|data-\d[\w.-]*")
 SOURCE_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:blob|tree|raw)/([^/#?]+)")
-RELEASE_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/tag/[^/#?]+")
+RELEASE_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/(?:tag|download)/[^/#?]+")
 VERSIONED_SITE = re.compile(r"https://[\w.-]+\.github\.io/[\w.-]+/v\d[\w.-]*/")
 TRAILING_PUNCTUATION = ".,;:"
 

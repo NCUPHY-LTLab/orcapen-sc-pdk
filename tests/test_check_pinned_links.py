@@ -14,6 +14,7 @@ class PinnedLinkTests(unittest.TestCase):
             "https://github.com/o/r/blob/v4.1.0/docs/a.qmd",
             f"https://github.com/o/r/blob/{SHA}/a.py#L1-L9",
             "https://github.com/o/r/releases/tag/data-2026.11.01-r1",
+            "https://github.com/o/r/releases/download/data-2026.11.01-r1/a.tar.gz.part001",
             "https://o.github.io/r/v4.1.0/docs/start/why.html",
         ]
         self.assertTrue(all(is_pinned(url) for url in pinned))
