@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "version": "2.0.0",
+    "tag": "v2.0.0",
+    "asset": "docs-site.tar.gz",
+    "sha256": "23b8eb069b3116a7b0cb25c1aa035a93d7544178deca0d7a7004c27cd52d75fd"
+  }
+]
