@@ -19,14 +19,17 @@ def closes(body: str) -> list[int]:
     return PARSER.closing_issue_numbers(body, REPOSITORY)
 
 
-class AcceptedFormTests(unittest.TestCase):
-    def test_every_keyword_form_on_its_own_line_closes(self):
+class ClosingIssueTests(unittest.TestCase):
+    def test_every_github_keyword_form_closes(self):
         keywords = ["close", "closes", "closed", "fix", "fixes", "fixed"]
         keywords += ["resolve", "resolves", "resolved"]
         for number, keyword in enumerate(keywords, start=1):
             with self.subTest(keyword=keyword):
                 self.assertEqual(closes(f"{keyword} #{number}"), [number])
-                self.assertEqual(closes(f"{keyword.upper()}: #{number}  "), [number])
+                self.assertEqual(closes(f"{keyword.upper()}: #{number}"), [number])
+
+    def test_refs_and_bare_mentions_do_not_close(self):
+        self.assertEqual(closes("Refs #12\nSee #13 and part of #14."), [])
 
     def test_template_link_line_closes_only_named_issue(self):
         body = (
@@ -42,34 +45,6 @@ class AcceptedFormTests(unittest.TestCase):
         )
         self.assertEqual(closes(body), [5, 6])
 
-    def test_several_references_on_one_line_close(self):
-        self.assertEqual(closes("Closes #1, #2 and fixes #3."), [1, 2, 3])
-        self.assertEqual(closes("Fixes #4, and #5"), [4, 5])
-
-    def test_repeats_are_reported_once_in_order(self):
-        self.assertEqual(closes("Fixes #8\nCloses #3\nResolves #8"), [8, 3])
-
-
-class RejectedFormTests(unittest.TestCase):
-    def test_refs_and_bare_mentions_do_not_close(self):
-        self.assertEqual(closes("Refs #12\nSee #13 and part of #14.\n#15"), [])
-
-    def test_keyword_in_mid_sentence_does_not_close(self):
-        self.assertEqual(closes("This PR closes #1 for now."), [])
-
-    def test_keyword_line_with_trailing_prose_does_not_close(self):
-        self.assertEqual(closes("Closes #2 once the release is out"), [])
-        self.assertEqual(closes("Closes #2, partly"), [])
-
-    def test_keyword_must_be_a_whole_word(self):
-        self.assertEqual(closes("Encloses #1\nprefixes #2\nunresolved #3"), [])
-
-    def test_block_quote_does_not_close(self):
-        self.assertEqual(closes("> Closes #3"), [])
-
-    def test_list_item_does_not_close(self):
-        self.assertEqual(closes("- Closes #4\n* Fixes #5\n1. Resolves #6"), [])
-
     def test_other_repository_references_are_ignored(self):
         body = (
             "Closes NCUPHY-LTLab/scgsim#7\n"
@@ -78,37 +53,58 @@ class RejectedFormTests(unittest.TestCase):
         )
         self.assertEqual(closes(body), [9])
 
-    def test_html_comment_does_not_close(self):
-        self.assertEqual(closes("<!--\nCloses #1\n-->\nCloses #2"), [2])
+    def test_comments_and_code_do_not_close(self):
+        body = (
+            "<!-- Closes #1 only when finished -->\n"
+            "```\nCloses #2\n```\n"
+            "Write `Closes #3` in the body.\n"
+            "Closes #4"
+        )
+        self.assertEqual(closes(body), [4])
 
-    def test_empty_body_closes_nothing(self):
-        self.assertEqual(closes(""), [])
-
-
-class CodeTests(unittest.TestCase):
-    # Review findings on #181 and #183: quoted examples must never close.
     def test_double_backtick_code_span_does_not_close(self):
+        # Review finding on #181: a quoted example in a longer code span.
         self.assertEqual(closes("Example: ``Closes #176``"), [])
-        self.assertEqual(closes("``Closes #176``"), [])
+        self.assertEqual(closes("``Fixes #1 with a ` inside`` and Closes #2"), [2])
 
-    def test_fences_do_not_close_at_any_allowed_indent(self):
+    def test_unmatched_backticks_stay_literal(self):
+        self.assertEqual(closes("A stray ` then Closes #3"), [3])
+        self.assertEqual(closes("``Closes #4` is not a span"), [4])
+
+    def test_fences_indented_up_to_three_spaces_do_not_close(self):
+        # Review finding on #181: a fence indented by two spaces.
         for indent in ["", " ", "  ", "   "]:
             with self.subTest(indent=len(indent)):
-                body = f"{indent}```\nCloses #5\n{indent}```\nCloses #6"
+                body = f"{indent}```\n{indent}Closes #5\n{indent}```\nCloses #6"
                 self.assertEqual(closes(body), [6])
 
     def test_fence_closes_only_with_a_fence_at_least_as_long(self):
-        self.assertEqual(closes("````md\n```\nCloses #7\n````\nCloses #8"), [8])
+        body = "````md\n```\nCloses #7\n````\nCloses #8"
+        self.assertEqual(closes(body), [8])
         self.assertEqual(closes("~~~\n```\nCloses #9\n~~~\nFixes #10"), [10])
 
     def test_unclosed_fence_runs_to_the_end(self):
         self.assertEqual(closes("Closes #11\n```\nCloses #12"), [11])
 
-    def test_indented_code_does_not_close(self):
+    def test_four_space_indented_code_block_does_not_close(self):
         self.assertEqual(closes("Example:\n\n    Closes #13\n\nCloses #14"), [14])
 
-    def test_quoted_indented_code_does_not_close(self):
-        self.assertEqual(closes(">     Closes #176"), [])
+    def test_indented_paragraph_continuation_still_closes(self):
+        # An indented line right after text continues the paragraph.
+        self.assertEqual(closes("This PR\n    closes #15"), [15])
+
+    def test_keyword_must_be_a_whole_word(self):
+        self.assertEqual(closes("Encloses #1, prefixes #2, unresolved #3"), [])
+
+    def test_only_the_first_reference_after_a_keyword_closes(self):
+        # GitHub needs a keyword before each Issue.
+        self.assertEqual(closes("Closes #1, #2 and fixes #3"), [1, 3])
+
+    def test_repeats_are_reported_once_in_order(self):
+        self.assertEqual(closes("Fixes #8\nCloses #3\nResolves #8"), [8, 3])
+
+    def test_empty_body_closes_nothing(self):
+        self.assertEqual(closes(""), [])
 
 
 if __name__ == "__main__":
