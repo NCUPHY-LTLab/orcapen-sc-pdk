@@ -4,5 +4,11 @@
     "tag": "v2.0.0",
     "asset": "docs-site.tar.gz",
     "sha256": "23b8eb069b3116a7b0cb25c1aa035a93d7544178deca0d7a7004c27cd52d75fd"
+  },
+  {
+    "version": "3.0.0",
+    "tag": "v3.0.0",
+    "asset": "docs-site.tar.gz",
+    "sha256": "e37d386838e46c5939f4d79ff4464028b4e84f0f00508ae7ddb53e04559e283a"
   }
 ]
