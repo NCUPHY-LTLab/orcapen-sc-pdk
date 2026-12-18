@@ -83,8 +83,10 @@ publishing GitHub releases, after CI and cross-review-gate pass. Scope:
 OrcaPen SC PDK package releases only; data releases, downstream pins and
 external announcements stay with the Human.
 
-This delegation names `vX.Y.Z` tags and releases only: pushing a `vX.Y.ZrcN`
-tag and publishing its prerelease need I-LI's go-ahead.
+I-LI extended the delegation on 2026-12-19 to release candidates: pushing
+`vX.Y.ZrcN` tags on `develop` and publishing their prereleases, as
+`docs/releasing.md` describes. Asked whether these are included, I-LI
+answered 「也授權給你，繼續」.
 
 ## Code Review Rules
 

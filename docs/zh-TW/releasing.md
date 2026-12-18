@@ -362,4 +362,4 @@ release candidate（RC）讓下游專案在新版本定案前，先用它重建�
 
 ## 誰執行發布 {#who-runs-releases}
 
-上述每一步都由 Architecture Lead 執行，包括合併推進 PR、推送標籤與發布 Release，依據是記錄在 [AGENTS.md](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/main/AGENTS.md#releases) 的維護者授權。這項授權只涵蓋 `vX.Y.Z` 標籤與 Release，所以推送 release candidate 標籤與發布它的 prerelease，要先得到維護者同意。只有最新的版本會收到修正，較早的版本保留文件供查閱（見[文件版本](home/versions.md)）。本頁不涵蓋模擬資料 Release（`data-YYYY.MM.DD-rN`）、下游專案的版本釘選與對外公告；這些由維護者負責。
+上述每一步都由 Architecture Lead 執行，包括合併推進 PR、推送標籤與發布 Release，依據是記錄在 [AGENTS.md](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/main/AGENTS.md#releases) 的維護者授權。這項授權也涵蓋 release candidate：`vX.Y.ZrcN` 標籤與它的 prerelease。只有最新的版本會收到修正，較早的版本保留文件供查閱（見[文件版本](home/versions.md)）。本頁不涵蓋模擬資料 Release（`data-YYYY.MM.DD-rN`）、下游專案的版本釘選與對外公告；這些由維護者負責。
