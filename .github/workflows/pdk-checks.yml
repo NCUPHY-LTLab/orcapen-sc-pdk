@@ -17,7 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-      max-parallel: 1
+      # Python versions run in parallel: each job has its own runner and
+      # RUNNER_TEMP, artifact names carry the version, and setup-uv only reads
+      # or saves a shared cache entry, which is safe from two jobs.
       matrix:
         python-version: ["3.12", "3.13"]
     env:

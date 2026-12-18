@@ -1,7 +1,8 @@
 name: Simulation layout checks
 
 on:
-  pull_request:
+  # Pull requests call it from pr-ci.yml, so orcapen-ci includes its result.
+  workflow_call:
   push:
     branches: [develop, main]
 

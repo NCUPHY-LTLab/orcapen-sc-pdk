@@ -1,14 +1,26 @@
-<!-- Copy to .github/pull_request_template.md. Reviewers read the Issue from
-the line below; keep it even when the PR body also says "Closes". -->
+<!-- Differs from the internal template in two places, for this repository:
+1. The link line explains Closes versus Refs, because a merge into develop
+   closes Closes/Fixes/Resolves Issues here (close-issues-on-develop.yml).
+2. It asks for the SemVer impact label that docs/releasing.md requires.
+Reviewers read the Issue from the line below; keep it even when the PR body
+also says "Closes". Small, clear work that skips the Issue (github-flow)
+deletes both reference lines. -->
 Issue: <https://github.com/OWNER/REPO/issues/N>
 
-Closes #N
+<!-- Use Closes #N only for an Issue this merge finishes: merging into develop
+or main then closes it. Keep Refs #N for partial delivery, pending acceptance
+(for example "appears in release X", closed after the release) and
+dependencies; Refs never closes anything. -->
+Refs #N
+
+<!-- Add one impact label before Ready: breaking, enhancement, bug or
+documentation (docs/releasing.md). -->
 
 ## Acceptance
 
 <!-- One box per acceptance criterion of the Issue, ticked with its evidence.
 Claude review is opt-in only, including high-risk PRs. Add `claude-review`
-only when the Human or Architecture explicitly requests it on the Issue or PR;
+only when the Human or the Lead explicitly requests it on the Issue or PR;
 carry their explicit Issue request here, never auto-label for risk or size. -->
 - [ ] <criterion> — <evidence: test, screenshot, CI run, log line>
 
@@ -17,7 +29,7 @@ carry their explicit Issue request here, never auto-label for risk or size. -->
 <!-- Review findings answered `document` or `observe` (github-flow Two-stage
 findings), one line each, so the Human sees what this PR declares outside the
 supported use. Empty if none. -->
-- <condition> — document: <where it is stated> | observe: <triage Issue>
+- <condition> — document: <where it is stated> | observe: <precondition and evidence; link follow-up if needed>
 
 ## CI change
 
@@ -27,4 +39,5 @@ what could break. -->
 
 ## Open decisions
 
-<!-- Anything the Human must decide; empty if none. -->
+<!-- Anything the Human must decide goes on the linked Issue's panel
+(issue-structure P-8); link each item here. Empty if none. -->
