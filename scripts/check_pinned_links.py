@@ -10,7 +10,6 @@ docs build does. Not part of PR CI: the release runbook calls it.
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 import tomllib
@@ -90,44 +89,9 @@ def is_own_current_version(url: str, version: str) -> bool:
     return any(_starts_at_segment(url, prefix) for prefix in [*own_tag_paths, own_edition])
 
 
-class HistoryError(ValueError):
-    """docs/releases-history.json holds an entry the checker cannot rely on."""
-
-
-def newest_archived_version(root: Path) -> str | None:
-    """Version of the last entry in docs/releases-history.json, if there is one.
-
-    The version becomes part of a URL whose failures the checker suppresses, so
-    it must be a final release version X.Y.Z, as the Pages build requires.
-    """
-    history = root / "docs" / "releases-history.json"
-    if not history.is_file():
-        return None
-    entries = json.loads(history.read_text(encoding="utf-8"))
-    if not entries:
-        return None
-    version = entries[-1].get("version") if isinstance(entries[-1], dict) else None
-    if not isinstance(version, str) or not is_final(version):
-        raise HistoryError(
-            f"{history.relative_to(root).as_posix()}: the newest entry's version "
-            f"{version!r} is not a final release version X.Y.Z"
-        )
-    return version
-
-
-def is_own_archived_edition(url: str, version: str) -> bool:
-    """True for the edition of the newest archived release: the Pages build
-    that serves it is the one this release's deployment runs."""
+def is_own_edition(url: str, version: str) -> bool:
+    """True for this repository's documentation-site edition of one version."""
     return _starts_at_segment(url, f"https://{OWN_PAGES_PREFIX}v{version}/")
-
-
-def skip_reason(url: str, version: str, archived_version: str | None) -> str | None:
-    """Why a link is not requested under --skip-current-version, or None."""
-    if is_own_current_version(url, version):
-        return f"unreleased {version}"
-    if archived_version and is_own_archived_edition(url, archived_version):
-        return f"edition of {archived_version} is served once {version} is deployed"
-    return None
 
 
 def _starts_at_segment(url: str, prefix: str) -> bool:
@@ -155,52 +119,68 @@ def status_of(url: str, timeout: float = 15.0) -> int | str:
     return status
 
 
+def final_release_version(text: str) -> str:
+    """argparse type: a final release version X.Y.Z, not a release candidate."""
+    if not is_final(text):
+        raise argparse.ArgumentTypeError(f"{text!r} is not a final release version X.Y.Z")
+    return text
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--skip-current-version",
         action="store_true",
         help="report, but do not request, this repository's own tag and edition of the "
-        "pyproject version (they 404 until it is deployed). For a final version X.Y.Z "
-        "also skip the edition of the newest release in docs/releases-history.json, "
-        "which this release's deployment serves; for a release candidate that edition "
-        "is live and is requested",
+        "pyproject version (they 404 until that release is published)",
+    )
+    parser.add_argument(
+        "--pending-edition",
+        metavar="VERSION",
+        type=final_release_version,
+        help="request this repository's documentation-site edition of the final release "
+        "VERSION like every other link, but report a 404 there as pending, not as a "
+        "failure (the edition is served after the next deployment); any other answer "
+        "for it counts as usual",
     )
     arguments = parser.parse_args()
 
     version = current_version(ROOT)
     links = find_pinned_links(ROOT)
-    archived_version = None
-    if arguments.skip_current_version and is_final(version):
-        try:
-            archived_version = newest_archived_version(ROOT)
-        except HistoryError as error:
-            print(error, file=sys.stderr)
-            return 2
-    checked = []
-    skipped = []  # (link, reason) for every occurrence, as the scanner found them
-    for link in links:
-        reason = None
-        if arguments.skip_current_version:
-            reason = skip_reason(link.url, version, archived_version)
-        if reason:
-            skipped.append((link, reason))
-        else:
-            checked.append(link)
+    skipped = [
+        link
+        for link in links
+        if arguments.skip_current_version and is_own_current_version(link.url, version)
+    ]
+    checked = [link for link in links if link not in skipped]
 
     results: dict[str, int | str] = {}
     failures = []
+    pending = []
     for link in checked:
         if link.url not in results:
             results[link.url] = status_of(link.url)
-        if results[link.url] != 200:
-            failures.append(link)
-            print(f"{link.path}:{link.line}: {results[link.url]} {link.url}")
-    for link, reason in skipped:
-        print(f"{link.path}:{link.line}: skipped ({reason}) {link.url}")
+        if results[link.url] == 200:
+            continue
+        if (
+            arguments.pending_edition
+            and results[link.url] == 404
+            and is_own_edition(link.url, arguments.pending_edition)
+        ):
+            pending.append(link)
+            continue
+        failures.append(link)
+        print(f"{link.path}:{link.line}: {results[link.url]} {link.url}")
+    for link in skipped:
+        print(f"{link.path}:{link.line}: skipped (unreleased {version}) {link.url}")
+    for link in pending:
+        print(
+            f"{link.path}:{link.line}: pending (edition of {arguments.pending_edition} "
+            f"is served after the next deployment) {link.url}"
+        )
 
     summary = f"{len(checked)} links checked ({len(results)} unique)"
-    print(f"{summary}, {len(failures)} failed, {len(skipped)} skipped")
+    print(f"{summary}, {len(failures)} failed, {len(skipped)} skipped, {len(pending)} pending")
     return 1 if failures else 0
 
 

@@ -49,18 +49,25 @@ gh run list --branch develop --event push --commit "$(git rev-parse origin/devel
 
 開始時，`develop` 的 push 檢查可能還在執行；這時可以先做第 1、2 步。有檢查失敗就停下發布，先修好 `develop`。開第 3 步的推進 PR 之前，再列一次準備 PR 合併進 `develop` 的那個 commit 的執行，每一個都必須是 `success`。
 
-各步驟提到的草稿檔（`release-issue.md`、`prepare.md`、`notes.md`、`promotion.md`、`sync.md`、`body.md`）寫在檢出目錄之外的資料夾，避免被 `git` 命令收進去。`DRAFTS` 指向這個資料夾，下面每個命令都以 `"$DRAFTS/<名稱>.md"` 讀寫草稿。開新的 shell 時，要連同 `VERSION` 與 `ISSUE` 重新設定 `DRAFTS`。
+各步驟提到的草稿檔（`release-issue.md`、`prepare.md`、`notes.md`、`promotion.md`、`sync.md`、`body.md`）寫在檢出目錄之外的資料夾，避免被 `git` 命令收進去。`DRAFTS` 指向這個資料夾，下面每個命令都以 `"$DRAFTS/<名稱>.md"` 讀寫草稿。
 
 ```bash
 DRAFTS="$HOME/orcapen-release-drafts"
 mkdir -p "$DRAFTS"
 ```
 
+整個發布都在同一個 shell 中進行。若不得不開新的 shell，要把後面的步驟會讀的每個變數重新設定：
+
+- `DRAFTS`：如上。
+- `VERSION` 與 `ISSUE`：在第 1 步設定（release candidate 的 `VERSION` 在 release candidate 一節設定）。
+- `PREVIOUS`：上面設定的，也就是你開始時標為 Latest 的 Release；不要在發布後重新執行查詢，它會得到 `VERSION`。
+- `RUN`：第 6 步設定的工作流程執行編號（release candidate 在該節第 2 項設定）；以及 `PAGES_RUN`，在第 5 步設定，只在重跑失敗的 Pages 執行時才用到。
+
 ## 發布步驟 {#release-steps}
 
 ### 1. 開發布 Issue {#open-the-release-issue}
 
-先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）；只有「Other changes」就是 PATCH。在 `gh issue create` 那一行之前，先依結果設好 `VERSION`；Issue 一建立，就設好 `ISSUE`。第 2 到 9 步都會讀這兩個變數與 `DRAFTS`（在「開始之前」設定），開新的 shell 時三者都要重新設定。
+先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）；只有「Other changes」就是 PATCH。在 `gh issue create` 那一行之前，先依結果設好 `VERSION`；Issue 一建立，就設好 `ISSUE`。第 2 到 9 步都會讀這兩個變數；不得不開新的 shell 時，要重新設定哪些變數，見「開始之前」。
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
@@ -114,10 +121,11 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    ```
 
 5. **MAJOR 版本**另在兩個版本頁加上「從 N.x 升級」一節（錨點 `#upgrading-from-Nx`），列出每項破壞性變更與使用者要改的地方，並由「入門」、「概覽」與 README 連過去。
-6. **固定連結。** 檢查指向外部固定版本的連結都還能開啟。要等這次發布部署後才存在的連結，只列為略過、不請求：這一版自己的標籤與文件；正式版 `X.Y.Z` 另外略過 `docs/releases-history.json` 最新一筆的文件（第 4 項剛加上這一筆，第 3 項把它連成 `PREVIOUS` 的較早文件）。release candidate（`X.Y.ZrcN`）不做第 3、4 項，那份文件已經上線，所以和其他連結一樣要請求。沒有被略過的連結都必須有回應。
+6. **固定連結。** 檢查指向外部固定版本的連結都還能開啟。新標籤還不存在，所以它的連結只列為略過、不請求。第 3 項剛連上的 `PREVIOUS` 文件，要等這次發布部署後才會提供，所以那裡的 404 報告為待部署（pending），不算失敗。其他連結都必須有回應。
 
    ```bash
-   uv run python scripts/check_pinned_links.py --skip-current-version
+   uv run python scripts/check_pinned_links.py --skip-current-version \
+     --pending-edition "$PREVIOUS"
    ```
 
 提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項中適用的項目（release candidate 沒有第 3、4 項；第 5 項只用於 MAJOR 版本），以及下面的檢查與差異，各放一個方塊，並附證據：命令輸出的那一行，或 CI 的執行。開 PR 時已有證據的方塊就勾選。CI 要等 PR 開啟後才第一次執行，所以「檢查」那個方塊開 PR 時不勾，等 CI 結束後再附上執行並勾選（編輯 PR 說明不會啟動 CI）。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。
@@ -187,7 +195,7 @@ gh pr merge <promotion-pr> --merge
 
 只在 `orcapen-ci` 與 `cross-review-gate` 都顯示 `pass` 時合併；檢查約需 20 分鐘。使用 merge commit：squash 或 rebase 會在 `main` 留下 `develop` 沒有的 commit，之後的推進就會衝突。
 
-推進 PR 的 head 是 `develop`，所以推送到準備分支不會改變它。審查意見需要修改時：照第 2 步回覆意見並解決對話，把推進 PR 轉成草稿（`gh pr ready <promotion-pr> --undo`），讓修正經由它自己的 PR 合併進 `develop`，等推進 PR 的 head 包含這項修正後，再把它標為 Ready（`gh pr ready <promotion-pr>`）。標為 Ready 時，CI 與 Codex 審查會重新執行。
+推進 PR 的 head 是 `develop`，所以推送到準備分支不會改變它。推進 PR 上的審查意見需要修改時：照第 2 步回覆意見並解決對話，把推進 PR 轉成草稿（`gh pr ready <promotion-pr> --undo`），讓修正經由它自己的 PR 合併進 `develop`，等推進 PR 的 head 包含這項修正後，再把它標為 Ready（`gh pr ready <promotion-pr>`）。標為 Ready 時，CI 與 Codex 審查會重新執行。hotfix 的 PR 有自己的 head，見 [hotfix](#hotfix)。
 
 從這裡到第 6 步請不要中斷：Pages 部署後，網站就會請使用者安裝 `v$VERSION`，而這個標籤要到第 6 步推送後才存在。
 
@@ -339,10 +347,16 @@ None.
 
 release candidate（RC）讓下游專案在新版本定案前，先用它重建版圖。RC 從 `develop` 發出；`main` 與文件網站都不變。
 
-1. 做[第 1 步](#open-the-release-issue)，再以 RC 版本做[第 2 步](#prepare-develop)：`VERSION` 設為 `X.Y.ZrcN`（N 從 1 開始），且不做版本頁與歷史清單（第 3、4 項），這兩項留到正式版。說明草稿列出破壞性變更。第 6 項的固定連結檢查只略過這個 release candidate 自己的標籤與文件：最新封存的那份文件已經上線，所以要請求。
+1. 做[第 1 步](#open-the-release-issue)，再以 RC 版本做[第 2 步](#prepare-develop)：`VERSION` 設為 `X.Y.ZrcN`（N 從 1 開始），且不做版本頁與歷史清單（第 3、4 項），這兩項留到正式版。說明草稿列出破壞性變更。第 6 項不加 `--pending-edition`：release candidate 不為 `PREVIOUS` 加一列，所以每一份封存的文件都必須有回應。
 
    ```bash
    VERSION=4.0.0rc1   # 這次要發的 release candidate
+   ```
+
+   第 2 步的第 6 項這樣執行：
+
+   ```bash
+   uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
 2. 準備 PR 合併後，在 `develop` 的最新 commit 打標籤。標籤推送前不要再合併其他 PR 進 `develop`：標籤不在 `develop` 最新 commit 上時，工作流程會拒絕。
@@ -394,7 +408,7 @@ release candidate（RC）讓下游專案在新版本定案前，先用它重建�
   git switch -c "hotfix/$VERSION" "v$PREVIOUS"
   ```
 
-  這個 PR 進 `main`，不進 `develop`。它標 `bug`，包含修正與 `$VERSION` 的第 2 步變更，並以 `Refs #$ISSUE` 連到發布 Issue。接著做第 4 到 9 步；第 9 步會把修正帶回 `develop`。
+  這個 PR 進 `main`，不進 `develop`。它標 `bug`，包含修正與 `$VERSION` 的第 2 步變更，並以 `Refs #$ISSUE` 連到發布 Issue。接著做第 4 到 9 步；第 9 步會把修正帶回 `develop`。hotfix PR 上的審查意見直接在它自己的分支上修正：回覆意見並解決對話，把 PR 轉成草稿（`gh pr ready <pr> --undo`），把修正推送到 `hotfix/$VERSION`，再把它標為 Ready（`gh pr ready <pr>`）。
 - **已發布的標籤不移動。** 使用者會固定使用它；有問題的版本由新的 PATCH 取代。
 
 ## 誰執行發布 {#who-runs-releases}

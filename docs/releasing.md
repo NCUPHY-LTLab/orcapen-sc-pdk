@@ -83,13 +83,25 @@ pull request merged into `develop`; all of them must be `success`.
 Write the draft files the steps name (`release-issue.md`, `prepare.md`,
 `notes.md`, `promotion.md`, `sync.md`, `body.md`) in a directory outside the
 checkout, so that no `git` command can pick them up. `DRAFTS` names it, and
-every command below reads and writes a draft as `"$DRAFTS/<name>.md"`. Set
-`DRAFTS` again in any new shell, together with `VERSION` and `ISSUE`.
+every command below reads and writes a draft as `"$DRAFTS/<name>.md"`.
 
 ```bash
 DRAFTS="$HOME/orcapen-release-drafts"
 mkdir -p "$DRAFTS"
 ```
+
+Keep one shell for the whole release. If a new shell is unavoidable, set again
+every variable the remaining steps read:
+
+- `DRAFTS`, above;
+- `VERSION` and `ISSUE`, set in step 1 (the release-candidate section sets
+  `VERSION` for a release candidate);
+- `PREVIOUS`, set above: the release that was Latest when you started, not
+  the result of running the lookup again after publishing, which names
+  `VERSION`;
+- `RUN`, the workflow run id that step 6 sets (step 2 of the release-candidate
+  section for a release candidate), and `PAGES_RUN`, set in step 5 and read
+  only to rerun a failed Pages run.
 
 ## Release steps {#release-steps}
 
@@ -98,8 +110,8 @@ mkdir -p "$DRAFTS"
 Preview the generated list. Its highest group decides the bump
 ([labels](#labels)); "Other changes" alone means a PATCH. Set `VERSION` to the
 result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
-exists. Steps 2 to 9 read both variables and `DRAFTS` (set under "Before you
-start"), so set all three again in any new shell.
+exists. Steps 2 to 9 read both variables; "Before you start" lists what to set
+again if you must open a new shell.
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
@@ -174,18 +186,15 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 5. **For a MAJOR release,** an "Upgrading from N.x" section on both Versions
    pages (anchor `#upgrading-from-Nx`) with every breaking change and what
    users change, linked from Get Started, Overview and the README.
-6. **Pinned links.** Check that links to fixed external versions resolve.
-   Links that do not exist until this release is deployed are listed as
-   skipped, not requested: this release's own tag and edition and, for a final
-   version `X.Y.Z`, the edition of the newest entry in
-   `docs/releases-history.json`, which item 4 has just appended and item 3
-   linked as the earlier documentation of `PREVIOUS`. A release candidate
-   (`X.Y.ZrcN`) leaves out items 3 and 4, so that edition is already live and
-   is requested like every other link. Every link that is not skipped must
-   answer.
+6. **Pinned links.** Check that links to fixed external versions resolve. The
+   new tag does not exist yet, so its links are listed as skipped, not
+   requested. The edition of `PREVIOUS` that item 3 just linked is served only
+   after this release is deployed, so a 404 there is reported as pending, not
+   as a failure. Every other link must answer.
 
    ```bash
-   uv run python scripts/check_pinned_links.py --skip-current-version
+   uv run python scripts/check_pinned_links.py --skip-current-version \
+     --pending-edition "$PREVIOUS"
    ```
 
 Commit, push and open the pull request. Add exactly the files listed below
@@ -290,13 +299,15 @@ Merge only when `orcapen-ci` and `cross-review-gate` show `pass`; they take
 about 20 minutes. Use a merge commit: a squash or rebase would put commits on
 `main` that `develop` lacks, and later promotions would conflict.
 
-The head of the promotion pull request is `develop`, so a push to the
-preparation branch does not change it. When a review finding needs a change:
-answer the finding and resolve its conversation as in step 2, convert the
-promotion pull request to a draft (`gh pr ready <promotion-pr> --undo`), merge
-the fix into `develop` through its own pull request, and mark the promotion
-pull request Ready (`gh pr ready <promotion-pr>`) once its head includes the
-fix. CI and the Codex review run again when it becomes Ready.
+The head of a promotion pull request is `develop`, so a push to the
+preparation branch does not change it. When a review finding on a promotion
+pull request needs a change: answer the finding and resolve its conversation
+as in step 2, convert the promotion pull request to a draft
+(`gh pr ready <promotion-pr> --undo`), merge the fix into `develop` through its
+own pull request, and mark the promotion pull request Ready
+(`gh pr ready <promotion-pr>`) once its head includes the fix. CI and the Codex
+review run again when it becomes Ready. A hotfix pull request has its own head;
+see [hotfix](#hotfix).
 
 From here to step 6, work without a break: once Pages deploys, the live site
 tells users to install `v$VERSION`, which does not exist until step 6 pushes
@@ -490,12 +501,18 @@ and the documentation site do not change.
 1. Run [step 1](#open-the-release-issue), then [step 2](#prepare-develop) with
    `VERSION` set to the RC version, `X.Y.ZrcN` with N counting from 1, and
    without the Versions rows and the history entry (items 3 and 4); those come
-   with the final version. The notes draft lists the breaking changes. The
-   pinned-link check of item 6 skips only the release candidate's own tag and
-   edition: the newest archived edition is already live, so it is requested.
+   with the final version. The notes draft lists the breaking changes. Item 6
+   runs without `--pending-edition`: a release candidate adds no row for
+   `PREVIOUS`, so every archived edition must answer.
 
    ```bash
    VERSION=4.0.0rc1   # the release candidate being made
+   ```
+
+   In step 2, run item 6 as:
+
+   ```bash
+   uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
 2. Once the preparation pull request is merged, tag the head of `develop`.
@@ -567,7 +584,10 @@ and the documentation site do not change.
   The pull request goes into `main`, not `develop`. It is labeled `bug`,
   carries the fix and the step 2 changes for `$VERSION`, and writes
   `Refs #$ISSUE` for the release Issue. Then run steps 4 to 9; step 9 brings
-  the fix back into `develop`.
+  the fix back into `develop`. Fix a review finding on the hotfix pull request
+  on its own branch: answer it and resolve its conversation, convert the pull
+  request to a draft (`gh pr ready <pr> --undo`), push the fix to
+  `hotfix/$VERSION`, and mark it Ready again (`gh pr ready <pr>`).
 - **A published tag stays where it is.** Users pin it; a PATCH release
   replaces a faulty one.
 
