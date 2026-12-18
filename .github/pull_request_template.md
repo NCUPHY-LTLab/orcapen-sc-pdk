@@ -8,9 +8,11 @@ deletes both reference lines. -->
 Issue: <https://github.com/OWNER/REPO/issues/N>
 
 <!-- Use Closes #N only for an Issue this merge finishes: merging into develop
-or main then closes it. Keep Refs #N for partial delivery, pending acceptance
+or main then closes it. Into develop, Closes #N closes only as a paragraph of
+its own, as below, with blank lines around it; in a sentence, list, quote or
+code it closes nothing. Keep Refs #N for partial delivery, pending acceptance
 (for example "appears in release X", closed after the release) and
-dependencies; Refs never closes anything. -->
+dependencies; Refs #N never closes. -->
 Refs #N
 
 <!-- Add one impact label before Ready: breaking, enhancement, bug or
