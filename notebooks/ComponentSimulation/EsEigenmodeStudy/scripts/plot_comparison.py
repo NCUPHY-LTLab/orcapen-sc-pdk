@@ -590,7 +590,6 @@ def convergence_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
         vertical_spacing=0.08,
         row_heights=[0.55, 0.45],
     )
-    changes = []
     for column, case in enumerate(cases, start=1):
         frequencies = {
             int(row["pass"]): float(row["value"])
@@ -624,14 +623,15 @@ def convergence_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
             (frequencies[number] - frequencies[number - 1]) / frequencies[number - 1] * 100
             for number in numbers[1:]
         ]
-        changes += steps
         figure.add_trace(
-            go.Bar(
+            go.Scatter(
                 x=numbers[1:],
                 y=steps,
                 name=words.solvers["eigenmode"],
                 showlegend=False,
-                marker={"color": ink.eigenmode, "line": {"width": 0}, "cornerradius": 4},
+                mode="lines+markers",
+                line={"color": ink.eigenmode, "width": 2},
+                marker={"color": ink.eigenmode, "size": 8, "symbol": "square"},
                 hovertemplate=f"{words.on_pass.format(number='%{x}')}: %{{y:+.3f}} %"
                 f"<extra>{words.coupons[case.name]}</extra>",
             ),
@@ -639,17 +639,13 @@ def convergence_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
             col=column,
         )
     figure.update_layout(base_layout(ink))
-    figure.update_layout(bargap=0.4, margin={"l": 72, "t": 48})
+    figure.update_layout(margin={"l": 72, "t": 48})
     style_axes(figure, ink)
     figure.update_xaxes(dtick=1, showgrid=False)
     figure.update_xaxes(title_text=words.amr_pass, row=2)
     figure.update_yaxes(title_text=words.frequency_axis, row=1, col=1)
-    figure.update_yaxes(
-        title_text=words.pass_change_axis, row=2, col=1, range=centred_range(changes)
-    )
-    for column in range(2, len(cases) + 1):
-        figure.update_yaxes(range=centred_range(changes), row=2, col=column)
-    figure.update_yaxes(row=2, **zero_line(ink))
+    figure.update_yaxes(title_text=words.pass_change_axis, row=2, col=1)
+    figure.update_yaxes(row=2, rangemode="tozero", **zero_line(ink))
     return figure
 
 
