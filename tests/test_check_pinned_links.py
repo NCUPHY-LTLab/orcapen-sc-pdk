@@ -16,6 +16,10 @@ class PinnedLinkTests(unittest.TestCase):
             "https://github.com/o/r/releases/tag/data-2026.11.01-r1",
             "https://github.com/o/r/releases/download/data-2026.11.01-r1/a.tar.gz.part001",
             "https://o.github.io/r/v4.1.0/docs/start/why.html",
+            "https://github.com/o/r/tree/0.11.0",
+            f"https://github.com/o/r/commit/{SHA}",
+            f"https://github.com/o/r/archive/{SHA}.zip",
+            "https://github.com/o/r/archive/refs/tags/v1.0.0.tar.gz",
         ]
         self.assertTrue(all(is_pinned(url) for url in pinned))
 
@@ -25,6 +29,8 @@ class PinnedLinkTests(unittest.TestCase):
             "https://github.com/o/r/tree/develop",
             "https://github.com/o/r/issues/4",
             "https://github.com/o/r/releases/latest",
+            "https://github.com/o/r/archive/main.zip",
+            "https://github.com/o/r/commit/abc1234",
             "https://o.github.io/r/",
             "https://example.com/v1/page",
         ]

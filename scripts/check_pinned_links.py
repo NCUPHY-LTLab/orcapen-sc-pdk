@@ -21,10 +21,14 @@ OWN_REPOSITORY = "NCUPHY-LTLab/orcapen-sc-pdk"
 OWN_PAGES_PREFIX = "ncuphy-ltlab.github.io/orcapen-sc-pdk/"
 
 URL = re.compile(r"https?://[^\s)\]>\"'`]+")
-# A pinned ref is a full commit, a release tag, or a data release tag.
-PINNED_REF = re.compile(r"[0-9a-f]{40}|v\d[\w.-]*|data-\d[\w.-]*")
-SOURCE_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/(?:blob|tree|raw)/([^/#?]+)")
-RELEASE_LINK = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/releases/(?:tag|download)/[^/#?]+")
+# A pinned ref is a full commit, or a tag that starts with a version number
+# (`v4.1.0`, `0.11.0`) or `data-`. Branch names such as `main` are not pinned.
+PINNED_REF = re.compile(r"[0-9a-f]{40}|v?\d[\w.-]*|data-\d[\w.-]*")
+GITHUB_REF_LINK = re.compile(
+    r"https://github\.com/[\w.-]+/[\w.-]+/"
+    r"(?:blob|tree|raw|commit|releases/tag|releases/download|archive)/(?:refs/tags/)?([^/#?]+)"
+)
+ARCHIVE_SUFFIX = re.compile(r"\.(?:zip|tar\.gz)$")
 VERSIONED_SITE = re.compile(r"https://[\w.-]+\.github\.io/[\w.-]+/v\d[\w.-]*/")
 TRAILING_PUNCTUATION = ".,;:"
 
@@ -37,10 +41,11 @@ class PinnedLink:
 
 
 def is_pinned(url: str) -> bool:
-    source = SOURCE_LINK.match(url)
-    if source:
-        return PINNED_REF.fullmatch(source.group(1)) is not None
-    return bool(RELEASE_LINK.match(url) or VERSIONED_SITE.match(url))
+    github = GITHUB_REF_LINK.match(url)
+    if github:
+        ref = ARCHIVE_SUFFIX.sub("", github.group(1))
+        return PINNED_REF.fullmatch(ref) is not None
+    return VERSIONED_SITE.match(url) is not None
 
 
 def source_files(root: Path) -> list[Path]:
