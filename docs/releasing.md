@@ -482,9 +482,8 @@ The Architecture Lead runs every step above, including merging the promotion
 pull request, pushing the tags and publishing the releases, under the
 maintainer's delegation recorded in
 [AGENTS.md](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/main/AGENTS.md#releases).
-That delegation names `vX.Y.Z` tags and releases only, so pushing a release
-candidate tag and publishing its prerelease wait for the maintainer's
-go-ahead. Only the latest release receives fixes; earlier releases keep their
+The delegation covers release candidates too: `vX.Y.ZrcN` tags and their
+prereleases. Only the latest release receives fixes; earlier releases keep their
 documentation for reference ([Versions](home/versions.md)). This page does not
 cover simulation-data releases (`data-YYYY.MM.DD-rN`), version pins in
 downstream projects or external announcements; those stay with the maintainer.
