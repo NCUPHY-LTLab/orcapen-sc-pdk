@@ -1949,15 +1949,19 @@ def microstrip(
 
 strip = strip_metal = microstrip
 
+# GDSFactory's routers default to a cell named "straight", which this PDK no
+# longer has (#103), so the strategies that use it bind GDSFactory's own straight.
 route_single = route_single_cpw = partial(
     gf.routing.route_single,
     cross_section=cpw,
     bend="bend_circular",
+    straight=partial(gf.components.straight, cross_section=cpw),
 )
 route_bundle = route_bundle_cpw = partial(
     gf.routing.route_bundle,
     cross_section="coplanar_waveguide",
     bend="bend_circular",
+    straight=partial(gf.components.straight, cross_section="coplanar_waveguide"),
 )
 route_single_sbend = route_single_sbend_cpw = partial(
     gf.routing.route_single_sbend,

@@ -31,15 +31,6 @@ sidebar: overview
 | `tsv_grounded_simple_pad` | `tsv_grounded_square_pad_qubit` |
 | 模組 `orcapen_sc_pdk.cells.simulation.scgsim.simple_pad` | 模組 `orcapen_sc_pdk.cells.simulation.scgsim.grounded_pad_qubit_coupon` |
 
-`orcapen_sc_pdk.tech` 的 `route_single` 與 `route_bundle`，以及 GDSFactory 本身的佈線函式，在未指定時會查找名為 `straight` 的元件。啟用 OrcaPen 後這個查找會失敗：GDSFactory 只發出 `Routing failed` 警告，並畫出錯誤路徑而不是佈線。請明確傳入直線元件：
-
-```python
-import gdsfactory as gf
-from orcapen_sc_pdk import tech
-
-tech.route_single(c, port1, port2, straight=gf.components.straight)
-```
-
 ### 現在會引發錯誤的輸入
 
 2.0.0 會默默取整或照樣繪製下列輸入；3.0.0 則引發 `ValueError` 並指出參數名稱。

@@ -43,19 +43,6 @@ The old names have no aliases. Change imports, module paths and
 | `tsv_grounded_simple_pad` | `tsv_grounded_square_pad_qubit` |
 | Module `orcapen_sc_pdk.cells.simulation.scgsim.simple_pad` | Module `orcapen_sc_pdk.cells.simulation.scgsim.grounded_pad_qubit_coupon` |
 
-`route_single` and `route_bundle` from `orcapen_sc_pdk.tech`, like
-GDSFactory's own routing functions, look up a cell named `straight` unless you
-pass one. With OrcaPen active, that lookup fails: GDSFactory warns
-`Routing failed` and draws an error path instead of the route. Pass the
-straight explicitly:
-
-```python
-import gdsfactory as gf
-from orcapen_sc_pdk import tech
-
-tech.route_single(c, port1, port2, straight=gf.components.straight)
-```
-
 ### Inputs that now raise an error
 
 2.0.0 rounded or drew these inputs silently. 3.0.0 raises a `ValueError` that

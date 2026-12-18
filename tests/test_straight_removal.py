@@ -1,5 +1,7 @@
 """The PDK's own `straight` cell is gone; routes keep their geometry without it."""
 
+import inspect
+import warnings
 from functools import partial
 
 import gdsfactory as gf
@@ -8,10 +10,11 @@ from geometry_checks import flat_layers
 
 import orcapen_sc_pdk.cells as pdk_cells
 from orcapen_sc_pdk.pdk import PDK
-from orcapen_sc_pdk.tech import route_astar, route_bundle_cpw
+from orcapen_sc_pdk.tech import route_astar, route_bundle_cpw, routing_strategies
 
 CPW = "cpw_6_7_6"
 ETCH_OBSTACLE = "D0_TOP_M1_ETCH"
+ERROR_PATH = gf.CONF.layer_error_path
 
 
 @gf.cell
@@ -113,4 +116,64 @@ def test_route_bundle_cpw_geometry_is_unchanged() -> None:
     before = _bundle_cpw(removed_pdk_straight)
     after = _bundle_cpw(gf.components.straight)
 
+    assert set(_xor_area_by_layer(before, after).values()) == {0.0}
+
+
+def _route_facing_ports(strategy, **kwargs) -> gf.Component:
+    """Route two default-CPW ports that face each other 600 um apart, 300 um offset."""
+    PDK.activate()
+    c = gf.Component()
+    start = c << gf.components.straight(length=50, cross_section="coplanar_waveguide")
+    end = c << gf.components.straight(length=50, cross_section="coplanar_waveguide")
+    end.drotate(180)
+    end.dmove((600, 300))
+    if "port1" in inspect.signature(strategy).parameters:
+        strategy(c, start.ports["o2"], end.ports["o2"], **kwargs)
+    else:
+        strategy(c, [start.ports["o2"]], [end.ports["o2"]], **kwargs)
+    return c
+
+
+# These strategies already failed the same way at v2.0.0, before the straight
+# was removed; #166 leaves them as they are.
+FAILED_AT_V2_0_0 = {
+    "route_single_sbend": "the PDK has no 'bend_s' cell",
+    "route_bundle_sbend": "the PDK has no 'bend_s' cell",
+    "route_bundle_sbend_cpw": "the PDK has no 'bend_s' cell",
+    "route_bundle_all_angle": "the PDK has no 'straight_all_angle' cell",
+    "route_bundle_all_angle_cpw": "the PDK has no 'straight_all_angle' cell",
+}
+NEEDS_DOROUTES = {"route_astar", "route_astar_cpw"}
+
+
+def _strategy_case(name: str):
+    if name in NEEDS_DOROUTES:
+        reason = "doroutes needs a GDSFactory+ API key and an external service"
+        return pytest.param(name, marks=pytest.mark.skip(reason=reason))
+    if name in FAILED_AT_V2_0_0:
+        reason = f"already failed at v2.0.0: {FAILED_AT_V2_0_0[name]}"
+        return pytest.param(
+            name, marks=pytest.mark.xfail(raises=ValueError, strict=True, reason=reason)
+        )
+    return pytest.param(name)
+
+
+@pytest.mark.parametrize("name", [_strategy_case(name) for name in routing_strategies])
+def test_routing_strategy_routes_with_its_defaults(name: str) -> None:
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        routed = _route_facing_ports(routing_strategies[name])
+
+    assert not [w for w in caught if "Routing failed" in str(w.message)]
+    assert ERROR_PATH not in flat_layers(routed)
+    assert len(routed.insts) > 2, "the strategy placed nothing between the ports"
+
+
+@pytest.mark.parametrize("name", ["route_single", "route_bundle"])
+def test_default_route_geometry_is_unchanged(name: str) -> None:
+    strategy = routing_strategies[name]
+    before = _route_facing_ports(strategy, straight=removed_pdk_straight)
+    after = _route_facing_ports(strategy)
+
+    assert ERROR_PATH not in flat_layers(before)
     assert set(_xor_area_by_layer(before, after).values()) == {0.0}
