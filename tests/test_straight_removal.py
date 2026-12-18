@@ -131,18 +131,12 @@ def _route_facing_ports(strategy, **kwargs) -> gf.Component:
         strategy(c, start.ports["o2"], end.ports["o2"], **kwargs)
     else:
         strategy(c, [start.ports["o2"]], [end.ports["o2"]], **kwargs)
+    # The all-angle strategies place virtual instances; make them real so the
+    # checks below see their geometry.
+    c.insert_vinsts()
     return c
 
 
-# These strategies already failed the same way at v2.0.0, before the straight
-# was removed; #166 leaves them as they are.
-FAILED_AT_V2_0_0 = {
-    "route_single_sbend": "the PDK has no 'bend_s' cell",
-    "route_bundle_sbend": "the PDK has no 'bend_s' cell",
-    "route_bundle_sbend_cpw": "the PDK has no 'bend_s' cell",
-    "route_bundle_all_angle": "the PDK has no 'straight_all_angle' cell",
-    "route_bundle_all_angle_cpw": "the PDK has no 'straight_all_angle' cell",
-}
 NEEDS_DOROUTES = {"route_astar", "route_astar_cpw"}
 
 
@@ -150,11 +144,6 @@ def _strategy_case(name: str):
     if name in NEEDS_DOROUTES:
         reason = "doroutes needs a GDSFactory+ API key and an external service"
         return pytest.param(name, marks=pytest.mark.skip(reason=reason))
-    if name in FAILED_AT_V2_0_0:
-        reason = f"already failed at v2.0.0: {FAILED_AT_V2_0_0[name]}"
-        return pytest.param(
-            name, marks=pytest.mark.xfail(raises=ValueError, strict=True, reason=reason)
-        )
     return pytest.param(name)
 
 
