@@ -71,6 +71,20 @@ class VersionSourceTests(unittest.TestCase):
             mismatches, [], f"expected {expected} from pyproject.toml:\n" + "\n".join(mismatches)
         )
 
+    def test_packaged_usage_resources_contain_no_quarto_shortcodes(self):
+        # orcapen_build.py copies these sources into the wheel without Quarto, so a
+        # shortcode such as {{< var version >}} would reach offline readers raw.
+        inventory = tomllib.loads((ROOT / "docs/usage/resources.toml").read_text())
+        packaged = [ROOT / item["source"] for item in inventory["resources"]]
+        self.assertTrue(packaged)
+        with_shortcodes = [
+            f"{path.relative_to(ROOT)}:{number}"
+            for path in packaged
+            for number, line in enumerate(path.read_text().splitlines(), start=1)
+            if "{{<" in line
+        ]
+        self.assertEqual(with_shortcodes, [])
+
     def test_patterns_find_current_version_mentions_only(self):
         sample = """
 uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v9.9.1"
