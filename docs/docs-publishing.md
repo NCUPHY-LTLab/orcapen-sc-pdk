@@ -54,3 +54,4 @@ to `docs/releases-history.json` with its version, tag and SHA-256 from that
 release's `SHA256SUMS`. Pages downloads only these named archives and retains
 them under `vVERSION/`; Askr lists the real editions in its version menu.
 The history list is empty for the first release.
+See [Releases](releasing.md) for the full release procedure.

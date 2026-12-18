@@ -45,6 +45,17 @@ and enforced, retain the current CI and existing authorized merge process; do
 not enable per-PR auto-merge. After that gate is verified and enforced, follow
 the shared GitHub Flow merge process.
 
+## Releases
+
+Follow `docs/releasing.md` for versions, labels and release steps. Label every
+PR with its SemVer impact: `breaking`, `enhancement`, `bug` or `documentation`.
+
+The Human (I-LI) delegated package releases to this repository's Architecture
+Lead on 2026-12-18: merging promotion PRs into main, pushing `vX.Y.Z` tags and
+publishing GitHub releases, after CI and cross-review-gate pass. Scope:
+OrcaPen SC PDK package releases only; data releases, downstream pins and
+external announcements stay with the Human.
+
 ## Code Review Rules
 
 - Review against the Issue named on the PR's `Issue:` line; a PR with no

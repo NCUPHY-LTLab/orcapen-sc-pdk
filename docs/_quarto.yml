@@ -325,6 +325,7 @@ website:
         - section: Documentation
           contents:
             - docs-publishing.md
+            - releasing.md
             - features/docs-theme.md
         - section: Package usage resources
           contents:
