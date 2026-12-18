@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib
+import importlib.metadata
 import inspect
 import pkgutil
 from functools import lru_cache, partial
@@ -80,4 +81,5 @@ __all__ = [
     "validate_interface_preset_records",
 ]
 
-__version__ = "3.0.1"
+# pyproject.toml is the only place the version is written.
+__version__ = importlib.metadata.version("orcapen-sc-pdk")

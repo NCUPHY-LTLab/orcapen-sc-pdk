@@ -3,11 +3,11 @@ title: "文件版本"
 sidebar: overview
 ---
 
-本站介紹 OrcaPen **3.0.1**。請依[散布與安裝](../distribution.md)從 [`v3.0.1` 標籤](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v3.0.1)安裝。若專案使用 2.0.0，請先閱讀[從 2.x 升級](#upgrading-from-2x)。
+本站介紹 OrcaPen **{{< var version >}}**。請依[散布與安裝](../distribution.md)從 [`v{{< var version >}}` 標籤](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v{{< var version >}})安裝。若專案使用 2.0.0，請先閱讀[從 2.x 升級](#upgrading-from-2x)。
 
 | 版本 | 安裝來源 | 文件 |
 | --- | --- | --- |
-| 3.0.1（目前版本） | 發布標籤 `v3.0.1` | 本站 |
+| {{< var version >}}（目前版本） | 發布標籤 `v{{< var version >}}` | 本站 |
 | 3.0.0 | [發布標籤 `v3.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.0) | [3.0.0 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.0/) |
 | 2.0.0 | [發布標籤 `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/) |
 | 預覽版（中繼資料 1.0.0） | [公開原始碼預覽版](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/947a216d295d3ceadd1dc06bcd34e8aebf61ff0c) | 未保存 |
