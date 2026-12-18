@@ -20,11 +20,20 @@
 # "Codex reviewed" is this harness's own condition. It is not a GitHub
 # APPROVED review and does not replace required approvals or CODEOWNERS; the
 # status text reports the two separately. A reaction or another SHA is not evidence.
+#
+# Differs from the internal template, for this public repository:
+# 1. No pull_request_target trigger. GitHub's default Actions policy blocks it
+#    in public repositories (every run ended in startup_failure). PR lifecycle
+#    and label events reach the gate through cross-review-refresh.yml and the
+#    workflow_run path below, like formal reviews.
+# 2. The signal resolver accepts pull_request runs as well as
+#    pull_request_review runs, and without a PR association it also matches the
+#    run SHA against a PR's current head SHA, because GitHub records the PR head
+#    (not the test merge commit) as the run SHA for these events. A match must
+#    be unique; the gate then reads everything from the API.
 name: Cross-review gate
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
   issue_comment:
     types: [created, edited]
   workflow_run:
@@ -52,7 +61,7 @@ jobs:
           set -euo pipefail
           # The merge-ref workflow is only a wake-up signal. Never use its
           # output, artifacts, checkout, or conclusion as review evidence.
-          run=$(jq -ce '.workflow_run | select(.event == "pull_request_review"
+          run=$(jq -ce '.workflow_run | select((.event | IN("pull_request_review", "pull_request"))
             and (.path | split("@")[0]) == ".github/workflows/cross-review-refresh.yml")' "$GITHUB_EVENT_PATH")
           repo=$(jq -er '.repository.id | numbers' "$GITHUB_EVENT_PATH")
           associated=$(jq -ce '.pull_requests // [] | arrays' <<<"$run")
@@ -74,11 +83,12 @@ jobs:
           else
             # A review runs on the test merge ref. For fork runs the association
             # may be absent and head_repository is not proof of the source fork.
-            # Only an exact, unique current test merge SHA can identify the PR.
+            # Only an exact, unique current head or test merge SHA can identify the PR.
             sha=$(jq -er '.head_sha | strings | select(test("^[0-9a-f]{40}$"))' <<<"$run") || manual_refresh
             prs=$(gh api --paginate --method GET "repos/$R/pulls" -f state=open \
               | jq -cs --argjson repo "$repo" --arg sha "$sha" \
-                '[.[][] | select(.state == "open" and .base.repo.id == $repo and .merge_commit_sha == $sha) | .number]')
+                '[.[][] | select(.state == "open" and .base.repo.id == $repo
+                  and (.head.sha == $sha or .merge_commit_sha == $sha)) | .number]')
             num=$(jq -er 'select(length == 1) | .[0] | numbers | select(. > 0 and floor == .)' <<<"$prs") || manual_refresh
           fi
           printf 'number=%s\n' "$num" >> "$GITHUB_OUTPUT"
