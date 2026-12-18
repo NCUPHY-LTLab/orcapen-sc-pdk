@@ -9,7 +9,10 @@ the pinned docs environment. The build does not execute notebooks or launch a so
 ## Build locally
 
 Generate the README and layer snippets first; Quarto scans those included files
-before pre-render hooks run.
+before pre-render hooks run. The same step writes the package version from
+`pyproject.toml` into `docs/_variables.yml`, the version menu and the docs
+badge. Pages write the current version as `{{{< var version >}}}`, never as a
+number.
 
 ```bash
 uv sync -p 3.12 --locked --group docs
@@ -20,9 +23,16 @@ uv run python scripts/check_docs_navigation.py docs/_site
 ```
 
 Run the notebook synchronization command as a check; it must report no drift.
+
 The rendered site is in `docs/_site/`. For a local static preview, serve that
 built directory on loopback with `python -m http.server --directory docs/_site
 8000 --bind 127.0.0.1`.
+
+After a release, run `uv run python scripts/check_pinned_links.py`. It requests every
+link in `README.md` and `docs/` that points at a tag, a commit or a versioned documentation
+site, and exits non-zero for any that is not 200. It reads `{{{< var version >}}}` in a
+link as the `pyproject.toml` version. It is not part of PR CI. Before this repository's
+own tag exists, add `--skip-current-version` to list its links separately.
 
 ## Edit notebook guides
 
@@ -49,9 +59,8 @@ them to the core References route.
 
 ## Preserve released documentation
 
-Before preparing a later release, add each earlier release's `docs-site.tar.gz`
-to `docs/releases-history.json` with its version, tag and SHA-256 from that
-release's `SHA256SUMS`. Pages downloads only these named archives and retains
-them under `vVERSION/`; Askr lists the real editions in its version menu.
-The history list is empty for the first release.
-See [Releases](releasing.md) for the full release procedure.
+`docs/releases-history.json` lists each earlier release's `docs-site.tar.gz`
+with its version, tag and SHA-256 from that release's `SHA256SUMS`. Pages
+downloads only these named archives and retains them under `vVERSION/`; Askr
+lists the real editions in its version menu. Each release preparation adds the
+previous release's entry ([Releases, step 2](releasing.md#prepare-develop)).

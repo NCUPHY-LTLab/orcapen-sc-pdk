@@ -1,9 +1,107 @@
+import importlib.metadata
+import re
+import tomllib
 import unittest
 from pathlib import Path
 
 import yaml
 
+import orcapen_sc_pdk
+
 ROOT = Path(__file__).parents[1]
+# pyproject.toml is the only hand-written OrcaPen version. The docs build fills docs
+# pages from it; README.md is shown raw by GitHub, so these patterns check it instead.
+VERSION = r"(\d+\.\d+\.\d+[0-9A-Za-z.+-]*?)"
+# Each pattern names the current OrcaPen version. Release-page links
+# (releases/tag/vX) are left out: the Versions page lists past releases with them.
+CURRENT_VERSION_PATTERNS = (
+    re.compile(r"orcapen-sc-pdk\.git@v" + VERSION + r"[\"'\s`]"),
+    re.compile(r"github\.com/NCUPHY-LTLab/orcapen-sc-pdk/(?:blob|tree)/v" + VERSION + r"[/)#\s]"),
+    re.compile(r"OrcaPen \*\*" + VERSION + r"\*\*"),
+    re.compile(r"`v" + VERSION + r"` release tag"),
+    re.compile(r"version command reports `" + VERSION + r"`"),
+)
+
+
+def pyproject_version() -> str:
+    return tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+
+
+def current_versions(text: str) -> list[tuple[int, str]]:
+    """Return (line number, version) for each current-version mention in `text`."""
+    return [
+        (number, match.group(1))
+        for number, line in enumerate(text.splitlines(), start=1)
+        for pattern in CURRENT_VERSION_PATTERNS
+        for match in pattern.finditer(line)
+    ]
+
+
+def readme_and_docs_sources() -> list[Path]:
+    docs = sorted(
+        path
+        for suffix in ("*.md", "*.qmd")
+        for path in (ROOT / "docs").rglob(suffix)
+        if not path.relative_to(ROOT / "docs").as_posix().startswith(("_", "reference/"))
+    )
+    return [ROOT / "README.md", *docs]
+
+
+class VersionSourceTests(unittest.TestCase):
+    def test_package_version_comes_from_installed_metadata(self):
+        self.assertEqual(orcapen_sc_pdk.__version__, importlib.metadata.version("orcapen-sc-pdk"))
+        self.assertEqual(orcapen_sc_pdk.__version__, pyproject_version())
+        sources = (ROOT / "orcapen_sc_pdk").rglob("*.py")
+        written = [
+            str(path.relative_to(ROOT))
+            for path in sources
+            if re.search(r"^__version__\s*=\s*[\"']", path.read_text(), flags=re.M)
+        ]
+        self.assertEqual(written, [])
+
+    def test_readme_and_docs_name_the_pyproject_version(self):
+        expected = pyproject_version()
+        mismatches = [
+            f"{path.relative_to(ROOT)}:{number}: found {found}"
+            for path in readme_and_docs_sources()
+            for number, found in current_versions(path.read_text())
+            if found != expected
+        ]
+        self.assertEqual(
+            mismatches, [], f"expected {expected} from pyproject.toml:\n" + "\n".join(mismatches)
+        )
+
+    def test_packaged_usage_resources_contain_no_quarto_shortcodes(self):
+        # orcapen_build.py copies these sources into the wheel without Quarto, so a
+        # shortcode such as {{< var version >}} would reach offline readers raw.
+        inventory = tomllib.loads((ROOT / "docs/usage/resources.toml").read_text())
+        packaged = [ROOT / item["source"] for item in inventory["resources"]]
+        self.assertTrue(packaged)
+        with_shortcodes = [
+            f"{path.relative_to(ROOT)}:{number}"
+            for path in packaged
+            for number, line in enumerate(path.read_text().splitlines(), start=1)
+            if "{{<" in line
+        ]
+        self.assertEqual(with_shortcodes, [])
+
+    def test_patterns_find_current_version_mentions_only(self):
+        sample = """
+uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v9.9.1"
+[LICENSE](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v9.9.2/LICENSE)
+[`v9.9.3` tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v9.9.3)
+The commands below install OrcaPen **9.9.4** from its `v9.9.5` release tag.
+The version command reports `9.9.6`.
+| 3.0.0 | [`v3.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.0) |
+[SCGSim](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/README.md)
+uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v$VERSION"
+3.0.0 removes or renames some cells and refuses inputs that 2.0.0 accepted.
+The preview's package metadata reports `1.0.0`.
+"""
+        self.assertEqual(
+            current_versions(sample),
+            [(2, "9.9.1"), (3, "9.9.2"), (4, "9.9.3"), (5, "9.9.4"), (5, "9.9.5"), (6, "9.9.6")],
+        )
 
 
 class DocsVersioningTests(unittest.TestCase):

@@ -1,10 +1,22 @@
 # Install beside cross-review-gate.yml. GitHub may run this file from a PR
 # merge ref. It has no privileges and supplies no evidence to the gate.
+#
+# Differs from the internal template: it also signals PR lifecycle and label
+# events, which the template sends to the gate through pull_request_target.
+# GitHub's default Actions policy blocks pull_request_target in public
+# repositories, so this repository refreshes the gate through this signal and
+# the gate's workflow_run path instead.
+#
+# Trust boundary: this file runs from the PR's own version and from forks, so
+# nothing it carries is trusted. It only tells the gate which PR to recompute;
+# the gate re-reads the head SHA, labels and review state from the API.
 name: Cross-review refresh signal
 
 on:
   pull_request_review:
     types: [submitted, dismissed]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled, edited]
 
 permissions: {}
 

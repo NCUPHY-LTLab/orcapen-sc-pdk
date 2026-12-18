@@ -21,7 +21,7 @@ section:
    [download the examples](simulation/downloads.qmd).
 
 The examples use the SCGSim this repository pins,
-[SCGSim 3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6), with
+[SCGSim 3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/e841f5b185ea99e7f54509a54ffb492328e0ce8a), with
 Palace 0.18.1 and AEDT 2024.2. An example "runs on 3.0.0rc6" when it uses that
 version's API; an example that does not says why on its page.
 
@@ -96,5 +96,5 @@ version's API; an example that does not says why on its page.
   ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
 - **Palace Magnetostatic.**
 
-SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-calculations.qmd)
+SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-calculations.qmd)
 lists what each calculation takes and returns.

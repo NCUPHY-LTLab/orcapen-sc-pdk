@@ -67,4 +67,4 @@ plan.set_lumped_elements(
 
 `plan.prepare()` 會找出每片所接的兩個導體；片若沒有接到兩個不同 Net 的導體，就會被拒絕，並指出它的層與位置。沒有宣告任何元件的片，不屬於 Palace 或 HFSS 模型。
 
-各種計算會盡可能使用這些元件。Palace Eigenmode 把 `LumpedElement` 當成帶有 R、L、C 的集總連接埠；HFSS Eigenmode 把沒有電阻的電感當成接面；HFSS Driven Terminal 接收兩個 `LumpedPort`，並拒絕 `LumpedElement`；Palace Electrostatic 與 Q3D 讓這些片保持開路。完整對照表見 SCGSim 的 [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/reference/supported-calculations.qmd)（英文）；[Simulation DRC](check-layout.qmd) 的報告會說明模擬如何處理每個元件。
+各種計算會盡可能使用這些元件。Palace Eigenmode 把 `LumpedElement` 當成帶有 R、L、C 的集總連接埠；HFSS Eigenmode 把沒有電阻的電感當成接面；HFSS Driven Terminal 接收兩個 `LumpedPort`，並拒絕 `LumpedElement`；Palace Electrostatic 與 Q3D 讓這些片保持開路。完整對照表見 SCGSim 的 [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-calculations.qmd)（英文）；[Simulation DRC](check-layout.qmd) 的報告會說明模擬如何處理每個元件。

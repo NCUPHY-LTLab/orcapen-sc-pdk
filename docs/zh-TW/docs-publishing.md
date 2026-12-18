@@ -7,7 +7,7 @@ sidebar: development
 
 ## 本機建置
 
-請先產生 README 與圖層片段；Quarto 會在執行 pre-render hook 前掃描這些納入的檔案。
+請先產生 README 與圖層片段；Quarto 會在執行 pre-render hook 前掃描這些納入的檔案。同一步驟也會把 `pyproject.toml` 的套件版本寫入 `docs/_variables.yml`、版本選單與文件徽章。頁面中的目前版本一律寫成 `{{{< var version >}}}`，不要直接寫數字。
 
 ```bash
 uv sync -p 3.12 --locked --group docs
@@ -22,6 +22,8 @@ uv run python scripts/check_docs_navigation.py docs/_site
 ```bash
 python -m http.server --directory docs/_site 8000 --bind 127.0.0.1
 ```
+
+發布後請執行 `uv run python scripts/check_pinned_links.py`。它會請求 `README.md` 與 `docs/` 中所有指向 tag、commit 或帶版本文件網站的連結，任何一個不是 200 就以非零狀態結束。連結中的 `{{{< var version >}}}` 會以 `pyproject.toml` 的版本代入。它不屬於 PR 的 CI。本儲存庫自己的 tag 尚未建立時，加上 `--skip-current-version`，這些連結會另外列出。
 
 ## 編輯筆記本指南
 
@@ -39,6 +41,6 @@ python -m http.server --directory docs/_site 8000 --bind 127.0.0.1
 - [覆晶與 3D 整合](papers/flip-chip-3d-integration.md)
 :::
 
-## 保存已發布文件
+## 保存已發布文件 {#preserve-released-documentation}
 
-準備後續版本時，將各舊版本的 `docs-site.tar.gz` 加入 `docs/releases-history.json`，填入版本、標籤及該次 `SHA256SUMS` 記錄的 SHA-256。Pages 只下載清單指定的封存檔，並保存在 `vVERSION/`；Askr 版本選單會列出實際存在的文件版本。首次發布的歷史清單為空。完整的發布步驟見[發布流程](releasing.md)。
+`docs/releases-history.json` 列出各舊版本的 `docs-site.tar.gz`，以及版本、標籤和該次 `SHA256SUMS` 記錄的 SHA-256。Pages 只下載清單指定的封存檔，並保存在 `vVERSION/`；Askr 版本選單會列出實際存在的文件版本。每次準備發布時加入上一版的一筆（見[發布流程第 2 步](releasing.md#prepare-develop)）。
