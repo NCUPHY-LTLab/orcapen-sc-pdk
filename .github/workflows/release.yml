@@ -1,3 +1,9 @@
+# A final tag vX.Y.Z on main's head builds the release files with the
+# documentation site from that commit's Pages run. A release candidate tag
+# vX.Y.ZrcN on develop's head builds the wheel and sdist only. Both upload
+# release-candidate-<tag> for the Lead to check and publish by hand.
+# .github/scripts/release_tag.py decides which path a tag takes; the tag name
+# reaches it only through an environment variable.
 name: Prepare release
 
 on:
@@ -18,9 +24,13 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
-      - run: test "${GITHUB_REF_NAME#v}" = "$(grep -m1 '^version = ' pyproject.toml | cut -d '"' -f2)"
-      - run: test "$(git rev-parse HEAD)" = "$(git rev-parse refs/remotes/origin/main)"
+      - id: tag
+        name: Check the tag against pyproject.toml and its branch head
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 .github/scripts/release_tag.py
       - id: pages
+        if: steps.tag.outputs.kind == 'final'
         uses: actions/github-script@v7
         with:
           script: |
@@ -28,20 +38,34 @@ jobs:
             const run = runs.data.workflow_runs.find(r => r.head_sha === context.sha && r.conclusion === "success" && r.event === "push" && r.head_branch === "main");
             if (!run) core.setFailed("No successful main Pages run exists for this exact revision");
             else core.setOutput("run_id", String(run.id));
-      - uses: actions/download-artifact@v4
+      - if: steps.tag.outputs.kind == 'final'
+        uses: actions/download-artifact@v4
         with:
           name: docs-site
           path: docs/_site
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           run-id: ${{ steps.pages.outputs.run_id }}
-      - run: tar -czf docs-site.tar.gz -C docs/_site .
+      - if: steps.tag.outputs.kind == 'final'
+        run: tar -czf docs-site.tar.gz -C docs/_site .
       - run: uv build --no-sources
-      - run: sha256sum docs-site.tar.gz dist/* > SHA256SUMS
-      - uses: actions/upload-artifact@v4
+      - if: steps.tag.outputs.kind == 'final'
+        run: sha256sum docs-site.tar.gz dist/* > SHA256SUMS
+      - if: steps.tag.outputs.kind == 'rc'
+        run: sha256sum dist/* > SHA256SUMS
+      - if: steps.tag.outputs.kind == 'final'
+        uses: actions/upload-artifact@v4
         with:
           name: release-candidate-${{ github.ref_name }}
           path: |
             docs-site.tar.gz
             dist/*
             SHA256SUMS
+      - if: steps.tag.outputs.kind == 'rc'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-candidate-${{ github.ref_name }}
+          path: |
+            dist/*
+            SHA256SUMS
+          if-no-files-found: error
