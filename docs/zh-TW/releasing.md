@@ -58,7 +58,7 @@ Issue 寫明版本、決定版號的 label，以及這一版包含的 PR。第 2
 - **MAJOR 版本**另在版本頁加上「從 N.x 升級」一節（錨點 `#upgrading-from-Nx`），列出每項破壞性變更與使用者要改的地方，並由「入門」、「概覽」與 README 連過去。
 - **發布說明草稿**寫在 PR 內文：安裝命令、重點、MAJOR 版本的升級摘要，以及附檔。
 
-CI 通過，且 `grep -rn "v$PREVIOUS" README.md docs` 只剩版本頁的歷史列時，再合併。
+CI 與審查都通過，且 `grep -rn "v$PREVIOUS" README.md docs` 只剩版本頁的歷史列時，再合併。
 
 ### 3. 開推進 PR
 

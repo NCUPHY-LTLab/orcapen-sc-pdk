@@ -94,8 +94,8 @@ labeled `documentation`. It changes:
 - **Release notes draft** in the pull request body: the install command,
   highlights, the upgrade summary for a MAJOR release, and the assets.
 
-Merge it when CI passes and `grep -rn "v$PREVIOUS" README.md docs` finds only
-the history rows on the Versions page.
+Merge it after CI and review pass, once `grep -rn "v$PREVIOUS" README.md docs`
+finds only the history rows on the Versions page.
 
 ### 3. Open the promotion pull request
 
