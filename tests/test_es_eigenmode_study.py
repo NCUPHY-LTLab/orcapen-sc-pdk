@@ -12,8 +12,8 @@
 - The F1 job script names the case and the attempt, and gives srun the threads per rank.
 - The comparison reads the Eigenmode run F1 returned, not the prepared folder, and counts the
   F1 job's core-hours once, from the parent row of its sacct record.
-- The report page's charts still draw from the tables committed in ``data/<case>/``, with the
-  command the page gives.
+- The report pages' interactive charts are what ``plot_comparison.py`` draws from the files
+  committed in ``data/<case>/``, and every chart page reaches the one shared Plotly bundle.
 
 The matrices below are test inputs, not results. The L rule needs only NumPy; the rest needs
 SCGSim and SCNSim (the `palace-notebooks` and `circuit-notebooks` groups), which the
@@ -24,8 +24,8 @@ import csv
 import importlib
 import json
 import math
+import posixpath
 import re
-import shutil
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDY_SCRIPTS = ROOT / "notebooks/ComponentSimulation/EsEigenmodeStudy/scripts"
 STUDY_DATA = ROOT / "notebooks/ComponentSimulation/EsEigenmodeStudy/data"
 BENCHMARK = ROOT / "notebooks/ComponentSimulation/GroundedSquarePadQubit/electrostatic_benchmark"
+DOCS = ROOT / "docs"
 FEMTO = 1e-15
 PLANCK = 6.62607015e-34
 
@@ -379,23 +380,33 @@ def test_core_hours_are_the_parent_jobs_cpu_time_counted_once(tmp_path):
 
 
 def test_report_charts_draw_from_the_committed_tables(tmp_path, monkeypatch):
-    """The report page shows the charts plot_comparison.py draws from each case's committed
-    comparison.csv and values.csv, and tells readers to rebuild them with one call over both
-    case folders. Copies of the tables keep the committed charts untouched."""
-    needs("matplotlib")
+    """plot_comparison.py, run on the committed data/ alone, draws exactly the chart pages and
+    Plotly bundle the docs carry; each edition's report page shows exactly its own charts; and
+    every chart page reaches the one bundle the English edition ships, wherever it is served."""
+    needs("plotly", "yaml")
+    import yaml
+
     plot = study_module("plot_comparison")
-    folders = []
-    for case in ("floating-square-pad-qubit", "grounded-square-pad-qubit"):
-        folders.append(tmp_path / case)
-        folders[-1].mkdir()
-        for table in ("comparison.csv", "values.csv"):
-            shutil.copy(STUDY_DATA / case / table, folders[-1] / table)
-    monkeypatch.setattr(sys, "argv", ["plot_comparison.py", "--tables", *map(str, folders)])
+    monkeypatch.setattr(
+        sys, "argv", ["plot_comparison.py", "--data", str(STUDY_DATA), "--docs", str(tmp_path)]
+    )
     plot.main()
-    for folder in folders:
-        assert sorted(path.name for path in folder.glob("*.png")) == [
-            "error_per_pass.png",
-            "values_per_pass_MA.png",
-            "values_per_pass_MS.png",
-            "values_per_pass_SA.png",
-        ]
+    drawn = sorted(path.relative_to(tmp_path) for path in tmp_path.rglob("*") if path.is_file())
+    for relative in drawn:
+        assert (DOCS / relative).read_bytes() == (tmp_path / relative).read_bytes(), relative
+
+    bundle = "en/simulation/charts/plotly.min.js"  # where the built site serves it
+    for edition, served in (("", "en/"), ("zh-TW", "")):
+        folder = Path(edition) / "simulation/charts/es-eigenmode"
+        page = (
+            DOCS / edition / "simulation/electrostatic-eigenmode-surface-participation.qmd"
+        ).read_text()
+        shown = set(re.findall(r'askr-chart-view src="charts/es-eigenmode/([\w-]+\.html)"', page))
+        assert shown == {path.name for path in drawn if path.parent == folder}
+        assert shown == {path.name for path in (DOCS / folder).glob("*.html")}
+        for name in shown:
+            source = re.search(r'<script src="([^"]+)">', (DOCS / folder / name).read_text())[1]
+            chart = posixpath.join(served + "simulation/charts/es-eigenmode", name)
+            assert posixpath.normpath(posixpath.join(posixpath.dirname(chart), source)) == bundle
+    config = yaml.safe_load((DOCS / "_quarto.yml").read_text())
+    assert "simulation/charts/plotly.min.js" in config["project"]["resources"]

@@ -188,7 +188,9 @@ def main() -> None:
         raise FileNotFoundError("The authored Traditional Chinese homepage is required")
 
     with tempfile.TemporaryDirectory(prefix="orcapen-zh-tw-") as temporary:
-        staged = Path(temporary)
+        # Resolve the folder: on macOS the temporary root is a symlink, and Quarto would then
+        # see the staged pages and the files they embed under two different paths.
+        staged = Path(temporary).resolve()
         shutil.copytree(authored, staged, dirs_exist_ok=True)
         for name in (
             "_extensions",

@@ -71,6 +71,8 @@ project:
     - "notebooks/src/SCGSimExamples/**/*.qmd"
     - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json"
     - "notebooks/src/ComponentSimulation/Kosen2024_Xmon/**/*.qmd"
+    # The one Plotly bundle every interactive chart page loads, in both editions.
+    - simulation/charts/plotly.min.js
   pre-render:
     - python3 ../scripts/build_overview_snippets.py
     - uv run --project .. --group docs quartodoc build
@@ -171,7 +173,6 @@ website:
           contents:
             - simulation/run-and-read-results.qmd
             - simulation/downloads.qmd
-            - simulation/grounded-square-pad-qubit-electrostatic-benchmark.qmd
             - simulation/electrostatic-eigenmode-surface-participation.qmd
             - simulation/tsv-model-inspection.qmd
         - section: Example notebooks

@@ -149,6 +149,8 @@ give each run's versions, settings and files.
 
 ### Electrostatic against Eigenmode {#electrostatic-benchmark}
 
-The Grounded Square Pad Qubit benchmark of Palace Electrostatic against Eigenmode keeps its
-per-pass data, scripts and report generator in this repository; see
-[Grounded Square Pad Qubit: Electrostatic against Eigenmode](grounded-square-pad-qubit-electrostatic-benchmark.qmd).
+The comparison of Palace Electrostatic against Eigenmode on Grounded and Floating
+Square Pad Qubit keeps its per-pass data and chart scripts in this repository;
+see [Electrostatic against Eigenmode: surface participation](electrostatic-eigenmode-surface-participation.qmd).
+The earlier Grounded Square Pad Qubit benchmark, Route A against Route B, is under its
+[Details](electrostatic-eigenmode-surface-participation.qmd#details).

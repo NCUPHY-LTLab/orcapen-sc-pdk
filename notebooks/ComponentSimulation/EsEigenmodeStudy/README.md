@@ -20,10 +20,12 @@ EsEigenmodeStudy/
     prepare_eigenmode.py       step 3: L from the ES result, the same mesh, the F1 handoff
     study_runs.py              reads an attempt back and refuses unfinished runs
     compare_runs.py            step 5: the comparison tables and each run's compute
-    plot_comparison.py         step 6: the per-pass charts
+    record_band_geometry.py    the band map's bands, from SCGSim's geometry build of each cell (no mesh)
+    plot_comparison.py         step 6: the report's interactive charts, from data/
+    chart_page.py              writes one chart as a page that follows the docs theme
     plot_layouts.py            the report's layout plate of each coupon, from the cell
     record_sacct.sh            step 4: Slurm accounting after the F1 job
-  data/<case>/                 the report's tables, charts and layout plate (see Recorded data)
+  data/<case>/                 the report's tables, band record and layout plate (see Recorded data)
 ```
 
 It reuses the
@@ -69,8 +71,8 @@ total for ES. The error is (ES − Eigenmode)/Eigenmode. Field maps and the old
 band rule are not part of the study (decided on #144).
 
 SPR convergence is judged on band 1+2 and band 2 only (decided on #144,
-2026-12-18): band 0 need not converge. The tables keep every band; the charts show
-band 1+2, band 2 and Q2D w10 (band 2 + F·band 1 with the 10 µm record).
+2026-12-18): band 0 need not converge. The tables keep every band and the Q2D
+totals; the charts show band 1+2 and band 2.
 
 ## Environment
 
@@ -226,11 +228,14 @@ do the floating coupon first.
    are core-hours, not SU: the site's billing rate turns them into SU, and
    this study does not apply it. The ES run is local, so it gets Palace's total
    wall time and its processes × threads instead.
-6. **Charts** (from the tables alone; give several folders to draw each one's
-   charts):
+6. **Charts** (from the tables alone). Copy step 5's `comparison.csv`,
+   `values.csv`, `passes.csv` and `comparison.json` (private paths removed),
+   and step 4's `eigenmode_sacct_<job>.txt`, into `data/<case>/`; then redraw
+   the report's charts:
 
    ```bash
-   python plot_comparison.py --tables "$ATTEMPT/analysis"
+   python record_band_geometry.py   # the band map's bands; once per checkout
+   python plot_comparison.py
    ```
 
 Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
@@ -253,7 +258,6 @@ Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
 | `analysis/values.csv` | step 5 | every pass of each run on its own |
 | `analysis/passes.csv` | step 5 | elements, unknowns, error indicator, time and peak memory per pass |
 | `analysis/comparison.json` | step 5 | case and attempt, handoff ids, mesh SHA-256, L, why each run stopped, versions, the approval, and each run's compute (ES wall time and processes × threads, Eigenmode core-hours) |
-| `analysis/*.png` | step 6 | the error chart and the per-interface value charts |
 
 ## Recorded data
 
@@ -263,17 +267,23 @@ Then repeat steps 1 to 6 with `--coupon grounded_square_pad_qubit_coupon`.
 | --- | --- |
 | `comparison.csv`, `values.csv`, `passes.csv`, `comparison.json` | step 5's tables, copied from `analysis/` with private paths removed from `comparison.json` |
 | `eigenmode_sacct_<job>.txt` | step 4's Slurm accounting of the Eigenmode job |
-| `error_per_pass.png`, `values_per_pass_<MA\|MS\|SA>.png` | step 6's charts, drawn from the tables above |
+| `band_geometry.json` | the SA, MA and MS bands, conductors and junction sheet in µm, from `record_band_geometry.py`, with the versions that cut them |
 | `layout.png` | the coupon at its default parameters, drawn by `plot_layouts.py` from the cell |
 
-Redraw them without a solver, from `scripts/`:
+The report's charts are standalone Plotly pages beside the report page, in
+`docs/simulation/charts/es-eigenmode/` and
+`docs/zh-TW/simulation/charts/es-eigenmode/`, with one shared
+`docs/simulation/charts/plotly.min.js`. Redraw them without a solver, from
+`scripts/`:
 
 ```bash
-uv run --group palace-notebooks python plot_comparison.py --tables \
-    ../data/floating-square-pad-qubit ../data/grounded-square-pad-qubit
+uv run --group palace-notebooks python plot_comparison.py
+uv run --group palace-notebooks --group circuit-notebooks python record_band_geometry.py
 uv run --group palace-notebooks python plot_layouts.py
 ```
 
-The first reads only the committed tables. The second builds each coupon from
-this checkout, so it shows the cell as it is now; the runs used the cell at
-the checkout `comparison.json` records.
+The first reads only the committed files in `data/`. The other two build each
+coupon from this checkout (the band record through SCGSim's geometry build,
+without a mesh), so they show the cell as it is now; the runs used the cell at
+the checkout `comparison.json` records, and `band_geometry.json` records the
+checkout that cut its bands.
