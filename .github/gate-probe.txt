@@ -1,0 +1,2 @@
+Probe for #178 (CI-7): a labelled pull request must be able to pass the review gate.
+This file is never merged.
