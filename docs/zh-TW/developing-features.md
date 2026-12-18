@@ -22,8 +22,8 @@ uv sync -p 3.12
 
 1. **Issue。** 說明目標，以及怎樣才算完成。較大的工作、新的 cell 或公開介面的變更從這裡開始；小而明確的修正可以直接開 PR。
 2. **Issue 分支。** 在為該 Issue 建立、從 `develop` 分出的分支上工作。
-3. **PR 併入 `develop`。** 寫明對應的 Issue、變更內容，並為每個驗收項目附上證據（見[提交變更](#submit-a-change)）。
-4. **審查。** 審查者依 Issue 檢查變更；若是 cell，也依[建構規則](contributing/rules.md)檢查。由 PDK 維護者合併。
+3. **PR 併入 `develop`。** 寫明對應的 Issue、變更內容，並為每個驗收項目附上證據（見[提交變更](#submit-a-change)）。標上一個影響 label：`breaking`、`enhancement`、`bug` 或 `documentation`，它決定下一版的版號（見[發布流程](releasing.md#labels)）。
+4. **審查。** 審查者依 Issue 檢查變更；若是 cell，也依[建構規則](contributing/rules.md)檢查。CI 與審查通過後，由本儲存庫的 Architecture Lead 合併。
 
 ## 預覽並檢查 cell {#preview-a-component}
 
@@ -123,6 +123,6 @@ parent.add_ports(
 
 ### 候選 cell
 
-候選 cell 是尚未成為 Library 一部分的新 cell；Library 是本儲存庫 `develop` 分支所帶的已註冊 cell 集合。使用端會固定使用 `develop`，GDSFactory+ 也會列出其中的 cell，所以 `develop` 不放候選 cell：放在那裡的候選 cell 會變成別人可以依賴的東西。
+候選 cell 是尚未成為 Library 一部分的新 cell；Library 是本儲存庫 `develop` 分支所帶的已註冊 cell 集合。合併進 `develop` 的內容都會隨下一版發布，使用者從該版的標籤安裝，GDSFactory+ 也會列出 `develop` 中的 cell，所以 `develop` 不放候選 cell：放在那裡的候選 cell 會變成別人可以依賴的東西。
 
 候選 cell 放在它的 Issue 分支上，也就是為提出它的 Issue 所建立的分支。repository 擁有者可以把它合併到個人分支來試用；個人分支是擁有者自己用來預覽工作的分支。這裡的個人分支是公開的，所以含有私人設計的候選 cell 要改從私人佈局儲存庫開始。

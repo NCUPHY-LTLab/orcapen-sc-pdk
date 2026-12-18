@@ -39,16 +39,43 @@ than skipping checks or weakening assertions or coverage.
 ## Shared Policy and Delivery
 
 Use `$github-flow` for branches, allowed paths, CI, PRs, review and delivery.
-Use `$scq-layout` for layout, component or geometry work.
-Until this repository's required checks and `cross-review-gate` are verified
-and enforced, retain the current CI and existing authorized merge process; do
-not enable per-PR auto-merge. After that gate is verified and enforced, follow
-the shared GitHub Flow merge process.
+Use `$scq-layout` for layout, component or geometry work. This repository's
+own facts:
+
+- **Branches.** `develop` is the integration branch: Issue branches start from
+  it and PRs go into it. `main` changes only through a release promotion or a
+  hotfix (`docs/releasing.md`).
+- **Merging into `develop`.** The Lead merges, with a merge commit, after CI
+  (`orcapen-ci`) and `cross-review-gate` pass and after reading the diff,
+  without asking each time. Basis: I-LI on 2026-12-11, 「開工，之後不用再問」 and
+  「除非有要決策的，不然就趕緊把 issues 解決掉。」 Product semantics, public
+  contracts, scope beyond the Issue and scientific thresholds still go to I-LI.
+- **Checks today.** No ruleset requires a check yet, so GitHub does not enforce
+  that condition: the Lead verifies it with `gh pr checks` before every merge.
+  `cross-review-gate` reports only after a review comment, because GitHub
+  blocks `pull_request_target` in public repositories by default. Keep per-PR
+  auto-merge off.
+- **Closing Issues.** A merge into `develop` closes the Issues named in a
+  paragraph of the PR description that holds only closing references, such as
+  `Closes #12` on a line of its own with blank lines around it
+  (`.github/workflows/close-issues-on-develop.yml`). Use it only for an Issue
+  the PR finishes; otherwise write `Refs #N`, which closes nothing. Merges into
+  `main` follow GitHub's own behavior.
+- **Review.** Codex reviews every PR. Claude reviews a PR only when the Human
+  or the Lead requests it with the `claude-review` label.
+- **Issues** use the compact structure: goal, scope, what must not change,
+  acceptance boxes and decisions for I-LI.
+- **Architecture.** The Codebase Architecture entry is #147. Review it for one
+  round while preparing each MINOR or MAJOR release.
+- **CI and tests.** Slow tests and CI times are recorded in #178.
 
 ## Releases
 
 Follow `docs/releasing.md` for versions, labels and release steps. Label every
-PR with its SemVer impact: `breaking`, `enhancement`, `bug` or `documentation`.
+PR into `develop` with its SemVer impact: `breaking`, `enhancement`, `bug` or
+`documentation`; a PR that changes only repository tooling gets none. Label
+the preparation, promotion and return-to-`develop` PRs of a release `release`,
+which keeps them out of the generated release notes.
 
 The Human (I-LI) delegated package releases to this repository's Architecture
 Lead on 2026-12-18: merging promotion PRs into main, pushing `vX.Y.Z` tags and
@@ -58,8 +85,10 @@ external announcements stay with the Human.
 
 ## Code Review Rules
 
-- Review against the Issue named on the PR's `Issue:` line; a PR with no
-  readable Issue has unverified acceptance.
+- Review against the Issue named on the PR's `Issue:` line; a named Issue
+  that cannot be read leaves acceptance unverified. A PR with no `Issue:`
+  line is small work that skipped the Issue: review it against its own
+  description.
 - Review in two stages. First look for counterexamples from the change's
   normal entry points, including combinations that break assumptions (two
   valid inputs paired wrongly, two calls writing one output target, a result

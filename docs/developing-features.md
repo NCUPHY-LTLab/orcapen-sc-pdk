@@ -34,9 +34,11 @@ or `uv.lock`, keep those edits in your local checkout.
 2. **Issue branch.** Work on a branch made for that Issue, from `develop`.
 3. **Pull request into `develop`.** Name the Issue, say what changed, and give
    the evidence for each acceptance item (see [Submit a change](#submit-a-change)).
+   Add one impact label, `breaking`, `enhancement`, `bug` or `documentation`,
+   which sets the next version ([Releases](releasing.md#labels)).
 4. **Review.** A reviewer checks the change against the Issue and, for a cell,
-   against the [construction rules](contributing/rules.md). The PDK maintainers
-   merge it.
+   against the [construction rules](contributing/rules.md). The repository's
+   Architecture Lead merges it once CI and review pass.
 
 ## Preview and check a cell {#preview-a-component}
 
@@ -187,9 +189,10 @@ and [Documentation & Website](docs-publishing.md) for notebook pairing and deplo
 ### Candidate cells
 
 A candidate cell is a new cell that is not yet part of the Library, the set of
-registered cells that this repository's `develop` branch carries. `develop` is
-what consumers pin and what GDSFactory+ lists, so it holds no candidates: a
-candidate there would become something others can depend on.
+registered cells that this repository's `develop` branch carries. Everything
+merged into `develop` ships in the next release, which users install from its
+tag, and GDSFactory+ lists `develop`'s cells. So `develop` holds no
+candidates: a candidate there would become something others can depend on.
 
 A candidate lives on its Issue branch, the branch made for the Issue that
 proposes it. The repository owner may merge it into a personal branch, a

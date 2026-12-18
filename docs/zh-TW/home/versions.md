@@ -12,7 +12,7 @@ sidebar: overview
 | 2.0.0 | [發布標籤 `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/) |
 | 預覽版（中繼資料 1.0.0） | [公開原始碼預覽版](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/947a216d295d3ceadd1dc06bcd34e8aebf61ff0c) | 未保存 |
 
-每個正式發布的版本都保留隨該版發布的文件，版本選單會列出這些版本。預覽版的套件中繼資料標示 `1.0.0`，但從未建立標籤或正式發布，其文件也沒有另存為獨立版本。
+只有最新的版本會收到修正，較早的版本保留文件供查閱。每個正式發布的版本都保留隨該版發布的文件，版本選單會列出這些版本。預覽版的套件中繼資料標示 `1.0.0`，但從未建立標籤或正式發布，其文件也沒有另存為獨立版本。
 
 取得模擬輸入與結果請見[模擬案例與下載](../simulation/downloads.qmd)。
 
