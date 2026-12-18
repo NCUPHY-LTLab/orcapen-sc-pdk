@@ -20,5 +20,5 @@ orcapen_sc_pdk/cells/privates/*
 # Generated from README.md and tech.py by the docs pre-render hook.
 /docs/_includes/_readme-install.md
 /docs/_includes/_layer-map.py
-# macOS Finder metadata.
+# macOS Finder metadata; never part of the repository.
 .DS_Store
