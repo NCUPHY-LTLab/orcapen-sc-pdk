@@ -11,6 +11,7 @@ This site documents OrcaPen **{{< var version >}}**. Install it from the
 | Version | Installation | Documentation |
 | --- | --- | --- |
 | {{< var version >}} (current) | Release tag `v{{< var version >}}` | This site |
+| 3.0.2 | [Release tag `v3.0.2`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.2) | [3.0.2 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.2/en/) |
 | 3.0.1 | [Release tag `v3.0.1`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.1) | [3.0.1 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.1/en/) |
 | 3.0.0 | [Release tag `v3.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.0) | [3.0.0 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.0/en/) |
 | 2.0.0 | [Release tag `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/en/) |

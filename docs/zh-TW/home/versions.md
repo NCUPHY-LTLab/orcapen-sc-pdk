@@ -8,6 +8,7 @@ sidebar: overview
 | 版本 | 安裝來源 | 文件 |
 | --- | --- | --- |
 | {{< var version >}}（目前版本） | 發布標籤 `v{{< var version >}}` | 本站 |
+| 3.0.2 | [發布標籤 `v3.0.2`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.2) | [3.0.2 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.2/) |
 | 3.0.1 | [發布標籤 `v3.0.1`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.1) | [3.0.1 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.1/) |
 | 3.0.0 | [發布標籤 `v3.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v3.0.0) | [3.0.0 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.0/) |
 | 2.0.0 | [發布標籤 `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 版文件](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/) |
