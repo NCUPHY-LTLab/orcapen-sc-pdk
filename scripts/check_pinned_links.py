@@ -2,7 +2,9 @@
 
 Lists the links in README.md and docs/ sources that point at a tag, a commit or
 a versioned documentation site, requests each one, and exits non-zero when any
-is not answered with 200. Not part of PR CI: the release runbook calls it.
+is not answered with 200. Pages name this repository's own version as
+`{{< var version >}}`; the check reads it as the pyproject.toml version, as the
+docs build does. Not part of PR CI: the release runbook calls it.
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ GITHUB_REF_LINK = re.compile(
 ARCHIVE_SUFFIX = re.compile(r"\.(?:zip|tar\.gz)$")
 VERSIONED_SITE = re.compile(r"https://[\w.-]+\.github\.io/[\w.-]+/v\d[\w.-]*/")
 TRAILING_PUNCTUATION = ".,;:"
+# The Quarto shortcode that pages use for the pyproject.toml version.
+VERSION_SHORTCODE = re.compile(r"\{\{<\s*var\s+version\s*>\}\}")
 
 
 @dataclass(frozen=True)
@@ -54,9 +58,11 @@ def source_files(root: Path) -> list[Path]:
 
 
 def find_pinned_links(root: Path) -> list[PinnedLink]:
+    version = current_version(root)
     links = []
     for path in source_files(root):
-        for number, text in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            text = VERSION_SHORTCODE.sub(version, line)
             for match in URL.finditer(text):
                 url = match.group().rstrip(TRAILING_PUNCTUATION)
                 if is_pinned(url):

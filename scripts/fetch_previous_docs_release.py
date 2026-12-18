@@ -8,7 +8,12 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
+
+# Release version numbers have one definition, shared with the tag workflow.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github/scripts"))
+from release_tag import is_final, release_number  # noqa: E402
 
 REPO = "NCUPHY-LTLab/orcapen-sc-pdk"
 DOCS_ASSET = "docs-site.tar.gz"
@@ -26,16 +31,16 @@ def sha256(path: Path) -> str:
 def validate_rows(rows: object, current_version: str) -> list[dict[str, str]]:
     if not isinstance(rows, list):
         raise ValueError("release history must be a JSON array")
-    current = tuple(int(part) for part in current_version.split("."))
+    current = release_number(current_version)
     validated: list[dict[str, str]] = []
     seen: set[str] = set()
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"version", "tag", "asset", "sha256"}:
             raise ValueError("history entries require exactly version, tag, asset and sha256")
         version = row["version"]
-        if not isinstance(version, str) or not re.fullmatch(r"\d+\.\d+\.\d+", version):
+        if not isinstance(version, str) or not is_final(version):
             raise ValueError(f"invalid history version: {version!r}")
-        if tuple(int(part) for part in version.split(".")) >= current:
+        if release_number(version) >= current:
             raise ValueError(f"history version must be older than {current_version}: {version}")
         if version in seen:
             raise ValueError(f"duplicate history version: {version}")

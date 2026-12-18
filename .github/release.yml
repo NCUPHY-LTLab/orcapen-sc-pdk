@@ -1,7 +1,10 @@
 # Groups GitHub's generated release notes by each pull request's SemVer
 # impact label (docs/releasing.md). A pull request matches the first
-# category that lists one of its labels.
+# category that lists one of its labels. Pull requests labeled `release`
+# (the preparation and promotion pull requests) are left out.
 changelog:
+  exclude:
+    labels: [release]
   categories:
     - title: Breaking changes
       labels: [breaking]

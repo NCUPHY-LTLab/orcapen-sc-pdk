@@ -7,8 +7,13 @@ import argparse
 import json
 import re
 import shutil
+import sys
 import tarfile
 from pathlib import Path, PurePosixPath
+
+# Release version numbers have one definition, shared with the tag workflow.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github/scripts"))
+from release_tag import is_final, release_number  # noqa: E402
 
 
 def safe_member(root: Path, name: str) -> Path:
@@ -69,9 +74,7 @@ def write_manifests(root: Path, version: str, history: list[dict[str, str]]) -> 
             entries.extend(
                 {"label": old["version"], "root": f"/v{old['version']}/"} for old in history
             )
-        entries.sort(
-            key=lambda row: tuple(int(x) for x in str(row["label"]).split(".")), reverse=True
-        )
+        entries.sort(key=lambda row: release_number(str(row["label"])), reverse=True)
         (language_root / "askr-versions.json").write_text(
             json.dumps(manifest(entries), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
@@ -110,8 +113,12 @@ def assemble(
     pages_run: str | None,
     history_manifest: Path | None,
 ) -> None:
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-        raise ValueError("version must be numeric semantic major.minor.patch")
+    # A release candidate (X.Y.ZrcN) is assembled for PR and develop builds only;
+    # it is never promoted to main, so it is never the deployed site.
+    try:
+        current_number = release_number(version)
+    except ValueError:
+        raise ValueError("version must be X.Y.Z or a release candidate X.Y.ZrcN") from None
     if not re.fullmatch(r"[0-9a-f]{40}", source_sha):
         raise ValueError("source SHA must be a full lowercase Git SHA")
     if output.exists():
@@ -120,15 +127,11 @@ def assemble(
     history: list[dict[str, str]] = []
     if history_manifest:
         rows = json.loads(history_manifest.read_text(encoding="utf-8"))
-        current_tuple = tuple(int(part) for part in version.split("."))
         seen_versions: set[str] = set()
         seen_archives: set[Path] = set()
         for row in rows:
             old = str(row["version"])
-            if (
-                not re.fullmatch(r"\d+\.\d+\.\d+", old)
-                or tuple(int(part) for part in old.split(".")) >= current_tuple
-            ):
+            if not is_final(old) or release_number(old) >= current_number:
                 raise ValueError(
                     f"history version must be a stable version older than {version}: {old}"
                 )

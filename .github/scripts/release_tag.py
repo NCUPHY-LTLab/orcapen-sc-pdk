@@ -23,8 +23,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Release numbers without leading zeros; a release candidate adds rcN, N >= 1.
+# The docs build scripts in scripts/ read versions through release_number and
+# is_final, so this is the one definition of a release version.
 NUMBER = r"(?:0|[1-9]\d*)"
-TAG = re.compile(rf"v(?P<version>{NUMBER}\.{NUMBER}\.{NUMBER}(?P<rc>rc[1-9]\d*)?)")
+VERSION = re.compile(rf"(?P<number>{NUMBER}\.{NUMBER}\.{NUMBER})(?P<rc>rc[1-9]\d*)?")
+TAG = re.compile(rf"v(?P<version>{VERSION.pattern})")
 
 ACCEPTED = "Accepted tags: vX.Y.Z (final release) or vX.Y.ZrcN with N >= 1 (release candidate)."
 
@@ -38,6 +41,24 @@ class ReleaseTag:
 
 class TagError(ValueError):
     pass
+
+
+def release_number(version: str) -> tuple[int, int, int]:
+    """Return (X, Y, Z) for X.Y.Z or its release candidate X.Y.ZrcN.
+
+    An RC sorts with its final release, so every final release below X.Y.Z is
+    earlier than both.
+    """
+    match = VERSION.fullmatch(version)
+    if match is None:
+        raise ValueError(f"{version!r} is not a release version X.Y.Z or X.Y.ZrcN")
+    major, minor, patch = (int(part) for part in match["number"].split("."))
+    return major, minor, patch
+
+
+def is_final(version: str) -> bool:
+    match = VERSION.fullmatch(version)
+    return match is not None and match["rc"] is None
 
 
 def parse_tag(tag: str) -> ReleaseTag:

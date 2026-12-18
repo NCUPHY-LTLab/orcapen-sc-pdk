@@ -15,10 +15,11 @@ This site documents OrcaPen **{{< var version >}}**. Install it from the
 | 2.0.0 | [Release tag `v2.0.0`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/v2.0.0) | [2.0.0 edition](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v2.0.0/en/) |
 | Preview (metadata 1.0.0) | [Public source preview](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/947a216d295d3ceadd1dc06bcd34e8aebf61ff0c) | Not archived |
 
-Each released edition keeps the documentation published with its release, and
-the version menu lists them. The preview's package metadata reports `1.0.0`,
-but it was never tagged or released, and its documentation is not kept as a
-separate edition.
+Only the latest release receives fixes; earlier releases keep their
+documentation for reference. Each released edition keeps the documentation
+published with its release, and the version menu lists them. The preview's
+package metadata reports `1.0.0`, but it was never tagged or released, and its
+documentation is not kept as a separate edition.
 
 See [simulation cases and downloads](../simulation/downloads.qmd) for version-bound simulation inputs and results.
 
