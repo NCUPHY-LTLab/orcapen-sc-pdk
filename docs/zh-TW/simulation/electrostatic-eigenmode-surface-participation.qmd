@@ -69,7 +69,7 @@ flowchart TB
 ```
 
 ::: {.callout-note collapse="true" title="堆疊與薄膜"}
-使用單晶片堆疊，0.1 µm 的鋁畫成實體（Route B），晶片四周外擴 (250, 250, 1000) µm 的真空。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜在 0.5 與 1.0 µm 處切成帶區（見[帶區](#bands)）。
+使用單晶片堆疊，0.1 µm 的鋁畫成實體（Route B），晶片四周外擴 (250, 250, 1000) µm 的真空。LiteratureCentral 的金屬–空氣（MA）、金屬–基板（MS）與基板–空氣（SA）薄膜在 0.5 與 1.0 µm 處切成 Band（見 [Band](#bands)）。
 :::
 
 ::: {.callout-note collapse="true" title="網格、AMR 與求解器設定"}
@@ -80,26 +80,26 @@ flowchart TB
 :::
 
 ::: {.callout-note collapse="true" title="L 怎麼決定"}
-L 讓 transmon 躍遷頻率 f01 = √(8E~J~E~C~) − E~C~ 等於 4.5 GHz，其中 E~C~ = e²/2C~Σ~ 取自最後一輪靜電，E~J~ = (Φ~0~/2π)²/L：Grounded 為 12.042 nH（C~Σ~ = 95.07 fF），Floating 為 19.249 nH（兩個 pad 之間的 C~Σ~ = 56.04 fF）。在這個 L 下，靜電電路的模態頻率比本徵模態（4.69 與 4.84 GHz）高 0.27 % 與 0.17 %。
+L 讓 transmon 躍遷頻率 f01 = √(8E~J~E~C~) − E~C~ 等於 4.5 GHz，其中 E~C~ = e²/2C~Σ~ 取自最後一輪靜電，E~J~ = (Φ~0~/2π)²/L：Grounded 為 12.042 nH（C~Σ~ = 95.07 fF），Floating 為 19.249 nH（兩個 pad 之間的 C~Σ~ = 56.04 fF）。L~matched~ 見[兩個 coupon 一起看](#both)。
 :::
 
 ::: {.callout-note collapse="true" title="mode SPR"}
 靜電把每個 pad 當作一個端點，接地維持 0 V，接面保持開路。對稱化後的電容矩陣 C 與跨在接面上的 L 組成電路；模態的 pad 電壓 v 給出每層薄膜的比例 ½vᵀC~p~v / ½vᵀCv，其中 C~p~ 是 awslabs/palace#1123 build 寫出的、該薄膜的參與加權電容矩陣。只有一個接地端點時，它就是該薄膜佔電容的比例，與 L 無關。本徵模態則直接由模態自己的場求出各薄膜的比例。差值為相同輪次的（靜電 − 本徵模態）／本徵模態。
 :::
 
-## 帶區 {#bands}
+## Band {#bands}
 
-每層薄膜依到最近間隙邊緣的距離切成帶區；接面薄片的邊也算是間隙邊緣。用按鈕或拖曳框選來放大。
+每層薄膜依到最近間隙邊緣的距離切成 Band；接面薄片的邊也算是間隙邊緣。用按鈕或拖曳框選來放大。
 
 ::: {.panel-tabset}
 
 #### Grounded Square Pad Qubit
 
-{{< askr-chart-view src="charts/es-eigenmode/bands-grounded.html" label="Grounded Square Pad Qubit：表面帶區" >}}
+{{< askr-chart-view src="charts/es-eigenmode/bands-grounded.html" label="Grounded Square Pad Qubit：表面 Band" >}}
 
 #### Floating Square Pad Qubit
 
-{{< askr-chart-view src="charts/es-eigenmode/bands-floating.html" label="Floating Square Pad Qubit：表面帶區" >}}
+{{< askr-chart-view src="charts/es-eigenmode/bands-floating.html" label="Floating Square Pad Qubit：表面 Band" >}}
 
 :::
 
@@ -129,6 +129,20 @@ band 0 不列入比較：這一段由邊緣修正取代（[Wang et al. 2015](htt
 
 ## 兩個 coupon 一起看 {#both}
 
+{{< askr-chart-view src="charts/es-eigenmode/convergence.html" label="本徵模態收斂：每一輪的模態頻率" >}}
+
+本徵模態頻率逐輪收斂，第 5 → 6 輪只變 +0.02 %；誤差指標為 0.0173 與 0.0176，低於容許值 0.02。
+
+L~matched~ 是讓靜電電路的模態頻率等於本徵模態最後一輪頻率的 L：
+
+| | Grounded | Floating |
+|---|---|---|
+| C~Σ~，最後一輪靜電 | 95.07 fF | 56.04 fF |
+| L，依 4.5 GHz 規則，兩種求解器共用 | 12.042 nH | 19.249 nH |
+| 本徵模態頻率，最後一輪 | 4.6911 GHz | 4.8374 GHz |
+| 靜電電路在 L 的頻率 | 4.7037 GHz（+0.27 %） | 4.8456 GHz（+0.17 %） |
+| **L~matched~** | **12.107 nH**（比 L 高 0.54 %） | **19.315 nH**（比 L 高 0.34 %） |
+
 {{< askr-chart-view src="charts/es-eigenmode/last-pass.html" label="最後一輪的靜電 − 本徵模態，與各求解器最後一步的變化並列" >}}
 
 最後一輪的差值都在 ±0.30 % 以內；對照之下，兩種求解器各自的數值從第 5 輪到第 6 輪變化了 −0.15 % 到 −0.64 %。
@@ -140,7 +154,7 @@ band 0 不列入比較：這一段由邊緣修正取代（[Wang et al. 2015](htt
 **結論**
 
 1. 靜電加電路模型得到的 band 1+2 與 band 2 mode SPR，在兩個 coupon 的最後一輪都與本徵模態相差 ±0.30 % 以內。
-2. 這個差值和兩種求解器各自在最後一步 AMR 的變化差不多大。
+2. 最後一輪差值的大小為 0.00–0.30 %；兩種求解器各自最後一步 AMR（第 5 到 6 輪）的變化為 0.15–0.64 %。
 3. 計算量約為本徵模態 core-hour 的 1 %。
 
 ::: {.callout-note title="這項比較沒有回答的事"}
@@ -175,7 +189,7 @@ band 0 不列入比較：這一段由邊緣修正取代（[Wang et al. 2015](htt
 | SCNSim，電路模態 | 1.0.0a3，[`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
 | Gmsh、gdsfactory | 4.15.2、9.48.0 |
 | Palace，兩種求解器 | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) 的 `1736ad5`，CPU build：靜電用工作站的 build（Open MPI 5.0.10），本徵模態用叢集的 build |
-| 帶區圖 | 以 SCGSim `e841f5b` 對同一個計畫做幾何建構，不產生網格；版本記在各 `band_geometry.json` |
+| Band 圖 | 以 SCGSim `e841f5b` 對同一個計畫做幾何建構，不產生網格；版本記在各 `band_geometry.json` |
 | 圖表 | Plotly 6.8.0 |
 
 : {tbl-colwidths="[30,70]"}
@@ -189,7 +203,7 @@ cd notebooks/ComponentSimulation/EsEigenmodeStudy/scripts
 uv run --group palace-notebooks python plot_comparison.py
 ```
 
-它讀取 `../data/<coupon>/`，把英文與繁體中文的圖表寫在本頁與英文頁旁邊，兩種語言共用一份 `plotly.min.js`。帶區圖的紀錄與版圖圖則由你目前 checkout 的 cell，經 SCGSim 的幾何建構產生，不產生網格：
+它讀取 `../data/<coupon>/`，把英文與繁體中文的圖表寫在本頁與英文頁旁邊，兩種語言共用一份 `plotly.min.js`。Band 圖的紀錄與版圖圖則由你目前 checkout 的 cell，經 SCGSim 的幾何建構產生，不產生網格：
 
 ```bash
 uv run --group palace-notebooks --group circuit-notebooks python record_band_geometry.py
@@ -202,12 +216,12 @@ uv run --group palace-notebooks python plot_layouts.py
 ::: {.callout-note collapse="true" title="資料"}
 | 檔案 | Grounded | Floating | 內容 |
 | --- | --- | --- | --- |
-| `comparison.csv` | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.csv) | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.csv) | 每個量與帶區的靜電值、本徵模態值與差值，在相同輪次與最後一輪 |
+| `comparison.csv` | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.csv) | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.csv) | 每個量與 Band 的靜電值、本徵模態值與差值，在相同輪次與最後一輪 |
 | `values.csv` | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/values.csv) | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/values.csv) | 每次求解在每一輪的每個量 |
 | `passes.csv` | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/passes.csv) | [csv](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/passes.csv) | 每一輪的元素數、未知數、誤差指標、Palace 時間與每節點峰值記憶體 |
 | `comparison.json` | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/comparison.json) | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/comparison.json) | 初始網格的 SHA-256、每次求解停止的原因、版本、Palace build 與 L |
 | `eigenmode_sacct_<job>.txt` | [txt](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/eigenmode_sacct_2147943.txt) | [txt](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/eigenmode_sacct_2147269.txt) | 本徵模態 job 的 Slurm 計帳紀錄；第一列給出 core-hour |
-| `band_geometry.json` | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/band_geometry.json) | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/band_geometry.json) | 帶區圖的帶區、導體與接面薄片（µm），以及切出它們的版本 |
+| `band_geometry.json` | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/grounded-square-pad-qubit/band_geometry.json) | [json](/orcapen-sc-pdk/en/notebooks/ComponentSimulation/EsEigenmodeStudy/data/floating-square-pad-qubit/band_geometry.json) | Band 圖的 Band、導體與接面薄片（µm），以及切出它們的版本 |
 
 : {tbl-colwidths="[24,11,11,54]"}
 :::

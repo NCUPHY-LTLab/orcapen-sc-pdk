@@ -15,6 +15,8 @@ The charts, per coupon and then both together:
   pad edge, a pad corner and the junction sheet.
 - ``difference-<coupon>``: (ES − Eigenmode)/Eigenmode per pass, band 1+2 and band 2 per film.
 - ``values-<coupon>``: each solver's mode SPR per pass.
+- ``convergence``: the Eigenmode mode frequency per pass and its change from the pass before,
+  for both coupons; the hover adds Palace's error indicator.
 - ``last-pass``: the difference at the last pass, beside each solver's own change over its last
   step, for both coupons. The two are shown side by side, not combined.
 - ``cost``: unknowns, Palace time, core-hours and peak memory per node of each run.
@@ -70,6 +72,9 @@ class Words:
     participation_axis: str
     change: str  # {change} is the change from the pass before, in %
     first_pass: str
+    frequency_axis: str
+    pass_change_axis: str
+    error_indicator: str
     last_difference: str
     last_change: str  # {solver}, {first} and {last} pass numbers
     cost_panels: tuple[str, str, str, str]
@@ -102,6 +107,9 @@ ENGLISH = Words(
     participation_axis="participation (×10⁻⁶)",
     change="change from the pass before: {change:+.2f} %",
     first_pass="first pass",
+    frequency_axis="Eigenmode frequency (GHz)",
+    pass_change_axis="change from the<br>pass before (%)",
+    error_indicator="error indicator",
     last_difference="ES − Eigenmode, last pass",
     last_change="{solver}: change, pass {first} → {last}",
     # Four panels share a narrow frame, so the longer titles take two lines.
@@ -129,6 +137,7 @@ ENGLISH = Words(
         "bands": "{coupon}: surface bands",
         "difference": "{coupon}: ES − Eigenmode per pass",
         "values": "{coupon}: mode SPR per pass",
+        "convergence": "Eigenmode convergence: mode frequency per pass",
         "last-pass": "ES − Eigenmode at the last pass, beside each solver's last step",
         "cost": "Unknowns, time, core-hours and memory per run",
     },
@@ -147,6 +156,9 @@ CHINESE = Words(
     participation_axis="參與率（×10⁻⁶）",
     change="相對前一輪：{change:+.2f} %",
     first_pass="第一輪",
+    frequency_axis="本徵模態頻率（GHz）",
+    pass_change_axis="相對前一輪（%）",
+    error_indicator="誤差指標",
     last_difference="靜電 − 本徵模態，最後一輪",
     last_change="{solver}：第 {first} → {last} 輪的變化",
     cost_panels=(
@@ -170,9 +182,10 @@ CHINESE = Words(
     not_compared="，不列入比較",
     views=("整個 qubit", "pad 邊緣", "pad 角落", "接面薄片"),
     titles={
-        "bands": "{coupon}：表面帶區",
+        "bands": "{coupon}：表面 Band",
         "difference": "{coupon}：每一輪的靜電 − 本徵模態",
         "values": "{coupon}：每一輪的 mode SPR",
+        "convergence": "本徵模態收斂：每一輪的模態頻率",
         "last-pass": "最後一輪的靜電 − 本徵模態，與各求解器最後一步的變化並列",
         "cost": "每次求解的未知數、時間、core-hour 與記憶體",
     },
@@ -234,6 +247,10 @@ def charts(cases: list[Case], words: Words) -> dict[str, tuple[str, Any]]:
             words.titles["values"].format(coupon=coupon),
             lambda ink, case=case: values_figure(case, words, ink),
         )
+    drawn["convergence"] = (
+        words.titles["convergence"],
+        lambda ink: convergence_figure(cases, words, ink),
+    )
     drawn["last-pass"] = (
         words.titles["last-pass"],
         lambda ink: last_pass_figure(cases, words, ink),
@@ -284,12 +301,13 @@ def solver_values(case: Case) -> dict[tuple[str, str, str], dict[int, float]]:
 
 
 def difference_figure(case: Case, words: Words, ink: Ink) -> go.Figure:
-    """(ES − Eigenmode)/Eigenmode at equal pass numbers: one panel per film, a line per band."""
+    """(ES − Eigenmode)/Eigenmode at equal pass numbers: one panel per film, a bar per band."""
     figure = make_subplots(
         rows=1, cols=3, shared_yaxes=True, subplot_titles=INTERFACES, horizontal_spacing=0.04
     )
+    differences = []
     for column, interface in enumerate(INTERFACES, start=1):
-        for band, (colour, dash, symbol) in zip(BANDS, band_lines(ink), strict=True):
+        for band, colour in zip(BANDS, band_colours(ink), strict=True):
             points = sorted(
                 (int(row["es_pass"]), float(row["error"]) * 100)
                 for row in case.comparison
@@ -297,16 +315,15 @@ def difference_figure(case: Case, words: Words, ink: Ink) -> go.Figure:
                 and (row["quantity"], row["interface"], row["band"])
                 == ("mode_spr", interface, band)
             )
+            differences += [error for _, error in points]
             figure.add_trace(
-                go.Scatter(
+                go.Bar(
                     x=[number for number, _ in points],
                     y=[error for _, error in points],
                     name=words.bands[band],
                     legendgroup=band,
                     showlegend=column == 1,
-                    mode="lines+markers",
-                    line={"color": colour, "width": 2, "dash": dash},
-                    marker={"color": colour, "size": 8, "symbol": symbol},
+                    marker={"color": colour, "line": {"width": 0}, "cornerradius": 4},
                     hovertemplate=f"{words.on_pass.format(number='%{x}')}: %{{y:+.2f}} %"
                     f"<extra>{interface} · {words.bands[band]}</extra>",
                 ),
@@ -314,16 +331,28 @@ def difference_figure(case: Case, words: Words, ink: Ink) -> go.Figure:
                 col=column,
             )
     figure.update_layout(base_layout(ink))
+    figure.update_layout(barmode="group", bargap=0.3, bargroupgap=0.08)
     style_axes(figure, ink)
-    figure.update_xaxes(title_text=words.amr_pass, dtick=1)
-    figure.update_yaxes(zeroline=True, zerolinecolor=ink.axis, zerolinewidth=1)
+    figure.update_xaxes(title_text=words.amr_pass, dtick=1, showgrid=False)
+    figure.update_yaxes(range=centred_range(differences), **zero_line(ink))
     figure.update_yaxes(title_text=words.difference_axis, row=1, col=1)
     return figure
 
 
-def band_lines(ink: Ink) -> tuple[tuple[str, str, str], tuple[str, str, str]]:
-    """Band 1+2 and band 2 lines: the difference is neither solver, so it is drawn in ink."""
-    return (ink.text, "solid", "circle"), (ink.muted, "dash", "square")
+def band_colours(ink: Ink) -> tuple[str, str]:
+    """Band 1+2 and band 2 bars: the difference is neither solver, so it is drawn in ink."""
+    return ink.text, ink.muted
+
+
+def centred_range(values: list[float]) -> list[float]:
+    """An axis range with 0 % in the middle, so bars above and below it read alike."""
+    half = max(abs(value) for value in values) * 1.15
+    return [-half, half]
+
+
+def zero_line(ink: Ink) -> dict[str, Any]:
+    """The 0 % line every difference bar starts from."""
+    return {"zeroline": True, "zerolinecolor": ink.muted, "zerolinewidth": 1}
 
 
 def values_figure(case: Case, words: Words, ink: Ink) -> go.Figure:
@@ -550,6 +579,80 @@ def bounds(groups) -> tuple[float, float, float, float]:
 # --- Both coupons -----------------------------------------------------------------------------
 
 
+def convergence_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
+    """Eigenmode's mode frequency per pass over its change from the pass before, per coupon."""
+    figure = make_subplots(
+        rows=2,
+        cols=len(cases),
+        shared_xaxes=True,
+        subplot_titles=[words.coupons[case.name] for case in cases],
+        horizontal_spacing=0.1,
+        vertical_spacing=0.08,
+        row_heights=[0.55, 0.45],
+    )
+    changes = []
+    for column, case in enumerate(cases, start=1):
+        frequencies = {
+            int(row["pass"]): float(row["value"])
+            for row in case.values
+            if (row["solver"], row["quantity"]) == ("eigenmode", "frequency_ghz")
+        }
+        indicators = {
+            int(row["pass"]): float(row["error_indicator"])
+            for row in case.passes
+            if row["solver"] == "eigenmode"
+        }
+        numbers = sorted(frequencies)
+        figure.add_trace(
+            go.Scatter(
+                x=numbers,
+                y=[frequencies[number] for number in numbers],
+                customdata=[indicators[number] for number in numbers],
+                name=words.solvers["eigenmode"],
+                showlegend=False,
+                mode="lines+markers",
+                line={"color": ink.eigenmode, "width": 2},
+                marker={"color": ink.eigenmode, "size": 8, "symbol": "square"},
+                hovertemplate=f"{words.on_pass.format(number='%{x}')}: %{{y:.4f}} GHz"
+                f"<br>{words.error_indicator} %{{customdata:.4f}}"
+                f"<extra>{words.coupons[case.name]}</extra>",
+            ),
+            row=1,
+            col=column,
+        )
+        steps = [
+            (frequencies[number] - frequencies[number - 1]) / frequencies[number - 1] * 100
+            for number in numbers[1:]
+        ]
+        changes += steps
+        figure.add_trace(
+            go.Bar(
+                x=numbers[1:],
+                y=steps,
+                name=words.solvers["eigenmode"],
+                showlegend=False,
+                marker={"color": ink.eigenmode, "line": {"width": 0}, "cornerradius": 4},
+                hovertemplate=f"{words.on_pass.format(number='%{x}')}: %{{y:+.3f}} %"
+                f"<extra>{words.coupons[case.name]}</extra>",
+            ),
+            row=2,
+            col=column,
+        )
+    figure.update_layout(base_layout(ink))
+    figure.update_layout(bargap=0.4, margin={"l": 72, "t": 48})
+    style_axes(figure, ink)
+    figure.update_xaxes(dtick=1, showgrid=False)
+    figure.update_xaxes(title_text=words.amr_pass, row=2)
+    figure.update_yaxes(title_text=words.frequency_axis, row=1, col=1)
+    figure.update_yaxes(
+        title_text=words.pass_change_axis, row=2, col=1, range=centred_range(changes)
+    )
+    for column in range(2, len(cases) + 1):
+        figure.update_yaxes(range=centred_range(changes), row=2, col=column)
+    figure.update_yaxes(row=2, **zero_line(ink))
+    return figure
+
+
 def last_pass_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
     """The last-pass difference beside each solver's own change over its last step, per coupon."""
     rows = [(interface, band) for interface in INTERFACES for band in BANDS]
@@ -567,6 +670,7 @@ def last_pass_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
             f"the runs' last steps differ ({sorted(steps)}); one legend cannot name them"
         )
     first, last = steps.pop()
+    percents = []
     for column, case in enumerate(cases, start=1):
         last_rows = {
             (row["interface"], row["band"]): float(row["error"]) * 100
@@ -574,22 +678,13 @@ def last_pass_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
             if row["comparison"] == "last" and row["quantity"] == "mode_spr"
         }
         series = solver_values(case)
-        marks = [
-            (
-                "difference",
-                words.last_difference,
-                ink.text,
-                "diamond",
-                12,
-                [last_rows[key] for key in rows],
-            )
+        bars = [
+            ("difference", words.last_difference, ink.text, [last_rows[key] for key in rows])
         ] + [
             (
                 solver,
                 words.last_change.format(solver=words.solvers[solver], first=first, last=last),
                 colour,
-                symbol + "-open",
-                9,
                 [
                     (series[(solver, *key)][last] - series[(solver, *key)][first])
                     / series[(solver, *key)][first]
@@ -597,23 +692,21 @@ def last_pass_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
                     for key in rows
                 ],
             )
-            for solver, (colour, symbol) in zip(SOLVERS, solver_marks(ink), strict=True)
+            for solver, (colour, _) in zip(SOLVERS, solver_marks(ink), strict=True)
         ]
-        for group, name, colour, symbol, size, xs in marks:
+        # Plotly stacks a horizontal group from the bottom up; adding the bars in reverse
+        # puts the difference on top of each row, and the reversed legend keeps its order.
+        for group, name, colour, xs in reversed(bars):
+            percents += xs
             figure.add_trace(
-                go.Scatter(
+                go.Bar(
                     x=xs,
                     y=labels,
+                    orientation="h",
                     name=name,
                     legendgroup=group,
                     showlegend=column == 1,
-                    mode="markers",
-                    marker={
-                        "color": colour,
-                        "size": size,
-                        "symbol": symbol,
-                        "line": {"width": 2, "color": colour},
-                    },
+                    marker={"color": colour, "line": {"width": 0}, "cornerradius": 4},
                     hovertemplate=f"{name}<br>%{{y}}: %{{x:+.2f}} %"
                     f"<extra>{words.coupons[case.name]}</extra>",
                 ),
@@ -621,10 +714,16 @@ def last_pass_figure(cases: list[Case], words: Words, ink: Ink) -> go.Figure:
                 col=column,
             )
     figure.update_layout(base_layout(ink))
-    figure.update_layout(margin={"l": 112, "t": 96})
+    figure.update_layout(
+        margin={"l": 112, "t": 96},
+        barmode="group",
+        bargap=0.25,
+        bargroupgap=0.08,
+        legend={"traceorder": "reversed"},
+    )
     style_axes(figure, ink)
-    figure.update_xaxes(title_text="%", zeroline=True, zerolinecolor=ink.axis, zerolinewidth=1)
-    figure.update_yaxes(categoryorder="array", categoryarray=labels[::-1])
+    figure.update_xaxes(title_text="%", range=centred_range(percents), **zero_line(ink))
+    figure.update_yaxes(categoryorder="array", categoryarray=labels[::-1], showgrid=False)
     return figure
 
 

@@ -31,7 +31,7 @@ class Ink:
 
     surface: str
     text: str  # values, titles and the difference marks
-    muted: str  # ticks, axis titles and the second difference line
+    muted: str  # ticks, axis titles, the 0 % line and the band 2 difference bars
     grid: str
     axis: str
     electrostatic: str
