@@ -1951,6 +1951,8 @@ strip = strip_metal = microstrip
 
 # GDSFactory's routers default to a cell named "straight", which this PDK no
 # longer has (#103), so the strategies that use it bind GDSFactory's own straight.
+# The s-bend and all-angle strategies likewise bind GDSFactory's `bend_s` and
+# `straight_all_angle` and `bend_circular_all_angle`, which the PDK lacks (#168).
 route_single = route_single_cpw = partial(
     gf.routing.route_single,
     cross_section=cpw,
@@ -1966,19 +1968,19 @@ route_bundle = route_bundle_cpw = partial(
 route_single_sbend = route_single_sbend_cpw = partial(
     gf.routing.route_single_sbend,
     cross_section=cpw,
-    bend_s="bend_s",
+    bend_s=partial(gf.components.bend_s, cross_section=cpw),
 )
 route_bundle_all_angle = route_bundle_all_angle_cpw = partial(
     gf.routing.route_bundle_all_angle,
     cross_section=cpw,
     separation=3,
-    bend="bend_circular_all_angle",
-    straight="straight_all_angle",
+    bend=partial(gf.components.bend_circular_all_angle, cross_section=cpw),
+    straight=partial(gf.components.straight_all_angle, cross_section=cpw),
 )
 route_bundle_sbend = route_bundle_sbend_cpw = partial(
     gf.routing.route_bundle_sbend,
     cross_section=cpw,
-    bend_s="bend_s",
+    bend_s=partial(gf.components.bend_s, cross_section=cpw),
 )
 route_astar = route_astar_cpw = partial(
     add_bundle_astar,
