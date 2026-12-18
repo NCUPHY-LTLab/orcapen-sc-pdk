@@ -17,9 +17,9 @@ This site documents OrcaPen **{{< var version >}}**. Install it from the
 
 Only the latest release receives fixes; earlier releases keep their
 documentation for reference. Each released edition keeps the documentation
-published with its release, and the version menu lists them. The preview's package metadata reports `1.0.0`,
-but it was never tagged or released, and its documentation is not kept as a
-separate edition.
+published with its release, and the version menu lists them. The preview's
+package metadata reports `1.0.0`, but it was never tagged or released, and its
+documentation is not kept as a separate edition.
 
 See [simulation cases and downloads](../simulation/downloads.qmd) for version-bound simulation inputs and results.
 
