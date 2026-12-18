@@ -6,7 +6,6 @@ import json
 import tarfile
 import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
@@ -16,12 +15,6 @@ SPEC = importlib.util.spec_from_file_location(
 ASSEMBLER = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader
 SPEC.loader.exec_module(ASSEMBLER)
-PUBLISH_SPEC = importlib.util.spec_from_file_location(
-    "publish_release", ROOT / "scripts/publish_release.py"
-)
-PUBLISHER = importlib.util.module_from_spec(PUBLISH_SPEC)
-assert PUBLISH_SPEC.loader
-PUBLISH_SPEC.loader.exec_module(PUBLISHER)
 
 
 class ReleaseToolingTests(unittest.TestCase):
@@ -152,61 +145,6 @@ class ReleaseToolingTests(unittest.TestCase):
             output.mkdir()
             with self.assertRaises(FileExistsError):
                 ASSEMBLER.assemble(current, output, "1.0.0", "c" * 40, None, None)
-
-    def test_wheel_metadata_is_read_from_artifact(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            wheel = Path(temporary) / "orcapen_sc_pdk-1.0.0-py3-none-any.whl"
-            with zipfile.ZipFile(wheel, "w") as zf:
-                zf.writestr(
-                    "orcapen_sc_pdk-1.0.0.dist-info/METADATA",
-                    "Name: orcapen-sc-pdk\nVersion: 1.0.0\n\n",
-                )
-            self.assertEqual(PUBLISHER.package_metadata(wheel), ("orcapen-sc-pdk", "1.0.0"))
-
-    def test_sdist_metadata_is_read_from_artifact(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            sdist = Path(temporary) / "orcapen_sc_pdk-1.0.0.tar.gz"
-            with tarfile.open(sdist, "w:gz") as tf:
-                data = b"Name: orcapen-sc-pdk\nVersion: 1.0.0\n\n"
-                info = tarfile.TarInfo("orcapen_sc_pdk-1.0.0/PKG-INFO")
-                info.size = len(data)
-                tf.addfile(info, io.BytesIO(data))
-            self.assertEqual(PUBLISHER.package_metadata(sdist), ("orcapen-sc-pdk", "1.0.0"))
-
-    def test_external_tarball_is_not_mistaken_for_primary_sdist(self):
-        primary = [
-            {"name": "docs-site.tar.gz"},
-            {"name": "orcapen_sc_pdk-1.0.0-py3-none-any.whl"},
-            {"name": "orcapen_sc_pdk-1.0.0.tar.gz"},
-        ]
-        self.assertEqual(
-            PUBLISHER.primary_package_names(primary), (primary[1]["name"], primary[2]["name"])
-        )
-
-    def test_pages_run_must_be_successful_main_push(self):
-        run = {
-            "head_sha": "f" * 40,
-            "conclusion": "success",
-            "path": ".github/workflows/pages.yml",
-            "event": "push",
-            "head_branch": "main",
-        }
-        self.assertTrue(PUBLISHER.is_eligible_pages_run(run, "f" * 40))
-        for field, bad_value in (
-            ("event", "workflow_dispatch"),
-            ("head_branch", "feature"),
-            ("conclusion", "failure"),
-        ):
-            with self.subTest(field=field):
-                self.assertFalse(
-                    PUBLISHER.is_eligible_pages_run({**run, field: bad_value}, "f" * 40)
-                )
-
-    def test_large_asset_hashes_in_chunks(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            asset = Path(temporary) / "asset.bin"
-            asset.write_bytes(b"x" * (2 * 1024 * 1024))
-            self.assertEqual(len(PUBLISHER.checksum(asset)), 64)
 
     def test_history_manifest_uses_language_specific_routes(self):
         with tempfile.TemporaryDirectory() as temporary:

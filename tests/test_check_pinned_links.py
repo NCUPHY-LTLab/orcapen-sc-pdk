@@ -40,6 +40,7 @@ class PinnedLinkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "docs" / "zh-TW").mkdir(parents=True)
+            (root / "pyproject.toml").write_text('[project]\nversion = "1.0.0"\n')
             (root / "README.md").write_text("intro\n[x](https://github.com/o/r/tree/main)\n")
             (root / "docs" / "a.qmd").write_text(
                 "text\nsee [s](https://github.com/o/r/blob/v1.2.3/f.qmd), and\nhttps://o.github.io/r/v2.0.0/en/.\n"
@@ -57,6 +58,21 @@ class PinnedLinkTests(unittest.TestCase):
                 ("docs/zh-TW/b.md", 1, f"https://github.com/o/r/tree/{SHA}"),
             ],
         )
+
+    def test_version_shortcode_becomes_the_pyproject_version(self):
+        own = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "docs").mkdir()
+            (root / "pyproject.toml").write_text('[project]\nversion = "3.0.2"\n')
+            (root / "README.md").write_text("")
+            (root / "docs" / "a.md").write_text(
+                f"[tag]({own}/tree/v{{{{< var version >}}}})\n"
+                f"[license]({own}/blob/v{{{{<var version>}}}}/LICENSE)\n"
+            )
+            found = [link.url for link in find_pinned_links(root)]
+        self.assertEqual(found, [f"{own}/tree/v3.0.2", f"{own}/blob/v3.0.2/LICENSE"])
+        self.assertTrue(all(is_own_current_version(url, "3.0.2") for url in found))
 
     def test_only_this_repositorys_current_version_is_skippable(self):
         own = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk"
