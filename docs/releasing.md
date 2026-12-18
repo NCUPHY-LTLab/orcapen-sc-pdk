@@ -81,9 +81,15 @@ first. Before step 3, list the runs again for the commit that the preparation
 pull request merged into `develop`; all of them must be `success`.
 
 Write the draft files the steps name (`release-issue.md`, `prepare.md`,
-`notes.md`, `promotion.md`, `sync.md`) in a directory outside the checkout, so
-that no `git` command can pick them up. The examples show them as bare file
-names.
+`notes.md`, `promotion.md`, `sync.md`, `body.md`) in a directory outside the
+checkout, so that no `git` command can pick them up. `DRAFTS` names it, and
+every command below reads and writes a draft as `"$DRAFTS/<name>.md"`. Set
+`DRAFTS` again in any new shell, together with `VERSION` and `ISSUE`.
+
+```bash
+DRAFTS="$HOME/orcapen-release-drafts"
+mkdir -p "$DRAFTS"
+```
 
 ## Release steps {#release-steps}
 
@@ -92,18 +98,20 @@ names.
 Preview the generated list. Its highest group decides the bump
 ([labels](#labels)); "Other changes" alone means a PATCH. Set `VERSION` to the
 result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
-exists. Steps 2 to 9 read both variables, so set them again in any new shell.
+exists. Steps 2 to 9 read both variables and `DRAFTS` (set under "Before you
+start"), so set all three again in any new shell.
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
   -f tag_name=next -f target_commitish=develop \
   -f previous_tag_name="v$PREVIOUS" --jq .body
 VERSION=3.0.2    # the release being made
-gh issue create --title "OrcaPen SC PDK $VERSION" --body-file release-issue.md
+gh issue create --title "OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/release-issue.md"
 ```
 
-`release-issue.md` states the version, the label that decided it and the pull
-requests the release contains. Write `ISSUE` as the new Issue's number:
+The draft `release-issue.md` states the version, the label that decided it and
+the pull requests the release contains. Write `ISSUE` as the new Issue's number:
 
 ```bash
 ISSUE=190        # the release Issue's number
@@ -166,12 +174,15 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 5. **For a MAJOR release,** an "Upgrading from N.x" section on both Versions
    pages (anchor `#upgrading-from-Nx`) with every breaking change and what
    users change, linked from Get Started, Overview and the README.
-6. **Pinned links.** Check that links to fixed external versions resolve. Two
-   kinds of link do not exist until this release is deployed, so the option
-   lists them as skipped and does not request them: this release's own tag
-   and edition, and the edition of the newest entry in
-   `docs/releases-history.json`, which item 3 has just linked as the earlier
-   documentation of `PREVIOUS`. Every other link must answer.
+6. **Pinned links.** Check that links to fixed external versions resolve.
+   Links that do not exist until this release is deployed are listed as
+   skipped, not requested: this release's own tag and edition and, for a final
+   version `X.Y.Z`, the edition of the newest entry in
+   `docs/releases-history.json`, which item 4 has just appended and item 3
+   linked as the earlier documentation of `PREVIOUS`. A release candidate
+   (`X.Y.ZrcN`) leaves out items 3 and 4, so that edition is already live and
+   is requested like every other link. Every link that is not skipped must
+   answer.
 
    ```bash
    uv run python scripts/check_pinned_links.py --skip-current-version
@@ -183,19 +194,35 @@ request template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open
 until step 8) and the [release notes draft](#release-notes) between the two
 marker lines shown there. In the template, the label comment asks for an
 impact label; a release pull request takes `release` instead. Under
-Acceptance, put one ticked box for each of items 1 to 6 above and for the
+Acceptance, put one box for each of items 1 to 6 above that applies (a release
+candidate leaves out items 3 and 4; item 5 is for a MAJOR release) and for the
 checks and diff below, each with its evidence: the command's output line, or
-the CI run. The 3.0.2 preparation pull request did this. Boundaries stays empty
-unless a review finding was answered `document` or `observe`.
+the CI run. Tick a box when you open the pull request if its evidence exists
+then. CI first runs when the pull request opens, so leave the box for the
+checks unticked, and tick it with the run once CI finishes (editing the
+description starts no CI run). The 3.0.2 preparation pull request did this.
+Boundaries stays empty unless a review finding was answered `document` or
+`observe`.
 Under CI change and Open decisions write "None." when nothing applies.
 
 ```bash
 git add pyproject.toml uv.lock README.md docs/home/versions.md \
   docs/zh-TW/home/versions.md docs/releases-history.json
+```
+
+For a MAJOR release, also add the four pages that item 5 links from:
+
+```bash
+git add docs/getting-started.md docs/zh-TW/getting-started.md \
+  docs/index.qmd docs/zh-TW/index.qmd
+```
+
+```bash
 git commit -m "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
 git push -u origin "release/$ISSUE-prepare-$VERSION"
 gh pr create --base develop --label release \
-  --title "Prepare develop for OrcaPen SC PDK $VERSION" --body-file prepare.md
+  --title "Prepare develop for OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/prepare.md"
 ```
 
 Merge it with a merge commit when all three hold:
@@ -206,8 +233,9 @@ Merge it with a merge commit when all three hold:
   with `gh pr checks <pr> --watch`.
 - `git diff --stat origin/develop...HEAD` lists only `pyproject.toml`,
   `uv.lock`, `README.md`, the two Versions pages and
-  `docs/releases-history.json`, plus the pages that link the upgrade section
-  for a MAJOR release. A release candidate leaves out
+  `docs/releases-history.json`, plus, for a MAJOR release,
+  `docs/getting-started.md`, `docs/index.qmd` and their `docs/zh-TW/` twins,
+  which link the upgrade section. A release candidate leaves out
   `docs/releases-history.json`.
 - The release notes draft has every section of [Release notes](#release-notes).
 
@@ -233,7 +261,8 @@ gh pr merge <pr> --merge
 
 ```bash
 gh pr create --base main --head develop --label release \
-  --title "Promote develop to main: OrcaPen SC PDK $VERSION" --body-file promotion.md
+  --title "Promote develop to main: OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/promotion.md"
 ```
 
 Use the pull request template. Link the release Issue on its `Issue:` line and
@@ -258,10 +287,16 @@ gh pr merge <promotion-pr> --merge
 ```
 
 Merge only when `orcapen-ci` and `cross-review-gate` show `pass`; they take
-about 20 minutes, and a review finding is handled as in the fix round of
-step 2. Use a merge
-commit: a squash or rebase would put commits on `main` that `develop` lacks,
-and later promotions would conflict.
+about 20 minutes. Use a merge commit: a squash or rebase would put commits on
+`main` that `develop` lacks, and later promotions would conflict.
+
+The head of the promotion pull request is `develop`, so a push to the
+preparation branch does not change it. When a review finding needs a change:
+answer the finding and resolve its conversation as in step 2, convert the
+promotion pull request to a draft (`gh pr ready <promotion-pr> --undo`), merge
+the fix into `develop` through its own pull request, and mark the promotion
+pull request Ready (`gh pr ready <promotion-pr>`) once its head includes the
+fix. CI and the Codex review run again when it becomes Ready.
 
 From here to step 6, work without a break: once Pages deploys, the live site
 tells users to install `v$VERSION`, which does not exist until step 6 pushes
@@ -305,13 +340,14 @@ Take the notes from the merged preparation pull request of step 2:
 
 ```bash
 gh pr view <prepare-pr> --json body --jq .body | tr -d '\r' |
-  sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' > notes.md
+  sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' \
+  > "$DRAFTS/notes.md"
 ASSETS=$(mktemp -d)
 gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
 (cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
 gh release create "v$VERSION" --verify-tag --latest \
   --title "OrcaPen SC PDK $VERSION" \
-  --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
+  --notes-file "$DRAFTS/notes.md" --generate-notes --notes-start-tag "v$PREVIOUS" \
   "$ASSETS/docs-site.tar.gz" "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
 ```
 
@@ -379,7 +415,7 @@ merge commit:
 git switch -c "sync/v$VERSION" origin/main
 git push -u origin "sync/v$VERSION"
 gh pr create --base develop --label release \
-  --title "Bring v$VERSION back to develop" --body-file sync.md
+  --title "Bring v$VERSION back to develop" --body-file "$DRAFTS/sync.md"
 ```
 
 Resolve any conflict on that branch with `git merge origin/develop`.
@@ -454,7 +490,9 @@ and the documentation site do not change.
 1. Run [step 1](#open-the-release-issue), then [step 2](#prepare-develop) with
    `VERSION` set to the RC version, `X.Y.ZrcN` with N counting from 1, and
    without the Versions rows and the history entry (items 3 and 4); those come
-   with the final version. The notes draft lists the breaking changes.
+   with the final version. The notes draft lists the breaking changes. The
+   pinned-link check of item 6 skips only the release candidate's own tag and
+   edition: the newest archived edition is already live, so it is requested.
 
    ```bash
    VERSION=4.0.0rc1   # the release candidate being made
@@ -481,13 +519,14 @@ and the documentation site do not change.
 
    ```bash
    gh pr view <prepare-pr> --json body --jq .body | tr -d '\r' |
-     sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' > notes.md
+     sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' \
+     > "$DRAFTS/notes.md"
    ASSETS=$(mktemp -d)
    gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
    (cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
    gh release create "v$VERSION" --verify-tag --prerelease --latest=false \
      --title "OrcaPen SC PDK $VERSION" \
-     --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
+     --notes-file "$DRAFTS/notes.md" --generate-notes --notes-start-tag "v$PREVIOUS" \
      "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
    ```
 
@@ -507,7 +546,7 @@ and the documentation site do not change.
 | 5 | The Pages run failed. | Nothing is deployed and nothing is tagged; the site still shows `PREVIOUS`. Rerun it with `gh run rerun "$PAGES_RUN" --failed` if the failure is transient (a download or runner error). Otherwise fix the cause in a pull request into `develop` and promote again from step 3; `VERSION` stays the same. |
 | 6 | The tag cannot be pushed. | The site is live and its install command names a tag that does not exist. Push the tag as soon as the cause is fixed. If it cannot be pushed the same day, record this on the release Issue and ask the maintainer. |
 | 6 | **Prepare release** failed after the tag was pushed. | The tag exists, so the site's install command works; only the release page is missing. Rerun with `gh run rerun "$RUN" --failed` for a transient failure. If a check failed, record it on the release Issue and leave the tag: moving or deleting a published tag is the maintainer's decision. A fix ships as the next PATCH. |
-| 7 | `gh release create` failed. | If `gh release view "v$VERSION"` finds no release, run step 7 again. If the release exists but lacks files, add them with `gh release upload "v$VERSION" <file>...`. To correct published notes, save the whole body with `gh release view "v$VERSION" --json body --jq .body > body.md`, correct it and run `gh release edit "v$VERSION" --notes-file body.md`. |
+| 7 | `gh release create` failed. | If `gh release view "v$VERSION"` finds no release, run step 7 again. If the release exists but lacks files, add them with `gh release upload "v$VERSION" <file>...`. To correct published notes, save the whole body with `gh release view "v$VERSION" --json body --jq .body > "$DRAFTS/body.md"`, correct it and run `gh release edit "v$VERSION" --notes-file "$DRAFTS/body.md"`. |
 
 ## Rollback and hotfix {#hotfix}
 

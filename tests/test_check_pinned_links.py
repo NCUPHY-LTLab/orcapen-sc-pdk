@@ -7,6 +7,7 @@ from unittest import mock
 
 from scripts import check_pinned_links
 from scripts.check_pinned_links import (
+    HistoryError,
     find_pinned_links,
     is_own_archived_edition,
     is_own_current_version,
@@ -116,6 +117,17 @@ class ArchivedEditionTests(unittest.TestCase):
             history.write_text('[{"version": "3.0.0"}, {"version": "3.0.1"}]')
             self.assertEqual(newest_archived_version(root), "3.0.1")
 
+    def test_a_newest_version_that_is_not_a_final_release_is_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "docs").mkdir()
+            history = root / "docs" / "releases-history.json"
+            for entry in ('{"version": "3.0.1/en"}', '{"version": "3.0.1rc1"}', '{"tag": "v3"}'):
+                history.write_text(f'[{{"version": "3.0.0"}}, {entry}]')
+                with self.assertRaises(HistoryError) as raised:
+                    newest_archived_version(root)
+                self.assertIn("docs/releases-history.json", str(raised.exception))
+
     def test_only_this_repositorys_edition_of_that_version_matches(self):
         self.assertTrue(is_own_archived_edition(f"{PAGES}/v3.0.1/", "3.0.1"))
         self.assertTrue(is_own_archived_edition(f"{PAGES}/v3.0.1/en/", "3.0.1"))
@@ -123,20 +135,25 @@ class ArchivedEditionTests(unittest.TestCase):
         self.assertFalse(is_own_archived_edition(f"{PAGES}/v3.0.10/", "3.0.1"))
         self.assertFalse(is_own_archived_edition("https://o.github.io/r/v3.0.1/", "3.0.1"))
 
-    def run_main(self, arguments):
+    def run_main(
+        self,
+        arguments,
+        version="3.0.2",
+        history='[{"version": "3.0.0"}, {"version": "3.0.1"}]',
+        page=None,
+    ):
         """Run the script on a small repository; return (exit code, output, requested URLs)."""
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / "docs").mkdir()
-            (root / "pyproject.toml").write_text('[project]\nversion = "3.0.2"\n')
+            (root / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n')
             (root / "README.md").write_text("")
-            (root / "docs" / "releases-history.json").write_text(
-                '[{"version": "3.0.0"}, {"version": "3.0.1"}]'
-            )
+            (root / "docs" / "releases-history.json").write_text(history)
             (root / "docs" / "versions.md").write_text(
-                f"[old]({PAGES}/v3.0.0/en/)\n[previous]({PAGES}/v3.0.1/en/)\n"
+                page
+                or f"[old]({PAGES}/v3.0.0/en/)\n[previous]({PAGES}/v3.0.1/en/)\n"
                 f"[previous zh]({PAGES}/v3.0.1/)\n"
-                f"[own tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v3.0.2)\n"
+                f"[own tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v{version})\n"
             )
             requested = []
 
@@ -145,14 +162,16 @@ class ArchivedEditionTests(unittest.TestCase):
                 return 404 if "/v3.0.1/" in url else 200
 
             output = io.StringIO()
+            errors = io.StringIO()
             with (
                 mock.patch.object(check_pinned_links, "ROOT", root),
                 mock.patch.object(check_pinned_links, "status_of", answer),
                 mock.patch("sys.argv", ["check_pinned_links.py", *arguments]),
                 contextlib.redirect_stdout(output),
+                contextlib.redirect_stderr(errors),
             ):
                 code = check_pinned_links.main()
-        return code, output.getvalue(), requested
+        return code, output.getvalue() + errors.getvalue(), requested
 
     def test_skip_option_lists_the_previous_editions_as_skipped(self):
         code, output, requested = self.run_main(["--skip-current-version"])
@@ -170,3 +189,47 @@ class ArchivedEditionTests(unittest.TestCase):
         self.assertEqual(len(requested), 4)
         self.assertIn(f"docs/versions.md:2: 404 {PAGES}/v3.0.1/en/", output)
         self.assertIn("4 links checked (4 unique), 2 failed, 0 skipped", output)
+
+    def test_a_release_candidate_still_requests_the_live_archived_edition(self):
+        code, output, requested = self.run_main(
+            ["--skip-current-version"],
+            version="4.0.0rc1",
+            history='[{"version": "3.0.0"}, {"version": "3.0.1"}]',
+            page=f"[previous]({PAGES}/v3.0.1/en/)\n"
+            "[own tag](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/v4.0.0rc1)\n",
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(requested, [f"{PAGES}/v3.0.1/en/"])
+        self.assertIn(f"docs/versions.md:1: 404 {PAGES}/v3.0.1/en/", output)
+        self.assertIn("skipped (unreleased 4.0.0rc1)", output)
+        self.assertIn("1 links checked (1 unique), 1 failed, 1 skipped", output)
+
+    def test_an_invalid_archive_version_stops_the_check(self):
+        code, output, requested = self.run_main(
+            ["--skip-current-version"],
+            history='[{"version": "3.0.0"}, {"version": "3.0.1/en"}]',
+            page=f"[previous]({PAGES}/v3.0.1/en/)\n",
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(requested, [])
+        self.assertIn("docs/releases-history.json", output)
+        self.assertIn("'3.0.1/en'", output)
+
+    def test_an_invalid_archive_version_is_ignored_without_the_option(self):
+        code, _, requested = self.run_main(
+            [],
+            history='[{"version": "3.0.1/en"}]',
+            page=f"[previous]({PAGES}/v3.0.1/en/)\n",
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(requested, [f"{PAGES}/v3.0.1/en/"])
+
+    def test_every_skipped_occurrence_is_counted(self):
+        link = f"{PAGES}/v3.0.1/en/"
+        code, output, requested = self.run_main(
+            ["--skip-current-version"], page=f"[a]({link}) and [b]({link})\n"
+        )
+        self.assertEqual(code, 0)
+        self.assertEqual(requested, [])
+        self.assertEqual(output.count("docs/versions.md:1: skipped"), 2)
+        self.assertIn("0 links checked (0 unique), 0 failed, 2 skipped", output)

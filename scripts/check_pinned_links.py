@@ -19,6 +19,10 @@ import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
+# Release version numbers have one definition, shared with the tag workflow.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".github/scripts"))
+from release_tag import is_final  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 OWN_REPOSITORY = "NCUPHY-LTLab/orcapen-sc-pdk"
 OWN_PAGES_PREFIX = "ncuphy-ltlab.github.io/orcapen-sc-pdk/"
@@ -86,13 +90,29 @@ def is_own_current_version(url: str, version: str) -> bool:
     return any(_starts_at_segment(url, prefix) for prefix in [*own_tag_paths, own_edition])
 
 
+class HistoryError(ValueError):
+    """docs/releases-history.json holds an entry the checker cannot rely on."""
+
+
 def newest_archived_version(root: Path) -> str | None:
-    """Version of the last entry in docs/releases-history.json, if there is one."""
+    """Version of the last entry in docs/releases-history.json, if there is one.
+
+    The version becomes part of a URL whose failures the checker suppresses, so
+    it must be a final release version X.Y.Z, as the Pages build requires.
+    """
     history = root / "docs" / "releases-history.json"
     if not history.is_file():
         return None
     entries = json.loads(history.read_text(encoding="utf-8"))
-    return entries[-1]["version"] if entries else None
+    if not entries:
+        return None
+    version = entries[-1].get("version") if isinstance(entries[-1], dict) else None
+    if not isinstance(version, str) or not is_final(version):
+        raise HistoryError(
+            f"{history.relative_to(root).as_posix()}: the newest entry's version "
+            f"{version!r} is not a final release version X.Y.Z"
+        )
+    return version
 
 
 def is_own_archived_edition(url: str, version: str) -> bool:
@@ -141,22 +161,32 @@ def main() -> int:
         "--skip-current-version",
         action="store_true",
         help="report, but do not request, this repository's own tag and edition of the "
-        "pyproject version, and the edition of the newest release in "
-        "docs/releases-history.json (they 404 until this release is deployed)",
+        "pyproject version (they 404 until it is deployed). For a final version X.Y.Z "
+        "also skip the edition of the newest release in docs/releases-history.json, "
+        "which this release's deployment serves; for a release candidate that edition "
+        "is live and is requested",
     )
     arguments = parser.parse_args()
 
     version = current_version(ROOT)
     links = find_pinned_links(ROOT)
-    archived_version = newest_archived_version(ROOT) if arguments.skip_current_version else None
-    reasons = {}
+    archived_version = None
+    if arguments.skip_current_version and is_final(version):
+        try:
+            archived_version = newest_archived_version(ROOT)
+        except HistoryError as error:
+            print(error, file=sys.stderr)
+            return 2
+    checked = []
+    skipped = []  # (link, reason) for every occurrence, as the scanner found them
     for link in links:
+        reason = None
         if arguments.skip_current_version:
             reason = skip_reason(link.url, version, archived_version)
-            if reason:
-                reasons[link] = reason
-    skipped = list(reasons)
-    checked = [link for link in links if link not in reasons]
+        if reason:
+            skipped.append((link, reason))
+        else:
+            checked.append(link)
 
     results: dict[str, int | str] = {}
     failures = []
@@ -166,8 +196,8 @@ def main() -> int:
         if results[link.url] != 200:
             failures.append(link)
             print(f"{link.path}:{link.line}: {results[link.url]} {link.url}")
-    for link in skipped:
-        print(f"{link.path}:{link.line}: skipped ({reasons[link]}) {link.url}")
+    for link, reason in skipped:
+        print(f"{link.path}:{link.line}: skipped ({reason}) {link.url}")
 
     summary = f"{len(checked)} links checked ({len(results)} unique)"
     print(f"{summary}, {len(failures)} failed, {len(skipped)} skipped")
