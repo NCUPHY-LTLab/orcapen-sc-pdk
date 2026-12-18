@@ -1951,7 +1951,7 @@ strip = strip_metal = microstrip
 
 # GDSFactory's routers default to a cell named "straight", which this PDK no
 # longer has (#103), so the strategies that use it bind GDSFactory's own straight.
-# The s-bend and all-angle strategies likewise bind GDSFactory's `bend_s` and
+# The s-bend and all-angle strategies likewise bind GDSFactory's `bend_s`,
 # `straight_all_angle` and `bend_circular_all_angle`, which the PDK lacks (#168).
 route_single = route_single_cpw = partial(
     gf.routing.route_single,

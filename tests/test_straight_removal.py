@@ -119,7 +119,7 @@ def test_route_bundle_cpw_geometry_is_unchanged() -> None:
     assert set(_xor_area_by_layer(before, after).values()) == {0.0}
 
 
-def _route_facing_ports(strategy, **kwargs) -> tuple[gf.Component, object]:
+def _route_facing_ports(strategy, **kwargs) -> gf.Component:
     """Route two default-CPW ports that face each other 600 um apart, 300 um offset."""
     PDK.activate()
     c = gf.Component()
@@ -128,10 +128,13 @@ def _route_facing_ports(strategy, **kwargs) -> tuple[gf.Component, object]:
     end.drotate(180)
     end.dmove((600, 300))
     if "port1" in inspect.signature(strategy).parameters:
-        routes = strategy(c, start.ports["o2"], end.ports["o2"], **kwargs)
+        strategy(c, start.ports["o2"], end.ports["o2"], **kwargs)
     else:
-        routes = strategy(c, [start.ports["o2"]], [end.ports["o2"]], **kwargs)
-    return c, routes
+        strategy(c, [start.ports["o2"]], [end.ports["o2"]], **kwargs)
+    # The all-angle strategies place virtual instances; make them real so the
+    # checks below see their geometry.
+    c.insert_vinsts()
+    return c
 
 
 NEEDS_DOROUTES = {"route_astar", "route_astar_cpw"}
@@ -148,20 +151,18 @@ def _strategy_case(name: str):
 def test_routing_strategy_routes_with_its_defaults(name: str) -> None:
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        routed, routes = _route_facing_ports(routing_strategies[name])
+        routed = _route_facing_ports(routing_strategies[name])
 
     assert not [w for w in caught if "Routing failed" in str(w.message)]
     assert ERROR_PATH not in flat_layers(routed)
-    # All-angle routers only return their routes; the others place them in `routed`.
-    placed = len(routed.insts) > 2 or (isinstance(routes, list) and routes)
-    assert placed, "the strategy placed nothing between the ports"
+    assert len(routed.insts) > 2, "the strategy placed nothing between the ports"
 
 
 @pytest.mark.parametrize("name", ["route_single", "route_bundle"])
 def test_default_route_geometry_is_unchanged(name: str) -> None:
     strategy = routing_strategies[name]
-    before, _ = _route_facing_ports(strategy, straight=removed_pdk_straight)
-    after, _ = _route_facing_ports(strategy)
+    before = _route_facing_ports(strategy, straight=removed_pdk_straight)
+    after = _route_facing_ports(strategy)
 
     assert ERROR_PATH not in flat_layers(before)
     assert set(_xor_area_by_layer(before, after).values()) == {0.0}
