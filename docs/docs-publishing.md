@@ -20,6 +20,11 @@ uv run python scripts/check_docs_navigation.py docs/_site
 ```
 
 Run the notebook synchronization command as a check; it must report no drift.
+
+After a release, run `uv run python scripts/check_pinned_links.py`. It requests every
+link in `README.md` and `docs/` that points at a tag, a commit or a versioned documentation
+site, and exits non-zero for any that is not 200. It is not part of PR CI. Before this
+repository's own tag exists, add `--skip-current-version` to list its links separately.
 The rendered site is in `docs/_site/`. For a local static preview, serve that
 built directory on loopback with `python -m http.server --directory docs/_site
 8000 --bind 127.0.0.1`.

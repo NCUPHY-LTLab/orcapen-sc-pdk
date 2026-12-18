@@ -37,7 +37,7 @@ plan.set_surface_epr(
 )
 ```
 
-Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven Terminal 與 Q3D 不會。`inset_margins_um` 可省略。設為 `(0.5, 1.0)` 時，SCGSim 會在距間隙邊緣（面向裸露基板的導體邊）0.5 µm 與 1 µm 處把每個表面切成帶區，並回報整個表面一列、每個邊距各一列。這些列彼此重疊，所以不要把同一表面的各列相加。每個帶區至少要 10 個格點寬，在 PDK 格點上是 0.01 µm。各列的意義，以及間隙邊緣那一條為何重要，請見 SCGSim 的 [Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/surface-epr.qmd)（英文）。
+Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven Terminal 與 Q3D 不會。`inset_margins_um` 可省略。設為 `(0.5, 1.0)` 時，SCGSim 會在距間隙邊緣（面向裸露基板的導體邊）0.5 µm 與 1 µm 處把每個表面切成帶區，並回報整個表面一列、每個邊距各一列。這些列彼此重疊，所以不要把同一表面的各列相加。每個帶區至少要 10 個格點寬，在 PDK 格點上是 0.01 µm。各列的意義，以及間隙邊緣那一條為何重要，請見 SCGSim 的 [Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/concepts/surface-epr.qmd)（英文）。
 
 ## 選擇教學
 

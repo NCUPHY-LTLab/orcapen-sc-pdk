@@ -19,7 +19,7 @@ sidebar: simulation
 
 ## 網格與加密 {#mesh-and-refinement}
 
-Palace 在網格上計算場：網格是把模型切成的四面體，每個四面體上用一個多項式近似場，多項式的次數就是 FEM 階數（`set_numerical(order=...)`）。Palace 以自適應方式加密：求解、估計誤差最大的位置、在那裡加密網格，再求解一次。每次求解稱為一個回合（pass）；第 1 回合求解 `mesh()` 寫出的網格；沒有設定回合上限（`amr_max_passes`）時，Palace 完全不加密。加密只改變計算，不改變模型：路線、材料與真空區都維持 plan 的設定。各項控制的意義請見 SCGSim 的 [Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/concepts/model-and-numerics.qmd)（英文）。
+Palace 在網格上計算場：網格是把模型切成的四面體，每個四面體上用一個多項式近似場，多項式的次數就是 FEM 階數（`set_numerical(order=...)`）。Palace 以自適應方式加密：求解、估計誤差最大的位置、在那裡加密網格，再求解一次。每次求解稱為一個回合（pass）；第 1 回合求解 `mesh()` 寫出的網格；沒有設定回合上限（`amr_max_passes`）時，Palace 完全不加密。加密只改變計算，不改變模型：路線、材料與真空區都維持 plan 的設定。各項控制的意義請見 SCGSim 的 [Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/concepts/model-and-numerics.qmd)（英文）。
 
 ## 宣告收斂 {#declare-convergence}
 
@@ -35,7 +35,7 @@ sim.set_convergence(
 )
 ```
 
-這個例子要求每個對角電容連續兩個回合的變化都不超過 0.5 %，最多七個回合。這些門檻只是範例：SCGSim 不設預設值，合適的門檻取決於你要拿這個數值做什麼。條件也可以指定單一矩陣元素、模態頻率、Surface EPR 或 Palace 的誤差估計。所有條件與逐回合收斂的實例，請見 SCGSim 的 [Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/convergence-and-reports.qmd)（英文）。
+這個例子要求每個對角電容連續兩個回合的變化都不超過 0.5 %，最多七個回合。這些門檻只是範例：SCGSim 不設預設值，合適的門檻取決於你要拿這個數值做什麼。條件也可以指定單一矩陣元素、模態頻率、Surface EPR 或 Palace 的誤差估計。所有條件與逐回合收斂的實例，請見 SCGSim 的 [Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/convergence-and-reports.qmd)（英文）。
 
 ## 執行 {#run}
 
@@ -47,7 +47,7 @@ sim.set_convergence(
 | `slurm-single-node`、`slurm-multi-node`：在 Slurm 下執行 Palace | `sbatch run_palace.sbatch` |
 | AEDT：HFSS、Q3D | `bash run_aedt.sh` |
 
-要在另一台電腦執行時，把資料夾複製過去、執行，再以原本的名稱複製回來，放在 `prepare_handoff()` 寫在它旁邊的 `.tar.gz` 封存檔旁。準備時請把 `handoff.handoff_id` 記錄下來：讀取結果需要它，而且不能從你要檢查的資料夾裡取得。各設定檔的指令列請見 SCGSim 的 [Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/run-elsewhere.qmd)（英文）。
+要在另一台電腦執行時，把資料夾複製過去、執行，再以原本的名稱複製回來，放在 `prepare_handoff()` 寫在它旁邊的 `.tar.gz` 封存檔旁。準備時請把 `handoff.handoff_id` 記錄下來：讀取結果需要它，而且不能從你要檢查的資料夾裡取得。各設定檔的指令列請見 SCGSim 的 [Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/run-elsewhere.qmd)（英文）。
 
 ## 判讀結果 {#read-the-result}
 

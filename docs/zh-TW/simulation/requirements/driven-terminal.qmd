@@ -5,7 +5,7 @@ sidebar: simulation
 
 使用明確定義的激發與參考計算反射與傳輸。比較不同幾何或求解器的 S 參數前，先選定連接埠模型。
 
-SCGSim 3.0.0rc6 以 HFSS Driven Terminal 與兩個集總連接埠計算 S 參數。本儲存庫目前沒有能在這個版本執行的範例：下列範例都在等試片宣告 `component_semantics`，或等波連接埠。兩埠請求的寫法見 SCGSim 的 [S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v3.0.0rc6/docs/guides/s-parameters-hfss.qmd)（英文）。PDK 的 cell 中，`small_airbridge_chip()` 畫有兩片連接埠片 `o_lumped_left` 與 `o_lumped_right`，[`simulation-drc` CI job](../check-layout.qmd#in-ci) 會檢查 SCGSim 能在每片上綁定一個集總連接埠。
+SCGSim 3.0.0rc6 以 HFSS Driven Terminal 與兩個集總連接埠計算 S 參數。本儲存庫目前沒有能在這個版本執行的範例：下列範例都在等試片宣告 `component_semantics`，或等波連接埠。兩埠請求的寫法見 SCGSim 的 [S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/s-parameters-hfss.qmd)（英文）。PDK 的 cell 中，`small_airbridge_chip()` 畫有兩片連接埠片 `o_lumped_left` 與 `o_lumped_right`，[`simulation-drc` CI job](../check-layout.qmd#in-ci) 會檢查 SCGSim 能在每片上綁定一個集總連接埠。
 
 ## 宣告連接埠
 

@@ -256,7 +256,7 @@ pull request.
 
 - [PDK and simulation responsibilities](pdk-responsibilities.md): what
   OrcaPen, SCGSim and a consuming design each own.
-- [Why SCGSim is built in-house](https://ncuphy-ltlab.github.io/scgsim/v3.0.0-dev/docs/start/why-scgsim.html):
+- [Why SCGSim is built in-house](https://ncuphy-ltlab.github.io/scgsim/v4.1.0/docs/start/why-scgsim.html):
   the same question for the simulation package OrcaPen pairs with.
 - [SCGSim documentation](https://ncuphy-ltlab.github.io/scgsim/).
 

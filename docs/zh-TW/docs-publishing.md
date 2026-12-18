@@ -19,6 +19,8 @@ uv run python scripts/check_docs_navigation.py docs/_site
 
 筆記本同步命令應回報沒有差異。網站輸出位於 `docs/_site/`。本機靜態預覽可用下列命令在本機迴路介面提供已建置網站：
 
+發布後請執行 `uv run python scripts/check_pinned_links.py`。它會請求 `README.md` 與 `docs/` 中所有指向 tag、commit 或帶版本文件網站的連結，任何一個不是 200 就以非零狀態結束。它不屬於 PR 的 CI。本儲存庫自己的 tag 尚未建立時，加上 `--skip-current-version`，這些連結會另外列出。
+
 ```bash
 python -m http.server --directory docs/_site 8000 --bind 127.0.0.1
 ```
