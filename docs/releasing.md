@@ -76,9 +76,15 @@ labeled `documentation`. It changes:
   show the new version as current. The previous row links its release and its
   archived edition, `https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v$PREVIOUS/en/`
   (`/v$PREVIOUS/` in Chinese).
-- **Install command and pinned links.** `grep -rn "v$PREVIOUS" README.md docs`
-  lists them; move each to `v$VERSION`. The README's marked install block also
-  feeds Overview and Get Started.
+- **Install command and pinned links.** This sweep lists them; move each to
+  `v$VERSION`. It searches tracked files only and skips the history manifest,
+  whose entries keep their own tags.
+
+  ```bash
+  git grep -nF "v$PREVIOUS" -- README.md docs ':!docs/releases-history.json'
+  ```
+
+  The README's marked install block also feeds Overview and Get Started.
 - **Version menu and badge.** `docs/askr-versions.json` holds one entry,
   `{"label": "<VERSION>", "root": "/", "latest": true}`; the build adds the
   earlier editions to the deployed menus. `docs/assets/badges/docs.svg` shows
@@ -94,8 +100,8 @@ labeled `documentation`. It changes:
 - **Release notes draft** in the pull request body: the install command,
   highlights, the upgrade summary for a MAJOR release, and the assets.
 
-Merge it after CI and review pass, once `grep -rn "v$PREVIOUS" README.md docs`
-finds only the history rows on the Versions page.
+Merge it after CI and review pass, once the sweep finds only the previous
+release's row on the two Versions pages.
 
 ### 3. Open the promotion pull request
 
@@ -140,8 +146,8 @@ The run must end in `success`; the release workflow refuses a tag without it.
 
 ### 6. Tag `main`
 
-Tag `main` HEAD with a lightweight tag, as `v2.0.0` was
-(`git cat-file -t v2.0.0` prints `commit`):
+Tag `main` HEAD with a lightweight tag, as earlier releases were
+(`git cat-file -t "v$PREVIOUS"` prints `commit`):
 
 ```bash
 git tag "v$VERSION" origin/main
