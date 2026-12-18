@@ -53,11 +53,15 @@ assert merged(off_grid).count() == 2  # the second pad is cut off by a 1 nm gap
 assert merged(on_grid).count() == 1
 ```
 
-**如何檢查。** cell 以指出參數名稱的錯誤拒絕不在格點上的長度或位置參數（[R16](input-checks.md#r16)）。`gf.snap.is_on_grid(value)` 可判斷一個值是否在格點上。建構檢查接著計算每個導體的多邊形數量（[R18](construction-checks.md)）。
+**如何檢查。** cell 以指出參數名稱的錯誤拒絕不在格點上的長度或位置參數（[R16](input-checks.md#r16)）：`orcapen_sc_pdk.helpers.layout` 的 `require_on_grid(name, value)` 會引發這個錯誤。建構檢查接著計算每個導體的多邊形數量（[R18](construction-checks.md)）。
 
 ```python
-assert not gf.snap.is_on_grid(10.0004)
-assert gf.snap.is_on_grid(10.0)
+import pytest
+from orcapen_sc_pdk.helpers.layout import require_on_grid
+
+require_on_grid("pad_length", 10.0)
+with pytest.raises(ValueError, match="the nearest grid values are 10.0 and 10.001"):
+    require_on_grid("pad_length", 10.0004)
 ```
 
 由三角函數或曲線取樣算出的值，本來就不在格點上。它們不會被拒絕；後續頁面的規則會讓它們不至於把導體切開。

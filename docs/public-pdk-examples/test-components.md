@@ -6,8 +6,10 @@ sidebar: simulation
 These seven families are public source layouts for inspecting pads, curved
 strips, finite CPW and multi-level structures. The thumbnails show actual
 source polygons; **Image** opens the full view and detail panels. Axes are in
-micrometres. Colours distinguish positive metal, substrate footprints, masks
-and nonmetal locators.
+micrometres. Colours distinguish positive metal, die footprints, ground masks
+and nonmetal locators. No simulation cell draws its ground: each draws its
+signal or pad, its die and its mask, and SCGSim derives the ground as the die
+minus the mask ([R19](../contributing/companion-layers.md#r19)).
 
 ::: {.callout-note title="Source layout inspection, not solver results"}
 These images show source geometry, not solver results. They do not establish
@@ -17,17 +19,26 @@ solve.
 
 | Model and source | Layout |
 | --- | --- |
-| **01 Square pad**<br>[<code>square_pad_<wbr>capacitor()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>Default 200&nbsp;µm island and 20&nbsp;µm opening gap, with a nonmetal junction locator. | ![Square pad: footprint and opening detail.](../_static/images/test-components/01-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/01-source.png" label="View 01" >}} |
-| **02 Circular disk**<br>[<code>circular_pad_<wbr>capacitor()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>Outer radius 100&nbsp;µm, inner radius zero. | ![Circular disk: footprint and locator detail.](../_static/images/test-components/02-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/02-source.png" label="View 02" >}} |
+| **01 Square pad**<br>[<code>grounded_square_pad_<wbr>qubit_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>Default 200&nbsp;µm island and 20&nbsp;µm opening gap, with a nonmetal junction locator. | ![Square pad: footprint and opening detail.](../_static/images/test-components/01-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/01-source.png" label="View 01" >}} |
+| **02 Circular disk**<br>[<code>grounded_circular_pad_<wbr>qubit_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>Outer radius 100&nbsp;µm, inner radius zero. | ![Circular disk: footprint and locator detail.](../_static/images/test-components/02-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/02-source.png" label="View 02" >}} |
 | **03 Annulus**<br>`inner_radius_um=80`<br>Same circular factory with `inner_radius_um=80`. The inner hole is nonmetal, not Ground. | ![Annulus: actual inner hole and outer opening.](../_static/images/test-components/03-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/03-source.png" label="View 03" >}} |
 | **04A Circular-arc strip**<br>[<code>straight_to_<wbr>circular_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py)<br>Straight portions joined to the source circular arc; no background Ground or JJ. | ![Circular-arc strip: footprint and endpoint detail.](../_static/images/test-components/04a-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04a-source.png" label="View 04A" >}} |
 | **04B Interpolation strip**<br>[<code>interpolation_<wbr>spline_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/spline_strip.py)<br>Piecewise cubic Hermite graph through the source points. | ![Interpolation strip: actual source polygon and ports.](../_static/images/test-components/04b-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04b-source.png" label="View 04B" >}} |
 | **04C B-spline strip**<br>[<code>bspline_strip()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/spline_strip.py)<br>Degree-three rational B-spline with explicit controls, knots and weights. | ![B-spline strip: actual source polygon and ports.](../_static/images/test-components/04c-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/04c-source.png" label="View 04C" >}} |
-| **05 Finite CPW**<br><code>finite_ground_<wbr>cpw_coupon()</code><br>Three conductor rectangles on the PDK substrate: length 500&nbsp;µm, signal 10&nbsp;µm, gaps 6&nbsp;µm, grounds 80&nbsp;µm. | ![Finite CPW: source rectangles and substrate.](../_static/images/test-components/05-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/05-source.png" label="View 05" >}} |
-| **06 Flip-chip pad**<br>[<code>flip_chip_<wbr>pad_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>Lower pad, full upper bottom-face plane and four existing bumps at (±250, ±250)&nbsp;µm. | ![Flip-chip source: separate lower and upper faces plus bump detail.](../_static/images/test-components/06-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/06-source.png" label="View 06" >}} |
-| **07 CPW airbridge**<br>[<code>cpw_<wbr>airbridge_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>Positive CPW with the existing deck and two piers crossing above Signal. | ![Airbridge source: CPW crossing and actual pier overlap detail.](../_static/images/test-components/07-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/07-source.png" label="View 07" >}} |
+| **05 Finite CPW**<br><code>finite_ground_<wbr>cpw_coupon()</code><br>Draws the signal, the die and a mask over the signal and both gaps: length 500&nbsp;µm, signal 10&nbsp;µm, gaps 6&nbsp;µm. SCGSim derives the two 80&nbsp;µm grounds. | ![Finite CPW: signal, mask and die; the grounds are derived.](../_static/images/test-components/05-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/05-source.png" label="View 05" >}} |
+| **06 Flip-chip pad**<br>[<code>flip_chip_<wbr>pad_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>Lower pad, the upper die with an empty mask (SCGSim derives its whole bottom face as ground) and four existing bumps at (±250, ±250)&nbsp;µm. | ![Flip-chip source: lower die with pad and bumps, upper die with nothing drawn, plus bump detail.](../_static/images/test-components/06-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/06-source.png" label="View 06" >}} |
+| **07 CPW airbridge**<br>[<code>cpw_<wbr>airbridge_coupon()</code>](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/aee7f8b848895f2d107f6b086310e866e8381f73/orcapen_sc_pdk/cells/simulation/scgsim/test_components.py)<br>Draws the signal, the die, a mask over the signal and both gaps, and the existing deck and two piers crossing above Signal. SCGSim derives the ground the piers land on. | ![Airbridge source: signal, mask, deck and pier overlap detail.](../_static/images/test-components/07-source.png){width=220}<br>{{< askr-image-view src="../_static/images/test-components/07-source.png" label="View 07" >}} |
 : {tbl-colwidths="[60,40]"}
 
+## Checked by Simulation DRC {#checked-by-simulation-drc}
+
+The `simulation-drc` CI job checks eight of these cells on every pull request:
+01, 02, 04A, 04B, 04C, 05, 06 and 07. It builds each at
+`curve_sampling="simulation"`, binds the Nets its examples use, and runs
+[Simulation DRC](../simulation/check-layout.qmd) for Palace Eigenmode and
+Palace Electrostatic; the job fails if SCGSim refuses any of them. 03 is 02's
+factory with a hole and is not checked on its own. A pass means SCGSim can
+build and mesh the model, not that a solve has been run.
 
 ## Driven Terminal: Lumped and Wave Port comparison
 
@@ -76,8 +87,10 @@ provides
 `cpw_meander_airbridge_lumped_coupon()` and
 `cpw_meander_airbridge_wave_coupon()`. Both use one shared source implementation
 and expose the complete body, occurrence and neutral support declarations.
-The [Notebook catalog](../simulation/notebooks.qmd) links the concrete RLC and
-Terminal authoring examples. Use the selected tutorial's status when choosing a native calculation.
+[Downloads](../simulation/downloads.qmd#cpw-meander) lists the RLC and
+Terminal examples of this pair. These coupons declare no `component_semantics`,
+so SCGSim 3.0.0rc6 cannot build them yet, and Simulation DRC does not check
+them.
 
 ::: {.callout-note title="Topology does not establish mode equivalence"}
 The short–open topology does not establish a target frequency, exact
@@ -107,18 +120,19 @@ Both spline strips have boundary graphs separated by 10 µm in Y, not constant
 normal width. The end caps close the actual metal polygon; `o1` and `o2` follow
 the endpoint tangents.
 
-The full 2095/0 mask declares no background Ground; these strip factories do
-not assign final electrical Nets, Ground or JJ.
+The 2095/0 mask covers the whole die, so SCGSim derives no background Ground;
+these strip factories do not assign final electrical Nets, Ground or JJ.
 
 ## Reading the multi-level views
 
-06 shows the upper face separately so its full plane does not hide the four
-bumps. The upper metal is the **bottom** face of the upper die, outward −Z,
-at Z = 8.1–8.2 µm. Indium bumps span 0.1–8.1 µm; the 2085/1 UBM footprints
+06 shows the upper die separately. It draws only its die and no mask, so
+SCGSim derives the whole face as ground. That metal is the **bottom** face of
+the upper die, outward −Z, at Z = 8.1–8.2 µm. Indium bumps span 0.1–8.1 µm; the 2085/1 UBM footprints
 remain separate source process detail, excluded from simulation by PDK policy.
 The lower child's unused nonmetal locator is not forwarded by this assembly.
 
-07 separates Signal, the two grounds, deck 2060/0 and piers 2060/1 by layer. Piers
+07 separates Signal, the mask over Signal and both gaps (the ground is derived
+from it), deck 2060/0 and piers 2060/1 by layer. Piers
 span Z = 0.1–3.1 µm and the deck 3.1–3.4 µm. Its actual deck is 12 × 84 µm
 and piers are 14 × 14 µm at Y = ±42 µm: each deck/pier overlap is 12 × 7 µm,
 not full pier coverage.
@@ -127,11 +141,11 @@ Source contact intent is not native connectivity proof.
 
 ## Simulation scope
 
-The [Notebook catalog](../simulation/notebooks.qmd) connects requirements to
-version-bound pad/CPW authoring and source geometry observations for 04A/B/C,
-06 and 07. Their current clean notebooks have no attached execution output.
+[Downloads](../simulation/downloads.qmd) lists the pad and CPW examples, and
+the geometry notebooks that inspect 04A/B/C, 06 and 07. Their notebooks carry
+no execution output.
 
-05 retains the existing rectangles and substrate. Current 3D examples use the
+05 retains the existing signal, mask and die; the 80 µm grounds are derived. Current 3D examples use the
 PDK Al stack; historical Nb/sheet outputs retain their original model. The
 Q2D CPW example uses gap 10 µm and
 ground 40 µm, not this 3D coupon's gap 6 µm and ground 80 µm; it is not an

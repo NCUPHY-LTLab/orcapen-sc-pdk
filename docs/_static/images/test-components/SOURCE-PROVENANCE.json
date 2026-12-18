@@ -1,0 +1,410 @@
+{
+  "classification": "PUBLIC_DOCUMENTATION_SOURCE_IMAGES",
+  "units": "micrometres",
+  "generator": "scripts/build_test_component_images.py",
+  "method": "Component.get_polygons(by='tuple') of the registered cell; no GDS, native or solver output. Ground is not drawn: SCGSim derives it as die minus mask (R19).",
+  "factory_sources": [
+    {
+      "path": "orcapen_sc_pdk/cells/simulation/scgsim/cpw_coupons.py",
+      "sha256": "788b970ac2d685b44d47293fa3deb75235d77acc4ba92838c3aab0dd5c3fba87"
+    },
+    {
+      "path": "orcapen_sc_pdk/cells/simulation/scgsim/simple_pad.py",
+      "sha256": "f7ac0127953d7efea43f46187b06f123da2a782057b5b29db8e79537a4a449f1"
+    },
+    {
+      "path": "orcapen_sc_pdk/cells/simulation/scgsim/spline_strip.py",
+      "sha256": "89657402a331809da37ae020c5008d413d6bf4f63414b0e748aafb929f93ebbb"
+    },
+    {
+      "path": "orcapen_sc_pdk/cells/simulation/scgsim/test_components.py",
+      "sha256": "441a1c28f8dd2a2669d058618fad37fe2d48a070f8e4b95bc93b3e7267c3872a"
+    }
+  ],
+  "images": [
+    {
+      "filename": "01-source.png",
+      "sha256": "8b4a166841861ec76b4dba176c974bd29d841c7bbd3f872511ab9b4f6f5eb034",
+      "source_binding": {
+        "factory": "square_pad_capacitor",
+        "settings": {},
+        "polygon_sha256": "8389906c3e3f21293eb3150693809581b920ed4ba299013f82931d3b48be60de",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2097/0": {
+            "name": "D0_TOP_SIM_BOUNDARY",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and pad",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: opening, junction locator",
+          "window_um": [
+            -135.0,
+            -135.0,
+            135.0,
+            135.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "02-source.png",
+      "sha256": "83bb0686b0c0c02c3effac10021dc53126066f095ddb4c3a674bb7f89a2cb1fb",
+      "source_binding": {
+        "factory": "circular_pad_capacitor",
+        "settings": {},
+        "polygon_sha256": "c1c7467110833cdc227f2e17dd7d144844829ce605eec4811fd2cb4e7346a1dc",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2097/0": {
+            "name": "D0_TOP_SIM_BOUNDARY",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and disk",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: opening, junction locator",
+          "window_um": [
+            -135.0,
+            -135.0,
+            135.0,
+            135.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "03-source.png",
+      "sha256": "81ed47b54e68ec7a9ef39ea09d91749eba32aef2c1bf571950fc83260a86d252",
+      "source_binding": {
+        "factory": "circular_pad_capacitor",
+        "settings": {
+          "inner_radius_um": 80.0
+        },
+        "polygon_sha256": "de8d9b297cdbb808e5a14a9f52f70aa0e0939dd748227ae5b73d957e1dae2131",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2097/0": {
+            "name": "D0_TOP_SIM_BOUNDARY",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and annulus",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: opening, junction locator",
+          "window_um": [
+            -135.0,
+            -135.0,
+            135.0,
+            135.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "04a-source.png",
+      "sha256": "bb698d05d9b33a616ffb6168dbc191c718b6a98982132a465a197ee74ddcc906",
+      "source_binding": {
+        "factory": "straight_to_circular_strip",
+        "settings": {},
+        "polygon_sha256": "a3d580afdf52089eb7547a3d4aac829683c5dd4e32f665abee4eaba43258320a",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and strip",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: endpoint",
+          "window_um": [
+            -40.0,
+            -60.0,
+            40.0,
+            60.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "04b-source.png",
+      "sha256": "60a269a6b8f85f1135d8a3bc4e19b27dd5db70cdf1b8b7adeb0c99d5e3dfa5f6",
+      "source_binding": {
+        "factory": "interpolation_spline_strip",
+        "settings": {},
+        "polygon_sha256": "36711b7454d60d5784a549805a1ea2681b39b46a60a47d17d407c9dcf83232bf",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and strip",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: endpoint",
+          "window_um": [
+            -240.0,
+            -60.0,
+            -160.0,
+            60.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "04c-source.png",
+      "sha256": "d4746cae4b96fed8a5b2b1c8eaae48305a46f7df42887122626bd7a182ae8d2e",
+      "source_binding": {
+        "factory": "bspline_strip",
+        "settings": {},
+        "polygon_sha256": "e29b76b78e7bf5e19afc6f1cfc42fd857a08fce81c049af0d821bb6ad691a550",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die and strip",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: endpoint",
+          "window_um": [
+            -240.0,
+            -60.0,
+            -160.0,
+            60.0
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "05-source.png",
+      "sha256": "a94efffb9a8880084c4c17f17753b188c3b0a6a444251d99bc76105438131e22",
+      "source_binding": {
+        "factory": "finite_ground_cpw_coupon",
+        "settings": {},
+        "polygon_sha256": "0caaef5058dc99b044dc777c76571c187810d562934b77c40f24376450dba839",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die, signal and mask",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: signal and gaps",
+          "window_um": [
+            -40,
+            -30,
+            40,
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "06-source.png",
+      "sha256": "6bf369b005198abf68dfdb5a83b692452fc06d53385bd8c171664dc1695234ae",
+      "source_binding": {
+        "factory": "flip_chip_pad_coupon",
+        "settings": {},
+        "polygon_sha256": "6e68fd05480cbecf75e35f0085bba81e3e9a52099e51a777b2cefcd04e984631",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2148/0": {
+            "name": "D1_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2085/0": {
+            "name": "D0_D1_INDIUM_BUMP",
+            "polygons": 4
+          },
+          "2085/1": {
+            "name": "D0_D1_UNDER_BUMP",
+            "polygons": 4
+          },
+          "2097/0": {
+            "name": "D0_TOP_SIM_BOUNDARY",
+            "polygons": 1
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Lower die (D0_TOP) and four bumps",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Upper die (D1_BOTTOM): empty mask, nothing drawn",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: lower-left bump",
+          "window_um": [
+            -285,
+            -285,
+            -215,
+            -215
+          ]
+        }
+      ]
+    },
+    {
+      "filename": "07-source.png",
+      "sha256": "55ea875e0e658074770b70e4689715949e5310059231cce0c26e2afc23169663",
+      "source_binding": {
+        "factory": "cpw_airbridge_coupon",
+        "settings": {},
+        "polygon_sha256": "fccac36a670cf9c239188c7c41537d51521dbcfae15acd58a65f54c58a8203ec",
+        "layers": {
+          "2048/0": {
+            "name": "D0_SUBSTRATE_AREA",
+            "polygons": 1
+          },
+          "2051/0": {
+            "name": "D0_TOP_M1_DRAW",
+            "polygons": 1
+          },
+          "2060/0": {
+            "name": "D0_TOP_AB_DRAW",
+            "polygons": 1
+          },
+          "2060/1": {
+            "name": "D0_TOP_AB_VIA",
+            "polygons": 2
+          },
+          "2095/0": {
+            "name": "D0_TOP_GROUND_MASK",
+            "polygons": 1
+          }
+        }
+      },
+      "panels": [
+        {
+          "title": "Die, signal, mask and airbridge",
+          "window_um": "fit to polygons"
+        },
+        {
+          "title": "Detail: upper pier and deck overlap",
+          "window_um": [
+            -25,
+            25,
+            25,
+            60
+          ]
+        }
+      ]
+    }
+  ]
+}

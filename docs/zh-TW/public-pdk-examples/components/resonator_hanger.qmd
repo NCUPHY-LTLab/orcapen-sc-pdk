@@ -19,15 +19,18 @@ component = gf.get_component("resonator_hanger")
 
 | 引數 | 預設值 | 說明 |
 | --- | --- | --- |
-| `coupling_length` | 200 µm | 耦合直線段長度。 |
-| `straight_length` | 160 µm | 懸掛段的直線長度。 |
+| `coupling_length` | 200 µm | 耦合直線段長度，0 以上。 |
+| `straight_length` | 160 µm | 兩個彎曲之間的直線長度，0 以上。 |
 | `cpw_xs` | `cpw_6_10_6` | CPW 橫截面。 |
-| `cpw_radius` | 100 µm | 彎曲半徑。 |
-| `bend_npoints` | 16 | 彎曲離散取樣點數。 |
+| `cpw_radius` | 100 µm | 彎曲半徑，大於 0。 |
+| `bend_npoints` | `None` | 每個彎曲的取樣點數；`None` 由 `curve_sampling` 決定。 |
+| `bend_segment2_angle` | `-90` | 第二個彎曲的轉向：`-90` 讓 `o_hanger_end` 朝 +x，背離耦合直線段的起點；`90` 讓它朝回耦合直線段上方。 |
+
+這三個長度必須是整數奈米；不在格點上的值會引發 `ValueError`，因為它會讓後面的每一段都偏離格點。
 
 ## 連接埠與圖層 {#ports-and-layers}
 
-元件提供 `o_hanger_start`、`o_hanger_center`、`o_hanger_end`、`o_hanger_readout_coupling_start` 與 `o_hanger_readout_coupling_end`。`o_hanger_center` 是放置錨點，不是佈線端點。DRAW、ETCH 與 GROUND_MASK 圖層皆可設定。
+元件提供 `o_hanger_start`、`o_hanger_center`、`o_hanger_end`、`o_hanger_readout_coupling_start` 與 `o_hanger_readout_coupling_end`。`o_hanger_center` 是放置錨點，不是佈線端點。兩個讀取耦合連接埠標出沿 x 方向面對讀取線的範圍：從耦合直線段的起點，到第一個彎曲結束處的 x。DRAW、ETCH 與 GROUND_MASK 圖層皆可設定。
 
 請見[自動產生的 API 參考（英文）](/orcapen-sc-pdk/en/reference/cells.resonator_hanger.html#orcapen_sc_pdk.cells.resonator_hanger)與[指定版本的公開原始碼（英文）](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/0bd9a9e1e8e21d6519f22373f20ef5ce22772a5b/orcapen_sc_pdk/cells/layout/resonator_hanger.py)。
 

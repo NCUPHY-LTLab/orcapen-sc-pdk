@@ -12,6 +12,8 @@ GDS 中的曲線是一個多邊形：它的頂點是在理想曲線上取樣的�
 - **弓高**（sagitta）：弦與它所代表的圓弧之間的最大距離。對半徑 R 上張角 θ 的弦，弓高是 R·(1 − cos(θ/2))：半徑 50 µm、每圈 128 點的圓，一步約 15 nm。
 - **孔洞**：合併後多邊形中被包圍的空隙。GDS 無法儲存孔洞，所以寫入器會以一條切割線把每個孔洞接到外輪廓。
 
+共用的取樣 `orcapen_sc_pdk.curve_sampling` 讓每條弦至少 2√2 個格點長。把弦的兩端捨入到格點，弦在每個座標方向上的跨距改變不到一個格點，所以曲線畫出的邊都不會短於[建構檢查](construction-checks.md)的 2 DBU 下限：小半徑改用較少的點，對截面而言太緊的彎曲則被拒絕（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。自行取樣曲線的 cell 從 `circle_segments` 或 `arc_points` 取得點數，以保有同樣的下限。
+
 以 `uv run pytest tests/test_docs_construction_examples.py -k curves` 執行本頁範例。範例依序執行，共用以下設定。測試會把 `tests/` 加入匯入路徑，`geometry_checks` 就在那裡。
 
 ```python

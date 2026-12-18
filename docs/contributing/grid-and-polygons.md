@@ -73,14 +73,18 @@ assert merged(on_grid).count() == 1
 ```
 
 **How to check.** A cell rejects an off-grid length or position parameter with
-an error that names it ([R16](input-checks.md#r16)).
-`gf.snap.is_on_grid(value)` tells you whether a value is on the grid. The
-construction checks then count the polygons of each conductor
+an error that names it ([R16](input-checks.md#r16)):
+`require_on_grid(name, value)`, from `orcapen_sc_pdk.helpers.layout`, raises
+that error. The construction checks then count the polygons of each conductor
 ([R18](construction-checks.md)).
 
 ```python
-assert not gf.snap.is_on_grid(10.0004)
-assert gf.snap.is_on_grid(10.0)
+import pytest
+from orcapen_sc_pdk.helpers.layout import require_on_grid
+
+require_on_grid("pad_length", 10.0)
+with pytest.raises(ValueError, match="the nearest grid values are 10.0 and 10.001"):
+    require_on_grid("pad_length", 10.0004)
 ```
 
 Values that come out of trigonometry or curve sampling are off the grid by

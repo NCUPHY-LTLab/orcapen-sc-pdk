@@ -44,7 +44,7 @@ the resulting source/metadata diff before retaining it.
 Pages builds verify and render saved notebooks with execution disabled. A clean
 checkout must render without raw run folders. See `docs/docs-publishing.md` for
 the repository build procedure. Saved outputs and derived evidence do not imply
-raw artifact publication. Use [simulation cases and downloads](../simulation/recorded-cases.qmd)
+raw artifact publication. Use [simulation cases and downloads](../simulation/downloads.qmd#recorded-data)
 to select the original input and result downloads; analysis needs those matching
 files rather than a regenerated model.
 

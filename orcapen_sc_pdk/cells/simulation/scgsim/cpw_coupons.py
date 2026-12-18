@@ -18,9 +18,10 @@ import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk import tech
 from orcapen_sc_pdk.cells.layout.airbridge import airbridge
 from orcapen_sc_pdk.cells.layout.cpw import launcher, n_trace_mtl_section
-from orcapen_sc_pdk.cells.layout.primitives import straight
 from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
 from orcapen_sc_pdk.materials import get_material_records
+from orcapen_sc_pdk.ports import add_net_ports
 
 _XS = "cpw_6_7_6"
 _BRIDGE_X = (-1600, -1400, -1200, -1000, -800, -600, 800, 1000, 1200, 1400, 1600)
@@ -36,25 +37,34 @@ def finite_ground_cpw_coupon(
     ground_width_um: float = 80.0,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Four-rectangle source coupon with editable dimensions in micrometres.
+    """Finite CPW coupon: signal, ground mask and die, with editable dimensions in micrometres.
 
-    Defaults retain the L500/W10/gap6/ground80 notebook geometry. OrcaPen owns
+    Defaults retain the L500/W10/gap6/ground80 notebook geometry. The ground is
+    not drawn: the PDK recipe makes it the die minus the mask over the signal
+    and both gaps, so its two strips are one Entity, ``GROUND``. OrcaPen owns
     these source polygons and selectors; callers own final Nets and solver
-    settings. No native geometry or simulation result is implied.
+    settings. No native geometry or simulation result is implied. Each length in
+    µm is on the 1 nm grid.
     """
-    ground_center_y = signal_width_um / 2 + gap_um + ground_width_um / 2
+    for name, value in (
+        ("trace_length_um", trace_length_um),
+        ("signal_width_um", signal_width_um),
+        ("gap_um", gap_um),
+        ("ground_width_um", ground_width_um),
+    ):
+        require_on_grid(name, value)
     substrate_width_um = signal_width_um + 2 * gap_um + 2 * ground_width_um
     c = gf.Component()
     signal = c << gf.components.rectangle(
         size=(trace_length_um, signal_width_um), centered=True, layer=tech.LAYER.D0_TOP_M1_DRAW
     )
     signal.name = "SIGNAL"
-    for y, name in ((ground_center_y, "GROUND_PLUS"), (-ground_center_y, "GROUND_MINUS")):
-        ground = c << gf.components.rectangle(
-            size=(trace_length_um, ground_width_um), centered=True, layer=tech.LAYER.D0_TOP_M1_DRAW
-        )
-        ground.name = name
-        ground.movey(y)
+    mask = c << gf.components.rectangle(
+        size=(trace_length_um, signal_width_um + 2 * gap_um),
+        centered=True,
+        layer=tech.LAYER.D0_TOP_GROUND_MASK,
+    )
+    mask.name = "GROUND_MASK"
     substrate = c << gf.components.rectangle(
         size=(trace_length_um, substrate_width_um),
         centered=True,
@@ -64,19 +74,15 @@ def finite_ground_cpw_coupon(
     c.info["component_semantics"] = {
         "schema_version": 2,
         "conductor_regions": [
+            conductor_region("SIGNAL", "D0_TOP_M1", tech.LAYER.D0_TOP_M1_DRAW, (0.0, 0.0)),
             {
-                "semantic_id": name,
+                "semantic_id": "GROUND",
                 "level": "D0_TOP_M1",
-                "gds_layer": tuple(tech.LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": point},
-            }
-            for name, point in (
-                ("SIGNAL", (0.0, 0.0)),
-                ("GROUND_PLUS", (0.0, ground_center_y)),
-                ("GROUND_MINUS", (0.0, -ground_center_y)),
-            )
+                "gds_layer": tuple(tech.LAYER.D0_TOP_GROUND_MASK),
+            },
         ],
     }
+    add_net_ports(c)
     curves.record_sampling(c, curve_sampling)
     return c
 
@@ -90,7 +96,7 @@ def _shared_core(
         length=500, cross_section=mtl_xs, curve_sampling=curve_sampling
     )
     hook.move((-250, 11))
-    r_lead = body << straight(length=100, cross_section=_XS, curve_sampling=curve_sampling)
+    r_lead = body << gf.components.straight(length=100, cross_section=_XS)
     r_lead.connect("o1", hook.ports["r_o2"])
     meander = body << resonator_meander(
         length=4000,
@@ -103,12 +109,10 @@ def _shared_core(
     meander.mirror()
     meander.connect("o1", r_lead.ports["o2"])
     short_source = gf.Component()
-    short_lead = short_source << straight(
-        length=100, cross_section=_XS, curve_sampling=curve_sampling
-    )
+    short_lead = short_source << gf.components.straight(length=100, cross_section=_XS)
     short_lead.connect("o1", hook.ports["r_o1"])
     for side, terminal in (("left", "p_o1"), ("right", "p_o2")):
-        lead = body << straight(length=1500, cross_section=_XS, curve_sampling=curve_sampling)
+        lead = body << gf.components.straight(length=1500, cross_section=_XS)
         lead.connect("o1", hook.ports[terminal])
         body.add_port(side, port=lead.ports["o2"])
     body.add_port("r_short_anchor", port=short_lead.ports["o2"])
@@ -194,8 +198,8 @@ def _meander_coupon(
             structure.add_port(f"{side}_source_locator", port=endpoint.ports["o_lumped"])
         else:
             x = _DOMAIN[0] if side == "left" else _DOMAIN[2]
-            endpoint = structure << straight(
-                length=abs(x - anchor.center[0]), cross_section=_XS, curve_sampling=curve_sampling
+            endpoint = structure << gf.components.straight(
+                length=abs(x - anchor.center[0]), cross_section=_XS
             )
             endpoint.connect("o1", anchor)
             structure.add_port(f"{side}_wave_cut", port=endpoint.ports["o2"])
@@ -447,7 +451,15 @@ def get_cpw_meander_airbridge_source_records(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(finite_ground_cpw_coupon)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    component = finite_ground_cpw_coupon()
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

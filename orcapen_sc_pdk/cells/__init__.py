@@ -11,8 +11,12 @@ from orcapen_sc_pdk.cells.layout.cpw import (
     mtl_straight_bend_transition,
     n_trace_mtl_section,
 )
+from orcapen_sc_pdk.cells.layout.cpw_bus import cpw_coupling_bus, cpw_t_end
 from orcapen_sc_pdk.cells.layout.dicing import dicing_edge
 from orcapen_sc_pdk.cells.layout.disk_qubit import disk_flip_chip_qubit
+from orcapen_sc_pdk.cells.layout.floating_square_pad_qubit import floating_square_pad_qubit
+from orcapen_sc_pdk.cells.layout.flux_trap import flux_trap_holes
+from orcapen_sc_pdk.cells.layout.ground_fill import ground_fill
 from orcapen_sc_pdk.cells.layout.indium import indium_bump, indium_ground
 from orcapen_sc_pdk.cells.layout.junction import manhattan_style_junction
 from orcapen_sc_pdk.cells.layout.martinis import martinis2022_differential_ribbon_capacitor
@@ -22,7 +26,6 @@ from orcapen_sc_pdk.cells.layout.primitives import (
     cpw_handoff,
     rounded_end_metal_segment,
     rounded_rectangle,
-    straight,
     wire_corner,
 )
 from orcapen_sc_pdk.cells.layout.purcell import (
@@ -35,16 +38,18 @@ from orcapen_sc_pdk.cells.layout.resonator_meander import resonator_meander
 from orcapen_sc_pdk.cells.layout.taper import taper
 from orcapen_sc_pdk.cells.simulation.scgsim import (
     bspline_strip,
-    circular_pad_capacitor,
+    bus_coupled_floating_qubits_coupon,
     cpw_airbridge_coupon,
     cpw_meander_airbridge_lumped_coupon,
     cpw_meander_airbridge_wave_coupon,
     finite_ground_cpw_coupon,
     flip_chip_pad_coupon,
+    floating_square_pad_qubit_coupon,
     get_cpw_meander_airbridge_source_records,
     get_tsv_source_records,
+    grounded_circular_pad_qubit_coupon,
+    grounded_square_pad_qubit_coupon,
     interpolation_spline_strip,
-    square_pad_capacitor,
     straight_to_circular_strip,
     tsv_concentric_signal_coupon,
     tsv_ground_stitched_cpw,
@@ -53,6 +58,8 @@ from orcapen_sc_pdk.cells.simulation.scgsim import (
 __all__ = [
     "indium_bump",
     "indium_ground",
+    "flux_trap_holes",
+    "ground_fill",
     "airbridge",
     "resonator",
     "resonator_hanger",
@@ -71,20 +78,24 @@ __all__ = [
     "capacitive_coupling_intrinsic_individual_purcell_filter_readout_resonators",
     "kosen2024_flip_chip_xmon_qubit",
     "disk_flip_chip_qubit",
+    "floating_square_pad_qubit",
+    "cpw_coupling_bus",
+    "cpw_t_end",
     "launcher",
     "manhattan_style_junction",
     "martinis2022_differential_ribbon_capacitor",
-    "straight",
     "cpw_handoff",
     "rounded_end_metal_segment",
     "rounded_rectangle",
     "wire_corner",
-    "square_pad_capacitor",
-    "circular_pad_capacitor",
+    "grounded_square_pad_qubit_coupon",
+    "grounded_circular_pad_qubit_coupon",
     "straight_to_circular_strip",
     "interpolation_spline_strip",
     "bspline_strip",
     "flip_chip_pad_coupon",
+    "floating_square_pad_qubit_coupon",
+    "bus_coupled_floating_qubits_coupon",
     "cpw_airbridge_coupon",
     "cpw_meander_airbridge_lumped_coupon",
     "cpw_meander_airbridge_wave_coupon",

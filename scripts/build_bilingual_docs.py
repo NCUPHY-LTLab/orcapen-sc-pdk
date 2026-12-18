@@ -36,15 +36,15 @@ LABELS = {
     "Materials & Interfaces": "材料與介面",
     "Layout guides": "版圖指南",
     "Related process guides": "製程相關指南",
-    "Reproduce and download": "重現與下載",
-    "Model variants": "模型變體",
-    "Simulation tutorials": "模擬教學",
+    "Prepare a layout": "準備版圖",
+    "Solve with SCGSim": "用 SCGSim 求解",
+    "Run and results": "執行與結果",
     "Example notebooks": "範例 Notebook",
-    "SimplePad surface bands": "SimplePad 表面帶區",
-    "CPW with finite ground": "有限接地 CPW",
-    "CPW meander with airbridges": "含空橋的 CPW 蜿蜒線",
+    "Palace Electrostatic": "Palace 靜電",
+    "Palace Eigenmode": "Palace 本徵模態",
+    "HFSS Eigenmode": "HFSS 本徵模態",
     "Geometry semantics": "幾何語意",
-    "Simulation concepts": "模擬概念",
+    "Not yet on SCGSim 3.0.0rc6": "尚未移到 SCGSim 3.0.0rc6",
     "Package and integration": "套件與整合",
     "Documentation": "文件維護",
     "Package usage resources": "套件使用資源",
@@ -188,7 +188,9 @@ def main() -> None:
         raise FileNotFoundError("The authored Traditional Chinese homepage is required")
 
     with tempfile.TemporaryDirectory(prefix="orcapen-zh-tw-") as temporary:
-        staged = Path(temporary)
+        # Resolve the folder: on macOS the temporary root is a symlink, and Quarto would then
+        # see the staged pages and the files they embed under two different paths.
+        staged = Path(temporary).resolve()
         shutil.copytree(authored, staged, dirs_exist_ok=True)
         for name in (
             "_extensions",

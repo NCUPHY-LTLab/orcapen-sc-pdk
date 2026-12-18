@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from math import cos, pi, sin
-
 import gdsfactory as gf
 from gdsfactory.typings import CrossSectionSpec, LayerSpec, PortNames, PortTypes
 
 import orcapen_sc_pdk.curve_sampling as curves
 from orcapen_sc_pdk.cells.layout.taper import taper
+from orcapen_sc_pdk.helpers.layout import check_finite_positive, require_on_grid
+from orcapen_sc_pdk.helpers.layout.geometry import polar_point
 from orcapen_sc_pdk.ports import add_mesh_port
 from orcapen_sc_pdk.tech import LAYER, coplanar_waveguide
 
@@ -25,7 +25,29 @@ def bend_circular(
     allow_min_radius_violation: bool = False,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return a GF circular bend with a project CPW default cross-section."""
+    """Return a circular-arc bend of a CPW cross-section, starting at the origin facing -X.
+
+    Args:
+        radius: Centreline radius in um, on the 1 nm grid. `None` takes the cross-section's radius.
+            A radius too tight for the cross-section, whose inner edge would fold
+            or draw chords under 2√2 nm, raises `ValueError` (`curve_sampling.bend`).
+        angle: Turn in degrees; positive turns left (counter-clockwise).
+        npoints: Points along the arc. `None` takes the count from `curve_sampling`.
+        angular_step: Degrees between points; mutually exclusive with `npoints`.
+        layer: Layer of the main section; `None` keeps the cross-section's.
+        width: Width in um of the main section, on the 1 nm grid; `None` keeps the
+            cross-section's.
+        cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
+        allow_min_radius_violation: Accept a radius below the cross-section's
+            minimum instead of raising.
+        curve_sampling: Fabrication or simulation sampling of the arc
+            (`orcapen_sc_pdk.curve_sampling`).
+    """
+
+    # Input checks
+    for name, value in (("radius", radius), ("width", width)):
+        if value is not None:
+            require_on_grid(name, value)
 
     c = curves.bend_circular(
         sampling=curve_sampling,
@@ -56,7 +78,37 @@ def bend_euler(
     allow_min_radius_violation: bool = False,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Return a GF Euler bend with a project CPW default cross-section."""
+    """Return an Euler bend of a CPW cross-section, starting at the origin facing -X.
+
+    The curvature changes gradually, so the bend has no curvature jump where it
+    meets a straight.
+
+    Args:
+        radius: In um, on the 1 nm grid; `None` takes the cross-section's radius. With
+            `with_arc_floorplan` the bend's footprint matches a circular arc of
+            this radius; without it, this is the minimum radius of curvature.
+            A radius too tight for the cross-section, whose inner edge would fold
+            or draw chords under 2√2 nm, raises `ValueError` (`curve_sampling.bend`).
+        angle: Turn in degrees; GDSFactory supports 90 and 180, positive turns left.
+        p: Proportion from 0 to 1 of the curve that is an Euler curve; the rest is
+            circular, so 0 is a circular arc.
+        with_arc_floorplan: Adjust the bend's size to match an arc bend of `radius`.
+        npoints: Points per 360 degrees. `None` takes the count from `curve_sampling`.
+        angular_step: Degrees between points, an alternative to `npoints`.
+        layer: Layer of the main section; `None` keeps the cross-section's.
+        width: Width in um of the main section, on the 1 nm grid; `None` keeps the
+            cross-section's.
+        cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
+        allow_min_radius_violation: Accept a radius below the cross-section's
+            minimum instead of raising.
+        curve_sampling: Fabrication or simulation sampling of the curve
+            (`orcapen_sc_pdk.curve_sampling`).
+    """
+
+    # Input checks
+    for name, value in (("radius", radius), ("width", width)):
+        if value is not None:
+            require_on_grid(name, value)
 
     c = curves.bend_euler(
         sampling=curve_sampling,
@@ -75,26 +127,6 @@ def bend_euler(
     return c
 
 
-@gf.cell(tags=["layout", "primitive", "straight"])
-def straight(
-    length: float = 10.0,
-    npoints: int = 2,
-    cross_section: CrossSectionSpec = "cpw_6_7_6",
-    width: float | None = None,
-    curve_sampling: curves.CurveSampling = curves.FABRICATION,
-) -> gf.Component:
-    """Return a GF straight with a project CPW default cross-section."""
-
-    c = gf.components.straight(
-        length=length,
-        npoints=npoints,
-        cross_section=cross_section,
-        width=width,
-    ).copy()
-    curves.record_sampling(c, curve_sampling)
-    return c
-
-
 @gf.cell(tags=["layout", "primitive", "cpw", "taper"])
 def cpw_handoff(
     length: float = 200.0,
@@ -109,16 +141,48 @@ def cpw_handoff(
     ground_mask_layer: LayerSpec = LAYER.D0_TOP_GROUND_MASK,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Join public CPW dimensions along X; total length includes taper once.
+    """Join a CPW of native dimensions to one of route dimensions along X.
 
-    DRAW o1/o2 face -X/+X at0/length with native/route widths. Radius is
-    routing metadata, not a bend. No taper requires identical trace and gap.
-    Defaults are neutral public previews, not consumer design targets.
+    A straight of the native cross-section is followed by a taper to the route
+    dimensions. The taper counts once in `length`. `o1` is at the origin facing
+    -X with the native width; `o2` is at `(length, 0)` facing +X with the route
+    width; both ports are on `draw_layer`. The defaults are neutral public
+    previews, not a consumer's design targets.
+
+    Args:
+        length: Total length in um along X; finite, at least 2 nm and on the 1 nm grid.
+        taper_length: Length in um of the taper inside `length`, 0 or from 2 nm to
+            `length`, on the 1 nm grid. At 0 there is no transition; at `length` there
+            is no straight.
+        native_width: Centre-trace width in um at `o1`; on the 1 nm grid.
+        native_gap: Gap in um between the trace and the ground at `o1`; on the 1 nm
+            grid.
+        route_width: Centre-trace width in um at `o2`; equals `native_width`
+            when `taper_length` is 0.
+        route_gap: Gap in um at `o2`; equals `native_gap` when `taper_length` is 0.
+        radius: Bend radius in um recorded in the cross-section and `c.info`
+            for routes that continue from this cell; this cell draws no bend.
+        draw_layer: Layer of the centre trace.
+        etch_layer: Layer of the gaps.
+        ground_mask_layer: Layer of the ground-plane opening.
+        curve_sampling: Recorded with the component; the straight and the taper
+            have no curve.
     """
-    if length <= 0 or not 0 <= taper_length <= length:
-        raise ValueError("length must be positive and taper_length must fit inside length")
+    for name, value in (("length", length), ("route_width", route_width), ("route_gap", route_gap)):
+        check_finite_positive(name, value, drawn=True)
+        require_on_grid(name, value)
+    for name, value in (("native_width", native_width), ("native_gap", native_gap)):
+        require_on_grid(name, value)
+    if not 0 <= taper_length <= length:
+        raise ValueError("taper_length must fit inside length")
+    require_on_grid("taper_length", taper_length)
+    if taper_length:
+        check_finite_positive("taper_length", taper_length, drawn=True)
     if taper_length == 0 and (native_width != route_width or native_gap != route_gap):
         raise ValueError("a zero taper cannot change CPW trace width or gap")
+
+    c = gf.Component()
+    straight_length = length - taper_length
     native_xs = coplanar_waveguide(
         width=native_width,
         gap=native_gap,
@@ -127,23 +191,11 @@ def cpw_handoff(
         etch_layer=etch_layer,
         ground_mask_layer=ground_mask_layer,
     )
-    coplanar_waveguide(
-        width=route_width,
-        gap=route_gap,
-        radius=radius,
-        draw_layer=draw_layer,
-        etch_layer=etch_layer,
-        ground_mask_layer=ground_mask_layer,
-    )
-    c = gf.Component()
-    straight_length = length - taper_length
+
+    # Native straight, then the taper; each piece is joined to the one before.
     if straight_length > 0:
-        lead = c << straight(
-            length=straight_length,
-            cross_section=native_xs,
-            curve_sampling=curve_sampling,
-        )
-        c.add_port("o1", port=lead.ports["o1"])
+        lead = c << gf.components.straight(length=straight_length, cross_section=native_xs)
+        entry, exit_port = lead.ports["o1"], lead.ports["o2"]
     if taper_length > 0:
         transition = c << taper(
             width1=native_width,
@@ -157,12 +209,14 @@ def cpw_handoff(
             curve_sampling=curve_sampling,
         )
         if straight_length > 0:
-            transition.connect("o_taper_in", lead.ports["o2"])
+            transition.connect("o_taper_in", exit_port)
         else:
-            c.add_port("o1", port=transition.ports["o_taper_in"])
-        c.add_port("o2", port=transition.ports["o_taper_out"])
-    else:
-        c.add_port("o2", port=lead.ports["o2"])
+            entry = transition.ports["o_taper_in"]
+        exit_port = transition.ports["o_taper_out"]
+
+    c.add_port("o1", port=entry)
+    c.add_port("o2", port=exit_port)
+
     c.info["length"] = length
     c.info["taper_length"] = taper_length
     c.info["radius"] = radius
@@ -181,48 +235,74 @@ def rounded_end_metal_segment(
     ground_mask_layer: LayerSpec = LAYER.D0_TOP_GROUND_MASK,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Flat X=0 face and width/2 cap ending at X=length, counted once.
+    """Return a metal strip with a flat face at X=0 and a half-disk cap ending at X=length.
 
-    Points per quarter include the actual cap apex. The same sampled DRAW
-    outline supplies GF-offset MASK and MASK-DRAW ETCH. o_mesh marks the
-    cap centre, not a route/load/mesh-size policy. See shared-primitives guide.
-    At length=width/2 the half-disk marker lies on the flat boundary, sharing
-    o1's centre but not its orientation or type; strict interior is not promised.
+    A DRAW outline carries the strip. The MASK opening is that outline grown by
+    `ground_mask_margin` (polygon offset in um, not an analytic circle), and ETCH
+    is MASK minus DRAW, a clearance ring of that width around the strip. `o1` is
+    the flat face's centre facing -X; `o_mesh` marks the cap centre
+    `(length - width/2, 0)` facing +X, not a route, load or mesh-size policy. At
+    `length = width/2` the cap is a half disk whose marker lies on the flat face,
+    at `o1`'s centre but with another orientation and type.
+
+    Args:
+        length: Distance in um from the flat face to the cap tip; the cap counts
+            once. At least `width / 2` and on the 1 nm grid.
+        width: Strip width in um, twice the cap radius; finite, at least 2 nm and on the 1 nm grid.
+        ground_mask_margin: Distance in um the MASK opening extends beyond the
+            DRAW outline; 0 or at least 2 nm, on the 1 nm grid.
+        n_cap_points: Points per quarter of the cap including its endpoints and
+            apex, at least 2. `None` takes the count from `curve_sampling`; the
+            MASK then also takes its own count from its larger radius at the
+            fabrication "diameter" sampling.
+        draw_layer: Layer of the strip.
+        etch_layer: Layer of the clearance ring.
+        ground_mask_layer: Layer of the ground-plane opening.
+        curve_sampling: Sampling of the cap when `n_cap_points` is `None`.
     """
-    if width <= 0 or length < width / 2:
-        raise ValueError("width must be positive and length must contain the half-width cap")
+    check_finite_positive("width", width, drawn=True)
+    check_finite_positive("length", length, drawn=True)
+    for name, value in (("width", width), ("length", length)):
+        require_on_grid(name, value)
+    if length < width / 2:
+        raise ValueError("length must contain the half-width cap")
     if ground_mask_margin < 0:
         raise ValueError("ground_mask_margin must be nonnegative for expansion")
-    automatic_cap = n_cap_points is None
-    if automatic_cap:
-        n_cap_points = curves.arc_points(width / 2, 90, curve_sampling)
-    if n_cap_points < 2:
-        raise ValueError("each cap quarter needs its two endpoints")
+    require_on_grid("ground_mask_margin", ground_mask_margin)
+    if ground_mask_margin:
+        check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
     radius = width / 2
     center_x = length - radius
-    angles = [-pi / 2 + i * pi / (2 * (n_cap_points - 1)) for i in range(n_cap_points)]
-    angles += [i * pi / (2 * (n_cap_points - 1)) for i in range(1, n_cap_points)]
-    points = [
-        (0.0, -radius),
-        *[(center_x + radius * cos(a), radius * sin(a)) for a in angles],
-        (0.0, radius),
-    ]
-    c = gf.Component()
-    draw = gf.Component()
-    draw.add_polygon(points, layer=draw_layer)
-    c << draw
-    mask = gf.Component()
-    mask_points = points
+
+    # Cap samples: the MASK opening has its own radius, so at "diameter" sampling
+    # it does not inherit the metal's count.
+    automatic_cap = n_cap_points is None
+    if automatic_cap:
+        n_cap_points = curves.arc_points(radius, 90, curve_sampling)
+    if n_cap_points < 2:
+        raise ValueError("each cap quarter needs its two endpoints")
+    mask_cap_points = n_cap_points
     if automatic_cap and curves.resolve_sampling(curve_sampling)[0] == "diameter":
-        # The opening has its own radius; do not inherit the metal's tier.
-        mask_count = curves.arc_points(radius + ground_mask_margin, 90, curve_sampling)
-        mask_angles = [-pi / 2 + i * pi / (2 * (mask_count - 1)) for i in range(mask_count)]
-        mask_angles += [i * pi / (2 * (mask_count - 1)) for i in range(1, mask_count)]
-        mask_points = [
+        mask_cap_points = curves.arc_points(radius + ground_mask_margin, 90, curve_sampling)
+
+    # One outline per sample count: the flat face, then the cap from -90 to +90 degrees.
+    draw_points, mask_points = [
+        [
             (0.0, -radius),
-            *[(center_x + radius * cos(a), radius * sin(a)) for a in mask_angles],
+            *[
+                polar_point(radius, -90 + 90 * k / (count - 1), (center_x, 0.0))
+                for k in range(2 * count - 1)
+            ],
             (0.0, radius),
         ]
+        for count in (n_cap_points, mask_cap_points)
+    ]
+
+    c = gf.Component()
+    draw = gf.Component()
+    draw.add_polygon(draw_points, layer=draw_layer)
+    c << draw
+    mask = gf.Component()
     mask.add_polygon(mask_points, layer=ground_mask_layer)
     mask.offset(layer=ground_mask_layer, distance=ground_mask_margin)
     c << mask
@@ -254,29 +334,67 @@ def rounded_rectangle(
     port_type: str | None = "electrical",
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Centred GF rounded DRAW with optional independently expanded MASK.
+    """Return a centred rounded rectangle on DRAW with an optional wider MASK.
 
-    Sampling is points per corner; actual GF edge ports span the remaining
-    straight edge, not the full unrounded edge. Reject oversize radii instead
-    of using GF's clamp. No private rounding/port equivalence is claimed.
+    The MASK, when `ground_mask_layer` is given, is a second rounded rectangle
+    grown by `ground_mask_margin` on every side, its corner radius grown by the
+    same. The ports are GDSFactory's edge ports; each spans the straight part of
+    its edge, shorter than the full edge by the two corner radii. Oversize corner
+    radii raise instead of being clamped as GDSFactory would.
+
+    Args:
+        width: Size in um along X; finite, at least 2 nm and on the 1 nm grid.
+        height: Size in um along Y; finite, at least 2 nm and on the 1 nm grid.
+        corner_radius: Radius in um of the four corners, 0 (square) or from 2 nm
+            to half the smaller of `width` and `height`, on the 1 nm grid.
+        n_corner_points: Points per corner including its two endpoints, at least
+            2. `None` takes the count from `curve_sampling`.
+        ground_mask_margin: Distance in um the MASK extends beyond the DRAW
+            outline; 0 or at least 2 nm, on the 1 nm grid, used only with
+            `ground_mask_layer`.
+        draw_layer: Layer of the rectangle.
+        ground_mask_layer: Layer of the ground-plane opening; `None` draws no MASK.
+        port_type: Port type of the edge ports, or `None` for ports without a type.
+        curve_sampling: Sampling of the corners when `n_corner_points` is `None`;
+            at "diameter" sampling the DRAW and MASK corners each count from
+            their own radius.
     """
-    if width <= 0 or height <= 0 or not 0 <= corner_radius <= min(width, height) / 2:
-        raise ValueError("positive dimensions must contain the nonnegative corner radius")
+    check_finite_positive("width", width, drawn=True)
+    check_finite_positive("height", height, drawn=True)
+    for name, value in (("width", width), ("height", height)):
+        require_on_grid(name, value)
+    if not 0 <= corner_radius <= min(width, height) / 2:
+        raise ValueError("corner_radius must be from 0 to half the smaller side")
+    require_on_grid("corner_radius", corner_radius)
+    if corner_radius:
+        check_finite_positive("corner_radius", corner_radius, drawn=True)
+    if ground_mask_layer is not None and ground_mask_margin < 0:
+        raise ValueError("ground_mask_margin must be nonnegative for expansion")
+    if ground_mask_layer is not None:
+        require_on_grid("ground_mask_margin", ground_mask_margin)
+    if ground_mask_layer is not None and ground_mask_margin:
+        check_finite_positive("ground_mask_margin", ground_mask_margin, drawn=True)
+
+    # Corner samples. Without a MASK the two radii are equal; a zero radius is a
+    # sharp corner that keeps just its two endpoints.
     mask_corner_points = n_corner_points
     if n_corner_points is None:
-        sampling_radius = corner_radius + (
-            ground_mask_margin if ground_mask_layer is not None else 0
-        )
-        n_corner_points = (
-            curves.arc_points(sampling_radius, 90, curve_sampling) if sampling_radius > 0 else 2
-        )
-        mask_corner_points = n_corner_points
-        if curves.resolve_sampling(curve_sampling)[0] == "diameter":
-            n_corner_points = (
-                curves.arc_points(corner_radius, 90, curve_sampling) if corner_radius > 0 else 2
-            )
+        mask_margin = ground_mask_margin if ground_mask_layer is not None else 0
+        draw_count, mask_count = [
+            curves.arc_points(radius, 90, curve_sampling) if radius > 0 else 2
+            for radius in (corner_radius, corner_radius + mask_margin)
+        ]
+        diameter_sampling = curves.resolve_sampling(curve_sampling)[0] == "diameter"
+        n_corner_points = draw_count if diameter_sampling else mask_count
+        if not diameter_sampling and corner_radius > 0:
+            # At a fixed count the metal takes the mask's full-circle count, so the
+            # two outlines step alike; its own radius still sets the chord floor.
+            mask_circle = curves.circle_segments(corner_radius + mask_margin, curve_sampling)
+            n_corner_points = curves.arc_points(corner_radius, 90, (mask_circle, None))
+        mask_corner_points = mask_count
     if n_corner_points < 2:
         raise ValueError("each rounded corner needs its two endpoints")
+
     c = gf.Component()
     draw = c << gf.components.rounded_rectangle(
         width=width,
@@ -289,8 +407,6 @@ def rounded_rectangle(
     )
     c.add_ports(draw.ports)
     if ground_mask_layer is not None:
-        if ground_mask_margin < 0:
-            raise ValueError("ground_mask_margin must be nonnegative for expansion")
         c << gf.components.rounded_rectangle(
             width=width + 2 * ground_mask_margin,
             height=height + 2 * ground_mask_margin,
@@ -312,7 +428,21 @@ def wire_corner(
     radius: float | None = None,
     curve_sampling: curves.CurveSampling = curves.FABRICATION,
 ) -> gf.Component:
-    """Forward GF's sharp wire corner; GF9.48 accepts but ignores radius."""
+    """Return GDSFactory's sharp 45-degree wire corner, a copy of the native component.
+
+    The corner is not rounded: GDSFactory 9.48 accepts `radius` and ignores it, so
+    it is kept here only to forward the native signature.
+
+    Args:
+        cross_section: Cross-section name or object; the default is the 6/7/6 um CPW.
+        port_names: Names of the two ports.
+        port_types: Types of the two ports.
+        width: Wire width in um, on the 1 nm grid; `None` takes the cross-section's width.
+        radius: Ignored by GDSFactory; no effect on the geometry.
+        curve_sampling: Recorded with the component; the corner has no curve.
+    """
+    if width is not None:
+        require_on_grid("width", width)
     c = gf.components.wire_corner(
         cross_section=cross_section,
         port_names=port_names,
@@ -327,7 +457,6 @@ def wire_corner(
 __all__ = [
     "bend_circular",
     "bend_euler",
-    "straight",
     "cpw_handoff",
     "rounded_end_metal_segment",
     "rounded_rectangle",
@@ -336,7 +465,9 @@ __all__ = [
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(straight)
+    activate()
+    component = cpw_handoff()
+    show(component)

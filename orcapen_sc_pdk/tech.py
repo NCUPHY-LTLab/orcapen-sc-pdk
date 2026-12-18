@@ -29,7 +29,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     die ``n``; the datatype selects the sub-function. Codes: M1-M4 1-4 (0 DRAW,
     1 ETCH), AB 10 (0 DRAW, 1 VIA), JJ 20, TSV 30, bump toward the next die 35
     (TOP block only: 0 INDIUM_BUMP, 1 UNDER_BUMP, 2 INDIUM_GROUND_KEEPOUT),
-    ALN 40, GROUND_MASK 45, M1_DOMAIN 46, SIM_BOUNDARY 47, and 48 for the
+    ALN 40, flux trap 44 (0 FLUX_TRAP_HOLE, 1 FLUX_TRAP_KEEPOUT), GROUND_MASK
+    45, M1_DOMAIN 46, SIM_BOUNDARY 47, and 48 for the
     die's SUBSTRATE_AREA (BOTTOM block) or the gap to the next die (TOP block).
     Global layers keep their 1.x pairs.
 
@@ -51,6 +52,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D0_BOTTOM_JJ_DRAW: Layer = (2020, 0)
     D0_BOTTOM_TSV: Layer = (2030, 0)
     D0_BOTTOM_ALN: Layer = (2040, 0)
+    D0_BOTTOM_FLUX_TRAP_HOLE: Layer = (2044, 0)
+    D0_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2044, 1)
     D0_BOTTOM_GROUND_MASK: Layer = (2045, 0)
     D0_BOTTOM_M1_DOMAIN: Layer = (2046, 0)
     D0_BOTTOM_SIM_BOUNDARY: Layer = (2047, 0)
@@ -71,6 +74,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D0_D1_UNDER_BUMP: Layer = (2085, 1)
     D0_D1_INDIUM_GROUND_KEEPOUT: Layer = (2085, 2)
     D0_TOP_ALN: Layer = (2090, 0)
+    D0_TOP_FLUX_TRAP_HOLE: Layer = (2094, 0)
+    D0_TOP_FLUX_TRAP_KEEPOUT: Layer = (2094, 1)
     D0_TOP_GROUND_MASK: Layer = (2095, 0)
     D0_TOP_M1_DOMAIN: Layer = (2096, 0)
     D0_TOP_SIM_BOUNDARY: Layer = (2097, 0)
@@ -90,6 +95,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D1_BOTTOM_JJ_DRAW: Layer = (2120, 0)
     D1_BOTTOM_TSV: Layer = (2130, 0)
     D1_BOTTOM_ALN: Layer = (2140, 0)
+    D1_BOTTOM_FLUX_TRAP_HOLE: Layer = (2144, 0)
+    D1_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2144, 1)
     D1_BOTTOM_GROUND_MASK: Layer = (2145, 0)
     D1_BOTTOM_M1_DOMAIN: Layer = (2146, 0)
     D1_BOTTOM_SIM_BOUNDARY: Layer = (2147, 0)
@@ -110,6 +117,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D1_D2_UNDER_BUMP: Layer = (2185, 1)
     D1_D2_INDIUM_GROUND_KEEPOUT: Layer = (2185, 2)
     D1_TOP_ALN: Layer = (2190, 0)
+    D1_TOP_FLUX_TRAP_HOLE: Layer = (2194, 0)
+    D1_TOP_FLUX_TRAP_KEEPOUT: Layer = (2194, 1)
     D1_TOP_GROUND_MASK: Layer = (2195, 0)
     D1_TOP_M1_DOMAIN: Layer = (2196, 0)
     D1_TOP_SIM_BOUNDARY: Layer = (2197, 0)
@@ -129,6 +138,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D2_BOTTOM_JJ_DRAW: Layer = (2220, 0)
     D2_BOTTOM_TSV: Layer = (2230, 0)
     D2_BOTTOM_ALN: Layer = (2240, 0)
+    D2_BOTTOM_FLUX_TRAP_HOLE: Layer = (2244, 0)
+    D2_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2244, 1)
     D2_BOTTOM_GROUND_MASK: Layer = (2245, 0)
     D2_BOTTOM_M1_DOMAIN: Layer = (2246, 0)
     D2_BOTTOM_SIM_BOUNDARY: Layer = (2247, 0)
@@ -149,6 +160,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D2_D3_UNDER_BUMP: Layer = (2285, 1)
     D2_D3_INDIUM_GROUND_KEEPOUT: Layer = (2285, 2)
     D2_TOP_ALN: Layer = (2290, 0)
+    D2_TOP_FLUX_TRAP_HOLE: Layer = (2294, 0)
+    D2_TOP_FLUX_TRAP_KEEPOUT: Layer = (2294, 1)
     D2_TOP_GROUND_MASK: Layer = (2295, 0)
     D2_TOP_M1_DOMAIN: Layer = (2296, 0)
     D2_TOP_SIM_BOUNDARY: Layer = (2297, 0)
@@ -168,6 +181,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D3_BOTTOM_JJ_DRAW: Layer = (2320, 0)
     D3_BOTTOM_TSV: Layer = (2330, 0)
     D3_BOTTOM_ALN: Layer = (2340, 0)
+    D3_BOTTOM_FLUX_TRAP_HOLE: Layer = (2344, 0)
+    D3_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2344, 1)
     D3_BOTTOM_GROUND_MASK: Layer = (2345, 0)
     D3_BOTTOM_M1_DOMAIN: Layer = (2346, 0)
     D3_BOTTOM_SIM_BOUNDARY: Layer = (2347, 0)
@@ -188,6 +203,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D3_D4_UNDER_BUMP: Layer = (2385, 1)
     D3_D4_INDIUM_GROUND_KEEPOUT: Layer = (2385, 2)
     D3_TOP_ALN: Layer = (2390, 0)
+    D3_TOP_FLUX_TRAP_HOLE: Layer = (2394, 0)
+    D3_TOP_FLUX_TRAP_KEEPOUT: Layer = (2394, 1)
     D3_TOP_GROUND_MASK: Layer = (2395, 0)
     D3_TOP_M1_DOMAIN: Layer = (2396, 0)
     D3_TOP_SIM_BOUNDARY: Layer = (2397, 0)
@@ -207,6 +224,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D4_BOTTOM_JJ_DRAW: Layer = (2420, 0)
     D4_BOTTOM_TSV: Layer = (2430, 0)
     D4_BOTTOM_ALN: Layer = (2440, 0)
+    D4_BOTTOM_FLUX_TRAP_HOLE: Layer = (2444, 0)
+    D4_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2444, 1)
     D4_BOTTOM_GROUND_MASK: Layer = (2445, 0)
     D4_BOTTOM_M1_DOMAIN: Layer = (2446, 0)
     D4_BOTTOM_SIM_BOUNDARY: Layer = (2447, 0)
@@ -227,6 +246,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D4_D5_UNDER_BUMP: Layer = (2485, 1)
     D4_D5_INDIUM_GROUND_KEEPOUT: Layer = (2485, 2)
     D4_TOP_ALN: Layer = (2490, 0)
+    D4_TOP_FLUX_TRAP_HOLE: Layer = (2494, 0)
+    D4_TOP_FLUX_TRAP_KEEPOUT: Layer = (2494, 1)
     D4_TOP_GROUND_MASK: Layer = (2495, 0)
     D4_TOP_M1_DOMAIN: Layer = (2496, 0)
     D4_TOP_SIM_BOUNDARY: Layer = (2497, 0)
@@ -246,6 +267,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D5_BOTTOM_JJ_DRAW: Layer = (2520, 0)
     D5_BOTTOM_TSV: Layer = (2530, 0)
     D5_BOTTOM_ALN: Layer = (2540, 0)
+    D5_BOTTOM_FLUX_TRAP_HOLE: Layer = (2544, 0)
+    D5_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2544, 1)
     D5_BOTTOM_GROUND_MASK: Layer = (2545, 0)
     D5_BOTTOM_M1_DOMAIN: Layer = (2546, 0)
     D5_BOTTOM_SIM_BOUNDARY: Layer = (2547, 0)
@@ -266,6 +289,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D5_D6_UNDER_BUMP: Layer = (2585, 1)
     D5_D6_INDIUM_GROUND_KEEPOUT: Layer = (2585, 2)
     D5_TOP_ALN: Layer = (2590, 0)
+    D5_TOP_FLUX_TRAP_HOLE: Layer = (2594, 0)
+    D5_TOP_FLUX_TRAP_KEEPOUT: Layer = (2594, 1)
     D5_TOP_GROUND_MASK: Layer = (2595, 0)
     D5_TOP_M1_DOMAIN: Layer = (2596, 0)
     D5_TOP_SIM_BOUNDARY: Layer = (2597, 0)
@@ -285,6 +310,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D6_BOTTOM_JJ_DRAW: Layer = (2620, 0)
     D6_BOTTOM_TSV: Layer = (2630, 0)
     D6_BOTTOM_ALN: Layer = (2640, 0)
+    D6_BOTTOM_FLUX_TRAP_HOLE: Layer = (2644, 0)
+    D6_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2644, 1)
     D6_BOTTOM_GROUND_MASK: Layer = (2645, 0)
     D6_BOTTOM_M1_DOMAIN: Layer = (2646, 0)
     D6_BOTTOM_SIM_BOUNDARY: Layer = (2647, 0)
@@ -305,6 +332,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D6_D7_UNDER_BUMP: Layer = (2685, 1)
     D6_D7_INDIUM_GROUND_KEEPOUT: Layer = (2685, 2)
     D6_TOP_ALN: Layer = (2690, 0)
+    D6_TOP_FLUX_TRAP_HOLE: Layer = (2694, 0)
+    D6_TOP_FLUX_TRAP_KEEPOUT: Layer = (2694, 1)
     D6_TOP_GROUND_MASK: Layer = (2695, 0)
     D6_TOP_M1_DOMAIN: Layer = (2696, 0)
     D6_TOP_SIM_BOUNDARY: Layer = (2697, 0)
@@ -324,6 +353,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D7_BOTTOM_JJ_DRAW: Layer = (2720, 0)
     D7_BOTTOM_TSV: Layer = (2730, 0)
     D7_BOTTOM_ALN: Layer = (2740, 0)
+    D7_BOTTOM_FLUX_TRAP_HOLE: Layer = (2744, 0)
+    D7_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2744, 1)
     D7_BOTTOM_GROUND_MASK: Layer = (2745, 0)
     D7_BOTTOM_M1_DOMAIN: Layer = (2746, 0)
     D7_BOTTOM_SIM_BOUNDARY: Layer = (2747, 0)
@@ -344,6 +375,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D7_D8_UNDER_BUMP: Layer = (2785, 1)
     D7_D8_INDIUM_GROUND_KEEPOUT: Layer = (2785, 2)
     D7_TOP_ALN: Layer = (2790, 0)
+    D7_TOP_FLUX_TRAP_HOLE: Layer = (2794, 0)
+    D7_TOP_FLUX_TRAP_KEEPOUT: Layer = (2794, 1)
     D7_TOP_GROUND_MASK: Layer = (2795, 0)
     D7_TOP_M1_DOMAIN: Layer = (2796, 0)
     D7_TOP_SIM_BOUNDARY: Layer = (2797, 0)
@@ -363,6 +396,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D8_BOTTOM_JJ_DRAW: Layer = (2820, 0)
     D8_BOTTOM_TSV: Layer = (2830, 0)
     D8_BOTTOM_ALN: Layer = (2840, 0)
+    D8_BOTTOM_FLUX_TRAP_HOLE: Layer = (2844, 0)
+    D8_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2844, 1)
     D8_BOTTOM_GROUND_MASK: Layer = (2845, 0)
     D8_BOTTOM_M1_DOMAIN: Layer = (2846, 0)
     D8_BOTTOM_SIM_BOUNDARY: Layer = (2847, 0)
@@ -383,6 +418,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D8_D9_UNDER_BUMP: Layer = (2885, 1)
     D8_D9_INDIUM_GROUND_KEEPOUT: Layer = (2885, 2)
     D8_TOP_ALN: Layer = (2890, 0)
+    D8_TOP_FLUX_TRAP_HOLE: Layer = (2894, 0)
+    D8_TOP_FLUX_TRAP_KEEPOUT: Layer = (2894, 1)
     D8_TOP_GROUND_MASK: Layer = (2895, 0)
     D8_TOP_M1_DOMAIN: Layer = (2896, 0)
     D8_TOP_SIM_BOUNDARY: Layer = (2897, 0)
@@ -402,6 +439,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D9_BOTTOM_JJ_DRAW: Layer = (2920, 0)
     D9_BOTTOM_TSV: Layer = (2930, 0)
     D9_BOTTOM_ALN: Layer = (2940, 0)
+    D9_BOTTOM_FLUX_TRAP_HOLE: Layer = (2944, 0)
+    D9_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (2944, 1)
     D9_BOTTOM_GROUND_MASK: Layer = (2945, 0)
     D9_BOTTOM_M1_DOMAIN: Layer = (2946, 0)
     D9_BOTTOM_SIM_BOUNDARY: Layer = (2947, 0)
@@ -422,6 +461,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D9_D10_UNDER_BUMP: Layer = (2985, 1)
     D9_D10_INDIUM_GROUND_KEEPOUT: Layer = (2985, 2)
     D9_TOP_ALN: Layer = (2990, 0)
+    D9_TOP_FLUX_TRAP_HOLE: Layer = (2994, 0)
+    D9_TOP_FLUX_TRAP_KEEPOUT: Layer = (2994, 1)
     D9_TOP_GROUND_MASK: Layer = (2995, 0)
     D9_TOP_M1_DOMAIN: Layer = (2996, 0)
     D9_TOP_SIM_BOUNDARY: Layer = (2997, 0)
@@ -441,6 +482,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D10_BOTTOM_JJ_DRAW: Layer = (3020, 0)
     D10_BOTTOM_TSV: Layer = (3030, 0)
     D10_BOTTOM_ALN: Layer = (3040, 0)
+    D10_BOTTOM_FLUX_TRAP_HOLE: Layer = (3044, 0)
+    D10_BOTTOM_FLUX_TRAP_KEEPOUT: Layer = (3044, 1)
     D10_BOTTOM_GROUND_MASK: Layer = (3045, 0)
     D10_BOTTOM_M1_DOMAIN: Layer = (3046, 0)
     D10_BOTTOM_SIM_BOUNDARY: Layer = (3047, 0)
@@ -458,6 +501,8 @@ class LayerMapOrpenSCPDK(LayerMap):
     D10_TOP_JJ_DRAW: Layer = (3070, 0)
     D10_TOP_TSV: Layer = (3080, 0)
     D10_TOP_ALN: Layer = (3090, 0)
+    D10_TOP_FLUX_TRAP_HOLE: Layer = (3094, 0)
+    D10_TOP_FLUX_TRAP_KEEPOUT: Layer = (3094, 1)
     D10_TOP_GROUND_MASK: Layer = (3095, 0)
     D10_TOP_M1_DOMAIN: Layer = (3096, 0)
     D10_TOP_SIM_BOUNDARY: Layer = (3097, 0)
@@ -570,6 +615,14 @@ D0_D1_SUBSTRATE_FACE_GAP_UM = D0_D1_METAL_FACE_GAP_UM + 2 * METAL_THICKNESS_UM
 OUTER_VACUUM_THICKNESS_UM = 1000.0
 INDIUM_BUMP_SIZE_UM = 20.0
 UNDER_BUMP_SIZE_UM = 40.0
+# Flux-trap holes: a lattice of circular holes in a face's M1 ground plane that
+# pins vortices. These values are a neutral preview example so a zero-argument
+# build shows the mechanism; they are not a process or published value. A
+# design passes its own diameter, lattice and pitches.
+FLUX_TRAP_HOLE_DIAMETER_UM = 2.0
+FLUX_TRAP_HOLE_LATTICE = "square"
+FLUX_TRAP_HOLE_PITCH_UM = 10.0
+FLUX_TRAP_HOLE_ROW_PITCH_UM = 10.0
 
 MAX_DIES = 11
 _FACES = ("BOTTOM", "TOP")
@@ -615,6 +668,7 @@ class _Face:
     side: str
     z_um: float
     metals: tuple[_Metal, ...]
+    has_airbridge: bool = True
 
     @property
     def name(self) -> str:
@@ -677,6 +731,7 @@ def _override_fields(dies: int) -> dict[str, set[str]]:
             fields[f"D{die}_{side}_M1"] = {"thickness"}
             for level in _METAL_LEVELS[1:]:
                 fields[f"D{die}_{side}_M{level}"] = {"thickness", "spacing"}
+            fields[f"D{die}_{side}_AIRBRIDGE"] = {"thickness"}
     for lower in range(dies - 1):
         fields[f"D{lower}_TO_D{lower + 1}_GAP"] = {"metal_face_gap"}
     return fields
@@ -684,8 +739,20 @@ def _override_fields(dies: int) -> dict[str, set[str]]:
 
 _OVERRIDE_HELP = (
     "D{n}_SUBSTRATE: thickness; D{n}_{BOTTOM|TOP}_M1: thickness; "
-    "D{n}_{BOTTOM|TOP}_M2..M4: thickness, spacing; D{n}_TO_D{n+1}_GAP: metal_face_gap"
+    "D{n}_{BOTTOM|TOP}_M2..M4: thickness, spacing; D{n}_{BOTTOM|TOP}_AIRBRIDGE: thickness "
+    "(0 only); D{n}_TO_D{n+1}_GAP: metal_face_gap"
 )
+
+
+def _is_airbridge(name: str) -> bool:
+    return name.endswith("_AIRBRIDGE")
+
+
+def _can_be_absent(name: str, field: str) -> bool:
+    """Return whether thickness 0 marks ``name`` as a level the user does not use."""
+    return field == "thickness" and (
+        _is_airbridge(name) or not name.endswith(("_M1", "_SUBSTRATE"))
+    )
 
 
 def _override_values(
@@ -707,26 +774,48 @@ def _override_values(
             if isinstance(value, bool) or not isinstance(value, int | float):
                 raise TypeError(f"overrides[{name!r}][{field!r}] must be a number, got {value!r}.")
             number = float(value)
-            # A spacing may be zero (metal on metal); sizes must be positive.
-            in_range = number >= 0 if field == "spacing" else number > 0
+            # A spacing may be zero (metal on metal); sizes must be positive,
+            # except that thickness 0 marks an M2-M4 or airbridge as absent.
+            may_be_zero = field == "spacing" or _can_be_absent(name, field)
+            in_range = number >= 0 if may_be_zero else number > 0
             if not isfinite(number) or not in_range:
-                bound = "at least 0" if field == "spacing" else "greater than 0"
+                bound = "at least 0" if may_be_zero else "greater than 0"
                 raise ValueError(
                     f"overrides[{name!r}][{field!r}] must be finite and {bound} um, got {value!r}."
+                )
+            if _is_airbridge(name) and number != 0:
+                raise ValueError(
+                    f"overrides[{name!r}][{field!r}] only accepts 0, which marks the airbridge "
+                    f"pier and deck absent; their nominal heights are fixed, got {value!r}."
                 )
             values[(name, field)] = number
     return values
 
 
 def _face_metals(face: str, values: dict[tuple[str, str], float]) -> tuple[_Metal, ...]:
-    """Stack M1-M4 outward from the substrate face, each on the one below."""
+    """Stack M1-M4 outward from the substrate face, each on the one below.
+
+    A level with thickness 0 is absent and left out; only the topmost levels
+    may be absent, because a spacing is measured from the level below.
+    """
     metals = []
     offset = 0.0
+    absent: str | None = None
     for level in _METAL_LEVELS:
         name = f"{face}_M{level}"
+        thickness = values.get((name, "thickness"), METAL_THICKNESS_UM)
+        if thickness == 0:
+            if (name, "spacing") in values:
+                raise ValueError(f"overrides[{name!r}] sets a spacing on an absent level.")
+            absent = absent or name
+            continue
+        if absent is not None:
+            raise ValueError(
+                f"overrides mark {absent} absent but keep {name}; only the topmost metal "
+                f"levels can be absent, so mark {name} and every level above it absent too."
+            )
         if level > 1:
             offset += values.get((name, "spacing"), 0.0)
-        thickness = values.get((name, "thickness"), METAL_THICKNESS_UM)
         metals.append(_Metal(level=level, offset_um=offset, thickness_um=thickness))
         offset += thickness
     return tuple(metals)
@@ -741,6 +830,8 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
         thickness = values.get((f"D{die}_SUBSTRATE", "thickness"), SUBSTRATE_THICKNESS_UM)
         bottom_metals = _face_metals(f"D{die}_BOTTOM", values)
         top_metals = _face_metals(f"D{die}_TOP", values)
+        bottom_airbridge = (f"D{die}_BOTTOM_AIRBRIDGE", "thickness") not in values
+        top_airbridge = (f"D{die}_TOP_AIRBRIDGE", "thickness") not in values
         if die == 0:
             zmin = top_face_z - thickness
         else:
@@ -765,8 +856,20 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
                 index=die,
                 zmin_um=zmin,
                 thickness_um=thickness,
-                bottom=_Face(die=die, side="BOTTOM", z_um=zmin, metals=bottom_metals),
-                top=_Face(die=die, side="TOP", z_um=top_face_z, metals=top_metals),
+                bottom=_Face(
+                    die=die,
+                    side="BOTTOM",
+                    z_um=zmin,
+                    metals=bottom_metals,
+                    has_airbridge=bottom_airbridge,
+                ),
+                top=_Face(
+                    die=die,
+                    side="TOP",
+                    z_um=top_face_z,
+                    metals=top_metals,
+                    has_airbridge=top_airbridge,
+                ),
             )
         )
     return _StackPlan(dies=tuple(planned_dies), gaps=tuple(gaps))
@@ -777,15 +880,24 @@ def _stack_plan(dies: int, values: dict[tuple[str, str], float]) -> _StackPlan:
 _FLOAT_NOISE_UM = 1e-9
 
 
+def _counted_metals(face: _Face) -> str:
+    """Name the M2-M4 levels a face has, for the gap check's messages."""
+    upper = [metal.level for metal in face.metals[1:]]
+    if not upper:
+        return "no M2-M4"
+    span = f"M{upper[0]}" if len(upper) == 1 else f"M{upper[0]}-M{upper[-1]}"
+    return f"{span} with spacings"
+
+
 def _check_faces_fit_gaps(plan: _StackPlan) -> None:
     """Refuse a face whose M2-M4 or airbridges reach into the facing die's substrate.
 
     A conductor inside the facing substrate is not an SCGSim error, so the
     stack would otherwise simulate a plausible but wrong geometry. Reaching
     the facing M1 or M2-M4 is allowed: SCGSim resolves those overlaps by Net
-    and mesh order. Every face carries airbridge pier and deck levels, which
-    stand on M1 at a fixed height, so they count whether or not a layout
-    draws them.
+    and mesh order. Only levels the stack has count: a level marked absent in
+    the overrides is not checked. Airbridge pier and deck stand on M1 at a
+    fixed height, so a face counts them whether or not a layout draws them.
     """
     airbridge_reach = AIRBRIDGE_VIA_THICKNESS_UM + AIRBRIDGE_THICKNESS_UM
     for gap in plan.gaps:
@@ -795,18 +907,20 @@ def _check_faces_fit_gaps(plan: _StackPlan) -> None:
             metal_reach = face.metal_height_um - face.m1_thickness_um
             if metal_reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
-                    f"{face.name} M2-M4 with spacings extend {metal_reach:g} um beyond its M1, "
-                    f"past the {other.name} substrate face {room:g} um away "
+                    f"{face.name} {_counted_metals(face)} extend {metal_reach:g} um beyond "
+                    f"its M1, past the {other.name} substrate face {room:g} um away "
                     f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
-                    f"reduce a {face.name}_M2..M4 thickness or spacing, or raise "
-                    f"{gap.name} metal_face_gap."
+                    f"reduce a {face.name}_M2..M4 thickness or spacing, raise "
+                    f"{gap.name} metal_face_gap, or mark levels you do not use absent "
+                    f"with thickness 0."
                 )
-            if airbridge_reach > room + _FLOAT_NOISE_UM:
+            if face.has_airbridge and airbridge_reach > room + _FLOAT_NOISE_UM:
                 raise ValueError(
                     f"{face.name} airbridge pier and deck extend {airbridge_reach:g} um beyond "
                     f"its M1, past the {other.name} substrate face {room:g} um away "
                     f"({gap.metal_face_gap_um:g} um metal-face gap + {other.name} M1); "
-                    f"raise {gap.name} metal_face_gap."
+                    f"raise {gap.name} metal_face_gap, or mark {face.name}_AIRBRIDGE "
+                    f"absent with thickness 0 if you do not use it."
                 )
 
 
@@ -815,34 +929,63 @@ def _centered_square(size_um: float) -> tuple[tuple[float, float], ...]:
     return ((-half, -half), (half, -half), (half, half), (-half, half))
 
 
-def _ground_bump_fill_spec(lower: int) -> dict[str, Any]:
-    """Return PDK-owned bump geometry, lattice origin, and keepout classes."""
+# Who stays out of each keepout class, by layer-name suffix. Indium ground
+# bumps take a face's ground plane first, so flux-trap holes also stay out of
+# the placed bump bodies and contact pads, exactly as drawn. INDIUM_GROUND_KEEPOUT
+# only marks where bumps must not go; a design that wants holes further from a
+# bump draws FLUX_TRAP_KEEPOUT.
+_KEEPOUT_CONSUMERS = {
+    "DEVICE_KEEPOUT": ("routing", "indium_ground_bump", "flux_trap_hole"),
+    "ROUTING_KEEPOUT": ("routing",),
+    "INDIUM_GROUND_KEEPOUT": ("indium_ground_bump",),
+    "FLUX_TRAP_KEEPOUT": ("flux_trap_hole",),
+    "INDIUM_BUMP": ("flux_trap_hole",),
+    "UNDER_BUMP": ("flux_trap_hole",),
+}
 
-    pair = f"D{lower}_D{lower + 1}"
+
+def _ground_fill_spec(fill: str, face: str, pair: str | None) -> dict[str, Any]:
+    """Return what one ground-plane fill of ``face`` places and what it keeps out of.
+
+    ``fill`` is ``"indium_ground_bump"``, placed first, or ``"flux_trap_hole"``,
+    placed in the room the bumps leave. ``pair`` is the die pair ``D{n}_D{n+1}``
+    whose bumps stand on the face, or None for an outer face. The hole sizes are
+    the preview example above, which ``value_source`` records.
+    """
+    if fill == "indium_ground_bump":
+        placed: dict[str, Any] = {
+            "body_layer": tuple(L[f"{pair}_INDIUM_BUMP"]),
+            "body_polygon_um": _centered_square(INDIUM_BUMP_SIZE_UM),
+            "contact_layer": tuple(L[f"{pair}_UNDER_BUMP"]),
+            "contact_polygon_um": _centered_square(UNDER_BUMP_SIZE_UM),
+        }
+        keepouts = ["DEVICE_KEEPOUT", "ROUTING_KEEPOUT", f"{pair}_INDIUM_GROUND_KEEPOUT"]
+    elif fill == "flux_trap_hole":
+        placed = {
+            "hole_layer": tuple(L[f"{face}_FLUX_TRAP_HOLE"]),
+            "hole_shape": "circle",
+            "hole_diameter_um": FLUX_TRAP_HOLE_DIAMETER_UM,
+            "curve_sampling": "fabrication",
+            "lattice": FLUX_TRAP_HOLE_LATTICE,
+            "pitch_um": FLUX_TRAP_HOLE_PITCH_UM,
+            "row_pitch_um": FLUX_TRAP_HOLE_ROW_PITCH_UM,
+            "value_source": "preview_example",
+        }
+        keepouts = ["DEVICE_KEEPOUT", f"{face}_FLUX_TRAP_KEEPOUT"]
+        if pair is not None:
+            keepouts += [f"{pair}_INDIUM_BUMP", f"{pair}_UNDER_BUMP"]
+    else:
+        raise ValueError(f"fill must be 'indium_ground_bump' or 'flux_trap_hole', got {fill!r}.")
+    records = []
+    for name in keepouts:
+        keepout_class = next(suffix for suffix in _KEEPOUT_CONSUMERS if name.endswith(suffix))
+        consumers = _KEEPOUT_CONSUMERS[keepout_class]
+        records.append({"name": name, "layer": tuple(L[name]), "consumers": consumers})
     return {
         "schema_version": 1,
-        "body_layer": tuple(L[f"{pair}_INDIUM_BUMP"]),
-        "body_polygon_um": _centered_square(INDIUM_BUMP_SIZE_UM),
-        "contact_layer": tuple(L[f"{pair}_UNDER_BUMP"]),
-        "contact_polygon_um": _centered_square(UNDER_BUMP_SIZE_UM),
+        **placed,
         "lattice_origin_um": (0.0, 0.0),
-        "keepout_records": (
-            {
-                "name": "DEVICE_KEEPOUT",
-                "layer": tuple(L.DEVICE_KEEPOUT),
-                "consumers": ("routing", "indium_ground_bump"),
-            },
-            {
-                "name": "ROUTING_KEEPOUT",
-                "layer": tuple(L.ROUTING_KEEPOUT),
-                "consumers": ("routing",),
-            },
-            {
-                "name": f"{pair}_INDIUM_GROUND_KEEPOUT",
-                "layer": tuple(L[f"{pair}_INDIUM_GROUND_KEEPOUT"]),
-                "consumers": ("indium_ground_bump",),
-            },
-        ),
+        "keepout_records": tuple(records),
     }
 
 
@@ -858,12 +1001,22 @@ def _derived_m1_layer(
     *,
     domain_layer: Layer,
     etch_layer: Layer,
+    hole_layer: Layer,
     draw_layer: Layer,
 ) -> DerivedLayer:
+    """Return DOMAIN - ((ETCH | FLUX_TRAP_HOLE) - DRAW).
+
+    Flux-trap holes remove metal as the etch does, and DRAW protects drawn
+    metal from both. With no hole polygons the region is DOMAIN - (ETCH - DRAW).
+    """
     return DerivedLayer(
         layer1=LogicalLayer(layer=domain_layer),
         layer2=DerivedLayer(
-            layer1=LogicalLayer(layer=etch_layer),
+            layer1=DerivedLayer(
+                layer1=LogicalLayer(layer=etch_layer),
+                layer2=LogicalLayer(layer=hole_layer),
+                operation="or",
+            ),
             layer2=LogicalLayer(layer=draw_layer),
             operation="not",
         ),
@@ -910,6 +1063,63 @@ def _with_physical_layer(
     return level
 
 
+_FEATURE_KINDS = frozenset({"finite_volume", "stack_film", "local_film"})
+_ATTACHMENT_FACES = frozenset({"lower", "upper"})
+
+
+def custom_layer_level(
+    name: str,
+    *,
+    gds_pair: Layer,
+    zmin: float,
+    thickness: float,
+    material: str,
+    mesh_order: int,
+    feature_kind: str = "finite_volume",
+    attachment_face: str | None = None,
+    physical_layer_id: str | None = None,
+    info: Mapping[str, Any] | None = None,
+) -> LayerLevel:
+    """Return a user-defined level with the same ``physical_layer`` facts as M1-M4.
+
+    ``zmin`` and ``thickness`` set both the level and
+    ``info["physical_layer"]["source_interval_um"]``, so they cannot disagree.
+    ``info`` carries the other typed fields the level needs (for example
+    ``simulation_role``); it must not contain ``physical_layer``.
+    """
+    if not isfinite(zmin):
+        raise ValueError(f"zmin must be finite, got {zmin!r}.")
+    if not isfinite(thickness) or thickness <= 0:
+        raise ValueError(f"thickness must be a positive finite number, got {thickness!r}.")
+    if feature_kind not in _FEATURE_KINDS:
+        raise ValueError(
+            f"feature_kind must be one of {sorted(_FEATURE_KINDS)}, got {feature_kind!r}."
+        )
+    if attachment_face is not None and attachment_face not in _ATTACHMENT_FACES:
+        raise ValueError(
+            f"attachment_face must be 'lower', 'upper' or None, got {attachment_face!r}."
+        )
+    level_info = dict(info or {})
+    if "physical_layer" in level_info:
+        raise ValueError("info must not contain 'physical_layer'; custom_layer_level builds it.")
+    level = LayerLevel(
+        name=name,
+        layer=LogicalLayer(layer=gds_pair),
+        zmin=zmin,
+        thickness=thickness,
+        material=material,
+        mesh_order=mesh_order,
+        info=level_info,
+    )
+    return _with_physical_layer(
+        level,
+        physical_layer_id=physical_layer_id or f"custom:{name}",
+        gds_pair=gds_pair,
+        feature_kind=feature_kind,
+        attachment_face=attachment_face,
+    )
+
+
 def _volume_level(
     *,
     name: str,
@@ -939,7 +1149,7 @@ def _volume_level(
 
 
 def _metal_level(face: _Face, metal: _Metal, info: dict[str, Any]) -> LayerLevel:
-    """Return M1 as DOMAIN - (ETCH - DRAW), or M2-M4 as DRAW - ETCH."""
+    """Return M1 as DOMAIN - ((ETCH | FLUX_TRAP_HOLE) - DRAW), or M2-M4 as DRAW - ETCH."""
     name = f"{face.name}_M{metal.level}"
     draw_layer = L[f"{name}_DRAW"]
     etch_layer = L[f"{name}_ETCH"]
@@ -947,6 +1157,7 @@ def _metal_level(face: _Face, metal: _Metal, info: dict[str, Any]) -> LayerLevel
         layer: DerivedLayer = _derived_m1_layer(
             domain_layer=L[f"{face.name}_M1_DOMAIN"],
             etch_layer=etch_layer,
+            hole_layer=L[f"{face.name}_FLUX_TRAP_HOLE"],
             draw_layer=draw_layer,
         )
         mesh_order = _MESH_ORDER_BASE["M1"] + face.index
@@ -1025,41 +1236,11 @@ def _face_layer_level(
     )
 
 
-def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
-    """Return a face's M1-M4, airbridge pier and deck, and locator sheet.
-
-    ``gap`` is the cavity the face looks into, or None for an outer face. M1
-    of a face toward another die carries the face-ground-mask recipe; SCGSim
-    reads typed LayerLevel.info, and names are display-only. Ground is the
-    residual identity; terminal selectors override it.
-    """
+def _airbridge_levels(face: _Face) -> dict[str, LayerLevel]:
+    """Return the airbridge pier and deck of a face."""
     prefix = face.name
     m1_thickness = face.m1_thickness_um
     levels: dict[str, LayerLevel] = {}
-    for metal in face.metals:
-        info: dict[str, Any] = {}
-        if metal.level == 1 and gap is not None:
-            info = {
-                "simulation_role": "conductor",
-                "layer_type": "conductor",
-                "part_role": "face_metal",
-                "host_void_semantic_id": gap.name,
-                "geometry": {
-                    "geometry_source": "die_face_minus_ground_mask",
-                    "plane_bounds_ref": f"D{face.die}_SUBSTRATE",
-                },
-            }
-        elif metal.level > 1:
-            info = {
-                "simulation_role": "conductor",
-                "layer_type": "conductor",
-                "part_role": "face_metal",
-                **({"host_void_semantic_id": gap.name} if gap is not None else {}),
-                "geometry": {"geometry_source": "gds_polygon"},
-            }
-        levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
-
-    # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
     airbridge_process = {
         "model": "nominal_rectangular_prisms",
         "gap_above_base_metal_um": AIRBRIDGE_VIA_THICKNESS_UM,
@@ -1117,6 +1298,55 @@ def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
             "airbridge_process": airbridge_process,
         },
     )
+    return levels
+
+
+def _face_layer_levels(face: _Face, gap: _Gap | None) -> dict[str, LayerLevel]:
+    """Return a face's M1-M4, airbridge pier and deck, and locator sheet.
+
+    ``gap`` is the cavity the face looks into, or None for an outer face. M1
+    of a face toward another die carries the face-ground-mask recipe; SCGSim
+    reads typed LayerLevel.info, and names are display-only. The recipe's
+    ground is the die face minus the face's ground mask; SCGSim cuts no
+    terminal or other conductor out of it, and its Simulation DRC refuses one
+    that overlaps it. Every face's M1 carries the fill spec of its flux-trap
+    holes.
+    """
+    prefix = face.name
+    m1_thickness = face.m1_thickness_um
+    levels: dict[str, LayerLevel] = {}
+    for metal in face.metals:
+        info: dict[str, Any] = {}
+        if metal.level == 1 and gap is not None:
+            info = {
+                "simulation_role": "conductor",
+                "layer_type": "conductor",
+                "part_role": "face_metal",
+                "host_void_semantic_id": gap.name,
+                "geometry": {
+                    "geometry_source": "die_face_minus_ground_mask",
+                    "plane_bounds_ref": f"D{face.die}_SUBSTRATE",
+                    # The pair SCGSim reads the holes from; whether a
+                    # simulation cuts them from the plane is its option.
+                    "flux_trap_hole_layer": tuple(L[f"{prefix}_FLUX_TRAP_HOLE"]),
+                },
+            }
+        elif metal.level > 1:
+            info = {
+                "simulation_role": "conductor",
+                "layer_type": "conductor",
+                "part_role": "face_metal",
+                **({"host_void_semantic_id": gap.name} if gap is not None else {}),
+                "geometry": {"geometry_source": "gds_polygon"},
+            }
+        if metal.level == 1:
+            pair = None if gap is None else f"D{gap.lower}_D{gap.lower + 1}"
+            info["flux_trap_hole_fill_spec"] = _ground_fill_spec("flux_trap_hole", prefix, pair)
+        levels[f"{prefix}_M{metal.level}"] = _metal_level(face, metal, info)
+
+    # Airbridges stand on the M1 surface; M2-M4 below a pier do not raise the deck.
+    if face.has_airbridge:
+        levels.update(_airbridge_levels(face))
     levels[f"{prefix}_SIM_BOUNDARY"] = LayerLevel(
         name=f"{prefix}_SIM_BOUNDARY",
         layer=L[f"{prefix}_SIM_BOUNDARY"],
@@ -1170,7 +1400,9 @@ def _bump_levels(gap: _Gap, lower: _Die) -> dict[str, LayerLevel]:
                     "geometry_source": "gds_polygon",
                     "split_polygons_as_entities": True,
                 },
-                "ground_bump_fill_spec": _ground_bump_fill_spec(gap.lower),
+                "ground_bump_fill_spec": _ground_fill_spec(
+                    "indium_ground_bump", f"D{gap.lower}_TOP", pair
+                ),
             },
         ),
         # Typed bump stays finite shell in Route A/B.
@@ -1250,9 +1482,12 @@ def get_layer_stack(dies: int = 2, *, overrides: LayerStackOverrides | None = No
     sets thickness (M1-M4, substrate), spacing (M2-M4, above the level below)
     and the M1-to-M1 metal_face_gap of a die pair; the builder moves every
     level above and keeps each level's physical_layer facts consistent.
-    Defaults are the nominal D0/D1 values for every die. A face whose M2-M4
-    reach past the facing substrate face (metal_face_gap plus the facing M1)
-    is an error.
+    Thickness 0 marks an M2-M4 level, or the whole airbridge (pier and deck,
+    key D{n}_{BOTTOM|TOP}_AIRBRIDGE), as absent: it is left out of the stack
+    and of the gap check. M2-M4 can be absent only from the top down (M4, or
+    M3 and M4, or M2-M4). Defaults are the nominal D0/D1 values for every die.
+    A face whose present M2-M4 or airbridge reach past the facing substrate
+    face (metal_face_gap plus the facing M1) is an error.
 
     Example:
         get_layer_stack(3, overrides={"D0_TOP_M2": {"thickness": 4.0}})
@@ -1310,15 +1545,16 @@ def get_single_die_layer_stack(
     fields = {
         name: accepted
         for name, accepted in _override_fields(1).items()
-        if name == "D0_SUBSTRATE" or name in _SINGLE_DIE_METALS
+        if name == "D0_SUBSTRATE" or name in _SINGLE_DIE_METALS or name == "D0_TOP_AIRBRIDGE"
     }
     plan = _stack_plan(2, _override_values(overrides, fields))
     stack_levels = _stack_levels(plan)
-    names = ["D0_SUBSTRATE", *_SINGLE_DIE_METALS, "D0_TOP_SIM_BOUNDARY"]
-    if include_airbridges:
+    metals = [f"D0_TOP_M{metal.level}" for metal in plan.dies[0].top.metals]
+    names = ["D0_SUBSTRATE", *metals, "D0_TOP_SIM_BOUNDARY"]
+    if include_airbridges and plan.dies[0].top.has_airbridge:
         names += ["D0_TOP_AIRBRIDGE_VIA", "D0_TOP_AIRBRIDGE"]
     levels = {name: stack_levels[name] for name in names}
-    for name in _SINGLE_DIE_METALS:
+    for name in metals:
         levels[name].info.pop("host_void_semantic_id", None)
     return LayerStack(layers=levels)
 
@@ -1713,15 +1949,19 @@ def microstrip(
 
 strip = strip_metal = microstrip
 
+# GDSFactory's routers default to a cell named "straight", which this PDK no
+# longer has (#103), so the strategies that use it bind GDSFactory's own straight.
 route_single = route_single_cpw = partial(
     gf.routing.route_single,
     cross_section=cpw,
     bend="bend_circular",
+    straight=partial(gf.components.straight, cross_section=cpw),
 )
 route_bundle = route_bundle_cpw = partial(
     gf.routing.route_bundle,
     cross_section="coplanar_waveguide",
     bend="bend_circular",
+    straight=partial(gf.components.straight, cross_section="coplanar_waveguide"),
 )
 route_single_sbend = route_single_sbend_cpw = partial(
     gf.routing.route_single_sbend,
@@ -1744,7 +1984,7 @@ route_astar = route_astar_cpw = partial(
     add_bundle_astar,
     layers=["D0_TOP_M1_ETCH"],
     bend="bend_circular",
-    straight="straight",
+    straight=partial(gf.components.straight, cross_section="cpw_6_7_6"),
     grid_unit=500,
     spacing=3,
 )
@@ -1790,6 +2030,7 @@ __all__ = [
     "cpw_6_7_6",
     "cpw",
     "cross_sections",
+    "custom_layer_level",
     "etch",
     "etch_only",
     "get_layer_stack",

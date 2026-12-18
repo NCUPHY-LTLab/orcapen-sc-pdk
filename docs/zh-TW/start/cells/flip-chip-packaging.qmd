@@ -4,7 +4,7 @@ sidebar: get-started
 toc: true
 ---
 
-互連與晶片邊緣結構。依需要的堆疊或封裝結構選擇。
+互連、地平面與晶片邊緣結構。依需要的堆疊或封裝結構選擇。
 
 ## `indium_bump`
 
@@ -21,6 +21,22 @@ toc: true
 ![`indium_ground` 的預設版圖。](../../_static/images/components/indium_ground.png)
 
 詳細內容： [元件指南](../../public-pdk-examples/components/indium_ground.qmd)
+
+## `flux_trap_holes`
+
+在表面 M1 地平面上，依方形或三角晶格排列的圓形 flux-trap hole，會略過碰到禁置區的位置。有孔的地方，M1 沒有金屬。
+
+![`flux_trap_holes` 的預設版圖。](../../_static/images/components/flux_trap_holes.png)
+
+詳細內容： [元件指南](../../public-pdk-examples/components/flux_trap_holes.qmd)
+
+## `ground_fill`
+
+一整面的接地鋪設：先放 indium ground bump，再把 flux-trap hole 放在 bump 留下的空間。兩種鋪設各自可以關閉。
+
+![`ground_fill` 的預設版圖。](../../_static/images/components/ground_fill.png)
+
+詳細內容： [元件指南](../../public-pdk-examples/components/flux_trap_holes.qmd#fill-bumps-first-then-holes)
 
 ## `dicing_edge`
 

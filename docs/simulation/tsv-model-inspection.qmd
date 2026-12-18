@@ -6,8 +6,15 @@ sidebar: simulation
 Choose a concentric pad or ground-stitched CPW model, then use the matching
 AEDT tutorial. Its QMD defines the exact runtime, geometry, and numerical controls.
 
-⏳ Native execution of these revised examples is pending. Use their source and
-model descriptions to prepare a calculation; keep earlier saved results with their original models.
+::: {.callout-warning title="These examples do not run on SCGSim 3.0.0rc6"}
+The TSV cells declare an earlier version of `component_semantics`, which
+SCGSim 3.0.0rc6 does not read, and the notebooks still use an earlier SCGSim
+API ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). The
+Terminal example also needs wave ports, which this version refuses
+([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)). Use their
+sources and model descriptions to read the models; keep earlier saved results
+with their original models.
+:::
 
 ## System and representation
 

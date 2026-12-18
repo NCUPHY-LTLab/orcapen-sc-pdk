@@ -20,12 +20,12 @@ with public examples that make handoff and inspection easier.
 
 Use Python 3.12 or 3.13 with [uv](https://docs.astral.sh/uv/).
 
-The commands below install OrcaPen **2.0.0** from its `v2.0.0` release tag.
+The commands below install OrcaPen **3.0.0** from its `v3.0.0` release tag.
 
 <!-- overview-install:start -->
 ```bash
 uv init --python 3.12
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v2.0.0"
+uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@v3.0.0"
 uv run python -c "import importlib.metadata as m; print(m.version('orcapen-sc-pdk'))"
 ```
 <!-- overview-install:end -->
@@ -46,19 +46,20 @@ checkout in VS Code. Without a license, use KLayout with a local checkout.
 [Preview Cells](docs/start/preview-cells.qmd) covers KLayout's layer groups,
 dark canvas, and **Run Python File** button.
 
-The version command reports `2.0.0`. See [Get Started](docs/getting-started.md)
+The version command reports `3.0.0`. See [Get Started](docs/getting-started.md)
 for setup details. Contributors can use
 [Documentation & Website](docs/docs-publishing.md) to build the docs.
 
-2.0.0 renumbers the GDS layer pairs of every die and face layer. Before
-upgrading a 1.x project, read the upgrade notes in
-[Documentation versions](docs/home/versions.md).
+3.0.0 removes or renames some cells and refuses inputs that 2.0.0 accepted.
+Before upgrading a 2.x project, read
+[Upgrading from 2.x](docs/home/versions.md#upgrading-from-2x); a 1.x project
+also needs [Upgrading from 1.x](docs/home/versions.md#upgrading-from-1x).
 
 ## Documentation and downloads
 
 - [Documentation site](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/)
-- [Simulation cases and downloads](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/simulation/recorded-cases.html)
-- [SimplePad simulation data](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1)
+- [Simulation cases and downloads](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/simulation/downloads.html)
+- [Grounded Square Pad Qubit simulation data](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.11.01-r1) (recorded under its former name SimplePad)
 - [GitHub repository](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk)
 
 Simulation data uses independent `data-YYYY.MM.DD-rN` releases. Each case keeps

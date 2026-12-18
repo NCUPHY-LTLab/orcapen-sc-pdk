@@ -80,6 +80,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D0_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2044, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D0_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2044, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D0_BOTTOM_GROUND_MASK:
         layer: [2045, 0]
         layer_in_name: true
@@ -194,6 +204,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D0_TOP_FLUX_TRAP_HOLE:
+        layer: [2094, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D0_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2094, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D0_TOP_GROUND_MASK:
         layer: [2095, 0]
         layer_in_name: true
@@ -296,6 +316,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#4FD1E0"
+      D1_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2144, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#E46D5D"
+      D1_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2144, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#8F6D75"
       D1_BOTTOM_GROUND_MASK:
         layer: [2145, 0]
         layer_in_name: true
@@ -410,6 +440,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#FFB347"
+      D1_TOP_FLUX_TRAP_HOLE:
+        layer: [2194, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#D69A1C"
+      D1_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2194, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#97815B"
       D1_TOP_GROUND_MASK:
         layer: [2195, 0]
         layer_in_name: true
@@ -512,6 +552,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D2_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2244, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D2_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2244, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D2_BOTTOM_GROUND_MASK:
         layer: [2245, 0]
         layer_in_name: true
@@ -626,6 +676,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D2_TOP_FLUX_TRAP_HOLE:
+        layer: [2294, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D2_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2294, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D2_TOP_GROUND_MASK:
         layer: [2295, 0]
         layer_in_name: true
@@ -728,6 +788,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#4FD1E0"
+      D3_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2344, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#E46D5D"
+      D3_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2344, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#8F6D75"
       D3_BOTTOM_GROUND_MASK:
         layer: [2345, 0]
         layer_in_name: true
@@ -842,6 +912,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#FFB347"
+      D3_TOP_FLUX_TRAP_HOLE:
+        layer: [2394, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#D69A1C"
+      D3_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2394, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#97815B"
       D3_TOP_GROUND_MASK:
         layer: [2395, 0]
         layer_in_name: true
@@ -944,6 +1024,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D4_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2444, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D4_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2444, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D4_BOTTOM_GROUND_MASK:
         layer: [2445, 0]
         layer_in_name: true
@@ -1058,6 +1148,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D4_TOP_FLUX_TRAP_HOLE:
+        layer: [2494, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D4_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2494, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D4_TOP_GROUND_MASK:
         layer: [2495, 0]
         layer_in_name: true
@@ -1160,6 +1260,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#4FD1E0"
+      D5_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2544, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#E46D5D"
+      D5_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2544, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#8F6D75"
       D5_BOTTOM_GROUND_MASK:
         layer: [2545, 0]
         layer_in_name: true
@@ -1274,6 +1384,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#FFB347"
+      D5_TOP_FLUX_TRAP_HOLE:
+        layer: [2594, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#D69A1C"
+      D5_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2594, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#97815B"
       D5_TOP_GROUND_MASK:
         layer: [2595, 0]
         layer_in_name: true
@@ -1376,6 +1496,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D6_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2644, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D6_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2644, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D6_BOTTOM_GROUND_MASK:
         layer: [2645, 0]
         layer_in_name: true
@@ -1490,6 +1620,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D6_TOP_FLUX_TRAP_HOLE:
+        layer: [2694, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D6_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2694, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D6_TOP_GROUND_MASK:
         layer: [2695, 0]
         layer_in_name: true
@@ -1592,6 +1732,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#4FD1E0"
+      D7_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2744, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#E46D5D"
+      D7_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2744, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#8F6D75"
       D7_BOTTOM_GROUND_MASK:
         layer: [2745, 0]
         layer_in_name: true
@@ -1706,6 +1856,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#FFB347"
+      D7_TOP_FLUX_TRAP_HOLE:
+        layer: [2794, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#D69A1C"
+      D7_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2794, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#97815B"
       D7_TOP_GROUND_MASK:
         layer: [2795, 0]
         layer_in_name: true
@@ -1808,6 +1968,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D8_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2844, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D8_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2844, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D8_BOTTOM_GROUND_MASK:
         layer: [2845, 0]
         layer_in_name: true
@@ -1922,6 +2092,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D8_TOP_FLUX_TRAP_HOLE:
+        layer: [2894, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D8_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2894, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D8_TOP_GROUND_MASK:
         layer: [2895, 0]
         layer_in_name: true
@@ -2024,6 +2204,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#4FD1E0"
+      D9_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [2944, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#E46D5D"
+      D9_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [2944, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#8F6D75"
       D9_BOTTOM_GROUND_MASK:
         layer: [2945, 0]
         layer_in_name: true
@@ -2138,6 +2328,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#FFB347"
+      D9_TOP_FLUX_TRAP_HOLE:
+        layer: [2994, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#D69A1C"
+      D9_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [2994, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#97815B"
       D9_TOP_GROUND_MASK:
         layer: [2995, 0]
         layer_in_name: true
@@ -2240,6 +2440,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#E66BD0"
+      D10_BOTTOM_FLUX_TRAP_HOLE:
+        layer: [3044, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#6A5EDB"
+      D10_BOTTOM_FLUX_TRAP_KEEPOUT:
+        layer: [3044, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#716A96"
       D10_BOTTOM_GROUND_MASK:
         layer: [3045, 0]
         layer_in_name: true
@@ -2339,6 +2549,16 @@ LayerViews:
         layer_in_name: true
         hatch_pattern: coarsely dotted
         color: "#F7E733"
+      D10_TOP_FLUX_TRAP_HOLE:
+        layer: [3094, 0]
+        layer_in_name: true
+        hatch_pattern: solid
+        color: "#1FAF9A"
+      D10_TOP_FLUX_TRAP_KEEPOUT:
+        layer: [3094, 1]
+        layer_in_name: true
+        hatch_pattern: coarsely dotted
+        color: "#5F748B"
       D10_TOP_GROUND_MASK:
         layer: [3095, 0]
         layer_in_name: true

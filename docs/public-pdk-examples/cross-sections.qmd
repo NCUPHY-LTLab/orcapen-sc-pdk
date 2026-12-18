@@ -54,9 +54,9 @@ construction inputs, not extra metal films. No finite outer-ground width is
 selected by these cross-sections.
 
 Definitions live in
-[tech.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py#L1318);
+[tech.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v3.0.0/orcapen_sc_pdk/tech.py#L1564);
 the 16 names are registered in
-[pdk.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/pdk.py#L124).
+[pdk.py](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v3.0.0/orcapen_sc_pdk/pdk.py#L136).
 The default layer assignments appear in each table below. Bend radius is
 routing metadata, not a bend drawn in the transverse preview.
 
@@ -349,20 +349,19 @@ represented as physical metal in this schematic.
 
 ## Use a section in a component and report its settings
 
-Activate OrcaPen, resolve the named section, and pass it to the registered
-[`straight` primitive](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/c4dbf7a88166f5817ffbac5fc4182a7a429ae69b/orcapen_sc_pdk/cells/layout/primitives.py#L70).
+Activate OrcaPen, resolve the named section, and pass it to GDSFactory's
+`gf.components.straight`.
 Run this example in the installed OrcaPen environment. It prints the actual
 section records, component settings, and geometric connection ports.
 
 ```python
 import gdsfactory as gf
 import orcapen_sc_pdk
-from orcapen_sc_pdk.cells import straight
 
 orcapen_sc_pdk.activate()
 gf.clear_cache()
 xs = gf.get_cross_section("cpw_6_10_6")
-component = straight(length=200, cross_section=xs)
+component = gf.components.straight(length=200, cross_section=xs)
 
 print("Cross-section:", xs.name)
 for section in xs.sections:
@@ -389,7 +388,8 @@ Check: the report includes a 10 µm DRAW section at offset 0, two 6 µm ETCH
 sections at offsets −8 and +8, and a 22 µm ground-mask section. Read the actual
 returned layer values and port records alongside the component settings.
 
-The example returns component `straight_L200_N2_CScpw_6_10_6_WNone`, with settings
+The example returns a GDSFactory `straight` component (its name starts with
+`straight_`), with settings
 `length=200`, `npoints=2`, `cross_section='cpw_6_10_6'`, and `width=None`.
 
 | Port | Centre (µm) | Width (µm) | Orientation | Returned type |
@@ -399,9 +399,9 @@ The example returns component `straight_L200_N2_CScpw_6_10_6_WNone`, with settin
 
 `optical` is the registered GDSFactory connection-port type used by this straight
 factory. Select simulation excitation separately in
-[Simulation ports](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals).
+[Simulation ports](../simulation/ports-nets-lumped-elements.qmd#geometric-ports-simulation-locators-and-terminals).
 
 For placement and connecting these geometric ports, use the
 [GDSFactory instances and ports guide](https://gdsfactory.github.io/gdsfactory/notebooks/01_references/).
 For excitation sheets, conductor references and electrical terminals, continue
-with [S-parameters & Ports](../simulation/requirements/driven-terminal.qmd).
+with [Ports, Nets and lumped elements](../simulation/ports-nets-lumped-elements.qmd).

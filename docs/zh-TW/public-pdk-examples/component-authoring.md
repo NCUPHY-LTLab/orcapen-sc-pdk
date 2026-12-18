@@ -12,6 +12,6 @@ sidebar: get-started
 | 在連接埠之間佈線 | [GDSFactory 佈線（英文）](https://gdsfactory.github.io/gdsfactory/notebooks/04_routing/) |
 | 選擇 OrcaPen 工廠函式與基本元件 | [元件](index.md)與[共用基本元件](shared-primitives.md) |
 | 選擇製程圖層、實體高度與材料 | [圖層與堆疊](../start/layers.qmd)及[材料與介面](../start/materials.qmd) |
-| 選擇橫截面或理解定位標記 | [橫截面](cross-sections.qmd)與[模擬連接埠](../simulation/requirements/driven-terminal.qmd#geometric-ports-simulation-locators-and-terminals) |
+| 選擇橫截面或理解定位標記 | [橫截面](cross-sections.qmd)與[模擬連接埠](../simulation/ports-nets-lumped-elements.qmd#geometric-ports-simulation-locators-and-terminals) |
 
 使用具名 PDK 工廠函式或橫截面時，請保持 OrcaPen 啟用，並使用與已安裝套件版本相符的 GDSFactory API。

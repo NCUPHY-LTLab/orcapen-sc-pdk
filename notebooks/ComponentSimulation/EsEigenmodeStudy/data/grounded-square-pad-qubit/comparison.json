@@ -1,0 +1,91 @@
+{
+  "case": "grounded-square-pad-qubit",
+  "coupon": "grounded_square_pad_qubit_coupon",
+  "mesh_sha256": "85f62582435b245c4f3196821a66cc34aca9ede2632c30968763b416dff3a8a4",
+  "electrostatic": {
+    "handoff_id": "797ef4ecc714172e8047032ce2157f8751bf940832ac89a74f843ffd5c60b889",
+    "stop": {
+      "ending": "solver_ended",
+      "passes": 6,
+      "passes_allowed": 11,
+      "last_error_indicator": 0.01727090884796,
+      "amr_tolerance": 0.02,
+      "reason": "tolerance"
+    },
+    "versions": {
+      "scgsim": {
+        "version": "3.0.0rc6",
+        "commit": "e841f5b185ea99e7f54509a54ffb492328e0ce8a"
+      },
+      "scnsim": {
+        "version": "1.0.0a3",
+        "commit": "2e4d81101869d9b6724be3cee2baf1f02ef6f42f"
+      },
+      "gmsh": {
+        "version": "4.15.2",
+        "commit": null
+      },
+      "gdsfactory": {
+        "version": "9.48.0",
+        "commit": null
+      },
+      "orcapen_sc_pdk": {
+        "checkout": "e725451d99f24237831d4b5c8124f56be785dfa5"
+      }
+    },
+    "executable": {
+      "label": "awslabs/palace PR #1123 head 1736ad557ec9",
+      "wrapper_sha256": "7a397eab85d1bc714b78ff501783a9e771f69eba3e9ea3e08607f05edc95781a",
+      "binary_sha256": "59d53bfa2da72f311e4e8ec5a970511a384eb3b10b54bcb5f733b5f0082acb48",
+      "version_output": "Palace version: 1736ad557ec9d53b61c42ac8ed6eed3c2f919416\nSchema version: 4-1-0\nBuild: upstream-pr1123-1736ad557ec9\n\nDependencies:\n  MPI: Open MPI v5.0.10, ident: 5.0.10, repo rev: v5.0.10, Feb 23, 2026\n  MFEM: MFEM v4.10.0 (release)\n  libCEED: 1.0.1\n  HYPRE: 3.2.0\n  LAPACK API: 3.10.0\n  OpenBLAS: OpenBLAS 0.3.20 NO_LAPACKE DYNAMIC_ARCH NO_AFFINITY Barcelona MAX_THREADS=64\n  ARPACK-NG: 3.9.1\n  SuperLU_DIST: 9.3.0\n  SUNDIALS: 7.9.0\n  GSLIB: 1.0.9\n  METIS: 5.1.0\n  ParMETIS: 4.0.3\n  libxsmm: 2.1.0\n  zlib: 1.2.11\n  Eigen: 5.0.1\n  fmt: 12.2.0\n  scn: 4.0.1\n  nlohmann/json-schema-validator: 2.4.1\n  nlohmann/json: 3.12.0"
+    }
+  },
+  "eigenmode": {
+    "handoff_id": "14cb83da9b1b3478262bb5032195d1a5c9f649c2d93e0a89576f46cb83ace5d0",
+    "stop": {
+      "ending": "solver_ended",
+      "passes": 6,
+      "passes_allowed": 11,
+      "last_error_indicator": 0.01726013774324,
+      "amr_tolerance": 0.02,
+      "reason": "tolerance"
+    },
+    "versions": {
+      "scgsim": {
+        "version": "3.0.0rc6",
+        "commit": "e841f5b185ea99e7f54509a54ffb492328e0ce8a"
+      },
+      "scnsim": {
+        "version": "1.0.0a3",
+        "commit": "2e4d81101869d9b6724be3cee2baf1f02ef6f42f"
+      },
+      "gmsh": {
+        "version": "4.15.2",
+        "commit": null
+      },
+      "gdsfactory": {
+        "version": "9.48.0",
+        "commit": null
+      },
+      "orcapen_sc_pdk": {
+        "checkout": "e725451d99f24237831d4b5c8124f56be785dfa5"
+      }
+    },
+    "executable": {
+      "label": "awslabs/palace PR #1123 head 1736ad557ec9, CPU build on the Slurm cluster"
+    }
+  },
+  "inductance": {
+    "c_sigma_f": 9.507248866047999e-14,
+    "f01_hz": 4500000000.0,
+    "e_c_j": 1.3500067173494612e-25,
+    "e_j_j": 8.99441807052498e-24,
+    "inductance_h": 1.204199584887249e-08,
+    "linear_frequency_hz": 4703741688.027475
+  },
+  "inductance_from_electrostatic_pass": 6,
+  "f_records": {
+    "w10": "3f8ce1dc7d05034207bada22c5bcb25f92ecfdd5acd88b35c0d121b0d65d2494",
+    "w20": "6533a341f575b3fdb69ba8b8d7b684a1ef3a45941e05e803c01d0fe553eb516b"
+  }
+}

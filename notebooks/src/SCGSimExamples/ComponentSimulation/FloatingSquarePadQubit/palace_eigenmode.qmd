@@ -1,0 +1,276 @@
+---
+title: "Floating Square Pad Qubit — Palace Eigenmode with inset bands"
+jupyter:
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+  simulation_notebook:
+    kind: single
+execute:
+  enabled: false
+scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
+---
+
+This is the [Grounded Square Pad Qubit inset-band example](../../SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd)
+with the pad made floating. The `floating_square_pad_qubit_coupon` places two 200 µm square
+pads, `PAD_A` and `PAD_B`, 20 µm apart in one 460 × 240 µm ground opening on a
+1000 µm die of 100 nm Al on 500 µm Si; neither pad touches the ground. A
+linear 10 nH lumped inductor on the 20.002 × 2 µm junction sheet joins the two
+pads, as Grounded Square Pad Qubit's joins its pad to ground. The films are the band
+example's: LiteratureCentral MA/MS/SA with bands at 0.5 and 1 µm from each gap
+edge, on Route B. The adaptive mesh settings are the Grounded Square Pad Qubit benchmark's, the
+same as in the Electrostatic notebook beside this one.
+
+The two pad voltages can change in two ways. Their difference, across the
+junction, is the qubit mode. Both pads moving together against the ground
+carry no inductance and do not oscillate, so above 1 GHz there is one mode, as
+in Grounded Square Pad Qubit. The [Electrostatic notebook](palace_electrostatic.qmd) beside this
+one gives the same mode from the capacitance matrix.
+
+This notebook builds the case and writes a run folder, then runs it on this
+machine and reads what the run returns. To run on a cluster instead, stop
+before **Run on this machine** and send the run folder there.
+
+This example uses SCGSim [`cd3eecd`](https://github.com/NCUPHY-LTLab/scgsim/commit/cd3eecd284282a44600de96fa33a0b5320a92b6b),
+the revision this repository pins. The Grounded Square Pad Qubit band example ran on stock
+Palace 0.18.1; this notebook has not been run yet. LiteratureCentral MA/MS/SA
+films are model assumptions, not measured loss.
+
+## Setup and Imports
+
+```{python}
+#| id: fp-em-imports
+import importlib.metadata
+import os
+import subprocess
+from pathlib import Path
+from uuid import uuid4
+
+import gdsfactory as gf
+from IPython.display import display
+from scgsim.geometry import GeometryPlan, LumpedElement
+from scgsim.meshing import DELAUNAY, MesherOptions
+from scgsim.palace import EigenmodeSim, inspect_run_trustworthiness
+
+import orcapen_sc_pdk
+from orcapen_sc_pdk import (
+    get_interface_preset_records,
+    get_material_records,
+    validate_interface_preset_records,
+)
+from orcapen_sc_pdk.tech import get_single_die_layer_stack
+
+RUN_ID = f"floating_square_pad_qubit_palace_eigenmode_{uuid4().hex}"
+RUN_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "FloatingSquarePadQubit" / RUN_ID
+display({"scgsim_version": importlib.metadata.version("scgsim"), "run_id": RUN_ID})
+```
+
+## Build Component Coupon
+
+The pair is placed as `QUBIT` and declares its own pads and junction port, so
+the plan registers that placement: the pads are `chip/QUBIT/PAD_A` and
+`chip/QUBIT/PAD_B`, the port `chip/QUBIT/o_junction_lumped`.
+
+```{python}
+#| id: fp-em-component
+PAD_SIDE_UM = 200.0
+PAD_GAP_UM = 20.0
+JUNCTION_WIDTH_UM = 2.0
+GAP_UM = 20.0
+DIE_SIDE_UM = 1000.0
+orcapen_sc_pdk.activate()
+gf.clear_cache()
+component = gf.get_component(
+    "floating_square_pad_qubit_coupon",
+    pad_side_um=PAD_SIDE_UM,
+    pad_gap_um=PAD_GAP_UM,
+    junction_width_um=JUNCTION_WIDTH_UM,
+    gap_um=GAP_UM,
+    die_side_um=DIE_SIDE_UM,
+)
+plan = GeometryPlan(
+    component=component,
+    root_id="chip",
+    layer_stack=get_single_die_layer_stack(),
+    material_records=get_material_records(),
+    coupon_padding_um=0.0,
+)
+plan.register_instance("chip/QUBIT", component.insts["QUBIT"])
+plan.set_nets(
+    {
+        "pad_a": ("chip/QUBIT/PAD_A",),
+        "pad_b": ("chip/QUBIT/PAD_B",),
+        "ground": ("chip/GROUND",),
+    }
+)
+plan.set_vacuum_region(padding=(250.0, 250.0, 1000.0))
+display(component)
+```
+
+## Surface EPR Films and Bands
+
+```{python}
+#| id: fp-em-surface-epr
+# Band edges, measured from each gap edge, strictly increasing.
+INSET_MARGINS_UM = (0.5, 1.0)
+records = validate_interface_preset_records(get_interface_preset_records())
+preset_names = {kind: f"LiteratureCentral_{kind}" for kind in ("MA", "MS", "SA")}
+interface_presets = {kind: records[name] for kind, name in preset_names.items()}
+# Bands are geometry, so the plan holds them; prepare() comes after, with the port.
+plan.set_surface_epr(
+    {
+        kind: {
+            "thickness": record["thickness"],
+            "permittivity": record["permittivity"],
+            "loss_tangent": record["loss_tangent"],
+            "source": record["source"],
+            "preset": preset_names[kind],
+            "inset_margins_um": INSET_MARGINS_UM,
+        }
+        for kind, record in interface_presets.items()
+    }
+)
+display({"inset_margins_um": INSET_MARGINS_UM, "interface_presets": interface_presets})
+```
+
+## Configure the Eigenmode Problem
+
+`prepare()` finds the conductor at each end of the sheet. The table it prints
+shows the sheet landing on `pad_a` at its start and `pad_b` at its end: the
+inductor joins the two pads, not a pad and the ground.
+
+```{python}
+#| id: fp-em-problem
+ROUTE = "B"
+PORT_NAME = "chip/QUBIT/o_junction_lumped"
+PORT_INDUCTANCE_H = 10e-9
+# The junction sheet's inductor is a fact of the device, so the plan holds it too.
+plan.set_lumped_elements([LumpedElement(PORT_NAME, inductance_h=PORT_INDUCTANCE_H)])
+snapshot = plan.prepare()
+display(
+    [
+        {"sheet": record.declaration.sheet, "start": record.start.net_id, "end": record.end.net_id}
+        for record in snapshot.lumped_elements
+    ]
+)
+sim = EigenmodeSim()
+sim.set_route(ROUTE)
+sim.set_plan(snapshot)
+sim.set_output_dir(RUN_ROOT)
+sim.set_epr_request(
+    surface_interfaces=("MA", "MS", "SA"), bulk_domain_ids=None, port_names=(PORT_NAME,)
+)
+sim.set_eigenmode(num_modes=1, target=1e9, tolerance=1e-6, save=1)
+display(sim.input_summary())
+```
+
+## Build Mesh
+
+```{python}
+#| id: fp-em-mesh
+# SCGSim's default sizing (FeatureRecipe) also sizes the band faces.
+sim.set_mesh(
+    mesher=MesherOptions(algorithm_3d=DELAUNAY, geometry_order=1, high_order_optimize=True),
+)
+MESH_PATH = sim.mesh()
+display(MESH_PATH)
+```
+
+## Generate Config
+
+The adaptive settings are those of the Grounded Square Pad Qubit
+Electrostatic-against-Eigenmode benchmark
+(`notebooks/ComponentSimulation/GroundedSquarePadQubit/electrostatic_benchmark/`), and the
+[Electrostatic notebook](palace_electrostatic.qmd) beside this one uses the
+same: FEM order 2, conforming refinement with update fraction 0.35, tolerance
+0.02 and at most 10 passes on Route B. They are the Grounded Square Pad Qubit band example's
+with one change: the benchmark refined conformingly where the band example
+refines nonconformingly. The two pads have about 1.7 times Grounded Square Pad Qubit's metal
+edge length, and the bands follow the edges, so expect each pass to need more
+memory than Grounded Square Pad Qubit's.
+
+```{python}
+#| id: fp-em-config
+FEM_ORDER = 2
+AMR_MAX_PASSES = 10
+AMR_TOLERANCE = 0.02
+# Each pass refines the elements that hold this share of the estimated error.
+AMR_UPDATE_FRACTION = 0.35
+# Conforming refinement in both solvers, as the Grounded Square Pad Qubit benchmark compared them.
+AMR_NONCONFORMAL = False
+sim.set_numerical(
+    order=FEM_ORDER,
+    tolerance=1e-6,
+    max_iterations=2000,
+    solver_type="Default",
+    preconditioner="Default",
+    device="CPU",
+    amr_max_passes=AMR_MAX_PASSES,
+    amr_tolerance=AMR_TOLERANCE,
+    amr_update_fraction=AMR_UPDATE_FRACTION,
+    amr_nonconformal=AMR_NONCONFORMAL,
+    save_adapt_iterations=True,
+    output_paraview=True,
+    output_grid_function=False,
+)
+CONFIG_PATH = sim.write_config()
+display(CONFIG_PATH)
+display(sim.mesh_summary())
+```
+
+## Write the Run Folder
+
+The run folder holds the mesh, the Palace config and the script that runs
+them. Set `PALACE_EXECUTABLE` to an MPI wrapper of Palace built with OpenMP,
+and `PALACE_SETUP_COMMANDS` to any setup lines it needs.
+
+The solve is likely limited by memory bandwidth, so run one case at a time on
+the whole machine: 30 MPI processes with 2 OpenMP threads each fill a 32-core,
+64-thread workstation. Lower `RESOURCES` on a smaller machine.
+
+```{python}
+#| id: fp-em-handoff
+RESOURCES = {"processes": 30, "threads": 2, "command_style": "wrapper"}
+HANDOFF = sim.prepare_handoff(
+    profile="direct-local",
+    executable=os.environ["PALACE_EXECUTABLE"],
+    resources=RESOURCES,
+    setup_commands=tuple(os.environ.get("PALACE_SETUP_COMMANDS", "").splitlines()),
+)
+display({"run_dir": str(HANDOFF.run_dir), "handoff_id": HANDOFF.handoff_id})
+```
+
+## Run on this Machine
+
+A run that stops before its last pass, for example when the machine runs out
+of memory, keeps every pass it finished. This cell reports the exit code
+instead of raising, and the cells below read the finished passes.
+
+```{python}
+#| id: fp-em-run
+completed = subprocess.run([str(HANDOFF.script_path)], cwd=HANDOFF.run_dir)
+display({"exit_code": completed.returncode, "run_dir": str(HANDOFF.run_dir)})
+```
+
+## Run Status and Convergence
+
+The report reads finished and stopped runs alike: which passes finished, why
+the run ended, how the frequency moved between passes, and how long each took.
+
+```{python}
+#| id: fp-em-trust
+report = inspect_run_trustworthiness(HANDOFF.run_dir)
+display(report.show_run_trustworthiness(show_details=True))
+display(report.show_simulation_benchmark(show_details=True))
+```
+
+## Surface EPR by Band and Junction Participation
+
+Values of the last pass read: the mode's frequency, each surface's whole
+participation split into its bands, and the junction's participation.
+
+```{python}
+#| id: fp-em-physics
+display(report.show_physics_quantities(ranking_limit=None))
+```

@@ -14,9 +14,9 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 Thicken conductors for one simulation without changing the PDK defaults. The
 public finite-ground CPW coupon is prepared on SCGSim Route B twice: with the
-whole M1 level at 4 µm, so the signal and both grounds thicken, and with M2
-drawn on the signal trace at 4 µm, so only the signal thickens and the grounds
-stay at 100 nm. The last two sections show the same M2 on Route A and a level
+whole M1 level at 4 µm, so the signal and the ground thicken, and with M2
+drawn on the signal trace at 4 µm, so only the signal thickens and the ground
+stays at 100 nm. The last two sections show the same M2 on Route A and a level
 outside M1–M4. Read
 [Change the LayerStack for one simulation](../../../../simulation/tools/layer-stack-overrides.qmd)
 for the rules behind each step.
@@ -35,16 +35,15 @@ from copy import deepcopy
 
 import gdsfactory as gf
 import matplotlib.pyplot as plt
-from gdsfactory.technology import LayerLevel, LogicalLayer
 from IPython.display import display
 from matplotlib.patches import Rectangle
-from scgsim.geometry import GeometryPlan, PhysicalLayerDeclaration
+from scgsim.geometry import GeometryPlan
 from scgsim.palace import EigenmodeSim
 
 import orcapen_sc_pdk
 from orcapen_sc_pdk import get_material_records
 from orcapen_sc_pdk.cells.simulation.scgsim.cpw_coupons import finite_ground_cpw_coupon
-from orcapen_sc_pdk.tech import LAYER, get_single_die_layer_stack
+from orcapen_sc_pdk.tech import LAYER, custom_layer_level, get_single_die_layer_stack
 
 display(
     {
@@ -106,8 +105,10 @@ def show_conductors(snapshot, sim, title):
 
 ## Build the source coupon
 
-The coupon has a 500 µm long, 10 µm wide signal trace, 6 µm gaps and two
-80 µm grounds, all drawn on `D0_TOP_M1_DRAW`, over a 500 µm Si substrate.
+The coupon has a 500 µm long, 10 µm wide signal trace drawn on
+`D0_TOP_M1_DRAW`, 6 µm gaps and 80 µm of ground on each side, over a 500 µm Si
+substrate. The ground is one Entity, `GROUND`, that the PDK recipe makes on
+M1 from the die and the ground mask.
 
 ```{python}
 #| id: glso-coupon
@@ -126,7 +127,7 @@ coupon.plot()
 
 ## Case 1: the whole M1 level at 4 µm
 
-M1 holds the signal and both grounds, so all three conductors become 4 µm
+M1 holds the signal and the ground, so both conductors become 4 µm
 thick. The builder moves M2 to M4 up onto the new M1 surface.
 
 ```{python}
@@ -142,7 +143,7 @@ m1_plan = GeometryPlan(
     coupon_padding_um=0.0,
 )
 m1_plan.set_nets(
-    {"signal": ("chip/SIGNAL",), "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS")}
+    {"signal": ("chip/SIGNAL",), "ground": ("chip/GROUND",)}
 )
 m1_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)
 m1_snapshot = m1_plan.prepare()
@@ -178,7 +179,7 @@ signal_m2.info["component_semantics"] = semantics
 ```
 
 Set M2 to 4 µm and put M2 in the signal Net, with the M1 signal trace. M1
-keeps 100 nm, so the grounds stay at 100 nm. `simulation_drc` runs SCGSim's
+keeps 100 nm, so the ground stays at 100 nm. `simulation_drc` runs SCGSim's
 preparation and geometry build on Route B without meshing.
 
 ```{python}
@@ -196,7 +197,7 @@ m2_plan = GeometryPlan(
 m2_plan.set_nets(
     {
         "signal": ("chip/SIGNAL", "chip/SIGNAL_M2"),
-        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+        "ground": ("chip/GROUND",),
     }
 )
 m2_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)
@@ -231,7 +232,8 @@ add a level to a stack the builder returned. This example adds a
 2 µm In block on the signal trace, on GDS pair `(900, 0)`, which no OrcaPen
 layer uses. Take its `zmin` from the returned stack: the builder does not know
 this level and does not move it when an override changes the levels below.
-Every Z fact of the level comes from the same `zmin` and `thickness`.
+`custom_layer_level` builds `info["physical_layer"]` from the same `zmin` and
+`thickness`, as for M1–M4, so every Z fact of the level agrees.
 
 ```{python}
 #| id: glso-custom-level
@@ -241,19 +243,9 @@ BLOCK_THICKNESS_UM = 2.0
 block_stack = get_single_die_layer_stack()
 m1 = block_stack.layers["D0_TOP_M1"]
 block_zmin = m1.zmin + m1.thickness
-declaration = PhysicalLayerDeclaration(
-    physical_layer_id="example:D0_TOP_BLOCK",
-    source_level_id="D0_TOP_BLOCK",
-    source_level_and_gds_pair={"positive_or_logical_output_pair": list(BLOCK_LAYER)},
-    source_interval_um=(block_zmin, block_zmin + BLOCK_THICKNESS_UM),
-    material_id="In",
-    feature_kind="finite_volume",
-    physical_dimensions={"axial_span_um": BLOCK_THICKNESS_UM},
-    source_contact_facts={"layer_attachment_face": None},
-)
-block_stack.layers["D0_TOP_BLOCK"] = LayerLevel(
-    name="D0_TOP_BLOCK",
-    layer=LogicalLayer(layer=BLOCK_LAYER),
+block_stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
+    "D0_TOP_BLOCK",
+    gds_pair=BLOCK_LAYER,
     zmin=block_zmin,
     thickness=BLOCK_THICKNESS_UM,
     material="In",
@@ -263,7 +255,6 @@ block_stack.layers["D0_TOP_BLOCK"] = LayerLevel(
         "layer_type": "conductor",
         "part_role": "face_metal",
         "geometry": {"geometry_source": "gds_polygon"},
-        "physical_layer": declaration.to_payload(),
     },
 )
 
@@ -293,7 +284,7 @@ block_plan = GeometryPlan(
 block_plan.set_nets(
     {
         "signal": ("chip/SIGNAL", "chip/SIGNAL_BLOCK"),
-        "ground": ("chip/GROUND_PLUS", "chip/GROUND_MINUS"),
+        "ground": ("chip/GROUND",),
     }
 )
 block_plan.set_vacuum_region(padding=VACUUM_PADDING_UM)

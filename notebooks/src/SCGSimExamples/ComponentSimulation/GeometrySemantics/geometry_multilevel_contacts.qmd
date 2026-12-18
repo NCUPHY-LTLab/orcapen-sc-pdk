@@ -16,8 +16,8 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 Inspect conductor contacts across film, post, deck and bump levels while
 retaining each material and physical Z interval. Read the
-[multilevel-contact requirements](../../../../simulation/tools/contacts-multilevel.qmd)
-and [material/stack/Z requirements](../../../../simulation/tools/materials-stack-z.qmd).
+[multilevel contacts](../../../../simulation/layouts-for-simulation.qmd#flip-chip-and-multilevel)
+and [Layers & Stack](../../../../start/layers.qmd).
 OrcaPen supplies physical layers and coupon contact intent; callers assign Nets;
 SCGSim owns preparation and all native geometry/assignment/mesh mechanics.
 
@@ -63,9 +63,10 @@ gf.clear_cache()
 
 Reuse `flip_chip_pad_coupon()` unchanged. Each bump has its existing positive
 body and UBM footprint; only source-declared physical Entities are registered.
-Upper Ground is root-owned and faces outward -Z. Lower pad's locator remains
-nonmetal and unexcited. Source intent is Ground-to-Ground contact away from
-the central Pad; shared Net membership alone does not prove native contact.
+Upper Ground is root-owned: the D1 recipe `GROUND`, the whole D1 face, facing
+outward -Z. Lower pad's locator remains nonmetal and unexcited. Source intent
+is Ground-to-Ground contact away from the central Pad; shared Net membership
+alone does not prove native contact.
 
 ```{python}
 #| id: gmc-flip-chip-source
@@ -88,7 +89,7 @@ flip_plan.set_nets(
         "pad": ("chip/LOWER_PAD_DIE/PAD",),
         "ground": (
             "chip/LOWER_PAD_DIE/GROUND",
-            "chip/UPPER_GROUND",
+            "chip/GROUND",
             "chip/BUMP_MM/D0_D1_INDIUM_BUMP",
             "chip/BUMP_MP/D0_D1_INDIUM_BUMP",
             "chip/BUMP_PM/D0_D1_INDIUM_BUMP",
@@ -108,8 +109,9 @@ Reuse `cpw_airbridge_coupon()` and its actual `AIRBRIDGE` child unchanged.
 The current nominal stack has base Al 0–0.1 um, 3 um posts at 0.1–3.1 um,
 and a 0.3 um deck at 3.1–3.4 um. The source retains the existing partial
 12 × 7 um deck/post overlap; it is not remodeled into an arch or extended deck.
-Posts land on the two base Ground strips, while the deck crosses Signal with
-clearance. No GF or native port is invented for this coupon.
+Posts land on the base Ground, the one recipe Entity `GROUND` on both sides of
+the signal, while the deck crosses Signal with clearance. No GF or native port
+is invented for this coupon.
 
 ```{python}
 #| id: gmc-airbridge-source
@@ -130,8 +132,7 @@ bridge_plan.set_nets(
     {
         "signal": ("chip/SIGNAL",),
         "ground": (
-            "chip/GROUND_MINUS",
-            "chip/GROUND_PLUS",
+            "chip/GROUND",
             "chip/AIRBRIDGE/DECK",
             "chip/AIRBRIDGE/PIER_MINUS",
             "chip/AIRBRIDGE/PIER_PLUS",

@@ -85,6 +85,13 @@ with pytest.raises(ValueError, match="junction and open lead angles must be 45°
     PDK.get_component("disk_flip_chip_qubit", junction_angle=0.0)
 ```
 
+有一個限制適用於每個 cell：cell 直接畫出的尺寸，例如寬度、間隙、長度或半徑，至少 2 個格點（2 nm），也就是 [#62](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/62) 的機械下限。1 nm 的值畫出的是 1 DBU 的邊，不是一個特徵。cell 以 `orcapen_sc_pdk.helpers.layout` 的 `check_finite_positive(name, value, drawn=True)` 檢查每個這類尺寸；可以為 0 的尺寸，例如引線或圓角半徑，在不為 0 時才檢查（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）：
+
+```python
+with pytest.raises(ValueError, match="finger_length must be at least 0.002 um"):
+    PDK.get_component("interdigital_capacitor", finger_length=0.001)
+```
+
 **如何檢查。** cell 的測試以 `pytest.raises` 斷言這個錯誤與訊息，如上所示，並對範圍兩端外側各取一個值。
 
 ## R16. 拒絕不在格點上的輸入 {#r16}
@@ -105,7 +112,15 @@ with pytest.raises(ValueError, match="idc_finger_length must be aligned to the a
     PDK.get_component(PURCELL, idc_finger_length=59.92476)
 ```
 
-**如何檢查。** 由 `gf.snap.is_on_grid(value)` 判斷；cell 的測試對每個受檢查的參數，各以一個不在格點上的值斷言這個錯誤。
+**如何檢查。** cell 對每個這類參數呼叫 `orcapen_sc_pdk.helpers.layout` 的 `require_on_grid(name, value)`；它引發這個錯誤，並列出最接近的兩個格點值。不要用 `gf.snap.is_on_grid`：它以浮點數精確比較，會拒絕 3.3 這類其實在格點上的值。cell 的測試對每個受檢查的參數，各以一個不在格點上的值斷言這個錯誤。
+
+`orcapen_sc_pdk/cells/` 下的每個 cell 都遵守這條規則（[#117](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/117)）。不直接決定幾何的參數不檢查：
+
+- cell 再拆成實際畫出長度的目標長度，例如 `resonator` 與 `resonator_meander` 的 `length`；
+- 沿角度放置零件的半徑或距離，例如圓盤 qubit 的 `junction_overlap_radius`、`bump_center_radius` 與尖端半徑，以及定義樣條的點；
+- 只被記錄的半徑（`cpw_handoff` 的 `radius`、`small_airbridge_chip` 的 `cpw_radius`），以及只把參數交給所放置的 cell 的 cell（`ground_fill`），後者由被呼叫的 cell 檢查。
+
+`tests/test_off_grid_inputs.py` 列出受檢查的參數。
 
 ## R17. 修正缺陷的原因，而不是把它補起來 {#r17}
 

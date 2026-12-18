@@ -15,7 +15,7 @@ cell 正確，是指它的多邊形就是你想畫的形狀。以下建構規則
 - 虛線輪廓是用來比較的形狀：預期的形狀，或部件的起始位置。
 - 箭頭是 port，指向它面對的方向。
 - 右側若有面板，它會放大缺陷；結果圖放大的是同一個位置。
-- 圖層的顏色是青綠色 `DRAW`、灰色 `GROUND_MASK`、琥珀色 `ETCH`。圖層圖要不是每個圖層一個面板，就是多個圖層共用一個面板並附上圖例；這時顏色代表圖層，而不是不同的多邊形。
+- 圖層的顏色是青綠色 `DRAW`、灰色 `GROUND_MASK`、琥珀色 `ETCH`、石灰色 `SUBSTRATE_AREA`（die）。圖層圖要不是每個圖層一個面板，就是多個圖層共用一個面板並附上圖例；這時顏色代表圖層，而不是不同的多邊形。
 
 ## 名詞
 
@@ -49,5 +49,6 @@ cell 正確，是指它的多邊形就是你想畫的形狀。以下建構規則
 | ![R16 問題](../_static/images/contributing/zh-TW/r1-problem.svg){width=150} | [R16](input-checks.md#r16) | 拒絕不在格點上的輸入。 |
 | ![R17 問題](../_static/images/contributing/zh-TW/r17-problem.svg){width=150} | [R17](input-checks.md#r17) | 修正缺陷的原因，而不是把它補起來。 |
 | ![R18 問題](../_static/images/contributing/zh-TW/r18-problem.svg){width=150} | [R18](construction-checks.md#r18) | 對 cell 支援的每一種建構執行 `construction_report`。 |
+| ![R19 問題](../_static/images/contributing/zh-TW/r19-problem.svg){width=150} | [R19](companion-layers.md#r19) | 模擬 cell 不畫接地，由 PDK 配方以 die 與遮罩產生。 |
 
 建構檢查是三種檢查之一，各有自己的負責方；請見[三種檢查與製程規則](checks-and-process-rules.md)。

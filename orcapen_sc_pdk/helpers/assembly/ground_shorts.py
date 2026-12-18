@@ -11,6 +11,7 @@ import gdsfactory as gf
 
 from orcapen_sc_pdk.cells.layout.indium import indium_bump
 from orcapen_sc_pdk.helpers.layout import indium_bump_centers_around_polygon
+from orcapen_sc_pdk.ports import NON_SIMULATION_PORT_TYPES
 from orcapen_sc_pdk.tech import INDIUM_BUMP_SIZE_UM, LAYER, UNDER_BUMP_SIZE_UM, Layer
 
 _PLACEMENT_MODES = ("corner_anchors", "full_field")
@@ -196,7 +197,10 @@ def _wrap_with_bumps(
     wrapped = gf.Component()
     device_ref = wrapped << component
     device_ref.name = "device"
-    wrapped.add_ports(device_ref.ports)
+    # Net ports stay on the device: each cell shows only the Nets it declares.
+    wrapped.add_ports(
+        port for port in device_ref.ports if port.port_type not in NON_SIMULATION_PORT_TYPES
+    )
     named_instances = {"device": device_ref}
     bump_names = set(component.info.get("bump_instance_names", ()))
     for bump_ref in component.insts:

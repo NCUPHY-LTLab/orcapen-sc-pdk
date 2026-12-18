@@ -1,0 +1,1729 @@
+{
+ "cpw_t_junction-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "7d4f9ed25bd8e5458dfa160f225ff10a4b26d6ce0a07616803979468a4d56107",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "5821beaa491312d18ce1f4de1af568c465be72d4b33cc0635c6e5d8a5cc044de",
+    "polygons": 2
+   },
+   "2095/0": {
+    "sha256": "34d5f57d564e475ace203b9068f9f392960f0fb96ca64217b3b22b952a210e75",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -100.0,
+     0.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     100.0,
+     0.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_branch",
+    "center_um": [
+     0.0,
+     100.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "cpw_t_junction-short-676": {
+  "layers": {
+   "2051/0": {
+    "sha256": "f9f2705a8e33479fa68e38b4d4f1104512b2978eadfeff5073394709d00062e2",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "133b2fd84440f5ab497dfe777ae6784f93d7602912d4318f651a544c63bfc1df",
+    "polygons": 2
+   },
+   "2095/0": {
+    "sha256": "91487776176e91a3fa08f7944147d917c721112d083227316ae8ba891cc0bdbb",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -30.0,
+     0.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     30.0,
+     0.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_branch",
+    "center_um": [
+     0.0,
+     25.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "cpw_t_junction-odd-15515-sim": {
+  "layers": {
+   "2101/0": {
+    "sha256": "cf6a451a088b00f192fc4407d0e19d4c6b28c7138606338d18d154e6f0a5fb81",
+    "polygons": 1
+   },
+   "2101/1": {
+    "sha256": "39d63a13bfc2502936eda2961c65f42ecfa78e0842350cbdea54cc28d789e86c",
+    "polygons": 2
+   },
+   "2145/0": {
+    "sha256": "f49af8c9da918050e6f1c6c6c1a39e5a7e057385f309e4b117ee279876db2f6b",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -166.667,
+     0.0
+    ],
+    "width_um": 5.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2101,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     166.666,
+     0.0
+    ],
+    "width_um": 5.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2101,
+     0
+    ]
+   },
+   {
+    "name": "o_branch",
+    "center_um": [
+     0.0,
+     10.001
+    ],
+    "width_um": 5.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2101,
+     0
+    ]
+   }
+  ]
+ },
+ "n_trace_mtl_section-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "fba70a978e4965adc32a55afabcd7485c05f21a08552ef34c29b29e27b6b037a",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "a54014650a9b1b702579030369f1ac1592de88994d04ecfedb94d99ed5ea137a",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "6220cb6acc3266132bb8e9a25aabcb82de70b3f7934a1fbcfe00225ca84abe99",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "t1_o1",
+    "center_um": [
+     0.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t1_o2",
+    "center_um": [
+     500.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o1",
+    "center_um": [
+     0.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o2",
+    "center_um": [
+     500.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "n_trace_mtl_section-odd": {
+  "layers": {
+   "2051/0": {
+    "sha256": "1647406f40fcc576954ebac68e014905f8053db7622c82b2cc09df06e83a4675",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "0dfb23c35cbb0f410e222e3a43329a93989712c90d2a073c50788cc9a0fc55cd",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "228e611627d520dba64dfa048ab42313dd410812015a42092b0d3dc2147a905a",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "t1_o1",
+    "center_um": [
+     0.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t1_o2",
+    "center_um": [
+     123.457,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o1",
+    "center_um": [
+     0.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o2",
+    "center_um": [
+     123.457,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "n_trace_mtl_section-unit-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "642a88cdf8b6e4605f9b27bc2092d0d0a8d15870fbda135ebd16152d8ca979e8",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "0eed4ed471bb9162f778bccfecb0d18056f3673565fa6f10c7e3bb5aac68ad8e",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "3931209fea86d115b322eb0b2a6eb8dc917b5eebe92ea997f1e0799adaf54a54",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "t1_o1",
+    "center_um": [
+     0.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t1_o2",
+    "center_um": [
+     1.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o1",
+    "center_um": [
+     0.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "t2_o2",
+    "center_um": [
+     1.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_coupling_section-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "1af07655255fa4b2178f662c4430ca2717d9cf3590fa338c16067471e4951c22",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "600c2b7295e320dd7b8e502ba9c194c527d136de7b56e2313e8c9fefac22f7dc",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "9ac52e2abe449c45b3ba3bfbe09c46b4c8a072dd122b94ecdbb7d895beb2d1af",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -350.0,
+     -111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     350.0,
+     -111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_coupling_section-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "e3a2ddc048d17884b7a6a5afe2a6cafb005481d9373b5a874ae88cf571643a67",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "f2506a57cc3fed7ae29545856c3e86c6dd421ceda5fc9a4f081dc98136c51dbc",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "33f3d2c7920d3ab1d0880cb5c487e8cc4ab9f442ee745d1769a3c5423c852e11",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -350.0,
+     -111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     350.0,
+     -111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_coupling_section-small": {
+  "layers": {
+   "2051/0": {
+    "sha256": "872cda77eec66f9025172ca95371110f5891f3f894efc5bd72c60847733ac2ed",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "ac5d4be50f3a0347da7c67f53b3c5892e521ce2063372e398d97bee458ad000b",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "94a87e66d4bbad51cc2cc4d837c749f5c45e35b40fd1fc916aec156e9a3f0d09",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -90.001,
+     -43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -90.001,
+     43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     90.0,
+     43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     90.0,
+     -43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_coupling_section-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "59b611523f3fa0baf1d7fe6dd139efeeb1ccf219b10e51cfcf4320e8a5b48842",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "fe0936df424755c3a83ce670e081cfb7dea7ef2205f2ea7e8f8c2e6fa3c3b112",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "2653fdf90be91bcfed30457a7d21cd4ff16d450bec1e833683e40aec6e32ecf8",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -350.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     350.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_coupling_section-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "41268014a4753d5c4d34a78f7d83eaebbbde4b206bee1d179836ec6dd1bf356b",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "383d138c0ddffcdfbecc5ac90f7c2b6c95213af5fecfef1d95a37135a738cd26",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "985e80af6ec156796b2b76c07112f482edc458b0caaefdd5bdd10294f3158166",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -350.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     350.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     350.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_coupling_section-small": {
+  "layers": {
+   "2051/0": {
+    "sha256": "16eaf1f3f40954986a43756a1ba2c79add2c24075cda841f53287772b884d0e0",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "2ffe33c195ce145ff0dac7f131a031e41d9567f77c6eb3b557eea049af54d01c",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "2ddb2840b5e302c9642a42be8adb206ebcc7cd650c9f3f2f46b5667bfc3b23f5",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -90.001,
+     -13.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -90.001,
+     43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     90.0,
+     43.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     90.0,
+     -13.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_transition-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "aff330fd8dfcb57381395110277a541d2c89e60113749409656eb28c086175cc",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "97f95bbb27f0eb6cdd296ed5751064cb60d57a71698c0b5b5033eb5793af079b",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "3f58c5c87e3d4a1879eef4da0010d31d3173a7d089d8e68a5f15ecabcdf0ca24",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     0.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     0.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     100.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_transition-leads-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "c0879cfebc489311e3013b2fc38626de3c834d82985d1fc40a24ccde114d8f41",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "8819976497767b845b49a92ee4ba4365afbd0f830ab032fe5f0619eea10c062b",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "f20c32e978e00508bedd8370f46f5adb694e93ee0b14ec00c90d1c74ac4c7087",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -20.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -20.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     161.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     130.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_transition-mtl-lead-only": {
+  "layers": {
+   "2051/0": {
+    "sha256": "29bc2726d3aab6a4e2c09f67607d012cc9074cfd6c21fd3c44eb209e08e90026",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "f6e8ca3c4b63f3ed2794bd82f23a333c105c3531517b4fef5689ec54f847ee47",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "d8bdc2f6dc332bd358a0dc81660b97a773f0df664fc589f1cbf9b306bdb70dfe",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -12.5,
+     -11.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -12.5,
+     11.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     45.0,
+     56.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     100.0,
+     -11.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_straight_bend_transition-outer-lead-only": {
+  "layers": {
+   "2051/0": {
+    "sha256": "1e24428b2c8636b6a0d63092fee33aff536b42274ef2c503de4fed264a4fe601",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "f0a13b8cb7c5b43a4b1369bad171a7ea723d26738d5398f60a71c8897d00dcc3",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "6610acbe527fffddbd15caf05065eb62a86993c51b167af0cd5b52b391c4075f",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     0.0,
+     -12.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     0.0,
+     12.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     187.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     175.0,
+     -12.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_bend_transition-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "88d34603d579b3fab16c636b8246cb9cc1549c9b409545b683feeb803b2914af",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "17b480096711539a38ea8ea661343fac041ef032caeac145e5ad91d204858279",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "c35e23e4b7ff7cf2894d060b46d7a8b739a292ea0550110eb5aead36c298c829",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     0.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     0.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     100.0,
+     -111.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_bend_transition-leads-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "699388fe8b165f2310ccaaa76c885c2e0bf5b7426b4ca47c4f280fe710ef72b2",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "703fe32e8da01ea0add14719e325e17d8b247228d96d3f1c29d5f169e34b556a",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "fbceb14354aae2cba13d033eefa609c20019ada315131756cccf5c5a76ca9fda",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -20.0,
+     -11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -20.0,
+     11.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     161.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     100.0,
+     -161.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_bend_transition-mtl-lead-only": {
+  "layers": {
+   "2051/0": {
+    "sha256": "875441f65041a669299303d36a8ad001ad8718feed29613984ca9e2cff5e629a",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "751f56162cfb43c3c57ddd5e580f46437a267de890054bc9de3e54b187fb226f",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "f9cadf09c4ac4faa05518b625937d7b1bad8546f976c54333bc0894f32dd197e",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     -12.5,
+     -11.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     -12.5,
+     11.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     45.0,
+     56.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     45.0,
+     -56.5
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "mtl_bend_bend_transition-outer-lead-only": {
+  "layers": {
+   "2051/0": {
+    "sha256": "f55ce6953891340a4b6af3594f5386259c88cafa8b0afd473ce1e2eeb6fe07e7",
+    "polygons": 2
+   },
+   "2051/1": {
+    "sha256": "b9b2decac5ff7c0d0a82201a747ef7533c18d537f2c02a8f431a00cc0e82e986",
+    "polygons": 4
+   },
+   "2095/0": {
+    "sha256": "2347b0e25106021b44ccd1c2d469ece8e07b187f4718374f0d44742b565aa8b8",
+    "polygons": 2
+   }
+  },
+  "ports": [
+   {
+    "name": "o1",
+    "center_um": [
+     0.0,
+     -12.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o2",
+    "center_um": [
+     0.0,
+     12.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o3",
+    "center_um": [
+     100.0,
+     187.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 90.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o4",
+    "center_um": [
+     100.0,
+     -187.5
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 270.0,
+    "layer": [
+     2051,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-default": {
+  "layers": {
+   "2051/0": {
+    "sha256": "ef19e784ce9dc807afadc58d5a1e2dd8ca2d9daa2a3a32a9ca847302a75c9839",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "cbdb8c01be03440056f3b55798fe61bb06e49d88372e9379d2511b6c9fd9d900",
+    "polygons": 1
+   },
+   "2095/0": {
+    "sha256": "fe3e23c864291f7089f22399c37c0619e1e6388abd9cccabe8bf538cfedb3040",
+    "polygons": 1
+   },
+   "2097/0": {
+    "sha256": "25d58b187b4a57ae89fbe336ca68a1bb24ac2ee392eb81c8aefb8f9a05a3c952",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     300.0,
+     0.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 150.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -42.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2097,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-cpw676-sim": {
+  "layers": {
+   "2051/0": {
+    "sha256": "3fe93285f02c4394bccdc290cda5d1c190e2bfd777b638cf964ab35ddf0e4725",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "fb11050c8cdf1d133a0ce5c4b6cd9b5707c9a54444fa655dadddd5482ef56e1f",
+    "polygons": 1
+   },
+   "2095/0": {
+    "sha256": "4b470bef9e091fe340eecacc93baf6204157177a9cbf29244e0d95ee0dbf5f46",
+    "polygons": 1
+   },
+   "2097/0": {
+    "sha256": "25d58b187b4a57ae89fbe336ca68a1bb24ac2ee392eb81c8aefb8f9a05a3c952",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     300.0,
+     0.0
+    ],
+    "width_um": 7.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 150.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -42.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2097,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-small": {
+  "layers": {
+   "2051/0": {
+    "sha256": "e2b33024746e01a023f857df2ceea700e5d462b1d16484140a2fbde06d63e4a5",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "61461c9bf78e284e803675fdcc53ce814a6218f99fe47be80d04041dffc1c4fb",
+    "polygons": 1
+   },
+   "2095/0": {
+    "sha256": "5eb0d04ad9b37ec31574d67610054c030dceb48dde3776335982c100dd19487e",
+    "polygons": 1
+   },
+   "2097/0": {
+    "sha256": "54d936bb021cfa6ff3e300ca38e79233b9687f269ffb5e5f1de4d0e9fba803f8",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     100.0,
+     0.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 80.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -12.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2097,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-odd-nm": {
+  "layers": {
+   "2051/0": {
+    "sha256": "648280e46a85517d0a40c8c074b9447a485ad989b0a902181502687ad73a32a7",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "9b5fb3d3cbaddc7ba3d11bc1254b8c4dd7d9d458f2426b498054f8a63d1ebf51",
+    "polygons": 1
+   },
+   "2095/0": {
+    "sha256": "8e159ebf58d1a7bec3b244e34e179a09f534cd3be11af27ea3f8a57e6acc4157",
+    "polygons": 1
+   },
+   "2097/0": {
+    "sha256": "d5e39201399a048df1e8335b71d028e18dbe726a3191f397f254a74241e286e2",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     300.002,
+     0.0
+    ],
+    "width_um": 10.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 150.002,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -42.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2097,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-neck-wider-than-pad": {
+  "layers": {
+   "2051/0": {
+    "sha256": "e30c19ec853bb9c717e521bbc51caf721f4c935b3b23453fa2fcb442439e0852",
+    "polygons": 1
+   },
+   "2051/1": {
+    "sha256": "fad2cc74aa077fac00e1b83dda23b77d36101b0072a719d592dd66c4b5c8f23c",
+    "polygons": 1
+   },
+   "2095/0": {
+    "sha256": "b1fe1b3f998f0f60e9abf67954e46533a37afc45f02f0eda06bd895f6172883a",
+    "polygons": 1
+   },
+   "2097/0": {
+    "sha256": "25d58b187b4a57ae89fbe336ca68a1bb24ac2ee392eb81c8aefb8f9a05a3c952",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     300.0,
+     0.0
+    ],
+    "width_um": 200.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 150.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2051,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -42.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2097,
+     0
+    ]
+   }
+  ]
+ },
+ "launcher-bottom-layers": {
+  "layers": {
+   "2101/0": {
+    "sha256": "705b075c894c704d88308bf63e1ceea6a15a5e5f73646dea89c07373126344e3",
+    "polygons": 1
+   },
+   "2101/1": {
+    "sha256": "6b06f6b6cbb5e29c088580677bde7d033bb43b17fcd06091131f5396caa1c80a",
+    "polygons": 1
+   },
+   "2145/0": {
+    "sha256": "dfc124df3cc7ef95f6fc9f2f5505d5d302265222bd0a57b0e28ab81693c93224",
+    "polygons": 1
+   },
+   "2147/0": {
+    "sha256": "25d58b187b4a57ae89fbe336ca68a1bb24ac2ee392eb81c8aefb8f9a05a3c952",
+    "polygons": 1
+   }
+  },
+  "ports": [
+   {
+    "name": "o_neck",
+    "center_um": [
+     300.0,
+     0.0
+    ],
+    "width_um": 5.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2101,
+     0
+    ]
+   },
+   {
+    "name": "o_pad",
+    "center_um": [
+     0.0,
+     0.0
+    ],
+    "width_um": 150.0,
+    "orientation_deg": 180.0,
+    "layer": [
+     2101,
+     0
+    ]
+   },
+   {
+    "name": "o_lumped",
+    "center_um": [
+     -42.5,
+     0.0
+    ],
+    "width_um": 1.0,
+    "orientation_deg": 0.0,
+    "layer": [
+     2147,
+     0
+    ]
+   }
+  ]
+ }
+}

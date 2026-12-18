@@ -9,8 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_authoring_source: LOCAL_SHARED_PHYSICAL_CANDIDATE_UNCOMMITTED
-scgsim_source_archive_sha256: "4126a6f162f30d5fdaf4242b69cda2c17531bbaf0315f60ba09f7acb5e63c10d"
+scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 ---
 
 ![Authored Q2D cross section: 10 µm signal and gaps, 40 µm grounds and 0.2 µm metal.](../../_images/q2d-cross-section.png)
@@ -22,9 +21,10 @@ Nb 200 nm above a 200 µm wide, 500 µm deep Si substrate. It is not a
 3D coupon slice or the current-PDK Al model. Native rectangles and conductor
 assignments define the case; no GDS is imported.
 
-Fresh construction requires the shared SCGSim source environment associated
-with this example; no released wheel is claimed to provide these APIs.
-Retained results keep their recorded runtime identities.
+This example uses SCGSim [`v3.0.0rc6`](https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.0rc6)
+(`4c3edca`), the revision this repository pins, installed with
+`uv sync --locked --group aedt-notebooks`. Preparing the handoff opens no AEDT
+session; running it needs AEDT 2024.2.
 
 Published historical baseline: [SCGSim](https://github.com/OrPenStrike/scgsim/tree/c9270c7e76e0b2df187dddde462079e00d410dd0).
 
@@ -62,7 +62,6 @@ RUN_ID = f"cpw_q2d_{uuid4().hex}"
 OUTPUT_ROOT = Path.cwd() / ".artifacts" / "SCGSimExamples" / "CpwFiniteGround"
 RUN_DIR = OUTPUT_ROOT / RUN_ID
 RETURNED_RUN_DIR = None  # Set independently to an immutable returned-run directory.
-SCGSIM_RUNTIME_SOURCE = "LOCAL_SHARED_PHYSICAL_CANDIDATE_UNCOMMITTED"
 RESOURCES = AedtResources(cores=4, ram_limit_percent=30)
 # Cross-section signal width (um).
 signal_width_um = 10.0

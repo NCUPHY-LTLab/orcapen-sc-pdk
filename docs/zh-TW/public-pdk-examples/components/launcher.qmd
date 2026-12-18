@@ -26,7 +26,7 @@ component = gf.get_component("launcher")
 
 ## 連接埠與圖層 {#ports-and-layers}
 
-`o_neck` 與 `o_pad` 是 DRAW 上的佈線連接埠。`o_lumped` 標記模擬邊界，不是求解器結果。工廠函式建立 DRAW、ETCH、GROUND_MASK 與 SIM_BOUNDARY 幾何形狀。
+`o_neck` 與 `o_pad` 是 DRAW 上的佈線連接埠。`o_lumped` 標出橫跨末端間隙的 SIM_BOUNDARY 集總埠薄片，不是求解器結果。薄片在焊墊與間隙外的接地上各搭接 1 nm，因此恰好連接這兩個導體；它在焊墊兩側各比焊墊窄 1 µm，因此邊緣落在焊墊後緣上，而不是焊墊的角上。工廠函式建立 DRAW、ETCH、GROUND_MASK 與 SIM_BOUNDARY 幾何形狀。
 
 ![預設饋入元件的 DRAW 與 ETCH 版圖。](../../_static/images/components/launcher.svg)
 

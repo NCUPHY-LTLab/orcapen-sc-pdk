@@ -16,7 +16,7 @@ scgsim_source_archive_sha256: "4126a6f162f30d5fdaf4242b69cda2c17531bbaf0315f60ba
 ![Finite-ground CPW: 500 µm length, 10 µm signal, 6 µm gaps and 80 µm grounds.](../../_images/finite-cpw.png)
 
 Extract AC R/L and capacitance from the finite-ground CPW. See the
-[Q3D AC/RL requirements](../../../../simulation/requirements/q3d-acrl.html).
+[Capacitance page](../../../../simulation/requirements/electrostatic-capacitance.html#not-available).
 The public coupon is 500 µm long, with a 10 µm signal, 6 µm gaps and
 80 µm grounds. This current-PDK case selects Al 100 nm on Si 500 µm,
 explicitly replacing the prior Nb 200 nm model. Source-free body-v3 records

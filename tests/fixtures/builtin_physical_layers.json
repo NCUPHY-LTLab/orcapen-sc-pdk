@@ -1,0 +1,933 @@
+{
+ "1": {
+  "D0_SUBSTRATE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Si",
+   "physical_dimensions": {
+    "axial_span_um": 500.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_SUBSTRATE",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.0,
+    0.0
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2048,
+     0
+    ]
+   },
+   "source_level_id": "D0_SUBSTRATE"
+  },
+  "D0_TOP_M1": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "stack_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M1",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     -1
+    ],
+    "layer_attachment_face": "lower",
+    "plane_endpoint": "source_interval_um[0]"
+   },
+   "source_interval_um": [
+    0.0,
+    0.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2051,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M1"
+  },
+  "D0_TOP_M2": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M2",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.1,
+    0.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2052,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M2"
+  },
+  "D0_TOP_M3": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M3",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.2,
+    0.30000000000000004
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2053,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M3"
+  },
+  "D0_TOP_M4": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M4",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.30000000000000004,
+    0.4
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2054,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M4"
+  }
+ },
+ "2": {
+  "D0_BOTTOM_AIRBRIDGE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "local_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.3
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_AIRBRIDGE",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "layer_attachment_face": "upper",
+    "plane_endpoint": "source_interval_um[1]"
+   },
+   "source_interval_um": [
+    -503.40000000000003,
+    -503.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2010,
+     0
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_AIRBRIDGE"
+  },
+  "D0_BOTTOM_AIRBRIDGE_VIA": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 3.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_AIRBRIDGE_VIA",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -503.1,
+    -500.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2010,
+     1
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_AIRBRIDGE_VIA"
+  },
+  "D0_BOTTOM_M1": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "stack_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_M1",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "layer_attachment_face": "upper",
+    "plane_endpoint": "source_interval_um[1]"
+   },
+   "source_interval_um": [
+    -500.1,
+    -500.0
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2001,
+     0
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_M1"
+  },
+  "D0_BOTTOM_M2": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_M2",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.20000000000005,
+    -500.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2002,
+     0
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_M2"
+  },
+  "D0_BOTTOM_M3": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_M3",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.3,
+    -500.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2003,
+     0
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_M3"
+  },
+  "D0_BOTTOM_M4": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_BOTTOM_M4",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.40000000000003,
+    -500.3
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2004,
+     0
+    ]
+   },
+   "source_level_id": "D0_BOTTOM_M4"
+  },
+  "D0_D1_INDIUM_BUMP": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "In",
+   "physical_dimensions": {
+    "axial_span_um": 8.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_D1_INDIUM_BUMP",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.1,
+    8.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2085,
+     0
+    ]
+   },
+   "source_level_id": "D0_D1_INDIUM_BUMP"
+  },
+  "D0_SUBSTRATE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Si",
+   "physical_dimensions": {
+    "axial_span_um": 500.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_SUBSTRATE",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.0,
+    0.0
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2048,
+     0
+    ]
+   },
+   "source_level_id": "D0_SUBSTRATE"
+  },
+  "D0_TOP_AIRBRIDGE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "local_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.3
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_AIRBRIDGE",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     -1
+    ],
+    "layer_attachment_face": "lower",
+    "plane_endpoint": "source_interval_um[0]"
+   },
+   "source_interval_um": [
+    3.1,
+    3.4
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2060,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_AIRBRIDGE"
+  },
+  "D0_TOP_AIRBRIDGE_VIA": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 3.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_AIRBRIDGE_VIA",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.1,
+    3.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2060,
+     1
+    ]
+   },
+   "source_level_id": "D0_TOP_AIRBRIDGE_VIA"
+  },
+  "D0_TOP_M1": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "stack_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M1",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     -1
+    ],
+    "layer_attachment_face": "lower",
+    "plane_endpoint": "source_interval_um[0]"
+   },
+   "source_interval_um": [
+    0.0,
+    0.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2051,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M1"
+  },
+  "D0_TOP_M2": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M2",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.1,
+    0.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2052,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M2"
+  },
+  "D0_TOP_M3": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M3",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.2,
+    0.30000000000000004
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2053,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M3"
+  },
+  "D0_TOP_M4": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_M4",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.30000000000000004,
+    0.4
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2054,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_M4"
+  },
+  "D0_TOP_TSV": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "TiN",
+   "physical_dimensions": {
+    "axial_span_um": 500.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TOP_TSV",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    -500.0,
+    0.0
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2080,
+     0
+    ]
+   },
+   "source_level_id": "D0_TOP_TSV"
+  },
+  "D0_TO_D1_GAP": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "vacuum",
+   "physical_dimensions": {
+    "axial_span_um": 8.2
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D0_TO_D1_GAP",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    0.0,
+    8.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2098,
+     0
+    ]
+   },
+   "source_level_id": "D0_TO_D1_GAP"
+  },
+  "D1_BOTTOM_AIRBRIDGE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "local_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.3
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_AIRBRIDGE",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "layer_attachment_face": "upper",
+    "plane_endpoint": "source_interval_um[1]"
+   },
+   "source_interval_um": [
+    4.8,
+    5.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2110,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_AIRBRIDGE"
+  },
+  "D1_BOTTOM_AIRBRIDGE_VIA": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 3.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_AIRBRIDGE_VIA",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    5.1,
+    8.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2110,
+     1
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_AIRBRIDGE_VIA"
+  },
+  "D1_BOTTOM_M1": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "stack_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_M1",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "layer_attachment_face": "upper",
+    "plane_endpoint": "source_interval_um[1]"
+   },
+   "source_interval_um": [
+    8.1,
+    8.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2101,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_M1"
+  },
+  "D1_BOTTOM_M2": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_M2",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    8.0,
+    8.1
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2102,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_M2"
+  },
+  "D1_BOTTOM_M3": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_M3",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    7.8999999999999995,
+    7.999999999999999
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2103,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_M3"
+  },
+  "D1_BOTTOM_M4": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_M4",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    7.8,
+    7.8999999999999995
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2104,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_M4"
+  },
+  "D1_BOTTOM_TSV": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "TiN",
+   "physical_dimensions": {
+    "axial_span_um": 500.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_BOTTOM_TSV",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    8.2,
+    508.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2130,
+     0
+    ]
+   },
+   "source_level_id": "D1_BOTTOM_TSV"
+  },
+  "D1_SUBSTRATE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Si",
+   "physical_dimensions": {
+    "axial_span_um": 500.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_SUBSTRATE",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    8.2,
+    508.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2148,
+     0
+    ]
+   },
+   "source_level_id": "D1_SUBSTRATE"
+  },
+  "D1_TOP_AIRBRIDGE": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "local_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.3
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_AIRBRIDGE",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     -1
+    ],
+    "layer_attachment_face": "lower",
+    "plane_endpoint": "source_interval_um[0]"
+   },
+   "source_interval_um": [
+    511.3,
+    511.6
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2160,
+     0
+    ]
+   },
+   "source_level_id": "D1_TOP_AIRBRIDGE"
+  },
+  "D1_TOP_AIRBRIDGE_VIA": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 3.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_AIRBRIDGE_VIA",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    508.3,
+    511.3
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2160,
+     1
+    ]
+   },
+   "source_level_id": "D1_TOP_AIRBRIDGE_VIA"
+  },
+  "D1_TOP_M1": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "stack_film",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axis_in_layer_stack_frame": [
+     0,
+     0,
+     1
+    ],
+    "normal_thickness_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_M1",
+   "source_contact_facts": {
+    "geometric_face_normal_in_layer_stack_frame": [
+     0,
+     0,
+     -1
+    ],
+    "layer_attachment_face": "lower",
+    "plane_endpoint": "source_interval_um[0]"
+   },
+   "source_interval_um": [
+    508.2,
+    508.3
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2151,
+     0
+    ]
+   },
+   "source_level_id": "D1_TOP_M1"
+  },
+  "D1_TOP_M2": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_M2",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    508.3,
+    508.40000000000003
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2152,
+     0
+    ]
+   },
+   "source_level_id": "D1_TOP_M2"
+  },
+  "D1_TOP_M3": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_M3",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    508.4,
+    508.5
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2153,
+     0
+    ]
+   },
+   "source_level_id": "D1_TOP_M3"
+  },
+  "D1_TOP_M4": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "Al",
+   "physical_dimensions": {
+    "axial_span_um": 0.1
+   },
+   "physical_layer_id": "orcapen_sc_pdk:D1_TOP_M4",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    508.5,
+    508.6
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     2154,
+     0
+    ]
+   },
+   "source_level_id": "D1_TOP_M4"
+  },
+  "OUTER_VACUUM": {
+   "actual_entity_contact_graph": null,
+   "feature_kind": "finite_volume",
+   "material_id": "vacuum",
+   "physical_dimensions": {
+    "axial_span_um": 1000.0
+   },
+   "physical_layer_id": "orcapen_sc_pdk:OUTER_VACUUM",
+   "source_contact_facts": {
+    "layer_attachment_face": null
+   },
+   "source_interval_um": [
+    508.2,
+    1508.2
+   ],
+   "source_level_and_gds_pair": {
+    "positive_or_logical_output_pair": [
+     201,
+     3
+    ]
+   },
+   "source_level_id": "OUTER_VACUUM"
+  }
+ }
+}

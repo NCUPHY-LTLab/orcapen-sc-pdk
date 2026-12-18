@@ -7,8 +7,8 @@ toc-depth: 2
 ---
 
 [![Python 3.12 或 3.13](assets/badges/python.svg)](getting-started.md)
-[![MIT 授權](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/LICENSE)
-[![文件版本 2.0.0](assets/badges/docs.svg)](home/versions.md)
+[![MIT 授權](assets/badges/license.svg)](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v3.0.0/LICENSE)
+[![文件版本 3.0.0](assets/badges/docs.svg)](home/versions.md)
 
 ![OrcaPen 品牌插圖：虎鯨與企鵝，搭配量子位元、讀出共振器及實體堆疊意象。](assets/orcapen-overview-banner-qubit.png){fig-alt="虎鯨與企鵝陪伴著示意超導晶片及圖層堆疊。"}
 
@@ -18,7 +18,7 @@ OrcaPen 是以 GDSFactory 設計超導量子與射頻（Radio Frequency，RF）�
 
 圖層名稱直接標示晶片（Die）、表面（Face）與金屬層，方便進行三維整合（3D Integration）及版圖模擬整合（Layout Simulation Integration）。例如，`D0_TOP_M1_DRAW` 是 D0 晶片上表面的 M1 繪圖層；`D0_D1_INDIUM_BUMP` 則是連接兩顆晶片的銦凸塊（Indium bump）。
 
-以下直接節錄 [`tech.py` 的圖層定義](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v2.0.0/orcapen_sc_pdk/tech.py)：
+以下直接節錄 [`tech.py` 的圖層定義](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v3.0.0/orcapen_sc_pdk/tech.py)：
 
 ```python
 {{< include _includes/_layer-map.py >}}
@@ -42,13 +42,13 @@ OrcaPen 是以 GDSFactory 設計超導量子與射頻（Radio Frequency，RF）�
 
 {{< include _includes/_readme-install.md >}}
 
-本站介紹 OrcaPen 2.0.0。安裝後請接著[啟用 OrcaPen 並查看元件](getting-started.md#activate-and-see-a-cell)。若要升級 1.x 專案，請先閱讀[從 1.x 升級](home/versions.md#upgrading-from-1x)。
+本站介紹 OrcaPen 3.0.0。安裝後請接著[啟用 OrcaPen 並查看元件](getting-started.md#activate-and-see-a-cell)。若要升級 2.x 專案，請先閱讀[從 2.x 升級](home/versions.md#upgrading-from-2x)。
 
 ## 從版圖到模擬
 
 先從[常用元件](start/common-cells.qmd)或[元件圖集](public-pdk-examples/index.md#components-layout)選擇幾何，
 再參閱[圖層與堆疊](start/layers.qmd)及[材料與介面](start/materials.qmd)，了解對應的實體模型。
-接著依照想回答的問題選擇[模擬指南](notebooks.qmd)，並搭配[已記錄案例](simulation/recorded-cases.qmd)
+接著依照想回答的問題選擇[模擬指南](notebooks.qmd)，並搭配[已記錄案例](simulation/downloads.qmd#recorded-data)
 及結果解讀說明，理解輸出的意義。
 
 元件參數與連接埠（Port）定義請見[程式介面（API）參考](api.qmd)；

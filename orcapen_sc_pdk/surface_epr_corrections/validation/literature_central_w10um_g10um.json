@@ -1,0 +1,720 @@
+{
+  "record": "literature_central_w10um_g10um.json",
+  "record_id": "literature_central_w10um_g10um",
+  "record_variant": "w10um_g10um_domain_40um_film_mesh_0p5nm",
+  "model": {
+    "purpose": "Validation data for scgsim#330 acceptance (b): 2D whole-face film energies and the bands at every metal edge, to compare with 3D participations. The record's factors come from the record's own solve and are not changed or recomputed from this file.",
+    "section": "The record variant's section, films, film mesh and CG settings, read from the record. Its drawing is the record script's, with the films at each strip's outer metal end also cut into bands: MS and MA top take near [0, x0/2) and middle [x0/2, x0) from the outer end into the metal, SA the same bands from the outer end out over the open substrate, and the rest keeps the far object's name. The outer MA side wall was already its own object.",
+    "mesh": "The length mesh of the record variant covers every band object at all four edges (near, middle and MA side wall); the far, gap and outer films are refined only by the adaptive passes.",
+    "why_a_new_solve": "The record's saved project holds the outer-edge films inside the far objects, so their bands need new objects and a new solve. Every number in this file comes from this one solve; factors_this_solve shows how close it stays to the record.",
+    "field": "CG (electrostatic) solution, 1 V on Signal with Ground as reference, at the last adaptive pass; raw unsmoothed area integral of Re(E . conj E) over each object, as the record's band_integrals_V2.",
+    "energy": "Energy per metre of line of each object: (1/2) eps0 eps_r times its integral. whole_face sums every film object of one interface type. total_energy is (1/2) C V^2 with V = 1 V and C = C(Signal, Signal) of this solve, the energy AEDT itself reports at the last pass (passes). participation = energy / total_energy. object_sum_check sums the energy of every dielectric object (films, substrate and the region) as a check; the pec conductors are solved on their boundary and hold no field.",
+    "region": "The region object the record script creates (PyAEDT create_region): everything above the substrate face that is not metal or film, with the material AEDT reports for it.",
+    "region_integral": "Not yet explained: the region object's integral comes out far below the energy the air above the substrate should hold, so the sum over all objects falls short of total_energy (object_sum_check). It is reported as computed, not adjusted, and is used for neither total_energy nor participation."
+  },
+  "design": "w10um_g10um_domain_40um_film_mesh_0p5nm_outer_edge_bands",
+  "solver": {
+    "tool": "AEDT 2024.2 2D Extractor (Q2D), Open solution type",
+    "pyaedt": "1.11.0",
+    "orcapen_sc_pdk": "2.0.0",
+    "adaptive_frequency": "1GHz",
+    "cg_max_passes": 20,
+    "cg_min_passes": 6,
+    "cg_min_converged_passes": 2,
+    "cg_percent_error": 0.01,
+    "cg_percent_refinement": 30.0,
+    "cores": 8
+  },
+  "aedt_version": "2024.2.0",
+  "solve_wall_time_s": 1462.0923117699567,
+  "passes": [
+    {
+      "pass": 1,
+      "triangles": 849030,
+      "total_energy_J": 4.3468e-11,
+      "delta_energy_percent": null,
+      "energy_error_percent": 0.41232
+    },
+    {
+      "pass": 2,
+      "triangles": 1159478,
+      "total_energy_J": 4.3411e-11,
+      "delta_energy_percent": 0.13117,
+      "energy_error_percent": 0.013749
+    },
+    {
+      "pass": 3,
+      "triangles": 1537394,
+      "total_energy_J": 4.3407e-11,
+      "delta_energy_percent": 0.0092696,
+      "energy_error_percent": 0.0031263
+    },
+    {
+      "pass": 4,
+      "triangles": 1998656,
+      "total_energy_J": 4.3406e-11,
+      "delta_energy_percent": 0.0018754,
+      "energy_error_percent": 0.00093772
+    },
+    {
+      "pass": 5,
+      "triangles": 2598295,
+      "total_energy_J": 4.3406e-11,
+      "delta_energy_percent": 0.00052828,
+      "energy_error_percent": 0.00033292
+    },
+    {
+      "pass": 6,
+      "triangles": 3377792,
+      "total_energy_J": 4.3406e-11,
+      "delta_energy_percent": 0.00017385,
+      "energy_error_percent": 0.00011936
+    }
+  ],
+  "capacitance_per_length": {
+    "value": 86.81116170610281,
+    "unit": "pF"
+  },
+  "total_energy_J_per_m": 4.3405580853051406e-11,
+  "object_sum_check": {
+    "energy_J_per_m": 3.9657512293275335e-11,
+    "relative_to_total_energy": -0.08634992289275134,
+    "region_energy_J_per_m": 1.2221005170521738e-13,
+    "note": "Not yet explained: the region object's integral comes out far below the energy the air above the substrate should hold, so the sum over all objects falls short of total_energy (object_sum_check). It is reported as computed, not adjusted, and is used for neither total_energy nor participation."
+  },
+  "whole_face": {
+    "MA": {
+      "objects": 14,
+      "integral_V2": 4.2910461822167064e-05,
+      "energy_J_per_m": 1.8996864418245704e-15,
+      "participation": 4.376594908972455e-05
+    },
+    "MS": {
+      "objects": 10,
+      "integral_V2": 0.0004970761455334607,
+      "energy_J_per_m": 2.5086871650951016e-14,
+      "participation": 0.0005779641962604311
+    },
+    "SA": {
+      "objects": 11,
+      "integral_V2": 0.0005638851129472547,
+      "energy_J_per_m": 1.6563430536478363e-14,
+      "participation": 0.00038159679495025016
+    }
+  },
+  "band_integrals_V2": {
+    "signal_edge": {
+      "MS": {
+        "near": 0.00013357283637937972,
+        "middle": 1.535960613874843e-05,
+        "sidewall": 0
+      },
+      "MA": {
+        "near": 1.0003247964830416e-06,
+        "middle": 1.3937705967894134e-07,
+        "sidewall": 1.510746240028121e-05
+      },
+      "SA": {
+        "near": 0.00016383551969490306,
+        "middle": 1.5746004339260865e-05,
+        "sidewall": 0
+      }
+    },
+    "ground_edge": {
+      "MS": {
+        "near": 0.0001335706727847779,
+        "middle": 1.5359520126794018e-05,
+        "sidewall": 0
+      },
+      "MA": {
+        "near": 1.0002284998804273e-06,
+        "middle": 1.393269907285166e-07,
+        "sidewall": 1.5106723145480885e-05
+      },
+      "SA": {
+        "near": 0.00016384028679766245,
+        "middle": 1.5745949576869788e-05,
+        "sidewall": 0
+      }
+    },
+    "signal_outer_edge": {
+      "MS": {
+        "near": 3.9392322638511554e-05,
+        "middle": 5.346266646989119e-06,
+        "sidewall": 0
+      },
+      "MA": {
+        "near": 2.975396595823261e-07,
+        "middle": 4.9198211001255335e-08,
+        "sidewall": 4.353588746663745e-06
+      },
+      "SA": {
+        "near": 4.645028968290588e-05,
+        "middle": 3.760398598844312e-06,
+        "sidewall": 0
+      }
+    },
+    "ground_outer_edge": {
+      "MS": {
+        "near": 3.939211445706985e-05,
+        "middle": 5.346243275879633e-06,
+        "sidewall": 0
+      },
+      "MA": {
+        "near": 2.9748312021344365e-07,
+        "middle": 4.915226487010761e-08,
+        "sidewall": 4.353594692720208e-06
+      },
+      "SA": {
+        "near": 4.645004260081996e-05,
+        "middle": 3.760335008492247e-06,
+        "sidewall": 0
+      }
+    }
+  },
+  "factors_this_solve": {
+    "MA": {
+      "signal_edge": 116.56985944364844,
+      "ground_edge": 116.60539390925521,
+      "both_edges": 116.58762348458326
+    },
+    "MS": {
+      "signal_edge": 9.696371194207188,
+      "ground_edge": 9.696279029692448,
+      "both_edges": 9.696325112078846
+    },
+    "SA": {
+      "signal_edge": 11.404894865067318,
+      "ground_edge": 11.405233803005295,
+      "both_edges": 11.40506433374161
+    }
+  },
+  "record_factors": {
+    "MA": 116.56454830173917,
+    "MS": 9.69628054468296,
+    "SA": 11.405274772851918
+  },
+  "objects": {
+    "Substrate": {
+      "kind": "substrate",
+      "x_um": [
+        -50.0,
+        60.0
+      ],
+      "y_um": [
+        -40.0,
+        -0.002
+      ],
+      "relative_permittivity": 11.9,
+      "integral_V2": 0.7496192109360621,
+      "energy_J_per_m": 3.9491752252940865e-11
+    },
+    "SA_gap_far": {
+      "kind": "SA",
+      "x_um": [
+        1.0,
+        9.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 8.781429047727548e-05,
+      "energy_J_per_m": 2.579436603368067e-15
+    },
+    "MS_signal_edge_near": {
+      "kind": "MS",
+      "x_um": [
+        -0.5,
+        0.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 0.00013357283637937972,
+      "energy_J_per_m": 6.741270190519356e-15
+    },
+    "MA_signal_edge_top_near": {
+      "kind": "MA",
+      "x_um": [
+        -0.5,
+        0.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.0003247964830416e-06,
+      "energy_J_per_m": 4.428531813931868e-17
+    },
+    "MS_signal_edge_middle": {
+      "kind": "MS",
+      "x_um": [
+        -1.0,
+        -0.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 1.535960613874843e-05,
+      "energy_J_per_m": 7.751819741790506e-16
+    },
+    "MA_signal_edge_top_middle": {
+      "kind": "MA",
+      "x_um": [
+        -1.0,
+        -0.5
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.3937705967894134e-07,
+      "energy_J_per_m": 6.170353320147216e-18
+    },
+    "MS_signal_outer_edge_near": {
+      "kind": "MS",
+      "x_um": [
+        -10.0,
+        -9.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 3.9392322638511554e-05,
+      "energy_J_per_m": 1.9880860325828464e-15
+    },
+    "MS_signal_outer_edge_middle": {
+      "kind": "MS",
+      "x_um": [
+        -9.5,
+        -9.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 5.346266646989119e-06,
+      "energy_J_per_m": 2.6982003942441835e-16
+    },
+    "MS_signal_edge_far": {
+      "kind": "MS",
+      "x_um": [
+        -9.0,
+        -1.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 5.486833232451885e-05,
+      "energy_J_per_m": 2.769142762322063e-15
+    },
+    "MA_signal_outer_edge_top_near": {
+      "kind": "MA",
+      "x_um": [
+        -10.0,
+        -9.5
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 2.975396595823261e-07,
+      "energy_J_per_m": 1.3172360147418652e-17
+    },
+    "MA_signal_outer_edge_top_middle": {
+      "kind": "MA",
+      "x_um": [
+        -9.5,
+        -9.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 4.9198211001255335e-08,
+      "energy_J_per_m": 2.178051002770336e-18
+    },
+    "MA_signal_edge_top_far": {
+      "kind": "MA",
+      "x_um": [
+        -9.0,
+        -1.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 5.082277074398764e-07,
+      "energy_J_per_m": 2.249971788195402e-17
+    },
+    "SA_signal_edge_near": {
+      "kind": "SA",
+      "x_um": [
+        0.0,
+        0.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 0.00016383551969490306,
+      "energy_J_per_m": 4.812466560237411e-15
+    },
+    "SA_signal_edge_middle": {
+      "kind": "SA",
+      "x_um": [
+        0.5,
+        1.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 1.5746004339260865e-05,
+      "energy_J_per_m": 4.625194797877736e-16
+    },
+    "MA_signal_edge_sidewall": {
+      "kind": "MA",
+      "x_um": [
+        0.0,
+        0.002
+      ],
+      "y_um": [
+        0.0,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.510746240028121e-05,
+      "energy_J_per_m": 6.688215477877445e-16
+    },
+    "MA_Signal_outer_sidewall": {
+      "kind": "MA",
+      "x_um": [
+        -10.002,
+        -10.0
+      ],
+      "y_um": [
+        0.0,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 4.353588746663745e-06,
+      "energy_J_per_m": 1.9273746224387446e-16
+    },
+    "SA_signal_outer_edge_near": {
+      "kind": "SA",
+      "x_um": [
+        -10.5,
+        -10.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 4.645028968290588e-05,
+      "energy_J_per_m": 1.3644200368064617e-15
+    },
+    "SA_signal_outer_edge_middle": {
+      "kind": "SA",
+      "x_um": [
+        -11.0,
+        -10.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 3.760398598844312e-06,
+      "energy_J_per_m": 1.1045707636416074e-16
+    },
+    "SA_Signal_outer": {
+      "kind": "SA",
+      "x_um": [
+        -50.0,
+        -11.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 8.241040195428652e-06,
+      "energy_J_per_m": 2.4207040351156885e-16
+    },
+    "MS_ground_edge_near": {
+      "kind": "MS",
+      "x_um": [
+        10.0,
+        10.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 0.0001335706727847779,
+      "energy_J_per_m": 6.741160996343437e-15
+    },
+    "MA_ground_edge_top_near": {
+      "kind": "MA",
+      "x_um": [
+        10.0,
+        10.5
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.0002284998804273e-06,
+      "energy_J_per_m": 4.428105499828939e-17
+    },
+    "MS_ground_edge_middle": {
+      "kind": "MS",
+      "x_um": [
+        10.5,
+        11.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 1.5359520126794018e-05,
+      "energy_J_per_m": 7.751776332528562e-16
+    },
+    "MA_ground_edge_top_middle": {
+      "kind": "MA",
+      "x_um": [
+        10.5,
+        11.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.393269907285166e-07,
+      "energy_J_per_m": 6.168136720692461e-18
+    },
+    "MS_ground_outer_edge_near": {
+      "kind": "MS",
+      "x_um": [
+        19.5,
+        20.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 3.939211445706985e-05,
+      "energy_J_per_m": 1.9880755259006107e-15
+    },
+    "MS_ground_outer_edge_middle": {
+      "kind": "MS",
+      "x_um": [
+        19.0,
+        19.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 5.346243275879633e-06,
+      "energy_J_per_m": 2.6981885991091864e-16
+    },
+    "MS_ground_edge_far": {
+      "kind": "MS",
+      "x_um": [
+        11.0,
+        19.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 11.4,
+      "integral_V2": 5.486823076079161e-05,
+      "energy_J_per_m": 2.7691376365154585e-15
+    },
+    "MA_ground_outer_edge_top_near": {
+      "kind": "MA",
+      "x_um": [
+        19.5,
+        20.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 2.9748312021344365e-07,
+      "energy_J_per_m": 1.3169857096462445e-17
+    },
+    "MA_ground_outer_edge_top_middle": {
+      "kind": "MA",
+      "x_um": [
+        19.0,
+        19.5
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 4.915226487010761e-08,
+      "energy_J_per_m": 2.1760169243966898e-18
+    },
+    "MA_ground_edge_top_far": {
+      "kind": "MA",
+      "x_um": [
+        11.0,
+        19.0
+      ],
+      "y_um": [
+        0.1,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 5.082345271430795e-07,
+      "energy_J_per_m": 2.2500019796619162e-17
+    },
+    "SA_ground_edge_near": {
+      "kind": "SA",
+      "x_um": [
+        9.5,
+        10.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 0.00016384028679766245,
+      "energy_J_per_m": 4.8126065880083216e-15
+    },
+    "SA_ground_edge_middle": {
+      "kind": "SA",
+      "x_um": [
+        9.0,
+        9.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 1.5745949576869788e-05,
+      "energy_J_per_m": 4.625178712099981e-16
+    },
+    "MA_ground_edge_sidewall": {
+      "kind": "MA",
+      "x_um": [
+        9.998,
+        10.0
+      ],
+      "y_um": [
+        0.0,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 1.5106723145480885e-05,
+      "energy_J_per_m": 6.687888202835044e-16
+    },
+    "MA_Ground_outer_sidewall": {
+      "kind": "MA",
+      "x_um": [
+        20.0,
+        20.002
+      ],
+      "y_um": [
+        0.0,
+        0.102
+      ],
+      "relative_permittivity": 10.0,
+      "integral_V2": 4.353594692720208e-06,
+      "energy_J_per_m": 1.92737725481378e-16
+    },
+    "SA_ground_outer_edge_near": {
+      "kind": "SA",
+      "x_um": [
+        20.0,
+        20.5
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 4.645004260081996e-05,
+      "energy_J_per_m": 1.3644127790745708e-15
+    },
+    "SA_ground_outer_edge_middle": {
+      "kind": "SA",
+      "x_um": [
+        20.5,
+        21.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 3.760335008492247e-06,
+      "energy_J_per_m": 1.1045520847590649e-16
+    },
+    "SA_Ground_outer": {
+      "kind": "SA",
+      "x_um": [
+        21.0,
+        60.0
+      ],
+      "y_um": [
+        -0.002,
+        0.0
+      ],
+      "relative_permittivity": 6.635,
+      "integral_V2": 8.240955974792053e-06,
+      "energy_J_per_m": 2.420679296341211e-16
+    },
+    "Region": {
+      "kind": "region",
+      "material": "air",
+      "relative_permittivity": 1.0006,
+      "integral_V2": 0.027588475000293003,
+      "energy_J_per_m": 1.2221005170521738e-13
+    }
+  },
+  "producer": {
+    "name": "OrcaPen SC PDK",
+    "issue": "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/110",
+    "script": "scripts/q2d_surface_epr_validation.py",
+    "source_commit": "e06309c6a201a466ad158990c32f3daa0a66954c",
+    "payload_source_commit": "df4ea964d5c87aaa39ecaa9058b5c2af10a34d6b",
+    "machine": "lab workstation, AEDT 2024.2",
+    "computed_utc": "2026-12-11T16:13:58+00:00",
+    "wall_time_s": 1502.9759591079783
+  }
+}

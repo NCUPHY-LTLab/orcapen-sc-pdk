@@ -3,6 +3,8 @@
 The nominal transverse width is separation along Y, not a constant-normal-width
 offset. Default horizontal tangents make the end caps perpendicular to ports.
 Sampling defines the GDS representation; it is not a native conformity claim.
+Under the simulation profile the strip is drawn as a polygon only: SCGSim reads
+lines and circular arcs as curves, not splines, so no spline boundary is declared.
 """
 
 import math
@@ -11,6 +13,8 @@ import gdsfactory as gf
 import numpy as np
 
 import orcapen_sc_pdk.curve_sampling as curves
+from orcapen_sc_pdk.helpers.layout import conductor_region, require_on_grid
+from orcapen_sc_pdk.ports import add_net_ports
 from orcapen_sc_pdk.tech import LAYER
 
 
@@ -24,6 +28,7 @@ def _strip_component(
     source: dict,
     start_tangent: np.ndarray,
     end_tangent: np.ndarray,
+    curve_sampling: curves.CurveSampling,
 ) -> gf.Component:
     """Close the two authored boundary curves with their actual end caps."""
     if width <= 0:
@@ -59,17 +64,15 @@ def _strip_component(
             port_type="electrical",
         )
     selector = tuple(samples[len(samples) // 2])
-    c.info["component_semantics"] = {
+    semantics = {
         "schema_version": 2,
         "conductor_regions": [
-            {
-                "semantic_id": "TRACE",
-                "level": "D0_TOP_M1",
-                "gds_layer": tuple(LAYER.D0_TOP_M1_DRAW),
-                "geometry": {"geometry_source": "gds_polygon", "selector_point_um": selector},
-            }
+            conductor_region("TRACE", "D0_TOP_M1", LAYER.D0_TOP_M1_DRAW, selector)
         ],
-        "boundary_curves": [
+    }
+    # SCGSim refuses declared spline curves, so a simulation strip is a polygon alone.
+    if curves.resolve_sampling(curve_sampling) != curves.resolve_sampling("simulation"):
+        semantics["boundary_curves"] = [
             {
                 "boundary_id": "TRACE_OUTER",
                 "entity_id": "TRACE",
@@ -82,13 +85,18 @@ def _strip_component(
                     {"kind": "line_segment", "points_um": [lower[0].tolist(), upper[0].tolist()]},
                 ],
             }
-        ],
-    }
+        ]
+    c.info["component_semantics"] = semantics
+    add_net_ports(c)
     c.info["spline_source"] = {
         **source,
         "nominal_transverse_width_um": width,
         "width_definition": "boundary Y separation; not constant normal width",
-        "boundary_ownership": "TRACE_OUTER contains two spline edges and two closed end caps",
+        "boundary_ownership": (
+            "polygon only; no spline boundary declared"
+            if "boundary_curves" not in semantics
+            else "TRACE_OUTER contains two spline edges and two closed end caps"
+        ),
         "sampled_centerline_um": samples.tolist(),
         "endpoint_tangents": [start_tangent.tolist(), end_tangent.tolist()],
         "native_comparison": (
@@ -121,7 +129,14 @@ def interpolation_spline_strip(
     slopes are zero. Each boundary interpolates the same points translated
     by +/-width/2 in Y. SCG's OCC addSpline chooses its own interpolation law;
     equality to this explicit Hermite construction has not been observed.
+    ``strip_width_um`` and ``die_side_um`` are on the 1 nm grid; the points are the
+    spline's definition, sampled as a curve, and are not checked.
     """
+    for name, value in (
+        ("strip_width_um", strip_width_um),
+        ("die_side_um", die_side_um),
+    ):
+        require_on_grid(name, value)
     points = np.asarray(through_points_um, dtype=float)
     x, y = points.T
     if len(points) < 2 or np.any(np.diff(x) <= 0):
@@ -150,6 +165,7 @@ def interpolation_spline_strip(
         lower_curve={"kind": "interpolation_spline", "points_um": lower[::-1].tolist()},
         start_tangent=np.array((1.0, slopes[0])),
         end_tangent=np.array((1.0, slopes[-1])),
+        curve_sampling=curve_sampling,
         source={
             "family": "interpolation_spline",
             "through_points_um": points.tolist(),
@@ -191,7 +207,14 @@ def bspline_strip(
     Distinct knots, their multiplicities, degree and weights author both boundary
     curves. Default endpoint control pairs are horizontal; controls are not
     interpolation points. Width is the Y translation between boundary curves.
+    ``strip_width_um`` and ``die_side_um`` are on the 1 nm grid; the control points
+    are the spline's definition, sampled as a curve, and are not checked.
     """
+    for name, value in (
+        ("strip_width_um", strip_width_um),
+        ("die_side_um", die_side_um),
+    ):
+        require_on_grid(name, value)
     points = np.asarray(control_points_um, dtype=float)
     w = np.asarray(weights, dtype=float)
     expanded = np.repeat(knots, multiplicities)
@@ -248,6 +271,7 @@ def bspline_strip(
         },
         start_tangent=start_tangent,
         end_tangent=end_tangent,
+        curve_sampling=curve_sampling,
         source={
             "family": "bspline",
             "control_points_um": points.tolist(),
@@ -265,7 +289,16 @@ def bspline_strip(
 
 
 if __name__ == "__main__":
-    # Imported here because orcapen_sc_pdk.pdk imports this module.
+    # Imported here so importing a cell module loads neither the preview nor the check.
+    from orcapen_sc_pdk.checks import check_simulation_drc
+    from orcapen_sc_pdk.pdk import activate
     from orcapen_sc_pdk.preview import show
 
-    show(bspline_strip)
+    RUN_SIMULATION_DRC = False
+
+    activate()
+    # SCGSim refuses declared spline curves, so the strip is built as the polygon it simulates.
+    component = bspline_strip(curve_sampling="simulation")
+    show(component)
+    if RUN_SIMULATION_DRC:
+        check_simulation_drc(component)

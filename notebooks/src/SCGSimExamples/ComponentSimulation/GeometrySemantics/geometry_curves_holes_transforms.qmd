@@ -20,7 +20,7 @@ scgsim_revision: "4c3edcabf20964a3e8045634bffcf7b6078eea8c"
 
 Inspect curved conductor boundaries, holes and placement transforms through
 their authored geometry records. Read the
-[curves, holes and transforms requirements](../../../../simulation/tools/curves-holes-transforms.qmd).
+[curves for simulation](../../../../simulation/curves.qmd).
 OrcaPen owns canonical curve laws and sampled source polygons; SCGSim owns
 their source binding and any later native representation. This notebook owns
 concrete inputs and displays real records rather than a second normalizer.
@@ -80,7 +80,7 @@ source-only envelope is not a solver boundary or evidence of a native solve.
 ```{python}
 #| id: gch-circular-sources
 disk = gf.get_component(
-    "circular_pad_capacitor",
+    "grounded_circular_pad_qubit_coupon",
     outer_radius_um=100.0,
     inner_radius_um=0.0,
     gap_um=20.0,
@@ -88,7 +88,7 @@ disk = gf.get_component(
     junction_width_um=2.0,
 )
 annulus = gf.get_component(
-    "circular_pad_capacitor",
+    "grounded_circular_pad_qubit_coupon",
     outer_radius_um=100.0,
     inner_radius_um=80.0,
     gap_um=20.0,

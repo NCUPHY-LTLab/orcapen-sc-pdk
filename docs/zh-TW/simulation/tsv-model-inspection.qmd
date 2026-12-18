@@ -1,0 +1,37 @@
+---
+title: "TSV 工作流程與模型檢視"
+sidebar: simulation
+---
+
+先選擇同心焊墊模型或接地縫合 CPW 模型，再使用對應的 AEDT 教學。它的 QMD 定義確切的執行環境、幾何與數值設定。
+
+::: {.callout-warning title="這些範例不能在 SCGSim 3.0.0rc6 執行"}
+TSV cell 宣告的是較早版本的 `component_semantics`，SCGSim 3.0.0rc6 不讀取它；這些 notebook 也仍使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。端點範例還需要波連接埠，而這個版本會拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。請用它們的原始檔與模型說明來閱讀模型；先前保存的結果請連同其原始模型保留。
+:::
+
+## 系統與表示方式
+
+- **同心系統：** 兩個晶片面上的環形訊號焊墊，經由中央的中空 TSV 相連。周圍四個 TSV 連接兩個分開的接地面。訊號開口與孔洞不是接地。
+- **接地縫合 CPW：** 一條貫通的訊號線延伸到兩個外部截面；兩排 TSV 縫合上下兩面的接地。這是完整的 3D 系統，不是均勻的 Q2D 截面，也不代表 TSV 間距已最佳化。
+- **模型：** 晶片面金屬與落腳區使用 Thin Film。中空的 TiN 側壁與切割後的矽保持有限厚度的 Solid。實體來源厚度與材料身分仍有紀錄；宣告的來源到等效 Z 對應由後端處理。
+
+`orcapen_sc_pdk.cells.simulation.scgsim.tsv` 中的標準工廠函式負責形狀、孔洞、來源實例與接觸用途。具體尺寸、Net 成員與包覆設定則在各本 notebook 中。
+
+## 選擇 notebook
+
+| 範例 | 要檢查的指派 | 檢視／下載 |
+| --- | --- | --- |
+| 同心 Q3D | 訊號／接地 Net；晶片面薄片、中空側壁實體與切割後的矽 | [Notebook](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.qmd" data-noresolveinput download>QMD</a> |
+| 同心本徵模態 | 封閉的 3D 模型，沒有連接埠、負載或接面 | [Notebook](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> |
+| TSV 接地 CPW 端點 | 外部波端截面、訊號／參考成員與端點順序 | [Notebook](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.qmd" data-noresolveinput download>QMD</a> |
+
+QMD 還需要把共用的<a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/_source_input.qmd" data-noresolveinput download>來源輸入附檔</a>放在旁邊。產生的 IPYNB 已包含這些儲存格。
+
+## 使用工作流程動作
+
+- `run` 準備新的版圖與交接包、呼叫原生求解，並讀取回傳結果。
+- `prepare_handoff` 停在可攜式輸入。
+- `analyze_handoff` 讀取明確指定的回傳資料夾，不重建幾何。
+- `build_model` 與 `inspect_model` 是獨立的、只處理模型的動作。
+
+請在實際的原生模型中檢查本體／薄片指派、中空側壁、基板孔洞、Net 與連接埠參考。只看模型的檢視要與求解所得的量分開。判讀結果時，請閱讀[電容](requirements/electrostatic-capacitance.qmd)、[共振與本徵模態](requirements/eigenmode.qmd)或 [S 參數與連接埠](requirements/driven-terminal.qmd)。

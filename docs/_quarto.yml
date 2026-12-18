@@ -17,19 +17,19 @@ project:
     - "simulation/**/*.qmd"
     - "papers/*.md"
     - "notebooks/Public_Docs/component_gallery.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb"
     # Render these canonical sources beside their companion-relative resources.
-    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd"
-    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd"
-    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb"
@@ -60,8 +60,8 @@ project:
     - _static/images/test-components/*
     - _static/images/scgsim-examples/*
     - "notebooks/src/SCGSimExamples/_images/*"
-    - "notebooks/SCGSimExamples/ComponentSimulation/SimplePad/*.ipynb"
-    - "notebooks/SCGSimExamples/ComponentSimulation/CircularPad/*.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/*.ipynb"
+    - "notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/*.ipynb"
     - "notebooks/ComponentSimulation/CpwFiniteGround/*.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/*.ipynb"
     - "notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/*.ipynb"
@@ -69,8 +69,10 @@ project:
     - "notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/*.ipynb"
     - "notebooks/SCGSimExamples/**/*.ipynb"
     - "notebooks/src/SCGSimExamples/**/*.qmd"
-    - "notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/simplepad_interface_model.json"
+    - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/grounded_square_pad_qubit_interface_model.json"
     - "notebooks/src/ComponentSimulation/Kosen2024_Xmon/**/*.qmd"
+    # The one Plotly bundle every interactive chart page loads, in both editions.
+    - simulation/charts/plotly.min.js
   pre-render:
     - python3 ../scripts/build_overview_snippets.py
     - uv run --project .. --group docs quartodoc build
@@ -120,6 +122,7 @@ website:
       contents:
         - text: OrcaPen at a glance
           href: index.qmd
+        - home/why-orcapen.md
         - home/versions.md
     - id: get-started
       collapse-level: 1
@@ -144,7 +147,6 @@ website:
         - section: Related process guides
           contents:
             - materials-and-technology.md
-            - simulation/tools/materials-stack-z.qmd
             - simulation/tools/layer-stack-overrides.qmd
             - start/cross-sections-ports.qmd
     - id: simulation
@@ -152,82 +154,75 @@ website:
       title: Simulation
       contents:
         - notebooks.qmd
-        - section: Simulation tutorials
+        - section: Prepare a layout
+          contents:
+            - simulation/layouts-for-simulation.qmd
+            - simulation/curves.qmd
+            - simulation/ports-nets-lumped-elements.qmd
+            - simulation/tools/layer-stack-overrides.qmd
+            - public-pdk-examples/test-components.md
+        - simulation/check-layout.qmd
+        - section: Solve with SCGSim
           contents:
             - simulation/requirements/electrostatic-capacitance.qmd
             - simulation/requirements/eigenmode.qmd
+            - simulation/requirements/epr-loss.qmd
             - simulation/requirements/driven-terminal.qmd
             - simulation/requirements/q2d-cross-section.qmd
-            - simulation/requirements/epr-loss.qmd
-        - public-pdk-examples/test-components.md
+        - section: Run and results
+          contents:
+            - simulation/run-and-read-results.qmd
+            - simulation/downloads.qmd
+            - simulation/electrostatic-eigenmode-surface-participation.qmd
+            - simulation/tsv-model-inspection.qmd
         - section: Example notebooks
           contents:
-            - section: SimplePad
+            - section: Palace Electrostatic
               contents:
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_eigenmode.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/palace_electrostatic.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_prepare.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_analyze.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_hfss_eigenmode_run_directly.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/SimplePad/aedt_q3d.ipynb
-            - section: SimplePad surface bands
-              contents:
-                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_prepare_run.qmd
-                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/palace_eigenmode_bands_analyze.qmd
-                - notebooks/src/SCGSimExamples/SurfaceBands/SimplePad/aedt_q2d_interfaces.qmd
-            - section: CircularPad
-              contents:
-                - notebooks/SCGSimExamples/ComponentSimulation/CircularPad/palace_eigenmode.ipynb
-            - section: CPW with finite ground
-              contents:
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb
-                - notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb
-                - notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb
-            - section: CPW meander with airbridges
-              contents:
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb
-            - section: Kosen 2024 Xmon
-              contents:
-                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb
-                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb
-                - notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb
-                - notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb
+            - section: Palace Eigenmode
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb
+                - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd
+                - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb
+            - section: HFSS Eigenmode
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_analyze.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb
+            - section: Q3D
+              contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb
             - section: Geometry semantics
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb
-            - section: TSV
+            - section: Not yet on SCGSim 3.0.0rc6
               contents:
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb
+                - notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb
+                - notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb
+                - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb
+                - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_driven_terminal.ipynb
-                - notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb
-        - section: Reproduce and download
-          contents:
-            - simulation/recorded-cases.qmd
-            - simulation/notebooks.qmd
-        - section: Model variants
-          contents:
-            - simulation/requirements/driven-modal.qmd
-            - simulation/requirements/lumped-rlc-eigenmode.qmd
-            - simulation/requirements/q3d-acrl.qmd
-            - simulation/tsv-model-inspection.qmd
-        - section: Simulation concepts
-          contents:
-            - simulation/tools/mesh-fem-amr.qmd
-            - simulation/tools/curves-holes-transforms.qmd
-            - simulation/tools/contacts-multilevel.qmd
-            - simulation/tools/layer-stack-overrides.qmd
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb
+                - notebooks/ComponentSimulation/Kosen2024_Xmon/electrostatic_boundary_alignment.ipynb
     - id: api
       collapse-level: 1
       title: API
@@ -249,7 +244,6 @@ website:
               contents:
                 - text: All components
                   href: public-pdk-examples/components/index.qmd
-                - public-pdk-examples/components/straight.qmd
                 - public-pdk-examples/components/taper.qmd
                 - public-pdk-examples/components/resonator.qmd
                 - public-pdk-examples/components/resonator_hanger.qmd
@@ -262,6 +256,7 @@ website:
                 - public-pdk-examples/components/airbridge.qmd
                 - public-pdk-examples/components/indium_bump.qmd
                 - public-pdk-examples/components/indium_ground.qmd
+                - public-pdk-examples/components/flux_trap_holes.qmd
                 - public-pdk-examples/components/cpw_handoff.qmd
                 - public-pdk-examples/components/rounded_end_metal_segment.qmd
                 - public-pdk-examples/components/rounded_rectangle.qmd
@@ -327,11 +322,10 @@ website:
             - features/scgsim-integration.md
             - distribution.md
             - models.md
-            - simulation/tools/source-ownership.qmd
-            - simulation/tools/handoff-resolve-report.qmd
         - section: Documentation
           contents:
             - docs-publishing.md
+            - releasing.md
             - features/docs-theme.md
         - section: Package usage resources
           contents:

@@ -5,7 +5,7 @@ backend-path = ["."]
 
 [project]
 name = "orcapen-sc-pdk"
-version = "2.0.0"
+version = "3.0.0"
 description = "OrcaPen superconducting quantum/RF public PDK for GDSFactory"
 readme = "README.md"
 license = "MIT"
@@ -34,9 +34,6 @@ dependencies = [
 documentation = "https://ncuphy-ltlab.github.io/orcapen-sc-pdk/"
 repository = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/"
 
-[project.optional-dependencies]
-circuit-runtime = ["superconducting-circuits-runtime"]
-
 [dependency-groups]
 dev = [
   "pytest>=9.0.0",
@@ -51,6 +48,7 @@ docs = [
 ]
 palace-notebooks = ["scgsim[palace,visualization]"]
 aedt-notebooks = ["scgsim[aedt]"]
+circuit-notebooks = ["scnsim"]
 ecosystem-dev = [
   "kaleido>=1.0.0",
   "pandas>=2.0",
@@ -58,8 +56,8 @@ ecosystem-dev = [
 ]
 
 [tool.uv.sources]
-scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "4c3edcabf20964a3e8045634bffcf7b6078eea8c" }
-superconducting-circuits-runtime = { git = "https://github.com/arfiligol/superconducting-circuits-research-workbench.git", rev = "f3430cb3c4b3a72d6b60bc99929475f3d0c41f57", subdirectory = "core/python/runtime" }
+scgsim = { git = "https://github.com/NCUPHY-LTLab/scgsim.git", rev = "e841f5b185ea99e7f54509a54ffb492328e0ce8a" }
+scnsim = { git = "https://github.com/NCUPHY-LTLab/scnsim.git", rev = "2e4d81101869d9b6724be3cee2baf1f02ef6f42f" }
 
 [tool.ruff]
 line-length = 100
@@ -105,7 +103,6 @@ cells_no_model_expected = [
   "launcher",
   "manhattan_style_junction",
   "martinis2022_differential_ribbon_capacitor",
-  "straight",
   "cpw_handoff",
   "rounded_end_metal_segment",
   "rounded_rectangle",
