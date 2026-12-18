@@ -176,7 +176,8 @@ Merge it with a merge commit when all three hold:
 - `git diff --stat origin/develop...HEAD` lists only `pyproject.toml`,
   `uv.lock`, `README.md`, the two Versions pages and
   `docs/releases-history.json`, plus the pages that link the upgrade section
-  for a MAJOR release. A release candidate changes only the first three.
+  for a MAJOR release. A release candidate leaves out
+  `docs/releases-history.json`.
 - The release notes draft has every section of [Release notes](#release-notes).
 
 ```bash

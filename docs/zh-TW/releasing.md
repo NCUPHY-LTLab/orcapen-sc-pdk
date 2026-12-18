@@ -122,7 +122,7 @@ gh pr create --base develop --label release \
 下列三項都成立時，以 merge commit 合併：
 
 - `gh pr checks <pr>` 顯示 `orcapen-ci` 與 `cross-review-gate` 都是 `pass`。`cross-review-gate` 要等 Codex 的審查貼出後才會回報。
-- `git diff --stat origin/develop...HEAD` 只列出 `pyproject.toml`、`uv.lock`、`README.md`、兩個版本頁與 `docs/releases-history.json`；MAJOR 版本另加連到升級一節的頁面。release candidate 只改前三個。
+- `git diff --stat origin/develop...HEAD` 只列出 `pyproject.toml`、`uv.lock`、`README.md`、兩個版本頁與 `docs/releases-history.json`；MAJOR 版本另加連到升級一節的頁面。release candidate 不改 `docs/releases-history.json`。
 - 發布說明草稿具備[發布說明](#release-notes)的每一節。
 
 ```bash
