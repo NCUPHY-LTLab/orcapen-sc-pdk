@@ -50,11 +50,12 @@ own facts:
   without asking each time. Basis: I-LI on 2026-12-11, 「開工，之後不用再問」 and
   「除非有要決策的，不然就趕緊把 issues 解決掉。」 Product semantics, public
   contracts, scope beyond the Issue and scientific thresholds still go to I-LI.
-- **Checks today.** No ruleset requires a check yet, so GitHub does not enforce
-  that condition: the Lead verifies it with `gh pr checks` before every merge.
-  `cross-review-gate` reports only after a review comment, because GitHub
-  blocks `pull_request_target` in public repositories by default. Keep per-PR
-  auto-merge off.
+- **Required checks.** Rulesets on `develop` and `main` require `orcapen-ci`
+  and `cross-review-gate` and resolved review conversations; `main` accepts
+  merge commits only. GitHub counts a skipped required check as passed, so
+  `orcapen-ci` never skips (`.github/workflows/pr-ci.yml`), and the Lead still
+  reads `gh pr checks` and the diff before every merge. Keep per-PR auto-merge
+  off.
 - **Closing Issues.** A merge into `develop` closes the Issues named in a
   paragraph of the PR description that holds only closing references, such as
   `Closes #12` on a line of its own with blank lines around it
