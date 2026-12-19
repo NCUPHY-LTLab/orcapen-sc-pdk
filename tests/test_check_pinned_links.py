@@ -1,15 +1,20 @@
 import contextlib
+import http.server
 import io
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
 
 from scripts import check_pinned_links
 from scripts.check_pinned_links import (
+    Answer,
+    answer_of,
     find_pinned_links,
     is_own_current_version,
     is_own_edition,
+    is_pending_404,
     is_pinned,
 )
 
@@ -147,8 +152,9 @@ class PendingEditionTests(unittest.TestCase):
     def run_main(self, arguments, answers=None, version="3.0.2", page=None):
         """Run the script on a small repository.
 
-        `answers` maps a URL fragment to the status the stub returns for URLs that
-        contain it; every other URL answers 200. Returns (exit code, output, requested).
+        `answers` maps a URL fragment to what the stub answers for URLs that contain
+        it: a status, or (status, the URL a redirect led to). Every other URL answers
+        200. Returns (exit code, output, requested).
         """
         answers = answers or {}
         with tempfile.TemporaryDirectory() as temporary:
@@ -171,13 +177,16 @@ class PendingEditionTests(unittest.TestCase):
 
             def answer(url):
                 requested.append(url)
-                return next((status for part, status in answers.items() if part in url), 200)
+                status = next((status for part, status in answers.items() if part in url), 200)
+                if isinstance(status, tuple):
+                    return Answer(*status)
+                return Answer(status, url if isinstance(status, int) else None)
 
             output = io.StringIO()
             errors = io.StringIO()
             with (
                 mock.patch.object(check_pinned_links, "ROOT", root),
-                mock.patch.object(check_pinned_links, "status_of", answer),
+                mock.patch.object(check_pinned_links, "answer_of", answer),
                 mock.patch("sys.argv", ["check_pinned_links.py", *arguments]),
                 contextlib.redirect_stdout(output),
                 contextlib.redirect_stderr(errors),
@@ -265,6 +274,35 @@ class PendingEditionTests(unittest.TestCase):
         self.assertEqual(requested, [f"{PAGES}/v3.0.2/en/"])
         self.assertIn(f"docs/versions.md:1: 500 {PAGES}/v3.0.2/en/", output)
 
+    def test_only_a_404_from_the_links_own_url_is_pending(self):
+        link = f"{PAGES}/v3.0.1/en/"
+        self.assertTrue(is_pending_404(link, Answer(404, link), "3.0.1"))
+        not_pending = [
+            Answer(404, f"{PAGES}/v3.0.0/missing/"),  # redirected to another edition
+            Answer(404, f"{PAGES}/v3.0.1/elsewhere/"),  # redirected inside the edition
+            Answer(404, None),
+            Answer(500, link),
+            Answer("error: timed out", None),
+        ]
+        for answer in not_pending:
+            with self.subTest(answer=answer):
+                self.assertFalse(is_pending_404(link, answer, "3.0.1"))
+        self.assertFalse(is_pending_404(link, Answer(404, link), "3.0.0"))
+
+    def test_a_404_reached_through_a_redirect_fails(self):
+        moved = f"{PAGES}/v3.0.1/moved/"
+        for final in (f"{PAGES}/v3.0.0/missing/", f"{PAGES}/v3.0.1/elsewhere/"):
+            with self.subTest(final=final):
+                code, output, requested = self.run_main(
+                    ["--skip-current-version", "--pending-edition", "3.0.1"],
+                    {"/v3.0.1/moved/": (404, final)},
+                    page=f"[x]({moved})\n[previous]({PAGES}/v3.0.1/en/)\n",
+                )
+                self.assertEqual(code, 1)
+                self.assertEqual(requested, [moved, f"{PAGES}/v3.0.1/en/"])
+                self.assertIn(f"docs/versions.md:1: 404 {moved} (answered by {final})", output)
+                self.assertIn("2 links checked (2 unique), 1 failed, 0 skipped, 0 pending", output)
+
     def test_a_pending_edition_must_be_a_final_release_version(self):
         for text in ("3.0.1/en", "4.0.0rc1", "v3.0.1", ""):
             with self.subTest(text=text):
@@ -320,3 +358,45 @@ class PendingEditionTests(unittest.TestCase):
         self.assertEqual(output.count("docs/versions.md:1: pending"), 2)
         self.assertEqual(output.count("docs/versions.md:2: skipped"), 2)
         self.assertIn("2 links checked (1 unique), 0 failed, 2 skipped, 2 pending", output)
+
+
+class _Handler(http.server.BaseHTTPRequestHandler):
+    def _answer(self):
+        if self.path == "/moved/":
+            self.send_response(302)
+            self.send_header("Location", "/elsewhere/")
+        else:
+            self.send_response(200 if self.path == "/here/" else 404)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    do_HEAD = _answer
+    do_GET = _answer
+
+    def log_message(self, *arguments):
+        pass
+
+
+class AnswerTests(unittest.TestCase):
+    """`answer_of` against a local server: which URL gave the status."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        cls.base = f"http://127.0.0.1:{cls.server.server_address[1]}"
+        threading.Thread(target=cls.server.serve_forever, daemon=True).start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+
+    def test_a_direct_answer_names_the_links_own_url(self):
+        self.assertEqual(answer_of(f"{self.base}/here/"), Answer(200, f"{self.base}/here/"))
+        self.assertEqual(answer_of(f"{self.base}/gone/"), Answer(404, f"{self.base}/gone/"))
+        self.assertEqual(
+            answer_of(f"{self.base}/gone/#part"), Answer(404, f"{self.base}/gone/#part")
+        )
+
+    def test_a_redirected_404_names_the_url_that_gave_it(self):
+        self.assertEqual(answer_of(f"{self.base}/moved/"), Answer(404, f"{self.base}/elsewhere/"))

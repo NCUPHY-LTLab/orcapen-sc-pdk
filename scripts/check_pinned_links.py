@@ -49,6 +49,14 @@ class PinnedLink:
     url: str
 
 
+@dataclass(frozen=True)
+class Answer:
+    status: int | str
+    # The URL that gave the status: the link's own, or the one redirects led to.
+    # None when nothing answered.
+    url: str | None
+
+
 def is_pinned(url: str) -> bool:
     github = GITHUB_REF_LINK.match(url)
     if github:
@@ -115,9 +123,9 @@ def _is_at_or_below(url: str, base: str) -> bool:
     return segments[: len(root_segments)] == root_segments
 
 
-def status_of(url: str, timeout: float = 15.0) -> int | str:
-    """HTTP status of a HEAD, then a GET, retrying once on network errors."""
-    status: int | str = "no response"
+def answer_of(url: str, timeout: float = 15.0) -> Answer:
+    """Answer to a HEAD, then a GET, retrying once on network errors."""
+    answer = Answer("no response", None)
     for method in ("HEAD", "GET"):
         for _attempt in range(2):
             try:
@@ -125,13 +133,22 @@ def status_of(url: str, timeout: float = 15.0) -> int | str:
                     url, method=method, headers={"User-Agent": "link-check"}
                 )
                 with urllib.request.urlopen(request, timeout=timeout) as response:
-                    return response.status
+                    return Answer(response.status, response.url)
             except urllib.error.HTTPError as error:
-                status = error.code
+                answer = Answer(error.code, error.url)
                 break
             except (urllib.error.URLError, TimeoutError) as error:
-                status = f"error: {error}"
-    return status
+                answer = Answer(f"error: {error}", None)
+    return answer
+
+
+def is_pending_404(link_url: str, answer: Answer, version: str) -> bool:
+    """True when the named edition itself answers that the page is not there.
+
+    Only a 404 given by the link's own URL counts. After a redirect, another
+    URL gave the answer, and its 404 says nothing about the edition.
+    """
+    return answer.status == 404 and answer.url == link_url and is_own_edition(link_url, version)
 
 
 def final_release_version(text: str) -> str:
@@ -156,8 +173,8 @@ def main() -> int:
         help="request this repository's documentation-site edition of the final release "
         "VERSION like every other link, but report a 404 there as pending, not as a "
         "failure (the edition is served after the next deployment); any other answer "
-        "for it counts as usual. With --skip-current-version, VERSION cannot be the "
-        "pyproject version",
+        "for it, and a 404 reached through a redirect, counts as usual. With "
+        "--skip-current-version, VERSION cannot be the pyproject version",
     )
     arguments = parser.parse_args()
 
@@ -176,23 +193,24 @@ def main() -> int:
     ]
     checked = [link for link in links if link not in skipped]
 
-    results: dict[str, int | str] = {}
+    answers: dict[str, Answer] = {}
     failures = []
     pending = []
     for link in checked:
-        if link.url not in results:
-            results[link.url] = status_of(link.url)
-        if results[link.url] == 200:
+        if link.url not in answers:
+            answers[link.url] = answer_of(link.url)
+        answer = answers[link.url]
+        if answer.status == 200:
             continue
-        if (
-            arguments.pending_edition
-            and results[link.url] == 404
-            and is_own_edition(link.url, arguments.pending_edition)
+        if arguments.pending_edition and is_pending_404(
+            link.url, answer, arguments.pending_edition
         ):
             pending.append(link)
             continue
         failures.append(link)
-        print(f"{link.path}:{link.line}: {results[link.url]} {link.url}")
+        redirected = answer.url not in (None, link.url)
+        note = f" (answered by {answer.url})" if redirected else ""
+        print(f"{link.path}:{link.line}: {answer.status} {link.url}{note}")
     for link in skipped:
         print(f"{link.path}:{link.line}: skipped (unreleased {version}) {link.url}")
     for link in pending:
@@ -201,7 +219,7 @@ def main() -> int:
             f"is served after the next deployment) {link.url}"
         )
 
-    summary = f"{len(checked)} links checked ({len(results)} unique)"
+    summary = f"{len(checked)} links checked ({len(answers)} unique)"
     print(f"{summary}, {len(failures)} failed, {len(skipped)} skipped, {len(pending)} pending")
     return 1 if failures else 0
 
