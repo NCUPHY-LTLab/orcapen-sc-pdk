@@ -76,7 +76,7 @@ flowchart TB
 - 同一個 coupon 的兩次求解讀入同一個初始網格，由 SCGSim 預設的 `FeatureRecipe` 產生；它的 SHA-256 記在各 coupon 的 `comparison.json`。
 - 協調式自適應網格加密（AMR）：每一輪加密 0.35 比例的元素，容許值 0.02，最多加密 10 次；有限元素階數 2；線性求解器容許值 1e-6；不輸出場。
 - 每次求解都在第 6 輪由 Palace 依容許值停止，誤差指標為 0.0169 到 0.0176。
-- 靜電在一台工作站上以 30 個 MPI rank × 1 條執行緒執行；本徵模態在 Slurm 叢集上以 4 個節點 × 7 個 rank × 16 條執行緒（448 核心）執行，求 1 GHz 以上的一個模態。
+- 靜電在一台工作站（AMD Ryzen Threadripper PRO 9975WX，32 核心，503 GiB）上以 30 個 MPI rank × 1 條執行緒執行；本徵模態在 Slurm 叢集上以 4 個節點 × 7 個 rank × 16 條執行緒（448 核心；每個節點 2 × Intel Xeon Platinum 8480+，471 GiB）執行，求 1 GHz 以上的一個模態。叢集上的 Palace build 沒有 InfiniBand 傳輸，MPI 通訊走節點 InfiniBand 介面上的 TCP。
 :::
 
 ::: {.callout-note collapse="true" title="L 怎麼決定"}
@@ -188,7 +188,7 @@ L~matched~ 是讓靜電電路的模態頻率等於本徵模態最後一輪頻率
 | SCGSim，幾何、網格與結果 | 3.0.0rc6，[`e841f5b`](https://github.com/NCUPHY-LTLab/scgsim/commit/e841f5b185ea99e7f54509a54ffb492328e0ce8a) |
 | SCNSim，電路模態 | 1.0.0a3，[`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
 | Gmsh、gdsfactory | 4.15.2、9.48.0 |
-| Palace，兩種求解器 | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) 的 `1736ad5`，CPU build：靜電用工作站的 build（Open MPI 5.0.10），本徵模態用叢集的 build |
+| Palace，兩種求解器 | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) 的 `1736ad5`，CPU build：靜電用工作站的 build（Open MPI 5.0.10），本徵模態用叢集的 build（MPI 走 TCP） |
 | Band 圖 | 以 SCGSim `e841f5b` 對同一個計畫做幾何建構，不產生網格；版本記在各 `band_geometry.json` |
 | 圖表 | Plotly 6.8.0 |
 
