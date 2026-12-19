@@ -14,6 +14,7 @@ import re
 import sys
 import tomllib
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -85,19 +86,33 @@ def is_own_current_version(url: str, version: str) -> bool:
     own_source = f"https://github.com/{OWN_REPOSITORY}/"
     own_tag_paths = [f"{own_source}{kind}/{tag}" for kind in ("blob", "tree", "raw")]
     own_tag_paths.append(f"{own_source}releases/tag/{tag}")
-    own_edition = f"https://{OWN_PAGES_PREFIX}{tag}/"
-    return any(_starts_at_segment(url, prefix) for prefix in [*own_tag_paths, own_edition])
+    return any(_is_at_or_below(url, base) for base in own_tag_paths) or is_own_edition(url, version)
 
 
 def is_own_edition(url: str, version: str) -> bool:
     """True for this repository's documentation-site edition of one version."""
-    return _starts_at_segment(url, f"https://{OWN_PAGES_PREFIX}v{version}/")
+    return _is_at_or_below(url, f"https://{OWN_PAGES_PREFIX}v{version}/")
 
 
-def _starts_at_segment(url: str, prefix: str) -> bool:
-    return url.startswith(prefix) and (
-        len(url) == len(prefix) or url[len(prefix)] in "/#?" or prefix.endswith("/")
-    )
+def _is_at_or_below(url: str, base: str) -> bool:
+    """True when `url` names `base` or something below it, compared part by part.
+
+    Both callers use the answer to excuse a link from the normal rule, so it is
+    strict. The host must be the same and each path segment of `base` must be
+    equal: `v3.0.10` is not `v3.0.1`. A URL with a segment that a client or a
+    server may resolve to another place (`.`, `..`, an encoded `/` or a
+    backslash) is never excused, wherever it leads: `/v3.0.1/../v3.0.0/` starts
+    like the 3.0.1 edition and names the 3.0.0 one.
+    """
+    link, root = urllib.parse.urlsplit(url), urllib.parse.urlsplit(base)
+    if (link.scheme, link.netloc.lower()) != (root.scheme, root.netloc.lower()):
+        return False
+    segments = link.path.split("/")
+    decoded = [urllib.parse.unquote(segment) for segment in segments]
+    if any(part in {".", ".."} or "/" in part or "\\" in part for part in decoded):
+        return False
+    root_segments = root.path.rstrip("/").split("/")
+    return segments[: len(root_segments)] == root_segments
 
 
 def status_of(url: str, timeout: float = 15.0) -> int | str:
@@ -141,11 +156,18 @@ def main() -> int:
         help="request this repository's documentation-site edition of the final release "
         "VERSION like every other link, but report a 404 there as pending, not as a "
         "failure (the edition is served after the next deployment); any other answer "
-        "for it counts as usual",
+        "for it counts as usual. With --skip-current-version, VERSION cannot be the "
+        "pyproject version",
     )
     arguments = parser.parse_args()
 
     version = current_version(ROOT)
+    if arguments.skip_current_version and arguments.pending_edition == version:
+        # The skip would win: the edition named for requesting would not be requested.
+        parser.error(
+            f"--pending-edition {version} is the pyproject version, whose links "
+            "--skip-current-version does not request; name the previous release"
+        )
     links = find_pinned_links(ROOT)
     skipped = [
         link

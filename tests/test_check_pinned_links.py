@@ -99,6 +99,17 @@ class PinnedLinkTests(unittest.TestCase):
             is_own_current_version("https://github.com/NCUPHY-LTLab/scgsim/tree/v3.0.1", "3.0.1")
         )
 
+    def test_a_url_that_leaves_the_current_version_is_not_skippable(self):
+        own = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk"
+        leaving = [
+            f"{own}/blob/v3.0.1/../v3.0.0/LICENSE",
+            f"{own}/tree/v3.0.1/%2e%2e/v3.0.0",
+            "https://ncuphy-ltlab.github.io/orcapen-sc-pdk/v3.0.1/../v3.0.0/en/",
+        ]
+        for url in leaving:
+            with self.subTest(url=url):
+                self.assertFalse(is_own_current_version(url, "3.0.1"))
+
 
 PAGES = "https://ncuphy-ltlab.github.io/orcapen-sc-pdk"
 
@@ -110,6 +121,28 @@ class PendingEditionTests(unittest.TestCase):
         self.assertFalse(is_own_edition(f"{PAGES}/v3.0.0/en/", "3.0.1"))
         self.assertFalse(is_own_edition(f"{PAGES}/v3.0.10/", "3.0.1"))
         self.assertFalse(is_own_edition("https://o.github.io/r/v3.0.1/", "3.0.1"))
+        self.assertTrue(is_own_edition(f"{PAGES}/v3.0.1/en/page.html?x=1#top", "3.0.1"))
+        # A host name is the same host in any letter case.
+        self.assertTrue(
+            is_own_edition("https://NCUPHY-LTLab.github.io/orcapen-sc-pdk/v3.0.1/", "3.0.1")
+        )
+        other_host = "https://ncuphy-ltlab.github.io@o.example/orcapen-sc-pdk/v3.0.1/"
+        self.assertFalse(is_own_edition(other_host, "3.0.1"))
+
+    def test_a_url_that_leaves_the_edition_never_matches(self):
+        leaving = [
+            f"{PAGES}/v3.0.1/../v3.0.0/en/",
+            f"{PAGES}/v3.0.1/%2e%2e/v3.0.0/en/",
+            f"{PAGES}/v3.0.1/%2E%2E/v3.0.0/en/",
+            f"{PAGES}/v3.0.1/en%2F..%2F..%2Fv3.0.0/",
+            f"{PAGES}/v3.0.1/..\\v3.0.0/en/",
+            f"{PAGES}/v3.0.1/./en/",
+            f"{PAGES}/v3.0.0/../v3.0.1/en/",
+        ]
+        for url in leaving:
+            with self.subTest(url=url):
+                self.assertFalse(is_own_edition(url, "3.0.1"))
+                self.assertFalse(is_own_edition(url, "3.0.0"))
 
     def run_main(self, arguments, answers=None, version="3.0.2", page=None):
         """Run the script on a small repository.
@@ -194,6 +227,43 @@ class PendingEditionTests(unittest.TestCase):
                 )
                 self.assertEqual(code, 1)
                 self.assertIn(f"docs/versions.md:2: {status} {PAGES}/v3.0.1/en/", output)
+
+    def test_a_404_on_a_url_that_leaves_the_pending_edition_fails(self):
+        leaving = f"{PAGES}/v3.0.1/../v3.0.0/en/"
+        code, output, requested = self.run_main(
+            ["--pending-edition", "3.0.1"], {"/v3.0.1/": 404}, page=f"[x]({leaving})\n"
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(requested, [leaving])
+        self.assertIn(f"docs/versions.md:1: 404 {leaving}", output)
+        self.assertIn("1 links checked (1 unique), 1 failed, 0 skipped, 0 pending", output)
+
+    def test_a_url_that_leaves_the_current_version_is_requested(self):
+        leaving = "https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/v3.0.2/../v3.0.0/LICENSE"
+        code, output, requested = self.run_main(
+            ["--skip-current-version"], {"/v3.0.2/": 404}, page=f"[x]({leaving})\n"
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(requested, [leaving])
+        self.assertIn(f"docs/versions.md:1: 404 {leaving}", output)
+        self.assertIn("1 links checked (1 unique), 1 failed, 0 skipped, 0 pending", output)
+
+    def test_the_pyproject_version_cannot_be_both_skipped_and_pending(self):
+        page = f"[own]({PAGES}/v3.0.2/en/)\n"
+        code, output, requested = self.run_main(
+            ["--skip-current-version", "--pending-edition", "3.0.2"], {"/v3.0.2/": 500}, page=page
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(requested, [])
+        self.assertIn("--pending-edition 3.0.2 is the pyproject version", output)
+        self.assertNotIn("links checked", output)
+        # Alone, the option still requests that edition, and only its 404 is pending.
+        code, output, requested = self.run_main(
+            ["--pending-edition", "3.0.2"], {"/v3.0.2/": 500}, page=page
+        )
+        self.assertEqual(code, 1)
+        self.assertEqual(requested, [f"{PAGES}/v3.0.2/en/"])
+        self.assertIn(f"docs/versions.md:1: 500 {PAGES}/v3.0.2/en/", output)
 
     def test_a_pending_edition_must_be_a_final_release_version(self):
         for text in ("3.0.1/en", "4.0.0rc1", "v3.0.1", ""):
