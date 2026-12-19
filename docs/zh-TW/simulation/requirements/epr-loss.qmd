@@ -37,11 +37,11 @@ plan.set_surface_epr(
 )
 ```
 
-Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven Terminal 與 Q3D 不會。`inset_margins_um` 可省略。設為 `(0.5, 1.0)` 時，SCGSim 會在距間隙邊緣（面向裸露基板的導體邊）0.5 µm 與 1 µm 處把每個表面切成帶區，並回報整個表面一列、每個邊距各一列。這些列彼此重疊，所以不要把同一表面的各列相加。每個帶區至少要 10 個格點寬，在 PDK 格點上是 0.01 µm。各列的意義，以及間隙邊緣那一條為何重要，請見 SCGSim 的 [Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/concepts/surface-epr.qmd)（英文）。
+Palace Eigenmode、Electrostatic 與 HFSS Eigenmode 會讀取它；HFSS Driven Terminal 與 Q3D 不會。`inset_margins_um` 可省略。設為 `(0.5, 1.0)` 時，SCGSim 會在距間隙邊緣（面向裸露基板的導體邊）0.5 µm 與 1 µm 處把每個表面切成帶區，並回報整個表面一列、每個邊距各一列。這些列彼此重疊，所以不要把同一表面的各列相加。每個帶區至少要 10 個格點寬，在 PDK 格點上是 0.01 µm。各列的意義，以及間隙邊緣那一條為何重要，請見 SCGSim 的 [Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/concepts/surface-epr.qmd)（英文）。
 
 ## 選擇教學
 
-| 任務 | 教學／路線 | 下載 | 能否在 3.0.0rc6 執行 |
+| 任務 | 教學／路線 | 下載 | 能否在 4.1.0 執行 |
 | --- | --- | --- | --- |
 | 焊墊 LC 模態及表面／塊材貢獻 | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
 | 遠離間隙邊緣的表面列 | [Grounded Square Pad Qubit Palace 內縮帶區](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) | [見下方](#surfacebands-downloads) | 可以 |
@@ -69,8 +69,8 @@ Palace 本徵模態執行的 `result.epr_result()` 會回傳參與率；不必�
 
 Q2D 範例為 Grounded Square Pad Qubit 的直線間隙邊緣準備局部介面場因子，用來修正靠近邊緣的帶區。進行幾何修正時，請同時檢查所選的原始母區帶、取樣區域、保留區域與回傳 Q2D 因子。
 
-::: {.callout-warning title="不能在 SCGSim 3.0.0rc6 執行"}
-把這些因子與 Palace 帶區結合的修正階段不在 SCGSim 3.0.0rc6 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。這本 notebook 保留下來，供閱讀它的模型。
+::: {.callout-warning title="不能在 SCGSim 4.1.0 執行"}
+把這些因子與 Palace 帶區結合的修正階段不在 SCGSim 4.1.0 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。這本 notebook 保留下來，供閱讀它的模型。
 :::
 
 ::: {.callout-warning title="直邊近似不代表轉角等效"}

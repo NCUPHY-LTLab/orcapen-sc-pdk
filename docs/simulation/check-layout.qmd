@@ -80,7 +80,7 @@ will. AEDT HFSS Eigenmode has its own check,
 `scgsim.aedt.EigenmodeSim.simulation_drc(plan, modeling="solid")` or
 `"thin_film"`; HFSS Driven Terminal and Q3D run the same steps when they
 prepare. A pass on one route, modeling or solver says nothing about another.
-SCGSim's [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/check-a-layout.qmd)
+SCGSim's [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/check-a-layout.qmd)
 gives every call.
 
 ## From a cell module {#cell-main-block}
@@ -144,9 +144,9 @@ and has no edge or face the meshing stage refuses. It does not promise a clean
 mesh: `mesh()` can still stop and say where.
 :::
 
-SCGSim's [layout check reference](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/specs/layout-check.qmd)
+SCGSim's [layout check reference](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/specs/layout-check.qmd)
 gives the limits of each class, and its
-[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-scope.qmd)
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-scope.qmd)
 the next step for each error.
 
 ## Other checks

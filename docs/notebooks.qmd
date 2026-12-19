@@ -21,8 +21,8 @@ section:
    [download the examples](simulation/downloads.qmd).
 
 The examples use the SCGSim this repository pins,
-[SCGSim 3.0.0rc6](https://github.com/NCUPHY-LTLab/scgsim/tree/e841f5b185ea99e7f54509a54ffb492328e0ce8a), with
-Palace 0.18.1 and AEDT 2024.2. An example "runs on 3.0.0rc6" when it uses that
+[SCGSim 4.1.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0), with
+Palace 0.18.1 and AEDT 2024.2. An example "runs on 4.1.0" when it uses that
 version's API; an example that does not says why on its page.
 
 ## Choose the calculation
@@ -73,7 +73,7 @@ version's API; an example that does not says why on its page.
 
 ## Solvers and examples
 
-| Question | Solver | Runs on 3.0.0rc6 |
+| Question | Solver | Runs on 4.1.0 |
 | --- | --- | --- |
 | [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Yes |
 | [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The Grounded Square Pad Qubit example; the finite-CPW example also asks for AC R/L and does not |
@@ -82,19 +82,18 @@ version's API; an example that does not says why on its page.
 | [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Yes |
 | [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Yes |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | No example yet |
+| [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | Palace Driven | No example yet |
 | [Cross-section Simulation](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | No; its page says why |
 
-## Not available in SCGSim 3.0.0rc6 {#not-available}
+## Not available in SCGSim 4.1.0 {#not-available}
 
 - **Q3D AC/RL.** Q3D extracts capacitance and conductance only
   ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)).
 - **HFSS Driven Modal and wave ports.** A request with one is refused
   ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)).
-- **Palace Driven**, for S-parameters with Palace
-  ([scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187)).
 - **Palace cross-sections and the Q2D surface correction**
   ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
 - **Palace Magnetostatic.**
 
-SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-calculations.qmd)
+SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-calculations.qmd)
 lists what each calculation takes and returns.
