@@ -111,6 +111,6 @@ Each calculation uses the elements as far as it can. Palace Eigenmode makes a
 inductance without resistance a junction; HFSS Driven Terminal takes two
 `LumpedPort`s and refuses a `LumpedElement`; Palace Electrostatic and Q3D
 leave the sheets open. SCGSim's
-[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-calculations.qmd)
+[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-calculations.qmd)
 gives the full table, and [Simulation DRC](check-layout.qmd) reports what the
 simulation makes of each element.

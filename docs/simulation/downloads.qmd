@@ -5,12 +5,12 @@ sidebar: simulation
 ---
 
 This page lists every simulation example once: its view, its notebook (IPYNB)
-and its editable source (QMD), and whether it runs on SCGSim 3.0.0rc6, the
+and its editable source (QMD), and whether it runs on SCGSim 4.1.0, the
 version this repository pins. It then gives the Grounded Square Pad Qubit data recorded on
 2026-11-01. [Choose a Simulation](../notebooks.qmd) says which example answers
 which question.
 
-An example **runs on 3.0.0rc6** when it uses that version's API, with stock
+An example **runs on 4.1.0** when it uses that version's API, with stock
 Palace 0.18.1 or AEDT 2024.2. An example that does not says why, with the Issue
 that tracks it; its page and downloads stay, so you can read its model. The QMD
 is the source; the IPYNB is generated from it.
@@ -19,7 +19,7 @@ is the source; the IPYNB is generated from it.
 
 ### Grounded Square Pad Qubit {#grounded-square-pad-qubit}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Palace Electrostatic | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
@@ -32,21 +32,21 @@ is the source; the IPYNB is generated from it.
 
 ### Grounded Square Pad Qubit surface bands {#grounded-square-pad-qubit-surface-bands}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Palace inset bands: prepare and run | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Palace inset bands: analyze | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 3.0.0rc6 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
+| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 4.1.0 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
 
 ### Grounded Circular Pad Qubit {#grounded-circular-pad-qubit}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 
 ### Finite-ground CPW {#finite-ground-cpw}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 | HFSS Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
@@ -57,7 +57,7 @@ is the source; the IPYNB is generated from it.
 
 ### CPW meander with airbridges {#cpw-meander}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | HFSS lumped RLC Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> | No: the coupon declares no `component_semantics` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
 | HFSS Driven Terminal, lumped ports | [View](../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.qmd" data-noresolveinput download>QMD</a> | No: the coupon declares no `component_semantics` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
@@ -65,7 +65,7 @@ is the source; the IPYNB is generated from it.
 
 ### Kosen2024 Xmon {#kosen2024-xmon}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Palace Route A Electrostatic | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Palace Route B Electrostatic | [View](../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) · <a href="../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.qmd" data-noresolveinput download>QMD</a> | Yes |
@@ -76,7 +76,7 @@ is the source; the IPYNB is generated from it.
 
 ### Geometry semantics {#geometry-semantics}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Source ownership and detached snapshots | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
 | Curves, holes and rigid occurrences | [View](../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.qmd" data-noresolveinput download>QMD</a> | Yes, without a solver |
@@ -85,7 +85,7 @@ is the source; the IPYNB is generated from it.
 
 ### TSV {#tsv}
 
-| Example | View and download | Runs on 3.0.0rc6 |
+| Example | View and download | Runs on 4.1.0 |
 | --- | --- | --- |
 | Concentric Q3D C/G | [View](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | No: the TSV cells declare an earlier `component_semantics` version ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
 | Concentric HFSS Eigenmode | [View](../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/TSV/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | No: the TSV cells declare an earlier `component_semantics` version ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
@@ -117,7 +117,7 @@ inputs and results.
 ::: {.callout-warning title="Historical data"}
 These cases were recorded with SCGSim 1.0.1, Palace 0.16.0 and AEDT 2024.2, on
 **200 nm aluminium** over 500 µm silicon. The current PDK default is
-**100 nm** aluminium, and SCGSim 3.0.0rc6 refuses Palace run folders of older
+**100 nm** aluminium, and SCGSim 4.1.0 refuses Palace run folders of older
 schemas; whether it reads these has not been checked. Use them as the record of
 those runs, not as results for the current PDK.
 :::

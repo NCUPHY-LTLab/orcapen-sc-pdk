@@ -5,8 +5,8 @@ sidebar: simulation
 
 先選擇同心焊墊模型或接地縫合 CPW 模型，再使用對應的 AEDT 教學。它的 QMD 定義確切的執行環境、幾何與數值設定。
 
-::: {.callout-warning title="這些範例不能在 SCGSim 3.0.0rc6 執行"}
-TSV cell 宣告的是較早版本的 `component_semantics`，SCGSim 3.0.0rc6 不讀取它；這些 notebook 也仍使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。端點範例還需要波連接埠，而這個版本會拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。請用它們的原始檔與模型說明來閱讀模型；先前保存的結果請連同其原始模型保留。
+::: {.callout-warning title="這些範例不能在 SCGSim 4.1.0 執行"}
+TSV cell 宣告的是較早版本的 `component_semantics`，SCGSim 4.1.0 不讀取它；這些 notebook 也仍使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。端點範例還需要波連接埠，而這個版本會拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。請用它們的原始檔與模型說明來閱讀模型；先前保存的結果請連同其原始模型保留。
 :::
 
 ## 系統與表示方式

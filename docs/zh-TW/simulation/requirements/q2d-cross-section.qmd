@@ -5,8 +5,8 @@ sidebar: simulation
 
 需要每單位長度傳輸線參數或局部直邊場模型時，使用均勻二維橫截面。有限發射器、彎角與元件轉角須以各自的三維方式詮釋。
 
-::: {.callout-warning title="兩個範例都不能在 SCGSim 3.0.0rc6 執行"}
-有限接地 CPW 範例使用較早的 SCGSim API，正在移到目前版本（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。Grounded Square Pad Qubit 局部介面範例所供應的修正階段不在 SCGSim 3.0.0rc6 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。兩頁都保留，供閱讀它們的模型。SCGSim 3.0.0rc6 本身可以用 Q2D 萃取傳輸線參數，呼叫方式見它的 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/guides/line-parameters-q2d.qmd)（英文）。
+::: {.callout-warning title="兩個範例都不能在 SCGSim 4.1.0 執行"}
+有限接地 CPW 範例使用較早的 SCGSim API，正在移到目前版本（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。Grounded Square Pad Qubit 局部介面範例所供應的修正階段不在 SCGSim 4.1.0 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。兩頁都保留，供閱讀它們的模型。SCGSim 4.1.0 本身可以用 Q2D 萃取傳輸線參數，呼叫方式見它的 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/line-parameters-q2d.qmd)（英文）。
 :::
 
 ## AEDT Q2D
@@ -23,7 +23,7 @@ sidebar: simulation
 
 ## Palace
 
-SCGSim 3.0.0rc6 沒有 Palace 橫截面計算（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
+SCGSim 4.1.0 沒有 Palace 橫截面計算（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
 
 ## SurfaceBands 下載
 

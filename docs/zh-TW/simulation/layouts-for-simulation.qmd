@@ -51,9 +51,9 @@ SCGSim 照著畫好的版圖建模，從不修補，所以圖形本身就必須�
 - **沒有導體只在一個點碰到模型外框。**
 
 SCGSim 自己的頁面以附尺寸的例子說明每條規則：
-[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-scope.qmd)（規則，以及每種失敗由誰修）、
-[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-geometry.qmd)（它建過的圖形）與
-[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/known-geometry-problems.qmd)（皆為英文）。
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-scope.qmd)（規則，以及每種失敗由誰修）、
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-geometry.qmd)（它建過的圖形）與
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/known-geometry-problems.qmd)（皆為英文）。
 [Simulation DRC](check-layout.qmd) 能在幾秒內依這些規則檢查版圖。
 
 ## 目前可以模擬的 OrcaPen cell {#ready-cells}
@@ -62,4 +62,4 @@ SCGSim 自己的頁面以附尺寸的例子說明每條規則：
 - `small_airbridge_chip()`，同一個 job 會連同兩個集總連接埠一起檢查。
 - Kosen2024 Xmon，用於它的 Palace 範例。
 
-CPW 蜿蜒線試片（`cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`）沒有宣告 `component_semantics`，TSV cell 宣告的是較早的版本，所以 SCGSim 3.0.0rc6 目前還不能建出它們（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。
+CPW 蜿蜒線試片（`cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`）沒有宣告 `component_semantics`，TSV cell 宣告的是較早的版本，所以 SCGSim 4.1.0 目前還不能建出它們（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。

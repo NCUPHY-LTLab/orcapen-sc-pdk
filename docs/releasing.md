@@ -75,23 +75,55 @@ gh run list --branch develop --event push --commit "$(git rev-parse origin/devel
 The log lists the merges since the last release; release when it is not empty.
 Every run in the run list must end in `success`.
 
+The push checks on `develop` can still be running when you start. Steps 1 and
+2 may begin meanwhile. If a check fails, stop the release and fix `develop`
+first. Before step 3, list the runs again for the commit that the preparation
+pull request merged into `develop`; all of them must be `success`.
+
+Write the draft files the steps name (`release-issue.md`, `prepare.md`,
+`notes.md`, `promotion.md`, `sync.md`, `body.md`) in a directory outside the
+checkout, so that no `git` command can pick them up. `DRAFTS` names it, and
+every command below reads and writes a draft as `"$DRAFTS/<name>.md"`.
+
+```bash
+DRAFTS="$HOME/orcapen-release-drafts"
+mkdir -p "$DRAFTS"
+```
+
+Keep one shell for the whole release. If a new shell is unavoidable, set again
+every variable the remaining steps read:
+
+- `DRAFTS`, above;
+- `VERSION` and `ISSUE`, set in step 1 (the release-candidate section sets
+  `VERSION` for a release candidate);
+- `PREVIOUS`, set above: the release that was Latest when you started, not
+  the result of running the lookup again after publishing, which names
+  `VERSION`;
+- `RUN`, the workflow run id that step 6 sets (step 2 of the release-candidate
+  section for a release candidate), and `PAGES_RUN`, set in step 5 and read
+  only to rerun a failed Pages run.
+
 ## Release steps {#release-steps}
 
 ### 1. Open the release Issue {#open-the-release-issue}
 
 Preview the generated list. Its highest group decides the bump
-([labels](#labels)); "Other changes" alone means a PATCH.
+([labels](#labels)); "Other changes" alone means a PATCH. Set `VERSION` to the
+result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
+exists. Steps 2 to 9 read both variables; "Before you start" lists what to set
+again if you must open a new shell.
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
   -f tag_name=next -f target_commitish=develop \
   -f previous_tag_name="v$PREVIOUS" --jq .body
 VERSION=3.0.2    # the release being made
-gh issue create --title "OrcaPen SC PDK $VERSION" --body-file release-issue.md
+gh issue create --title "OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/release-issue.md"
 ```
 
-`release-issue.md` states the version, the label that decided it and the pull
-requests the release contains. Write `ISSUE` as the new Issue's number:
+The draft `release-issue.md` states the version, the label that decided it and
+the pull requests the release contains. Write `ISSUE` as the new Issue's number:
 
 ```bash
 ISSUE=190        # the release Issue's number
@@ -122,11 +154,15 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    ```
 
 3. **Versions pages.** In `docs/home/versions.md` and
-   `docs/zh-TW/home/versions.md`, add the previous release's row under the
-   current row. Copy the row below it and change the version; the English page
-   links the `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`.
-4. **Earlier documentation.** Append the previous release's documentation
-   archive to `docs/releases-history.json`. Pages downloads each listed
+   `docs/zh-TW/home/versions.md`, add a row for `PREVIOUS` (the release that
+   was Latest until now) under the current row. Copy the row that is already
+   below the current row, from the same page, and change its version to
+   `$PREVIOUS` everywhere in the row. The English page links the
+   `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`. The two pages
+   word their rows differently, so copy each page's own row; do not carry the
+   text from one page to the other.
+4. **Earlier documentation.** Append the archive of `PREVIOUS` (not of
+   `VERSION`) as the last entry of `docs/releases-history.json`. Pages downloads each listed
    archive and serves it under `/v<version>/`
    ([Documentation & Website](docs-publishing.md#preserve-released-documentation)).
    This prints the SHA-256 for the entry:
@@ -136,7 +172,7 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
      awk '$2 == "docs-site.tar.gz" {print $1}'
    ```
 
-   The entry, here for 3.0.0:
+   The entry, here for `PREVIOUS` 3.0.0 (made while releasing 3.0.1):
 
    ```json
    {
@@ -151,34 +187,82 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    pages (anchor `#upgrading-from-Nx`) with every breaking change and what
    users change, linked from Get Started, Overview and the README.
 6. **Pinned links.** Check that links to fixed external versions resolve. The
-   new tag does not exist yet, so its links are listed, not requested.
+   new tag does not exist yet, so its links are listed as skipped, not
+   requested. The edition of `PREVIOUS` that item 3 just linked is served only
+   after this release is deployed, so its two links, one on each Versions
+   page, fail here with 404 and the command exits 1. That is expected. Every
+   other link must answer. Step 8 runs the check again after deployment, and
+   there nothing may fail. This item's evidence is the summary line and the
+   two failing lines.
 
    ```bash
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
-Commit, push and open the pull request. Its body follows the pull request
-template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open until
-step 8) and the [release notes draft](#release-notes) between the two marker
-lines shown there.
+Commit, push and open the pull request. Add exactly the files listed below
+with the merge conditions, not `git commit -a`. Its body follows the pull
+request template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open
+until step 8) and the [release notes draft](#release-notes) between the two
+marker lines shown there. In the template, the label comment asks for an
+impact label; a release pull request takes `release` instead. Under
+Acceptance, put one box for each of items 1 to 6 above that applies (a release
+candidate leaves out items 3 and 4; item 5 is for a MAJOR release) and for the
+checks and diff below, each with its evidence: the command's output line, or
+the CI run. Tick a box when you open the pull request if its evidence exists
+then. CI first runs when the pull request opens, so leave the box for the
+checks unticked, and tick it with the run once CI finishes (editing the
+description starts no CI run). The 3.0.2 preparation pull request did this.
+Boundaries stays empty unless a review finding was answered `document` or
+`observe`.
+Under CI change and Open decisions write "None." when nothing applies.
 
 ```bash
-git commit -am "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
+git add pyproject.toml uv.lock README.md docs/home/versions.md \
+  docs/zh-TW/home/versions.md docs/releases-history.json
+```
+
+For a MAJOR release, also add the four pages that item 5 links from:
+
+```bash
+git add docs/getting-started.md docs/zh-TW/getting-started.md \
+  docs/index.qmd docs/zh-TW/index.qmd
+```
+
+```bash
+git commit -m "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
 git push -u origin "release/$ISSUE-prepare-$VERSION"
 gh pr create --base develop --label release \
-  --title "Prepare develop for OrcaPen SC PDK $VERSION" --body-file prepare.md
+  --title "Prepare develop for OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/prepare.md"
 ```
 
 Merge it with a merge commit when all three hold:
 
 - `gh pr checks <pr>` lists `orcapen-ci` and `cross-review-gate` as `pass`.
-  `cross-review-gate` reports only after the Codex review is posted.
+  `cross-review-gate` reports only after the Codex review is posted. The
+  checks take about 20 minutes, so a wait of that length is normal. Watch them
+  with `gh pr checks <pr> --watch`.
 - `git diff --stat origin/develop...HEAD` lists only `pyproject.toml`,
   `uv.lock`, `README.md`, the two Versions pages and
-  `docs/releases-history.json`, plus the pages that link the upgrade section
-  for a MAJOR release. A release candidate leaves out
+  `docs/releases-history.json`, plus, for a MAJOR release,
+  `docs/getting-started.md`, `docs/index.qmd` and their `docs/zh-TW/` twins,
+  which link the upgrade section. A release candidate leaves out
   `docs/releases-history.json`.
 - The release notes draft has every section of [Release notes](#release-notes).
+
+When Codex or a reviewer raises a finding, make a fix round. A plain push does
+not start a new Codex review, so do all of this:
+
+1. Answer each finding on the pull request and resolve its conversation. The
+   rulesets require every conversation to be resolved before a merge.
+2. Convert the pull request to a draft (`gh pr ready <pr> --undo`).
+3. Push the fixes.
+4. Mark the pull request Ready again (`gh pr ready <pr>`). Codex reviews again
+   when it becomes Ready.
+
+Editing the pull request description starts no CI run. CI starts when a pull
+request is opened, reopened, pushed to or marked Ready, so each fix round runs
+the checks again, about 20 minutes.
 
 ```bash
 gh pr merge <pr> --merge
@@ -188,11 +272,14 @@ gh pr merge <pr> --merge
 
 ```bash
 gh pr create --base main --head develop --label release \
-  --title "Promote develop to main: OrcaPen SC PDK $VERSION" --body-file promotion.md
+  --title "Promote develop to main: OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/promotion.md"
 ```
 
 Use the pull request template. Link the release Issue on its `Issue:` line and
-write `Refs #$ISSUE`, so the Issue stays open until step 8. The body states:
+write `Refs #$ISSUE`, so the Issue stays open until step 8. The six headings
+below replace the template's Acceptance list, and the evidence goes under
+**Validation**, as in the 3.0.2 promotion pull request. The body states:
 
 - **Version and intent:** the version, the bump and why.
 - **Supported consumers:** who uses this release and how they install it.
@@ -210,9 +297,19 @@ gh pr checks <promotion-pr>
 gh pr merge <promotion-pr> --merge
 ```
 
-Merge only when `orcapen-ci` and `cross-review-gate` show `pass`. Use a merge
-commit: a squash or rebase would put commits on `main` that `develop` lacks,
-and later promotions would conflict.
+Merge only when `orcapen-ci` and `cross-review-gate` show `pass`; they take
+about 20 minutes. Use a merge commit: a squash or rebase would put commits on
+`main` that `develop` lacks, and later promotions would conflict.
+
+The head of a promotion pull request is `develop`, so a push to the
+preparation branch does not change it. When a review finding on a promotion
+pull request needs a change: answer the finding and resolve its conversation
+as in step 2, convert the promotion pull request to a draft
+(`gh pr ready <promotion-pr> --undo`), merge the fix into `develop` through its
+own pull request, and mark the promotion pull request Ready
+(`gh pr ready <promotion-pr>`) once its head includes the fix. CI and the Codex
+review run again when it becomes Ready. A hotfix pull request has its own head;
+see [hotfix](#hotfix).
 
 From here to step 6, work without a break: once Pages deploys, the live site
 tells users to install `v$VERSION`, which does not exist until step 6 pushes
@@ -256,13 +353,14 @@ Take the notes from the merged preparation pull request of step 2:
 
 ```bash
 gh pr view <prepare-pr> --json body --jq .body | tr -d '\r' |
-  sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' > notes.md
+  sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' \
+  > "$DRAFTS/notes.md"
 ASSETS=$(mktemp -d)
 gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
 (cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
 gh release create "v$VERSION" --verify-tag --latest \
   --title "OrcaPen SC PDK $VERSION" \
-  --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
+  --notes-file "$DRAFTS/notes.md" --generate-notes --notes-start-tag "v$PREVIOUS" \
   "$ASSETS/docs-site.tar.gz" "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
 ```
 
@@ -330,7 +428,7 @@ merge commit:
 git switch -c "sync/v$VERSION" origin/main
 git push -u origin "sync/v$VERSION"
 gh pr create --base develop --label release \
-  --title "Bring v$VERSION back to develop" --body-file sync.md
+  --title "Bring v$VERSION back to develop" --body-file "$DRAFTS/sync.md"
 ```
 
 Resolve any conflict on that branch with `git merge origin/develop`.
@@ -355,7 +453,7 @@ uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@
 
 ### Highlights
 
-- One line per change a user notices, with its Issue or pull request (#168).
+- One line per change a user notices, with its Issue and pull request (#168, #170).
 
 ### Breaking changes and how to upgrade
 
@@ -380,6 +478,11 @@ None.
 - **Opening sentence:** the bump and what projects on the previous release
   must do.
 - **Highlights:** the changes users notice, a few lines, not every pull request.
+  Name both the Issue and the pull request when a change has both, Issue
+  first, as in "(#177, #180)". A release with only tooling changes has no
+  change in the package or the documentation to report; give one line that
+  names the tooling, as release 3.0.2 did ("Repository tooling: CI runs both
+  Python versions in parallel, ...").
 - **Breaking changes and how to upgrade:** for a MAJOR release, each breaking
   change in one line and a link to the "Upgrading from N.x" section.
 - **Layouts to rebuild:** the cells and parameters whose layouts change, with
@@ -387,7 +490,9 @@ None.
   [rule fix](#version-numbers) of a PATCH.
 - **Known limits:** open problems users can meet, with their Issues.
 - **Assets:** the files attached in step 7; a release candidate has no
-  `docs-site.tar.gz`.
+  `docs-site.tar.gz`. Replace every `X.Y.Z` in the draft with `$VERSION`,
+  including the install command and the two package file names here, for
+  example `orcapen_sc_pdk-3.0.2.tar.gz`.
 
 ## MAJOR releases start with a release candidate {#major-releases-start-with-a-release-candidate}
 
@@ -398,7 +503,9 @@ and the documentation site do not change.
 1. Run [step 1](#open-the-release-issue), then [step 2](#prepare-develop) with
    `VERSION` set to the RC version, `X.Y.ZrcN` with N counting from 1, and
    without the Versions rows and the history entry (items 3 and 4); those come
-   with the final version. The notes draft lists the breaking changes.
+   with the final version. The notes draft lists the breaking changes. In
+   item 6 nothing may fail: a release candidate adds no row for `PREVIOUS`, so
+   every archived edition answers.
 
    ```bash
    VERSION=4.0.0rc1   # the release candidate being made
@@ -425,13 +532,14 @@ and the documentation site do not change.
 
    ```bash
    gh pr view <prepare-pr> --json body --jq .body | tr -d '\r' |
-     sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' > notes.md
+     sed '1,/^<!-- release-notes:start -->/d; /^<!-- release-notes:end -->/,$d' \
+     > "$DRAFTS/notes.md"
    ASSETS=$(mktemp -d)
    gh run download "$RUN" --name "release-candidate-v$VERSION" --dir "$ASSETS"
    (cd "$ASSETS" && shasum -a 256 -c SHA256SUMS)
    gh release create "v$VERSION" --verify-tag --prerelease --latest=false \
      --title "OrcaPen SC PDK $VERSION" \
-     --notes-file notes.md --generate-notes --notes-start-tag "v$PREVIOUS" \
+     --notes-file "$DRAFTS/notes.md" --generate-notes --notes-start-tag "v$PREVIOUS" \
      "$ASSETS"/dist/* "$ASSETS/SHA256SUMS"
    ```
 
@@ -451,7 +559,7 @@ and the documentation site do not change.
 | 5 | The Pages run failed. | Nothing is deployed and nothing is tagged; the site still shows `PREVIOUS`. Rerun it with `gh run rerun "$PAGES_RUN" --failed` if the failure is transient (a download or runner error). Otherwise fix the cause in a pull request into `develop` and promote again from step 3; `VERSION` stays the same. |
 | 6 | The tag cannot be pushed. | The site is live and its install command names a tag that does not exist. Push the tag as soon as the cause is fixed. If it cannot be pushed the same day, record this on the release Issue and ask the maintainer. |
 | 6 | **Prepare release** failed after the tag was pushed. | The tag exists, so the site's install command works; only the release page is missing. Rerun with `gh run rerun "$RUN" --failed` for a transient failure. If a check failed, record it on the release Issue and leave the tag: moving or deleting a published tag is the maintainer's decision. A fix ships as the next PATCH. |
-| 7 | `gh release create` failed. | If `gh release view "v$VERSION"` finds no release, run step 7 again. If the release exists but lacks files, add them with `gh release upload "v$VERSION" <file>...`. To correct published notes, save the whole body with `gh release view "v$VERSION" --json body --jq .body > body.md`, correct it and run `gh release edit "v$VERSION" --notes-file body.md`. |
+| 7 | `gh release create` failed. | If `gh release view "v$VERSION"` finds no release, run step 7 again. If the release exists but lacks files, add them with `gh release upload "v$VERSION" <file>...`. To correct published notes, save the whole body with `gh release view "v$VERSION" --json body --jq .body > "$DRAFTS/body.md"`, correct it and run `gh release edit "v$VERSION" --notes-file "$DRAFTS/body.md"`. |
 
 ## Rollback and hotfix {#hotfix}
 
@@ -472,7 +580,10 @@ and the documentation site do not change.
   The pull request goes into `main`, not `develop`. It is labeled `bug`,
   carries the fix and the step 2 changes for `$VERSION`, and writes
   `Refs #$ISSUE` for the release Issue. Then run steps 4 to 9; step 9 brings
-  the fix back into `develop`.
+  the fix back into `develop`. Fix a review finding on the hotfix pull request
+  on its own branch: answer it and resolve its conversation, convert the pull
+  request to a draft (`gh pr ready <pr> --undo`), push the fix to
+  `hotfix/$VERSION`, and mark it Ready again (`gh pr ready <pr>`).
 - **A published tag stays where it is.** Users pin it; a PATCH release
   replaces a faulty one.
 

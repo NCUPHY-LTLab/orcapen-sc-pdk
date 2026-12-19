@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "cd3eecd284282a44600de96fa33a0b5320a92b6b"
+scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
 ---
 
 This is the [Floating Square Pad Qubit Eigenmode example](../FloatingSquarePadQubit/palace_eigenmode.qmd)
@@ -43,7 +43,7 @@ This notebook builds the case and writes a run folder, then runs it on this
 machine and reads what the run returns. To run on a cluster instead, stop
 before **Run on this machine** and send the run folder there.
 
-This example uses SCGSim [`cd3eecd`](https://github.com/NCUPHY-LTLab/scgsim/commit/cd3eecd284282a44600de96fa33a0b5320a92b6b),
+This example uses SCGSim [`v4.1.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0),
 the revision this repository pins. The Grounded Square Pad Qubit band example ran on stock
 Palace 0.18.1; this notebook has not been run yet. LiteratureCentral MA/MS/SA
 films are model assumptions, not measured loss.
