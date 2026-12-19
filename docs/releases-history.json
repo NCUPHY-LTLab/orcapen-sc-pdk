@@ -22,5 +22,11 @@
     "tag": "v3.0.2",
     "asset": "docs-site.tar.gz",
     "sha256": "259f0094a9d83930a21b0eb7ea16c77f69dc59b531fdafd7ec89be8fc9b64a6f"
+  },
+  {
+    "version": "3.0.3",
+    "tag": "v3.0.3",
+    "asset": "docs-site.tar.gz",
+    "sha256": "18670996045a75a1352c866ec4a248a09ef631aa7029bd2098710c5231229f76"
   }
 ]
