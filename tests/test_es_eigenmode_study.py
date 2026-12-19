@@ -308,7 +308,9 @@ def test_eigenmode_job_script_names_the_attempt_and_gives_srun_the_threads():
         setup_commands=(*prepare.OPEN_MPI, *prepare.JOB_CHECKS),
         petsc_options=(),
     )
-    script = render_script(execution, config_schema="test-input", convergence_declared=False)
+    script = render_script(
+        execution, config_schema="test-input", convergence_declared=False, mesh="palace.msh"
+    )
     job_name = f"orcapen-{CASE}-2026-12-17.a2-eigenmode"
     assert f"#SBATCH --job-name={job_name}" in script.splitlines()
     assert re.fullmatch(r"[A-Za-z0-9._-]+", job_name)

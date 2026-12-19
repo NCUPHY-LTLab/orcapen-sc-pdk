@@ -52,12 +52,12 @@ conductor edges that face bare substrate, and reports a row for the whole
 surface and one for each margin. The rows overlap, so do not add the rows of one
 surface. Each band must be at least 10 grid steps wide, 0.01 µm on the PDK's
 grid. SCGSim's
-[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/concepts/surface-epr.qmd)
+[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/concepts/surface-epr.qmd)
 explains the rows and why the strip at the gap edge matters.
 
 ## Choose a tutorial
 
-| Task | Tutorial / route | Downloads | Runs on 3.0.0rc6 |
+| Task | Tutorial / route | Downloads | Runs on 4.1.0 |
 | --- | --- | --- | --- |
 | Pad LC mode and surface/bulk contributions | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
 | Surface rows away from the gap edges | [Grounded Square Pad Qubit Palace inset bands](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) | [Below](#surfacebands-downloads) | Yes |
@@ -95,9 +95,9 @@ straight gap edges, meant to correct the bands near the edge. For a geometric
 correction, inspect the selected original-parent bands, sampled region,
 retained region, and returned Q2D factor together.
 
-::: {.callout-warning title="Does not run on SCGSim 3.0.0rc6"}
+::: {.callout-warning title="Does not run on SCGSim 4.1.0"}
 The correction stage that combines these factors with the Palace bands is not
-in SCGSim 3.0.0rc6
+in SCGSim 4.1.0
 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). The notebook
 stays for its model.
 :::

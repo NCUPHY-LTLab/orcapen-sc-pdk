@@ -13,7 +13,7 @@ sidebar: simulation
 
 ## 選擇教學
 
-| 後端 | 教學 | 檢查項目 | 能否在 3.0.0rc6 執行 |
+| 後端 | 教學 | 檢查項目 | 能否在 4.1.0 執行 |
 | --- | --- | --- | --- |
 | Palace | [Grounded Square Pad Qubit 靜電](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 電位參考、邊界、網格與回傳電容 | 可以 |
 | Palace | [Xmon，Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | 覆晶量子位元，金屬為零厚度薄片（Route A）或保留厚度（Route B） | 可以 |
@@ -29,6 +29,6 @@ Xmon notebook 的 IPYNB 與 QMD 請到[下載](../downloads.qmd#kosen2024-xmon)�
 
 ## 不提供的計算 {#not-available}
 
-SCGSim 3.0.0rc6 用 Q3D 萃取電容與電導，不萃取交流電阻與電感、迴路或互感（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。有限 CPW 的 Q3D notebook 也要求 AC R/L，所以不能在這個版本執行。
+SCGSim 4.1.0 用 Q3D 萃取電容與電導，不萃取交流電阻與電感、迴路或互感（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。有限 CPW 的 Q3D notebook 也要求 AC R/L，所以不能在這個版本執行。
 
 自然模態請接續閱讀[共振與本徵模態](eigenmode.qmd)；均勻傳輸線請見[橫截面模擬](q2d-cross-section.qmd)。

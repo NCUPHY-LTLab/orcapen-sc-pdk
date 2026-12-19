@@ -92,11 +92,11 @@ already meet its rules. These four refuse most layouts that fail:
 - **No conductor reaches the model's outline at a single point.**
 
 SCGSim's own pages give each rule with dimensioned examples:
-[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-scope.qmd)
+[Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-scope.qmd)
 (the rules and who fixes each failure),
-[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/supported-geometry.qmd)
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-geometry.qmd)
 (the patterns it has built) and
-[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/e841f5b185ea99e7f54509a54ffb492328e0ce8a/docs/reference/known-geometry-problems.qmd).
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/known-geometry-problems.qmd).
 [Simulation DRC](check-layout.qmd) checks a layout against them in seconds.
 
 ## OrcaPen cells you can simulate today {#ready-cells}
@@ -110,6 +110,6 @@ SCGSim's own pages give each rule with dimensioned examples:
 
 The CPW–meander coupons (`cpw_meander_airbridge_lumped_coupon()` and
 `cpw_meander_airbridge_wave_coupon()`) declare no `component_semantics`, and
-the TSV cells declare an earlier version of it, so SCGSim 3.0.0rc6 cannot
+the TSV cells declare an earlier version of it, so SCGSim 4.1.0 cannot
 build them yet
 ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)).
