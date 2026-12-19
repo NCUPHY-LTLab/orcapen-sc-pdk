@@ -73,7 +73,9 @@ gh run list --branch develop --event push --commit "$(git rev-parse origin/devel
 ```
 
 The log lists the merges since the last release; release when it is not empty.
-Every run in the run list must end in `success`.
+Every run in the run list must end in `success`. A run that was cancelled
+because a newer commit replaced it does not count; look at the runs of the
+head commit above.
 
 The push checks on `develop` can still be running when you start. Steps 1 and
 2 may begin meanwhile. If a check fails, stop the release and fix `develop`
@@ -108,7 +110,10 @@ every variable the remaining steps read:
 ### 1. Open the release Issue {#open-the-release-issue}
 
 Preview the generated list. Its highest group decides the bump
-([labels](#labels)); "Other changes" alone means a PATCH. Set `VERSION` to the
+([labels](#labels)): "Breaking changes" is MAJOR, "New features" MINOR, and
+"Fixes" or "Documentation" PATCH. "Other changes" holds the pull requests
+without a label, which do not raise the bump, so "Other changes" alone means a
+PATCH. Set `VERSION` to the
 result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
 exists. Steps 2 to 9 read both variables; "Before you start" lists what to set
 again if you must open a new shell.
@@ -122,8 +127,15 @@ gh issue create --title "OrcaPen SC PDK $VERSION" \
   --body-file "$DRAFTS/release-issue.md"
 ```
 
-The draft `release-issue.md` states the version, the label that decided it and
-the pull requests the release contains. Write `ISSUE` as the new Issue's number:
+The draft `release-issue.md` is written in Traditional Chinese, like every
+Issue in this repository. It states the version, the label that decided it and
+the pull requests the release contains, and has one acceptance box for each of:
+the preparation pull request merged; the promotion pull request merged into
+`main`; the tag pushed and Prepare release succeeded; the GitHub release
+published with its four files; the step 8 checks passed and `develop` compared
+with `main`. Issue
+[#209](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/209) is an
+example. Write `ISSUE` as the new Issue's number:
 
 ```bash
 ISSUE=190        # the release Issue's number
@@ -144,10 +156,17 @@ it into the pages, the version menu and the badge; a test finds every place in
 git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 ```
 
-1. **Version.** Set `version = "$VERSION"` in `pyproject.toml`, then run
-   `uv lock`. It reports only `Updated orcapen-sc-pdk v$PREVIOUS -> v$VERSION`.
-2. **README.** Run the version test and change each line it reports to
-   `$VERSION`; run it again until it passes.
+1. **Version.** `uv version` sets `version` in `pyproject.toml` and updates
+   `uv.lock` in the same step; it changes nothing else. `--no-sync` leaves
+   your environment alone. It reports `orcapen-sc-pdk $PREVIOUS => $VERSION`.
+
+   ```bash
+   uv version --no-sync "$VERSION"
+   ```
+
+2. **README.** Change each line of `README.md` that names `$PREVIOUS` to
+   `$VERSION`, then run the version test; if it reports another line, change
+   it and run the test again until it passes.
 
    ```bash
    uv run python -m pytest tests/test_docs_versioning.py -k VersionSourceTests
@@ -155,9 +174,10 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 
 3. **Versions pages.** In `docs/home/versions.md` and
    `docs/zh-TW/home/versions.md`, add a row for `PREVIOUS` (the release that
-   was Latest until now) under the current row. Copy the row that is already
-   below the current row, from the same page, and change its version to
-   `$PREVIOUS` everywhere in the row. The English page links the
+   was Latest until now) directly under the current row. Copy the first row
+   below the current row, from the same page (it is the release before
+   `PREVIOUS`), paste the copy between the current row and that row, and change
+   its version to `$PREVIOUS` everywhere in the copy. The English page links the
    `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`. The two pages
    word their rows differently, so copy each page's own row; do not carry the
    text from one page to the other.
@@ -165,11 +185,16 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    `VERSION`) as the last entry of `docs/releases-history.json`. Pages downloads each listed
    archive and serves it under `/v<version>/`
    ([Documentation & Website](docs-publishing.md#preserve-released-documentation)).
-   This prints the SHA-256 for the entry:
+   This reads the SHA-256 from that release's `SHA256SUMS` and appends the
+   entry; `git diff` then shows only the new entry:
 
    ```bash
-   gh release download "v$PREVIOUS" --pattern SHA256SUMS --output - |
-     awk '$2 == "docs-site.tar.gz" {print $1}'
+   SHA=$(gh release download "v$PREVIOUS" --pattern SHA256SUMS --output - |
+     awk '$2 == "docs-site.tar.gz" {print $1}')
+   jq --arg v "$PREVIOUS" --arg sha "$SHA" \
+     '. + [{version: $v, tag: "v\($v)", asset: "docs-site.tar.gz", sha256: $sha}]' \
+     docs/releases-history.json > "$DRAFTS/history.json" &&
+     mv "$DRAFTS/history.json" docs/releases-history.json
    ```
 
    The entry, here for `PREVIOUS` 3.0.0 (made while releasing 3.0.1):
@@ -210,7 +235,8 @@ candidate leaves out items 3 and 4; item 5 is for a MAJOR release) and for the
 checks and diff below, each with its evidence: the command's output line, or
 the CI run. Tick a box when you open the pull request if its evidence exists
 then. CI first runs when the pull request opens, so leave the box for the
-checks unticked, and tick it with the run once CI finishes (editing the
+checks unticked, and tick it with the run once CI finishes: edit the draft file,
+then run `gh pr edit <pr> --body-file "$DRAFTS/prepare.md"` (editing the
 description starts no CI run). The 3.0.2 preparation pull request did this.
 Boundaries stays empty unless a review finding was answered `document` or
 `observe`.
@@ -228,6 +254,9 @@ git add docs/getting-started.md docs/zh-TW/getting-started.md \
   docs/index.qmd docs/zh-TW/index.qmd
 ```
 
+Write the commit message like the repository's other commits; an agent adds
+its usual co-author line, and nothing else is needed.
+
 ```bash
 git commit -m "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
 git push -u origin "release/$ISSUE-prepare-$VERSION"
@@ -236,9 +265,14 @@ gh pr create --base develop --label release \
   --body-file "$DRAFTS/prepare.md"
 ```
 
+`gh pr create` opens the pull request Ready, not as a draft, so CI and the
+Codex review start at once.
+
 Merge it with a merge commit when all three hold:
 
-- `gh pr checks <pr>` lists `orcapen-ci` and `cross-review-gate` as `pass`.
+- `gh pr checks <pr>` lists `orcapen-ci` and `cross-review-gate` as `pass`. It
+  lists other checks too, such as `signal`; only these two are required.
+  `orcapen-ci` appears only after the other jobs finish.
   `cross-review-gate` reports only after the Codex review is posted. The
   checks take about 20 minutes, so a wait of that length is normal. Watch them
   with `gh pr checks <pr> --watch`.

@@ -45,7 +45,7 @@ git log --oneline --first-parent "v$PREVIOUS"..origin/develop
 gh run list --branch develop --event push --commit "$(git rev-parse origin/develop)"
 ```
 
-`git log` 列出上次發布後的合併；不是空的就發布。`gh run list` 列出的每個執行都必須是 `success`。
+`git log` 列出上次發布後的合併；不是空的就發布。`gh run list` 列出的每個執行都必須是 `success`。被新 commit 取代而取消的執行不算；看上面那個 head commit 的執行。
 
 開始時，`develop` 的 push 檢查可能還在執行；這時可以先做第 1、2 步。有檢查失敗就停下發布，先修好 `develop`。開第 3 步的推進 PR 之前，再列一次準備 PR 合併進 `develop` 的那個 commit 的執行，每一個都必須是 `success`。
 
@@ -67,7 +67,7 @@ mkdir -p "$DRAFTS"
 
 ### 1. 開發布 Issue {#open-the-release-issue}
 
-先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）；只有「Other changes」就是 PATCH。在 `gh issue create` 那一行之前，先依結果設好 `VERSION`；Issue 一建立，就設好 `ISSUE`。第 2 到 9 步都會讀這兩個變數；不得不開新的 shell 時，要重新設定哪些變數，見「開始之前」。
+先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）：「Breaking changes」是 MAJOR，「New features」是 MINOR，「Fixes」或「Documentation」是 PATCH。「Other changes」是沒有 label 的 PR，不會拉高版號，所以只有「Other changes」就是 PATCH。在 `gh issue create` 那一行之前，先依結果設好 `VERSION`；Issue 一建立，就設好 `ISSUE`。第 2 到 9 步都會讀這兩個變數；不得不開新的 shell 時，要重新設定哪些變數，見「開始之前」。
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
@@ -78,7 +78,7 @@ gh issue create --title "OrcaPen SC PDK $VERSION" \
   --body-file "$DRAFTS/release-issue.md"
 ```
 
-草稿 `release-issue.md` 寫明版本、決定版號的 label，以及這一版包含的 PR。把新 Issue 的編號記為 `ISSUE`：
+草稿 `release-issue.md` 和本儲存庫的每張 Issue 一樣用繁體中文寫。它寫明版本、決定版號的 label，以及這一版包含的 PR，並各有一個驗收方塊：準備 PR 合併；推進 PR 合併進 `main`；標籤推送且 Prepare release 成功；GitHub Release 發布且四個檔案齊全；第 8 步檢查通過且 `develop` 與 `main` 已比對。Issue [#209](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/209) 是一個範例。把新 Issue 的編號記為 `ISSUE`：
 
 ```bash
 ISSUE=190        # 發布 Issue 的編號
@@ -94,19 +94,28 @@ MINOR 或 MAJOR 版本要先對架構入口 [#147](https://github.com/NCUPHY-LTL
 git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
 ```
 
-1. **版本。** 把 `pyproject.toml` 改成 `version = "$VERSION"`，再執行 `uv lock`。它只回報 `Updated orcapen-sc-pdk v$PREVIOUS -> v$VERSION`。
-2. **README。** 執行版本測試，把它指出的每一行改成 `$VERSION`；再執行一次，直到通過。
+1. **版本。** `uv version` 會設定 `pyproject.toml` 的 `version`，並同時更新 `uv.lock`，不改其他東西。`--no-sync` 不動你的環境。它回報 `orcapen-sc-pdk $PREVIOUS => $VERSION`。
+
+   ```bash
+   uv version --no-sync "$VERSION"
+   ```
+
+2. **README。** 把 `README.md` 中寫著 `$PREVIOUS` 的每一行改成 `$VERSION`，再執行版本測試；若它又指出其他行，改完再執行，直到通過。
 
    ```bash
    uv run python -m pytest tests/test_docs_versioning.py -k VersionSourceTests
    ```
 
-3. **版本頁。** 在 `docs/home/versions.md` 與 `docs/zh-TW/home/versions.md` 目前版本那一列的下方，加上 `PREVIOUS`（到現在為止的 Latest）的一列。複製同一頁中已經在下面的那一列，把列中每一處版本都改成 `$PREVIOUS`。英文頁連到 `/v$PREVIOUS/en/` 版文件，中文頁連到 `/v$PREVIOUS/`。兩頁的列文字不同，各自複製自己那一頁的列，不要把一頁的文字帶到另一頁。
-4. **較早的文件。** 把 `PREVIOUS`（不是 `VERSION`）的文件封存檔加到 `docs/releases-history.json` 的最後一筆。Pages 會下載清單中的每個封存檔，放在 `/v<版本>/` 下提供（見[文件與網站](docs-publishing.md#preserve-released-documentation)）。下列命令印出這一筆要填的 SHA-256：
+3. **版本頁。** 在 `docs/home/versions.md` 與 `docs/zh-TW/home/versions.md` 目前版本那一列的正下方，加上 `PREVIOUS`（到現在為止的 Latest）的一列。複製同一頁中目前版本那一列下面的第一列（它是 `PREVIOUS` 的前一版），貼在目前版本那一列與它之間，把複本中每一處版本都改成 `$PREVIOUS`。英文頁連到 `/v$PREVIOUS/en/` 版文件，中文頁連到 `/v$PREVIOUS/`。兩頁的列文字不同，各自複製自己那一頁的列，不要把一頁的文字帶到另一頁。
+4. **較早的文件。** 把 `PREVIOUS`（不是 `VERSION`）的文件封存檔加到 `docs/releases-history.json` 的最後一筆。Pages 會下載清單中的每個封存檔，放在 `/v<版本>/` 下提供（見[文件與網站](docs-publishing.md#preserve-released-documentation)）。下列命令從該 Release 的 `SHA256SUMS` 讀出 SHA-256 並加上這一筆；之後 `git diff` 只會顯示新增的這一筆：
 
    ```bash
-   gh release download "v$PREVIOUS" --pattern SHA256SUMS --output - |
-     awk '$2 == "docs-site.tar.gz" {print $1}'
+   SHA=$(gh release download "v$PREVIOUS" --pattern SHA256SUMS --output - |
+     awk '$2 == "docs-site.tar.gz" {print $1}')
+   jq --arg v "$PREVIOUS" --arg sha "$SHA" \
+     '. + [{version: $v, tag: "v\($v)", asset: "docs-site.tar.gz", sha256: $sha}]' \
+     docs/releases-history.json > "$DRAFTS/history.json" &&
+     mv "$DRAFTS/history.json" docs/releases-history.json
    ```
 
    以 `PREVIOUS` 為 3.0.0（發布 3.0.1 時）為例，一筆的完整內容是：
@@ -127,7 +136,7 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
-提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項中適用的項目（release candidate 沒有第 3、4 項；第 5 項只用於 MAJOR 版本），以及下面的檢查與差異，各放一個方塊，並附證據：命令輸出的那一行，或 CI 的執行。開 PR 時已有證據的方塊就勾選。CI 要等 PR 開啟後才第一次執行，所以「檢查」那個方塊開 PR 時不勾，等 CI 結束後再附上執行並勾選（編輯 PR 說明不會啟動 CI）。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。
+提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項中適用的項目（release candidate 沒有第 3、4 項；第 5 項只用於 MAJOR 版本），以及下面的檢查與差異，各放一個方塊，並附證據：命令輸出的那一行，或 CI 的執行。開 PR 時已有證據的方塊就勾選。CI 要等 PR 開啟後才第一次執行，所以「檢查」那個方塊開 PR 時不勾，等 CI 結束後，先改草稿檔，再執行 `gh pr edit <pr> --body-file "$DRAFTS/prepare.md"` 附上執行並勾選（編輯 PR 說明不會啟動 CI）。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。
 
 ```bash
 git add pyproject.toml uv.lock README.md docs/home/versions.md \
@@ -141,6 +150,8 @@ git add docs/getting-started.md docs/zh-TW/getting-started.md \
   docs/index.qmd docs/zh-TW/index.qmd
 ```
 
+commit 訊息照本儲存庫其他 commit 的寫法；代理會加上它慣用的共同作者行，不需要其他東西。
+
 ```bash
 git commit -m "Prepare develop for OrcaPen SC PDK $VERSION (#$ISSUE)"
 git push -u origin "release/$ISSUE-prepare-$VERSION"
@@ -149,9 +160,11 @@ gh pr create --base develop --label release \
   --body-file "$DRAFTS/prepare.md"
 ```
 
+`gh pr create` 開出的 PR 直接是 Ready，不是草稿，所以 CI 與 Codex 審查立刻啟動。
+
 下列三項都成立時，以 merge commit 合併：
 
-- `gh pr checks <pr>` 顯示 `orcapen-ci` 與 `cross-review-gate` 都是 `pass`。`cross-review-gate` 要等 Codex 的審查貼出後才會回報。檢查約需 20 分鐘，等這麼久是正常的；可用 `gh pr checks <pr> --watch` 等待。
+- `gh pr checks <pr>` 顯示 `orcapen-ci` 與 `cross-review-gate` 都是 `pass`。它也會列出其他檢查，例如 `signal`；必要的只有這兩個。`orcapen-ci` 要等其他工作跑完才會出現。`cross-review-gate` 要等 Codex 的審查貼出後才會回報。檢查約需 20 分鐘，等這麼久是正常的；可用 `gh pr checks <pr> --watch` 等待。
 - `git diff --stat origin/develop...HEAD` 只列出 `pyproject.toml`、`uv.lock`、`README.md`、兩個版本頁與 `docs/releases-history.json`；MAJOR 版本另加連到升級一節的 `docs/getting-started.md`、`docs/index.qmd` 與它們在 `docs/zh-TW/` 下的對應頁面。release candidate 不改 `docs/releases-history.json`。
 - 發布說明草稿具備[發布說明](#release-notes)的每一節。
 
