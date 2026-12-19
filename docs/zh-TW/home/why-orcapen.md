@@ -60,7 +60,7 @@ GSim 也涵蓋 SCGSim 沒有的功能：Palace BoundaryMode 與靜磁、Meep、F
 - SCGSim 的[支援的計算][sg-calc-table]、[每個 3D 計算求解同一個模型][sg-same-model]、[表面 EPR 的條件][sg-surface-epr-req]，以及 [MA、MS、SA 介面][sg-epr-interfaces]。
 - SCGSim 原始碼：Palace 的[表面 EPR 設定][sg-surface-epr-src]，以及 HFSS 本徵模態的 [EPR 請求][sg-hfss-epr]。
 - SCGSim 的[來源與範圍][sg-upstream]，以及[從 `component_semantics` 讀取導體][sg-scope-semantics]的規則。
-- OrcaPen：一個 cell 的 [`component_semantics` 紀錄][op-pad-semantics]，以及 [SCGSim 從 cell 讀取什麼](../simulation/layouts-for-simulation.qmd)。
+- OrcaPen：一個 cell 的 [`component_semantics` 紀錄][op-semantics-record]，以及 [SCGSim 從 cell 讀取什麼](../simulation/layouts-for-simulation.qmd)。
 - GSim 0.12.0：[Palace 問題類型][gs-problem-types]與它寫出的[區域輸出][gs-domains]。
 - QPDK 0.4.4：它的[模擬途徑][qp-simulation]與[電磁模擬範例][qp-readme-solvers]。
 
@@ -139,7 +139,7 @@ SCGSim 的公開文件定義了 Entity ID、Net 與 sidecar。逐一多邊形的
 [op-test-eleven]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L405
 [op-test-metal-past]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L432
 [op-test-airbridge-past]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L482
-[op-pad-semantics]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/cells/simulation/scgsim/grounded_pad_qubit_coupon.py#L76-L93
+[op-semantics-record]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/cells/simulation/small_airbridge_chip.py#L147-L165
 [op-net-ports]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/port_operations.py#L134-L160
 [op-net-ports-test]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_net_ports.py#L64
 [op-check-drc]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/checks.py#L39-L84

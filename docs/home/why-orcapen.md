@@ -115,7 +115,7 @@ Driven reports it for each driven port at each frequency.
   the HFSS Eigenmode [EPR request][sg-hfss-epr].
 - SCGSim's [origin and scope][sg-upstream], and the rule that it
   [reads conductors from `component_semantics`][sg-scope-semantics].
-- OrcaPen: a cell's [`component_semantics` record][op-pad-semantics]
+- OrcaPen: a cell's [`component_semantics` record][op-semantics-record]
   and [what SCGSim reads from a cell](../simulation/layouts-for-simulation.qmd).
 - GSim 0.12.0: the [Palace problem types][gs-problem-types] and the
   [domain output][gs-domains] it writes.
@@ -291,7 +291,7 @@ pull request.
 [op-test-eleven]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L405
 [op-test-metal-past]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L432
 [op-test-airbridge-past]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_layer_numbering.py#L482
-[op-pad-semantics]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/cells/simulation/scgsim/grounded_pad_qubit_coupon.py#L76-L93
+[op-semantics-record]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/cells/simulation/small_airbridge_chip.py#L147-L165
 [op-net-ports]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/port_operations.py#L134-L160
 [op-net-ports-test]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_net_ports.py#L64
 [op-check-drc]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/orcapen_sc_pdk/checks.py#L39-L84
