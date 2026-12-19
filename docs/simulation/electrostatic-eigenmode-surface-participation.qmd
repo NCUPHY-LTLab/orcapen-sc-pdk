@@ -87,9 +87,12 @@ bands at 0.5 and 1.0 µm ([Bands](#bands)).
   tolerance 1e-6; no field output.
 - Palace stopped every run at its tolerance after 6 passes, with error
   indicators of 0.0169 to 0.0176.
-- Electrostatic ran on one workstation with 30 MPI ranks × 1 thread; Eigenmode
-  ran on a Slurm cluster with 4 nodes × 7 ranks × 16 threads (448 cores),
-  searching for one mode above 1 GHz.
+- Electrostatic ran on one workstation (AMD Ryzen Threadripper PRO 9975WX,
+  32 cores, 503 GiB) with 30 MPI ranks × 1 thread; Eigenmode ran on a Slurm
+  cluster with 4 nodes × 7 ranks × 16 threads (448 cores; each node
+  2 × Intel Xeon Platinum 8480+, 471 GiB), searching for one mode above 1 GHz.
+  The cluster's Palace build has no InfiniBand transport, so its MPI traffic
+  went over TCP on the nodes' InfiniBand interface.
 :::
 
 ::: {.callout-note collapse="true" title="How L is chosen"}
@@ -241,7 +244,7 @@ The Eigenmode references ran Palace 0.18.1 on other machines (30 ranks ×
 | SCGSim, geometry, meshing and results | 3.0.0rc6, [`e841f5b`](https://github.com/NCUPHY-LTLab/scgsim/commit/e841f5b185ea99e7f54509a54ffb492328e0ce8a) |
 | SCNSim, circuit mode | 1.0.0a3, [`2e4d811`](https://github.com/NCUPHY-LTLab/scnsim/commit/2e4d81101869d9b6724be3cee2baf1f02ef6f42f) |
 | Gmsh, gdsfactory | 4.15.2, 9.48.0 |
-| Palace, both solvers | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at `1736ad5`, CPU builds: the workstation's for Electrostatic (Open MPI 5.0.10), the cluster's for Eigenmode |
+| Palace, both solvers | [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) at `1736ad5`, CPU builds: the workstation's for Electrostatic (Open MPI 5.0.10), the cluster's for Eigenmode (MPI over TCP) |
 | Band map | SCGSim `e841f5b` geometry build of the same plan, without a mesh; versions in each `band_geometry.json` |
 | Charts | Plotly 6.8.0 |
 
