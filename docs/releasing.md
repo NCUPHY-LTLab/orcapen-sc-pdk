@@ -79,17 +79,31 @@ head commit above.
 
 The push checks on `develop` can still be running when you start. Steps 1 and
 2 may begin meanwhile. If a check fails, stop the release and fix `develop`
-first. Before step 3, list the runs again for the commit that the preparation
-pull request merged into `develop`; all of them must be `success`.
+first. Step 3 does not wait for the push checks that merging the preparation
+pull request starts: the promotion pull request's head is that same commit,
+and its own checks, the merge condition of step 4, run the same jobs.
 
 Write the draft files the steps name (`release-issue.md`, `prepare.md`,
 `notes.md`, `promotion.md`, `sync.md`, `body.md`) in a directory outside the
 checkout, so that no `git` command can pick them up. `DRAFTS` names it, and
-every command below reads and writes a draft as `"$DRAFTS/<name>.md"`.
+every command below reads and writes a draft as `"$DRAFTS/<name>.md"`. Files
+that an earlier release left there may be overwritten; steps 1 and 2 replace
+their drafts with fresh copies of the skeletons in
+[`.github/release/`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/develop/.github/release).
 
 ```bash
 DRAFTS="$HOME/orcapen-release-drafts"
 mkdir -p "$DRAFTS"
+```
+
+A skeleton marks each place to fill in as `{{...}}`, holding a variable's name
+or what to write there. The copy commands fill `{{VERSION}}`, `{{PREVIOUS}}`
+and `{{ISSUE}}` from the shell variables; replace every other placeholder by
+hand. This lists the placeholders still left in a draft; for a finished draft
+it prints nothing:
+
+```bash
+grep -nF '{{' "$DRAFTS/<name>.md"
 ```
 
 Keep one shell for the whole release. If a new shell is unavoidable, set again
@@ -114,31 +128,36 @@ Preview the generated list. Its highest group decides the bump
 "Fixes" or "Documentation" PATCH. "Other changes" holds the pull requests
 without a label, which do not raise the bump, so "Other changes" alone means a
 PATCH. Set `VERSION` to the
-result before the `gh issue create` line, and set `ISSUE` as soon as the Issue
-exists. Steps 2 to 9 read both variables; "Before you start" lists what to set
-again if you must open a new shell.
+result. Steps 2 to 9 read `VERSION` and `ISSUE`, which this step sets;
+"Before you start" lists what to set again if you must open a new shell.
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
   -f tag_name=next -f target_commitish=develop \
   -f previous_tag_name="v$PREVIOUS" --jq .body
 VERSION=3.0.2    # the release being made
-gh issue create --title "OrcaPen SC PDK $VERSION" \
-  --body-file "$DRAFTS/release-issue.md"
 ```
 
-The draft `release-issue.md` is written in Traditional Chinese, like every
-Issue in this repository. It states the version, the label that decided it and
-the pull requests the release contains, and has one acceptance box for each of:
-the preparation pull request merged; the promotion pull request merged into
-`main`; the tag pushed and Prepare release succeeded; the GitHub release
-published with its four files; the step 8 checks passed and `develop` compared
-with `main`. Issue
-[#209](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/209) is an
-example. Write `ISSUE` as the new Issue's number:
+The Issue's body starts from the skeleton
+[`.github/release/release-issue.md`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/release-issue.md),
+in Traditional Chinese like every Issue in this repository. Copy it into the
+draft and fill the version numbers:
 
 ```bash
-ISSUE=190        # the release Issue's number
+git show origin/develop:.github/release/release-issue.md |
+  sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{PREVIOUS}}/$PREVIOUS/g" \
+  > "$DRAFTS/release-issue.md"
+```
+
+Replace the other placeholders: the bump, the label that decided it, one line
+for each pull request in the list above and what must not change. When
+`grep -nF '{{' "$DRAFTS/release-issue.md"` prints nothing, open the Issue.
+`gh issue create` prints the new Issue's URL, and `sed` keeps its number:
+
+```bash
+ISSUE=$(gh issue create --title "OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/release-issue.md" | sed 's|.*/||')
+echo "$ISSUE"    # the release Issue's number
 ```
 
 For a MINOR or MAJOR release, first review the architecture entry,
@@ -164,23 +183,38 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv version --no-sync "$VERSION"
    ```
 
-2. **README.** Change each line of `README.md` that names `$PREVIOUS` to
-   `$VERSION`, then run the version test; if it reports another line, change
-   it and run the test again until it passes.
+2. **README.** Change every `$PREVIOUS` in `README.md` to `$VERSION`, then
+   run the version test; if it reports another line, change it and run the
+   test again until it passes.
 
    ```bash
+   PREVIOUS="$PREVIOUS" VERSION="$VERSION" \
+     perl -pi -e 's/\Q$ENV{PREVIOUS}\E/$ENV{VERSION}/g' README.md
    uv run python -m pytest tests/test_docs_versioning.py -k VersionSourceTests
    ```
 
 3. **Versions pages.** In `docs/home/versions.md` and
    `docs/zh-TW/home/versions.md`, add a row for `PREVIOUS` (the release that
-   was Latest until now) directly under the current row. Copy the first row
-   below the current row, from the same page (it is the release before
-   `PREVIOUS`), paste the copy between the current row and that row, and change
-   its version to `$PREVIOUS` everywhere in the copy. The English page links the
-   `/v$PREVIOUS/en/` edition, the Chinese page `/v$PREVIOUS/`. The two pages
-   word their rows differently, so copy each page's own row; do not carry the
-   text from one page to the other.
+   was Latest until now) directly under the current row. The command copies
+   the first row below the current row, from the same page (it is the release
+   before `PREVIOUS`), changes its version to `$PREVIOUS` everywhere in the
+   copy and inserts the copy between the current row and that row. Each page
+   keeps its own wording: the English row links the `/v$PREVIOUS/en/`
+   edition, the Chinese row `/v$PREVIOUS/`. Run it once; `git diff --stat`
+   then shows one added line on each page.
+
+   ```bash
+   PREVIOUS="$PREVIOUS" perl -pi -e '
+     if ($copy_next) {   # the row of the release before PREVIOUS
+       ($old) = /^\| (\S+) \|/;
+       ($row = $_) =~ s/\Q$old\E/$ENV{PREVIOUS}/g;
+       print $row;       # its copy, naming PREVIOUS, goes above it
+       $copy_next = 0;
+     }
+     $copy_next = 1 if /^\| \{\{< var version >\}\}/;   # the current row
+   ' docs/home/versions.md docs/zh-TW/home/versions.md
+   git diff --stat docs/home/versions.md docs/zh-TW/home/versions.md
+   ```
 4. **Earlier documentation.** Append the archive of `PREVIOUS` (not of
    `VERSION`) as the last entry of `docs/releases-history.json`. Pages downloads each listed
    archive and serves it under `/v<version>/`
@@ -224,23 +258,32 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
+The pull request's body starts from the skeleton
+[`.github/release/prepare-pr.md`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/prepare-pr.md).
+Copy it into the draft and fill the version numbers and the Issue:
+
+```bash
+git show origin/develop:.github/release/prepare-pr.md |
+  sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{PREVIOUS}}/$PREVIOUS/g" \
+    -e "s/{{ISSUE}}/$ISSUE/g" > "$DRAFTS/prepare.md"
+```
+
+The skeleton follows the pull request template. It writes `Refs`, never
+`Closes`, for the release Issue, which stays open until step 8. Under
+Acceptance it has one box for each of items 1 to 6 above, numbered as the
+item, then a Diff box and a Checks box. Delete the boxes of items that do not
+apply and keep the other numbers: a release candidate deletes 3 and 4, and
+only a MAJOR release keeps 5. Fill each remaining box but Checks: replace its
+placeholders with the evidence they name, the command's output line, and tick
+it. Boundaries stays empty unless a review finding was answered `document` or
+`observe`; CI change and Open decisions say "None." unless something applies.
+The [release notes](#release-notes) end the body, between their two marker
+lines. CI first runs when the pull request opens, so the Checks box keeps its
+placeholder until then: before you open the pull request,
+`grep -nF '{{' "$DRAFTS/prepare.md"` prints that line only.
+
 Commit, push and open the pull request. Add exactly the files listed below
-with the merge conditions, not `git commit -a`. Its body follows the pull
-request template, with `Refs #$ISSUE` (never `Closes`: the Issue stays open
-until step 8) and the [release notes draft](#release-notes) between the two
-marker lines shown there. In the template, the label comment asks for an
-impact label; a release pull request takes `release` instead. Under
-Acceptance, put one box for each of items 1 to 6 above that applies (a release
-candidate leaves out items 3 and 4; item 5 is for a MAJOR release) and for the
-checks and diff below, each with its evidence: the command's output line, or
-the CI run. Tick a box when you open the pull request if its evidence exists
-then. CI first runs when the pull request opens, so leave the box for the
-checks unticked, and tick it with the run once CI finishes: edit the draft file,
-then run `gh pr edit <pr> --body-file "$DRAFTS/prepare.md"` (editing the
-description starts no CI run). The 3.0.2 preparation pull request did this.
-Boundaries stays empty unless a review finding was answered `document` or
-`observe`.
-Under CI change and Open decisions write "None." when nothing applies.
+with the merge conditions, not `git commit -a`.
 
 ```bash
 git add pyproject.toml uv.lock README.md docs/home/versions.md \
@@ -266,7 +309,23 @@ gh pr create --base develop --label release \
 ```
 
 `gh pr create` opens the pull request Ready, not as a draft, so CI and the
-Codex review start at once.
+Codex review start at once. Once both required checks have finished, this
+prints the two lines the Checks box cites: the `orcapen-ci` run and the
+`cross-review-gate` result, which names the commit Codex reviewed.
+
+```bash
+gh pr checks <pr> --json name,state,link,description \
+  --jq '.[] | select(.name == "orcapen-ci" or .name == "cross-review-gate")
+    | "\(.name) \(.state) \(.link) \(.description)"'
+```
+
+Put the two lines in the draft's Checks box in place of its placeholder, tick
+it and update the description; editing it starts no CI run. After a fix round
+(below), cite the new run the same way.
+
+```bash
+gh pr edit <pr> --body-file "$DRAFTS/prepare.md"
+```
 
 Merge it with a merge commit when all three hold:
 
@@ -282,7 +341,9 @@ Merge it with a merge commit when all three hold:
   `docs/getting-started.md`, `docs/index.qmd` and their `docs/zh-TW/` twins,
   which link the upgrade section. A release candidate leaves out
   `docs/releases-history.json`.
-- The release notes draft has every section of [Release notes](#release-notes).
+- The description is complete:
+  `gh pr view <pr> --json body --jq .body | grep -nF '{{'` prints nothing,
+  and the release notes keep every heading of the skeleton.
 
 When Codex or a reviewer raises a finding, make a fix round. A plain push does
 not start a new Codex review, so do all of this:
@@ -303,6 +364,11 @@ gh pr merge <pr> --merge
 ```
 
 ### 3. Open the promotion pull request
+
+Open it as soon as the preparation pull request is merged. Do not wait for
+the push checks that the merge starts on `develop`: the promotion pull
+request's head is that same commit, and its own `orcapen-ci` and
+`cross-review-gate`, the merge condition of step 4, check the same content.
 
 ```bash
 gh pr create --base main --head develop --label release \
@@ -472,42 +538,12 @@ Resolve any conflict on that branch with `git merge origin/develop`.
 The hand-written notes say what a user of the previous release needs to know;
 the list that `--generate-notes` appends after them names every pull request.
 Do not repeat that list: name a pull request in the notes only where it
-explains a point. Keep every heading and write "None." under one that does
-not apply, so readers see that it was checked.
-
-````markdown
-<!-- release-notes:start -->
-## OrcaPen SC PDK X.Y.Z
-
-A PATCH release: projects on the previous release need no changes.
-
-```bash
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@vX.Y.Z"
-```
-
-### Highlights
-
-- One line per change a user notices, with its Issue and pull request (#168, #170).
-
-### Breaking changes and how to upgrade
-
-None.
-
-### Layouts to rebuild
-
-None.
-
-### Known limits
-
-None.
-
-### Assets
-
-- `docs-site.tar.gz`: this release's documentation site
-- `orcapen_sc_pdk-X.Y.Z-py3-none-any.whl` and `orcapen_sc_pdk-X.Y.Z.tar.gz`: the package
-- `SHA256SUMS`: checksums of the three files above
-<!-- release-notes:end -->
-````
+explains a point. The notes are the block between
+`<!-- release-notes:start -->` and `<!-- release-notes:end -->` at the end of
+the [preparation skeleton](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/prepare-pr.md);
+step 7 takes that block from the merged preparation pull request. Keep every
+heading and write "None." under one that does not apply, so readers see that
+it was checked.
 
 - **Opening sentence:** the bump and what projects on the previous release
   must do.
@@ -523,10 +559,9 @@ None.
   the reason: every geometry change of a MAJOR release, and each
   [rule fix](#version-numbers) of a PATCH.
 - **Known limits:** open problems users can meet, with their Issues.
-- **Assets:** the files attached in step 7; a release candidate has no
-  `docs-site.tar.gz`. Replace every `X.Y.Z` in the draft with `$VERSION`,
-  including the install command and the two package file names here, for
-  example `orcapen_sc_pdk-3.0.2.tar.gz`.
+- **Assets:** the files attached in step 7. The copy command of step 2 has
+  already written `$VERSION` into the install command and the two package file
+  names. A release candidate has no `docs-site.tar.gz`; delete its line.
 
 ## MAJOR releases start with a release candidate {#major-releases-start-with-a-release-candidate}
 
