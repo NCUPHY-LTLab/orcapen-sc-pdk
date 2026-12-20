@@ -90,7 +90,7 @@ git show origin/develop:.github/release/release-issue.md |
   > "$DRAFTS/release-issue.md"
 ```
 
-再換掉其餘的預留位置：升哪一位、決定版號的 label、上面清單中每個 PR 各一行，以及不得改變的事。`grep -nF '{{' "$DRAFTS/release-issue.md"` 不再印出任何內容時，開 Issue。`gh issue create` 會印出新 Issue 的網址，`sed` 留下它的編號：
+再換掉其餘的預留位置，每一個都寫明該填什麼：升哪一位、它的 label、上面清單中的 PR、#147 那一行、不得改變的事，以及待決定的事。`grep -nF '{{' "$DRAFTS/release-issue.md"` 不再印出任何內容時，開 Issue。`gh issue create` 會印出新 Issue 的網址，`sed` 留下它的編號：
 
 ```bash
 ISSUE=$(gh issue create --title "OrcaPen SC PDK $VERSION" \

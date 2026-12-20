@@ -150,8 +150,9 @@ git show origin/develop:.github/release/release-issue.md |
   > "$DRAFTS/release-issue.md"
 ```
 
-Replace the other placeholders: the bump, the label that decided it, one line
-for each pull request in the list above and what must not change. When
+Replace the other placeholders; each says what to write: the bump, its label,
+the pull requests in the list above, the #147 line, what must not change and
+the decisions left open. When
 `grep -nF '{{' "$DRAFTS/release-issue.md"` prints nothing, open the Issue.
 `gh issue create` prints the new Issue's URL, and `sed` keeps its number:
 
