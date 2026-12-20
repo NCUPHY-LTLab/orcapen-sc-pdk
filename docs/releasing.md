@@ -96,11 +96,12 @@ DRAFTS="$HOME/orcapen-release-drafts"
 mkdir -p "$DRAFTS"
 ```
 
-A skeleton marks each place to fill in as `{{...}}`, holding a variable's name
-or what to write there. The copy commands fill `{{VERSION}}`, `{{PREVIOUS}}`
-and `{{ISSUE}}` from the shell variables; replace every other placeholder by
-hand. This lists the placeholders still left in a draft; for a finished draft
-it prints nothing:
+A skeleton marks each place to fill in with a placeholder in double braces: a
+variable's name, such as {{VERSION}}, or what to write there, such as
+{{the line it printed}}. The copy commands fill {{VERSION}}, {{PREVIOUS}} and
+{{ISSUE}} from the shell variables; replace every other placeholder by hand.
+This lists the placeholders still left in a draft; for a finished draft it
+prints nothing:
 
 ```bash
 grep -nF '{{' "$DRAFTS/<name>.md"

@@ -11,7 +11,7 @@ Refs #{{ISSUE}}
 - [ ] 5. Upgrade section: {{a MAJOR release only, otherwise delete this box: the "Upgrading from N.x" section on both Versions pages, linked from Get Started, Overview and the README}}.
 - [ ] 6. Pinned links: `uv run python scripts/check_pinned_links.py --skip-current-version` ended `{{its summary line}}`; failing lines: {{each failing line, quoted; a final release has two, the expected 404s of the previous release's editions, one per Versions page; a release candidate has none}}.
 - [ ] Diff: `git diff --stat origin/develop...HEAD` lists only {{the files it lists}}.
-- [ ] Checks: {{the two lines that the runbook's `gh pr checks` command prints once CI finishes}}
+- [ ] Checks: `orcapen-ci` and `cross-review-gate` pass; {{the two lines that the runbook's `gh pr checks` command prints once CI finishes}}
 
 ## Boundaries
 

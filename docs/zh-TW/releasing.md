@@ -47,13 +47,19 @@ gh run list --branch develop --event push --commit "$(git rev-parse origin/devel
 
 `git log` 列出上次發布後的合併；不是空的就發布。`gh run list` 列出的每個執行都必須是 `success`。被新 commit 取代而取消的執行不算；看上面那個 head commit 的執行。
 
-開始時，`develop` 的 push 檢查可能還在執行；這時可以先做第 1、2 步。有檢查失敗就停下發布，先修好 `develop`。開第 3 步的推進 PR 之前，再列一次準備 PR 合併進 `develop` 的那個 commit 的執行，每一個都必須是 `success`。
+開始時，`develop` 的 push 檢查可能還在執行；這時可以先做第 1、2 步。有檢查失敗就停下發布，先修好 `develop`。第 3 步不等準備 PR 合併後啟動的 push 檢查：推進 PR 的 head 就是同一個 commit，它自己的檢查（第 4 步的合併條件）跑的是同樣的工作。
 
-各步驟提到的草稿檔（`release-issue.md`、`prepare.md`、`notes.md`、`promotion.md`、`sync.md`、`body.md`）寫在檢出目錄之外的資料夾，避免被 `git` 命令收進去。`DRAFTS` 指向這個資料夾，下面每個命令都以 `"$DRAFTS/<名稱>.md"` 讀寫草稿。
+各步驟提到的草稿檔（`release-issue.md`、`prepare.md`、`notes.md`、`promotion.md`、`sync.md`、`body.md`）寫在檢出目錄之外的資料夾，避免被 `git` 命令收進去。`DRAFTS` 指向這個資料夾，下面每個命令都以 `"$DRAFTS/<名稱>.md"` 讀寫草稿。上一次發布留在那裡的檔案可以直接覆寫；第 1、2 步會用 [`.github/release/`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/tree/develop/.github/release) 中骨架的新複本取代它們的草稿。
 
 ```bash
 DRAFTS="$HOME/orcapen-release-drafts"
 mkdir -p "$DRAFTS"
+```
+
+骨架以雙大括號的預留位置標出每個要填的地方：裡面是變數名稱，例如 {{VERSION}}，或該寫什麼，例如 {{the line it printed}}。複製的命令會用 shell 變數填好 {{VERSION}}、{{PREVIOUS}} 與 {{ISSUE}}；其餘的預留位置都要手動換掉。下列命令列出草稿中還沒換掉的預留位置；草稿完成時，它不會印出任何內容：
+
+```bash
+grep -nF '{{' "$DRAFTS/<名稱>.md"
 ```
 
 整個發布都在同一個 shell 中進行。若不得不開新的 shell，要把後面的步驟會讀的每個變數重新設定：
@@ -67,21 +73,29 @@ mkdir -p "$DRAFTS"
 
 ### 1. 開發布 Issue {#open-the-release-issue}
 
-先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）：「Breaking changes」是 MAJOR，「New features」是 MINOR，「Fixes」或「Documentation」是 PATCH。「Other changes」是沒有 label 的 PR，不會拉高版號，所以只有「Other changes」就是 PATCH。在 `gh issue create` 那一行之前，先依結果設好 `VERSION`；Issue 一建立，就設好 `ISSUE`。第 2 到 9 步都會讀這兩個變數；不得不開新的 shell 時，要重新設定哪些變數，見「開始之前」。
+先預覽產生的清單。清單中最高的分組決定升哪一位（見 [Label](#labels)）：「Breaking changes」是 MAJOR，「New features」是 MINOR，「Fixes」或「Documentation」是 PATCH。「Other changes」是沒有 label 的 PR，不會拉高版號，所以只有「Other changes」就是 PATCH。依結果設好 `VERSION`。第 2 到 9 步都會讀 `VERSION` 與 `ISSUE`，兩者都在這一步設定；不得不開新的 shell 時，要重新設定哪些變數，見「開始之前」。
 
 ```bash
 gh api repos/NCUPHY-LTLab/orcapen-sc-pdk/releases/generate-notes \
   -f tag_name=next -f target_commitish=develop \
   -f previous_tag_name="v$PREVIOUS" --jq .body
 VERSION=3.0.2    # 這次要發布的版本
-gh issue create --title "OrcaPen SC PDK $VERSION" \
-  --body-file "$DRAFTS/release-issue.md"
 ```
 
-草稿 `release-issue.md` 和本儲存庫的每張 Issue 一樣用繁體中文寫。它寫明版本、決定版號的 label，以及這一版包含的 PR，並各有一個驗收方塊：準備 PR 合併；推進 PR 合併進 `main`；標籤推送且 Prepare release 成功；GitHub Release 發布且四個檔案齊全；第 8 步檢查通過且 `develop` 與 `main` 已比對。Issue [#209](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/209) 是一個範例。把新 Issue 的編號記為 `ISSUE`：
+Issue 內文從骨架 [`.github/release/release-issue.md`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/release-issue.md) 開始，和本儲存庫的每張 Issue 一樣用繁體中文寫。把它複製成草稿，並填好版本號：
 
 ```bash
-ISSUE=190        # 發布 Issue 的編號
+git show origin/develop:.github/release/release-issue.md |
+  sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{PREVIOUS}}/$PREVIOUS/g" \
+  > "$DRAFTS/release-issue.md"
+```
+
+再換掉其餘的預留位置：升哪一位、決定版號的 label、上面清單中每個 PR 各一行，以及不得改變的事。`grep -nF '{{' "$DRAFTS/release-issue.md"` 不再印出任何內容時，開 Issue。`gh issue create` 會印出新 Issue 的網址，`sed` 留下它的編號：
+
+```bash
+ISSUE=$(gh issue create --title "OrcaPen SC PDK $VERSION" \
+  --body-file "$DRAFTS/release-issue.md" | sed 's|.*/||')
+echo "$ISSUE"    # 發布 Issue 的編號
 ```
 
 MINOR 或 MAJOR 版本要先對架構入口 [#147](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/147) 回顧一輪，並把結果記在那裡。MAJOR 版本接著走 [release candidate](#major-releases-start-with-a-release-candidate)。
@@ -100,13 +114,28 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv version --no-sync "$VERSION"
    ```
 
-2. **README。** 把 `README.md` 中寫著 `$PREVIOUS` 的每一行改成 `$VERSION`，再執行版本測試；若它又指出其他行，改完再執行，直到通過。
+2. **README。** 把 `README.md` 中每一處 `$PREVIOUS` 改成 `$VERSION`，再執行版本測試；若它又指出其他行，改完再執行，直到通過。
 
    ```bash
+   PREVIOUS="$PREVIOUS" VERSION="$VERSION" \
+     perl -pi -e 's/\Q$ENV{PREVIOUS}\E/$ENV{VERSION}/g' README.md
    uv run python -m pytest tests/test_docs_versioning.py -k VersionSourceTests
    ```
 
-3. **版本頁。** 在 `docs/home/versions.md` 與 `docs/zh-TW/home/versions.md` 目前版本那一列的正下方，加上 `PREVIOUS`（到現在為止的 Latest）的一列。複製同一頁中目前版本那一列下面的第一列（它是 `PREVIOUS` 的前一版），貼在目前版本那一列與它之間，把複本中每一處版本都改成 `$PREVIOUS`。英文頁連到 `/v$PREVIOUS/en/` 版文件，中文頁連到 `/v$PREVIOUS/`。兩頁的列文字不同，各自複製自己那一頁的列，不要把一頁的文字帶到另一頁。
+3. **版本頁。** 在 `docs/home/versions.md` 與 `docs/zh-TW/home/versions.md` 目前版本那一列的正下方，加上 `PREVIOUS`（到現在為止的 Latest）的一列。下列命令複製同一頁中目前版本那一列下面的第一列（它是 `PREVIOUS` 的前一版），把複本中每一處版本都改成 `$PREVIOUS`，再插在目前版本那一列與它之間。每一頁保留自己的文字：英文那一列連到 `/v$PREVIOUS/en/` 版文件，中文那一列連到 `/v$PREVIOUS/`。只執行一次；之後 `git diff --stat` 顯示每一頁各多一行。
+
+   ```bash
+   PREVIOUS="$PREVIOUS" perl -pi -e '
+     if ($copy_next) {   # PREVIOUS 前一版的那一列
+       ($old) = /^\| (\S+) \|/;
+       ($row = $_) =~ s/\Q$old\E/$ENV{PREVIOUS}/g;
+       print $row;       # 它的複本改寫成 PREVIOUS，放在它上面
+       $copy_next = 0;
+     }
+     $copy_next = 1 if /^\| \{\{< var version >\}\}/;   # 目前版本那一列
+   ' docs/home/versions.md docs/zh-TW/home/versions.md
+   git diff --stat docs/home/versions.md docs/zh-TW/home/versions.md
+   ```
 4. **較早的文件。** 把 `PREVIOUS`（不是 `VERSION`）的文件封存檔加到 `docs/releases-history.json` 的最後一筆。Pages 會下載清單中的每個封存檔，放在 `/v<版本>/` 下提供（見[文件與網站](docs-publishing.md#preserve-released-documentation)）。下列命令從該 Release 的 `SHA256SUMS` 讀出 SHA-256 並加上這一筆；之後 `git diff` 只會顯示新增的這一筆：
 
    ```bash
@@ -136,7 +165,17 @@ git switch -c "release/$ISSUE-prepare-$VERSION" origin/develop
    uv run python scripts/check_pinned_links.py --skip-current-version
    ```
 
-提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。內文依 PR 範本，寫 `Refs #$ISSUE`（不用 `Closes`：Issue 要開到第 8 步），並把[發布說明草稿](#release-notes)放在範例所示的兩行標記之間。範本中關於影響 label 的註解，在發布 PR 改標 `release`。Acceptance 為上面第 1 到 6 項中適用的項目（release candidate 沒有第 3、4 項；第 5 項只用於 MAJOR 版本），以及下面的檢查與差異，各放一個方塊，並附證據：命令輸出的那一行，或 CI 的執行。開 PR 時已有證據的方塊就勾選。CI 要等 PR 開啟後才第一次執行，所以「檢查」那個方塊開 PR 時不勾，等 CI 結束後，先改草稿檔，再執行 `gh pr edit <pr> --body-file "$DRAFTS/prepare.md"` 附上執行並勾選（編輯 PR 說明不會啟動 CI）。3.0.2 的準備 PR 就是這樣寫。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。
+PR 內文從骨架 [`.github/release/prepare-pr.md`](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/prepare-pr.md) 開始。把它複製成草稿，並填好版本號與 Issue：
+
+```bash
+git show origin/develop:.github/release/prepare-pr.md |
+  sed -e "s/{{VERSION}}/$VERSION/g" -e "s/{{PREVIOUS}}/$PREVIOUS/g" \
+    -e "s/{{ISSUE}}/$ISSUE/g" > "$DRAFTS/prepare.md"
+```
+
+骨架依照 PR 範本。它對發布 Issue 寫 `Refs`，不用 `Closes`：Issue 要開到第 8 步。Acceptance 為上面第 1 到 6 項各放一個方塊，編號與項目相同，接著是 Diff 與 Checks 兩個方塊。刪掉不適用項目的方塊，其餘的編號不變：release candidate 刪掉第 3、4 項，只有 MAJOR 版本保留第 5 項。Checks 以外留下的每個方塊，把預留位置換成它指名的證據（命令輸出的那一行），再勾選。Boundaries 留空，除非有審查意見以 `document` 或 `observe` 回覆；CI change 與 Open decisions 沒有內容時寫「None.」。內文最後是[發布說明](#release-notes)，放在它的兩行標記之間。CI 要等 PR 開啟後才第一次執行，所以 Checks 方塊在那之前保留預留位置：開 PR 之前，`grep -nF '{{' "$DRAFTS/prepare.md"` 只印出那一行。
+
+提交、推送並開 PR。只加入下面合併條件列出的檔案，不用 `git commit -a`。
 
 ```bash
 git add pyproject.toml uv.lock README.md docs/home/versions.md \
@@ -160,13 +199,25 @@ gh pr create --base develop --label release \
   --body-file "$DRAFTS/prepare.md"
 ```
 
-`gh pr create` 開出的 PR 直接是 Ready，不是草稿，所以 CI 與 Codex 審查立刻啟動。
+`gh pr create` 開出的 PR 直接是 Ready，不是草稿，所以 CI 與 Codex 審查立刻啟動。兩個必要檢查都結束後，下列命令印出 Checks 方塊要引用的兩行：`orcapen-ci` 的執行，以及 `cross-review-gate` 的結果（寫明 Codex 審查的是哪個 commit）。
+
+```bash
+gh pr checks <pr> --json name,state,link,description \
+  --jq '.[] | select(.name == "orcapen-ci" or .name == "cross-review-gate")
+    | "\(.name) \(.state) \(.link) \(.description)"'
+```
+
+把這兩行放進草稿的 Checks 方塊、取代它的預留位置，勾選後更新 PR 說明；編輯說明不會啟動 CI。做過一輪修正（見下文）之後，用同樣的方式改引用新的執行。
+
+```bash
+gh pr edit <pr> --body-file "$DRAFTS/prepare.md"
+```
 
 下列三項都成立時，以 merge commit 合併：
 
 - `gh pr checks <pr>` 顯示 `orcapen-ci` 與 `cross-review-gate` 都是 `pass`。它也會列出其他檢查，例如 `signal`；必要的只有這兩個。`orcapen-ci` 要等其他工作跑完才會出現。`cross-review-gate` 要等 Codex 的審查貼出後才會回報。檢查約需 20 分鐘，等這麼久是正常的；可用 `gh pr checks <pr> --watch` 等待。
 - `git diff --stat origin/develop...HEAD` 只列出 `pyproject.toml`、`uv.lock`、`README.md`、兩個版本頁與 `docs/releases-history.json`；MAJOR 版本另加連到升級一節的 `docs/getting-started.md`、`docs/index.qmd` 與它們在 `docs/zh-TW/` 下的對應頁面。release candidate 不改 `docs/releases-history.json`。
-- 發布說明草稿具備[發布說明](#release-notes)的每一節。
+- PR 說明已完成：`gh pr view <pr> --json body --jq .body | grep -nF '{{'` 不印出任何內容，而且發布說明保留骨架的每一個標題。
 
 Codex 或審查者提出意見時，做一輪修正。單純推送不會啟動新的 Codex 審查，所以要全部做到：
 
@@ -182,6 +233,8 @@ gh pr merge <pr> --merge
 ```
 
 ### 3. 開推進 PR
+
+準備 PR 一合併就開推進 PR。不要等這次合併在 `develop` 啟動的 push 檢查：推進 PR 的 head 就是同一個 commit，它自己的 `orcapen-ci` 與 `cross-review-gate`（第 4 步的合併條件）檢查同樣的內容。
 
 ```bash
 gh pr create --base main --head develop --label release \
@@ -312,48 +365,14 @@ gh pr create --base develop --label release \
 
 ## 發布說明 {#release-notes}
 
-手寫的說明交代使用上一版的人需要知道什麼；`--generate-notes` 附在後面的清單會列出每個 PR。不要重複那份清單：只有在 PR 能說明某一點時才提它。每個標題都保留，不適用的寫「None.」，讓讀者知道這一項檢查過。說明以英文撰寫，與 Release 頁面一致。
-
-````markdown
-<!-- release-notes:start -->
-## OrcaPen SC PDK X.Y.Z
-
-A PATCH release: projects on the previous release need no changes.
-
-```bash
-uv add "orcapen-sc-pdk @ git+https://github.com/NCUPHY-LTLab/orcapen-sc-pdk.git@vX.Y.Z"
-```
-
-### Highlights
-
-- One line per change a user notices, with its Issue and pull request (#168, #170).
-
-### Breaking changes and how to upgrade
-
-None.
-
-### Layouts to rebuild
-
-None.
-
-### Known limits
-
-None.
-
-### Assets
-
-- `docs-site.tar.gz`: this release's documentation site
-- `orcapen_sc_pdk-X.Y.Z-py3-none-any.whl` and `orcapen_sc_pdk-X.Y.Z.tar.gz`: the package
-- `SHA256SUMS`: checksums of the three files above
-<!-- release-notes:end -->
-````
+手寫的說明交代使用上一版的人需要知道什麼；`--generate-notes` 附在後面的清單會列出每個 PR。不要重複那份清單：只有在 PR 能說明某一點時才提它。說明是[準備 PR 骨架](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/develop/.github/release/prepare-pr.md)最後 `<!-- release-notes:start -->` 與 `<!-- release-notes:end -->` 之間的區塊；第 7 步從已合併的準備 PR 取出這個區塊。每個標題都保留，不適用的寫「None.」，讓讀者知道這一項檢查過。說明以英文撰寫，與 Release 頁面一致。
 
 - **開頭一句：**升哪一位，以及使用上一版的專案要做什麼。
 - **Highlights（重點）：**使用者會注意到的變更，寫幾行即可，不逐一列出 PR。一項變更同時有 Issue 與 PR 時兩者都寫，Issue 在前，例如「(#177, #180)」。只有工具變更的版本，套件與文件都沒有可報告的變更；寫一行點出工具即可，如 3.0.2 的做法（「Repository tooling: CI runs both Python versions in parallel, ...」）。
 - **Breaking changes and how to upgrade（破壞性改動與升級方式）：**MAJOR 版本逐項各寫一行，並連到「從 N.x 升級」一節。
 - **Layouts to rebuild（需要重建的版圖）：**版圖會改變的 cell 與參數，以及原因：MAJOR 版本的每項幾何變更，以及 PATCH 的每項[規則修正](#version-numbers)。
 - **Known limits（已知限制）：**使用者可能遇到的未解問題，附上 Issue。
-- **Assets（檔案）：**第 7 步附上的檔案；release candidate 沒有 `docs-site.tar.gz`。把草稿中每一個 `X.Y.Z` 換成 `$VERSION`，包括安裝命令與這裡兩個套件檔名，例如 `orcapen_sc_pdk-3.0.2.tar.gz`。
+- **Assets（檔案）：**第 7 步附上的檔案。第 2 步的複製命令已把 `$VERSION` 寫進安裝命令與兩個套件檔名。release candidate 沒有 `docs-site.tar.gz`，刪掉那一行。
 
 ## MAJOR 版本先發 release candidate {#major-releases-start-with-a-release-candidate}
 
