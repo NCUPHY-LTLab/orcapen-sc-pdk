@@ -36,7 +36,8 @@
 #    pull request with labels never passed (tests/test_cross_review_gate.py).
 # 4. A Codex review with status "failed" did not complete, so it is not an open
 #    finding. The template counts it as one, which also fails a pull request
-#    that the codex-fallback reviewer approved.
+#    that the codex-fallback reviewer approved. A failed retry after a formal
+#    Codex review still fails, because it overwrites that review's result.
 name: Cross-review gate
 
 on:
