@@ -78,6 +78,15 @@ def fallback_review(state: str) -> dict:
     }
 
 
+# As on pull request #191: Codex's finding stood in the review's body, without a thread.
+CODEX_FINDING_WITHOUT_THREAD = {
+    "user": {"login": CONNECTOR, "type": "Bot"},
+    "commit_id": HEAD,
+    "state": "COMMENTED",
+    "submitted_at": "2026-12-21T22:00:00Z",
+    "body": "Codex Review: P1 finding",
+}
+
 OPEN_CODEX_THREAD = {
     "isResolved": False,
     "comments": {"nodes": [{"author": {"login": CONNECTOR.removesuffix("[bot]")}}]},
@@ -149,6 +158,15 @@ class DecisionTests(unittest.TestCase):
                 state, _ = self.decide(
                     comment, labels=("codex-fallback",), reviews=approved, threads=threads
                 )
+                self.assertEqual(state, "failure")
+
+    def test_a_failed_retry_does_not_clear_the_findings_before_it(self):
+        for labels, reviews in (
+            ((), (CODEX_FINDING_WITHOUT_THREAD,)),
+            (("codex-fallback",), (CODEX_FINDING_WITHOUT_THREAD, fallback_review("APPROVED"))),
+        ):
+            with self.subTest(labels=labels):
+                state, _ = self.decide(REVIEW_NOT_COMPLETED, labels=labels, reviews=reviews)
                 self.assertEqual(state, "failure")
 
     def test_a_completed_review_without_findings_passes(self):

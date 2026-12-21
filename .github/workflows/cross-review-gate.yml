@@ -195,8 +195,7 @@ jobs:
                 | .code_review? | select(type == "object" and .commit_sha == $head)];
             (receipts | any(.status == "completed" and .has_unresolved_findings == false)) as $clean
             # A review that did not complete (usage limit, outage) is written as status "failed"
-            # with has_unresolved_findings true, although it found nothing. Findings Codex
-            # did raise stay blocked by their open threads.
+            # with has_unresolved_findings true, although it found nothing.
             | (receipts | any(.status != "failed" and .has_unresolved_findings == true)) as $dirty
             | (receipts | any(.status == "failed")) as $failed
             | (receipts | any(.status != "failed" and
@@ -207,6 +206,9 @@ jobs:
                 | sort_by(.submitted_at) | last | .state // "NONE") as $formal_state
             | ($formal_state | IN("COMMENTED","APPROVED")) as $formal
             | ($clean or $formal) as $codex_done
+            # A failed retry overwrites the state of the review before it, and a finding in
+            # that review's body has no thread. The formal review is then the only trace left.
+            | ($failed and $formal and ($clean | not)) as $unverified
             | ([$reviews[] | select(.commit_id == $head and .state == "APPROVED")] | length > 0) as $gh_ok
             | "GitHub approve: \(if $gh_ok then "yes" else "no" end)" as $gh
             | (($labels | index("codex-fallback")) != null) as $fallback
@@ -228,6 +230,7 @@ jobs:
             | if $open > 0 then "failure|\($open) Codex finding(s) unresolved; \($gh)"
               elif $formal_state == "CHANGES_REQUESTED" then "failure|Codex requested changes on \(short); \($gh)"
               elif $dirty then "failure|Codex found unresolved issues on \(short); \($gh)"
+              elif $unverified then "failure|Codex reviewed \(short), but its retry did not complete; retry it or push a fix; \($gh)"
               elif ([$reviews[] | select(.commit_id == $head and .user.login != $author)]
                       | group_by(.user.login) | any(.[]; map(select(.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))
                         | sort_by(.submitted_at) | last | .state == "CHANGES_REQUESTED"))
