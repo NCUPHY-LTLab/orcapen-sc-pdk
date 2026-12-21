@@ -1,12 +1,15 @@
-"""The review gate's last check before it reports success compares text, not patterns.
+"""Two parts of `cross-review-gate.yml`, run as written in the workflow file.
 
-Before posting `success`, `cross-review-gate.yml` reads the pull request again and
-compares a snapshot (state, head, base, file count, labels) with the one it started
-from. The test runs those workflow lines themselves in bash, so a change to them is
-tested as written.
+- The decision: the jq program that turns reviews, threads, labels and Codex's summary
+  comment into the reported status. The tests cover a Codex review that did not complete.
+- The last check before `success`: the gate reads the pull request again and compares
+  a snapshot (state, head, base, file count, labels) with the one it started from, as
+  text, not as patterns.
 """
 
 import json
+import os
+import re
 import subprocess
 import unittest
 from pathlib import Path
@@ -33,6 +36,124 @@ def pull_request(labels: list[str], head: str = "a" * 40) -> str:
             "labels": [{"name": name} for name in labels],
         }
     )
+
+
+# The gate reads its path policy from the environment; without one every change is high risk.
+NO_POLICY = {
+    name: value for name, value in os.environ.items() if name not in ("REVIEW_TIER", "REVIEW_HUMAN")
+}
+HEAD = "a" * 40
+CODEX = "ili-codex[bot]"
+CLAUDE = "ili-claude[bot]"
+CONNECTOR = "chatgpt-codex-connector[bot]"
+
+
+def codex_summary(status: str, has_unresolved_findings: bool) -> dict:
+    """The connector's summary comment, whose hidden line carries the review state."""
+    state = {
+        "code_review": {
+            "commit_sha": HEAD,
+            "status": status,
+            "has_unresolved_findings": has_unresolved_findings,
+        }
+    }
+    body = (
+        "<!-- codex-pull-request-review-summary -->\n"
+        f"<!-- codex-review-state:v1 {json.dumps(state)} -->"
+    )
+    return {"user": {"login": CONNECTOR}, "body": body}
+
+
+# What Codex wrote on pull request #222 when its usage limit was reached.
+REVIEW_NOT_COMPLETED = codex_summary("failed", has_unresolved_findings=True)
+
+
+def fallback_review(state: str) -> dict:
+    return {
+        "user": {"login": CODEX, "type": "Bot"},
+        "commit_id": HEAD,
+        "state": state,
+        "submitted_at": "2026-12-21T23:00:00Z",
+        "body": f"_Codex cross-review of `{HEAD}` with ili-bot._",
+    }
+
+
+OPEN_CODEX_THREAD = {
+    "isResolved": False,
+    "comments": {"nodes": [{"author": {"login": CONNECTOR.removesuffix("[bot]")}}]},
+}
+
+
+class DecisionTests(unittest.TestCase):
+    def decide(
+        self,
+        comment: dict,
+        labels: tuple[str, ...] = (),
+        reviews: tuple[dict, ...] = (),
+        threads: tuple[dict, ...] = (),
+    ) -> tuple[str, str]:
+        """The status and its description for a pull request that Claude wrote."""
+        program = re.search(
+            r"--argjson comments \"\$comments\" '(.*?)'\)\n", GATE.read_text(), re.S
+        )
+        self.assertIsNotNone(program, "the gate's decision program was not found")
+        texts = {
+            "author": CLAUDE,
+            "head": HEAD,
+            "codex": CODEX,
+            "claude": CLAUDE,
+            "connector": CONNECTOR,
+        }
+        values = {
+            "labels": labels,
+            "reviews": reviews,
+            "reactions": (),
+            "threads": threads,
+            "comments": (comment,),
+        }
+        command = ["jq", "-rn"]
+        for name, text in texts.items():
+            command += ["--arg", name, text]
+        for name, value in values.items():
+            command += ["--argjson", name, json.dumps(value)]
+        completed = subprocess.run(
+            [*command, program.group(1)], capture_output=True, text=True, check=True, env=NO_POLICY
+        )
+        state, _, description = completed.stdout.strip().partition("|")
+        return state, description
+
+    def test_a_review_that_did_not_complete_waits_and_says_so(self):
+        state, description = self.decide(REVIEW_NOT_COMPLETED)
+        self.assertEqual(state, "pending")
+        self.assertIn("did not complete", description)
+
+    def test_the_fallback_decides_when_codex_did_not_complete(self):
+        for reviews, expected in (
+            ((), "pending"),
+            ((fallback_review("APPROVED"),), "success"),
+            ((fallback_review("CHANGES_REQUESTED"),), "failure"),
+        ):
+            with self.subTest(expected=expected):
+                state, _ = self.decide(
+                    REVIEW_NOT_COMPLETED, labels=("codex-fallback",), reviews=reviews
+                )
+                self.assertEqual(state, expected)
+
+    def test_open_codex_findings_block_an_approved_fallback(self):
+        approved = (fallback_review("APPROVED"),)
+        for comment, threads in (
+            (REVIEW_NOT_COMPLETED, (OPEN_CODEX_THREAD,)),
+            (codex_summary("completed", has_unresolved_findings=True), ()),
+        ):
+            with self.subTest(threads=len(threads)):
+                state, _ = self.decide(
+                    comment, labels=("codex-fallback",), reviews=approved, threads=threads
+                )
+                self.assertEqual(state, "failure")
+
+    def test_a_completed_review_without_findings_passes(self):
+        state, _ = self.decide(codex_summary("completed", has_unresolved_findings=False))
+        self.assertEqual(state, "success")
 
 
 class SnapshotGuardTests(unittest.TestCase):
