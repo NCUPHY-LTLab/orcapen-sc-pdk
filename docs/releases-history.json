@@ -34,5 +34,11 @@
     "tag": "v3.0.4",
     "asset": "docs-site.tar.gz",
     "sha256": "e54aae6708db34fba5aeb0d00036b1548846667774dec430fea86c325ea95667"
+  },
+  {
+    "version": "3.0.5",
+    "tag": "v3.0.5",
+    "asset": "docs-site.tar.gz",
+    "sha256": "593992cd043ae7e5a6b6a46e6119e10b91134103ceca853e541097d791e4be7e"
   }
 ]
