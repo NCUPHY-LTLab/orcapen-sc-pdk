@@ -1,0 +1,885 @@
+/*-- scss:defaults --*/
+$askr-slide-body-font: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif !default;
+$askr-slide-heading-font: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif !default;
+
+// Quarto's own Reveal layer sits under this file; these are the defaults Askr
+// needs from it. A built-in theme such as `simple` would set them too, but each
+// one also imports web fonts, so every deck would ask Google Fonts for typefaces
+// Askr never uses.
+$font-family-sans-serif: $askr-slide-body-font !default;
+$presentation-heading-font: $askr-slide-heading-font !default;
+$body-bg: #fff !default;
+$body-color: #000 !default;
+$link-color: #00008b !default;
+$presentation-heading-color: $body-color !default;
+$presentation-heading-text-shadow: none !default;
+$presentation-heading-text-transform: none !default;
+$selection-bg: rgba(0, 0, 0, 0.99) !default;
+$overlayElementBgColor: 0, 0, 0 !default;
+$overlayElementFgColor: 240, 240, 240 !default;
+$dark-bg-text-color: #fff !default;
+
+/*-- scss:rules --*/
+// Section index (search for "// ----" to jump to a section):
+//   - Slide palette tokens
+//   - Dark palette and dialog backdrop
+//   - Viewport and Reveal base
+//   - Reveal canvas, headings and prose
+//   - Cover slide
+//   - Content slide and slide number
+//   - Section divider and print
+//   - Columns, figures, equations, tables
+//   - Presentation controls toolbar
+//   - Controls: responsive and motion rules
+//   - Slide footer label
+//   - Motion and highlight tokens
+//   - Motion: fragments, step stages and reduced motion
+//   - Motion: time-lapse timeline
+
+// ---- Slide palette tokens ----
+:root {
+  --askr-slides-dock-height: 56px;
+  --askr-slide-dialog-backdrop: color-mix(in srgb, var(--askr-slide-text) 22%, transparent);
+  color-scheme: light;
+  --askr-slide-bg: #FBFFFB;
+  --askr-slide-text: #1F3428;
+  --askr-slide-muted: #647B68;
+  --askr-slide-accent: #67BF6B;
+  --askr-slide-accent-ink: #357C3A;
+  --askr-slide-surface: #EDF9EC;
+  --askr-slide-line: #D7EAD6;
+  --askr-chart-plot: #EDF9EC;
+  --askr-chart-paper: #FBFFFB;
+  --askr-chart-text: #1F3428;
+  --askr-chart-muted: #647B68;
+  --askr-chart-grid: #D7EAD6;
+  --askr-chart-axis: #647B68;
+  --r-background-color: var(--askr-slide-bg);
+  --r-main-color: var(--askr-slide-text);
+  --r-heading-color: var(--askr-slide-text);
+  --r-link-color: var(--askr-slide-accent-ink);
+  --r-link-color-hover: var(--askr-slide-accent);
+}
+
+/* Palette fields mirror the active semantic values in the slide-theme source. */
+:root[data-askr-palette="spring-glass"][data-askr-theme="dark"] {
+  color-scheme: dark;
+  --askr-slide-bg: #121A15;
+  --askr-slide-text: #EDF5EC;
+  --askr-slide-muted: #B2C3B1;
+  --askr-slide-accent: #8BD58D;
+  --askr-slide-accent-ink: #8BD58D;
+  --askr-slide-surface: #23342A;
+  --askr-slide-line: #3B5141;
+}
+:root[data-askr-palette="tech-slate"][data-askr-theme="light"] {
+  color-scheme: light;
+  --askr-slide-bg: #F7FAFC;
+  --askr-slide-text: #1F2937;
+  --askr-slide-muted: #66758A;
+  --askr-slide-accent: #2F80D8;
+  --askr-slide-accent-ink: #2363AA;
+  --askr-slide-surface: #EAF1F8;
+  --askr-slide-line: #D5E0EA;
+}
+:root[data-askr-palette="tech-slate"][data-askr-theme="dark"] {
+  color-scheme: dark;
+  --askr-slide-bg: #101722;
+  --askr-slide-text: #EDF4FB;
+  --askr-slide-muted: #A9B8C9;
+  --askr-slide-accent: #5AA7FF;
+  --askr-slide-accent-ink: #5AA7FF;
+  --askr-slide-surface: #223146;
+  --askr-slide-line: #34465F;
+}
+:root[data-askr-palette="nordic-calm"][data-askr-theme="light"] {
+  color-scheme: light;
+  --askr-slide-bg: #FBFEFC;
+  --askr-slide-text: #20313A;
+  --askr-slide-muted: #62787D;
+  --askr-slide-accent: #3FBF9B;
+  --askr-slide-accent-ink: #186C54;
+  --askr-slide-surface: #EAF8F2;
+  --askr-slide-line: #CDE7DE;
+}
+:root[data-askr-palette="nordic-calm"][data-askr-theme="dark"] {
+  color-scheme: dark;
+  --askr-slide-bg: #111821;
+  --askr-slide-text: #E7F0F5;
+  --askr-slide-muted: #A9BBC4;
+  --askr-slide-accent: #79BCE8;
+  --askr-slide-accent-ink: #79BCE8;
+  --askr-slide-surface: #203244;
+  --askr-slide-line: #354A5A;
+}
+:root[data-askr-palette="coffee-terminal"][data-askr-theme="light"] {
+  color-scheme: light;
+  --askr-slide-bg: #FFFAF3;
+  --askr-slide-text: #30271F;
+  --askr-slide-muted: #74665B;
+  --askr-slide-accent: #9A6B43;
+  --askr-slide-accent-ink: #80562F;
+  --askr-slide-surface: #F4EADF;
+  --askr-slide-line: #E3D4C4;
+}
+:root[data-askr-palette="coffee-terminal"][data-askr-theme="dark"] {
+  color-scheme: dark;
+  --askr-slide-bg: #17120F;
+  --askr-slide-text: #F3EBE1;
+  --askr-slide-muted: #C5B6A6;
+  --askr-slide-accent: #D39B63;
+  --askr-slide-accent-ink: #D39B63;
+  --askr-slide-surface: #32251D;
+  --askr-slide-line: #4A3A2F;
+}
+
+/* Quarto Reveal renders MathJax and charts against these concrete palette tokens. */
+:root {
+  --askr-chart-plot: var(--askr-slide-surface);
+  --askr-chart-paper: var(--askr-slide-bg);
+  --askr-chart-text: var(--askr-slide-text);
+  --askr-chart-muted: var(--askr-slide-muted);
+  --askr-chart-grid: var(--askr-slide-line);
+  --askr-chart-axis: var(--askr-slide-muted);
+  --r-background-color: var(--askr-slide-bg);
+  --r-main-color: var(--askr-slide-text);
+  --r-heading-color: var(--askr-slide-text);
+  --r-link-color: var(--askr-slide-accent-ink);
+  --r-link-color-hover: var(--askr-slide-accent);
+  /* <mark> tint: each palette's accent mixed into its own background; text keeps the palette text color. */
+  --askr-slide-mark: color-mix(in srgb, var(--askr-slide-accent) 55%, var(--askr-slide-bg));
+  --askr-slide-mark-text: var(--askr-slide-text);
+}
+
+// ---- Dark palette and dialog backdrop ----
+:root[data-askr-theme="dark"] {
+  --askr-slide-dialog-backdrop: color-mix(in srgb, var(--askr-slide-bg) 62%, transparent);
+  --askr-slide-mark: color-mix(in srgb, var(--askr-slide-accent) 45%, var(--askr-slide-bg));
+}
+
+:is(#askr-slides-contents, #askr-slides-help-dialog)::backdrop {
+  background: var(--askr-slide-dialog-backdrop);
+  backdrop-filter: blur(5px);
+}
+
+// ---- Viewport and Reveal base ----
+.reveal-viewport { background: var(--askr-slide-bg); color-scheme: inherit; transition: background-color .18s ease; }
+html[data-askr-slides-toolbar="true"] body.reveal-viewport { height: calc(100vh - var(--askr-slides-dock-height)); }
+html[data-askr-slides-receiver="true"] body.reveal-viewport,
+html.print-pdf body.reveal-viewport { height: 100vh; }
+@supports (height: 100dvh) {
+  html[data-askr-slides-toolbar="true"] body.reveal-viewport { height: calc(100dvh - var(--askr-slides-dock-height)); }
+  html[data-askr-slides-receiver="true"] body.reveal-viewport,
+  html.print-pdf body.reveal-viewport { height: 100dvh; }
+}
+// ---- Reveal canvas, headings and prose ----
+.reveal {
+  background: var(--askr-slide-bg);
+  color: var(--askr-slide-text);
+  font-family: $askr-slide-body-font;
+  font-size: 24px;
+  line-height: 1.38;
+  --r-background-color: var(--askr-slide-bg);
+  --r-main-font: #{$askr-slide-body-font};
+  --r-main-font-size: 24px;
+  --r-main-color: var(--askr-slide-text);
+  --r-heading-font: #{$askr-slide-heading-font};
+  --r-heading-color: var(--askr-slide-text);
+  --r-heading-font-weight: 700;
+  --r-link-color: var(--askr-slide-accent-ink);
+  --r-link-color-hover: var(--askr-slide-accent);
+  --r-selection-background-color: color-mix(in srgb, var(--askr-slide-accent) 28%, transparent);
+  --r-block-margin: .5em;
+}
+.reveal .slides { text-align: left; }
+.reveal .slides section {
+  box-sizing: border-box;
+  color: var(--askr-slide-text);
+  font-family: $askr-slide-body-font;
+  text-align: left;
+  transition: background-color .18s ease, color .18s ease;
+}
+.reveal :is(h1, h2, h3, h4) {
+  color: var(--askr-slide-text);
+  font-family: $askr-slide-heading-font;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+  text-transform: none;
+  text-wrap: balance;
+}
+.reveal h1 { font-size: 56px; }
+.reveal h2 { font-size: 37px; }
+.reveal h3 { font-size: 27px; margin: .25em 0 .45em; }
+.reveal p, .reveal li { color: var(--askr-slide-text); line-height: 1.38; }
+.reveal p { margin: .35em 0 .5em; }
+.reveal strong { color: var(--askr-slide-text); }
+.reveal mark {
+  background: var(--askr-slide-mark);
+  border-radius: .14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: inset 0 -.12em 0 var(--askr-slide-accent-ink);
+  color: var(--askr-slide-mark-text);
+  font-weight: 650;
+  padding: .02em .28em;
+}
+.reveal a { color: var(--askr-slide-accent-ink); text-decoration-thickness: .06em; text-underline-offset: .12em; }
+.reveal a:hover { color: var(--askr-slide-accent); }
+.reveal hr { border: 0; border-top: 1px solid var(--askr-slide-line); margin: .6em 0; }
+
+// ---- Cover slide ----
+/* Cover follows the shared 16:9 master anchors without inserting a raster master. */
+.reveal .slides section#title-slide {
+  --askr-slide-master-padding: 245px 3.7% 0;
+  box-sizing: border-box;
+  display: block;
+  height: 100%;
+  padding: var(--askr-slide-master-padding);
+  text-align: left;
+}
+.reveal .slides section#title-slide.center { display: block; }
+.reveal #title-slide::before {
+  background: var(--askr-slide-accent);
+  content: "";
+  height: 5px;
+  left: 3.7%;
+  position: absolute;
+  top: 30%;
+  width: 8.3%;
+}
+.reveal #title-slide h1.title {
+  margin: 0;
+  max-width: 86%;
+  position: static;
+  text-align: left;
+}
+.reveal #title-slide .subtitle { color: var(--askr-slide-accent); font-size: .86em; font-weight: 650; margin: .65em 0 0; }
+.reveal #title-slide .quarto-title-authors,
+.reveal #title-slide .date {
+  bottom: 9%;
+  color: var(--askr-slide-text);
+  font-size: .66em;
+  margin: 0;
+  position: absolute;
+  right: 3.7%;
+  text-align: right;
+}
+.reveal #title-slide .date { bottom: 5%; color: var(--askr-slide-muted); }
+
+// ---- Content slide and slide number ----
+/* The PPTX content master uses a 48px band and a 48px inset on a 1280 × 720 canvas. */
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) {
+  --askr-slide-content-inset: 3.75%;
+  --askr-slide-header-height: 48px;
+  --askr-slide-master-padding: 50px var(--askr-slide-content-inset) 58px;
+  background-color: var(--askr-slide-bg);
+  background-image: linear-gradient(to bottom, var(--askr-slide-surface) var(--askr-slide-header-height), transparent var(--askr-slide-header-height));
+  height: 100%;
+  padding: var(--askr-slide-master-padding);
+}
+.reveal .slides section.slide:not(.askr-section):not(#title-slide)::after {
+  border-top: 1px solid var(--askr-slide-line);
+  bottom: 45px;
+  content: "";
+  inset-inline: var(--askr-slide-content-inset);
+  position: absolute;
+  pointer-events: none;
+}
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) > :is(h2, h3) {
+  border: 0;
+  font-size: 28pt;
+  letter-spacing: normal;
+  margin: 0 0 38px;
+  max-width: 100%;
+  padding: 0;
+  text-align: left;
+}
+.reveal .slide-number {
+  background: transparent;
+  bottom: 1.3%;
+  color: var(--askr-slide-muted);
+  font: 14px/1.2 $askr-slide-body-font;
+  right: 3.7%;
+}
+.reveal:has(.slides section#title-slide.present) .slide-number,
+.reveal:has(.slides section.askr-section.present) .slide-number { display: none; }
+.reveal .progress { color: var(--askr-slide-accent); }
+
+// ---- Section divider and print ----
+/* Section divider: plain palette canvas, centered kicker/title and a fine rule. */
+.reveal .slides section.slide.askr-section {
+  --askr-slide-master-padding: 0 8%;
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--askr-slide-master-padding);
+  text-align: center;
+}
+/* Reveal resets print padding and offsets centered slides. The Askr masters already position their content. */
+html.reveal-print .reveal .slides section:is(#title-slide, .slide) {
+  padding: var(--askr-slide-master-padding, 0) !important;
+}
+html.reveal-print .reveal .slides section:is(#title-slide, .askr-section) {
+  top: 0 !important;
+}
+.reveal .slides section.slide.askr-section > h2 {
+  border: 0;
+  font-size: 37px;
+  left: 8%;
+  margin: 0;
+  max-width: 88%;
+  padding: 0;
+  position: absolute;
+  right: 8%;
+  text-align: center;
+  top: 49%;
+  transform: translateY(-50%);
+}
+.reveal .slides section.slide.askr-section::after {
+  background: var(--askr-slide-accent);
+  content: "";
+  height: 1px;
+  left: 50%;
+  position: absolute;
+  top: 62%;
+  transform: translateX(-50%);
+  width: 11%;
+}
+.reveal .slides section.slide.askr-section .askr-slide-kicker {
+  color: var(--askr-slide-accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  left: 0;
+  margin: 0;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 32%;
+}
+.reveal .askr-section .askr-slide-kicker p { color: inherit; margin: 0; }
+
+// ---- Columns, figures, equations, tables ----
+.reveal .columns { align-items: center; column-gap: 1.1em; display: flex; }
+.reveal .column { min-width: 0; }
+.reveal .column > :first-child { margin-top: 0; }
+.reveal .column > :last-child { margin-bottom: 0; }
+.reveal .askr-derivation { padding-inline: .2em; }
+.reveal .askr-derivation :is(.MathJax, mjx-container[display="true"]) { margin-block: .28em !important; }
+.reveal :is(figure, .quarto-figure) { margin: .3em 0; }
+.reveal :is(figure, .quarto-figure) :is(img, svg) { display: block; height: auto; margin: 0 auto; max-height: 420px; max-width: 100%; object-fit: contain; }
+.reveal figcaption, .reveal .figure-caption, .reveal .caption { color: var(--askr-slide-muted); font-size: 14px; line-height: 1.32; margin: .35em auto 0; max-width: 48em; text-align: left; }
+.reveal .equation-focus {
+  align-items: center;
+  background: color-mix(in srgb, var(--askr-slide-surface) 68%, transparent);
+  border: 1px solid var(--askr-slide-line);
+  border-radius: 3px;
+  display: flex;
+  justify-content: center;
+  margin: .5em 0;
+  min-height: 2em;
+  padding: .24em .55em;
+  text-align: center;
+}
+.reveal .equation-focus > :first-child { margin-top: 0; }
+.reveal .equation-focus > :last-child { margin-bottom: 0; }
+.reveal .equation-focus mjx-container[display="true"] { margin: .12em 0 !important; }
+
+.reveal table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--askr-slide-text);
+  --bs-table-striped-bg: transparent;
+  --bs-table-border-color: var(--askr-slide-line);
+  border-collapse: collapse;
+  font-size: .76em;
+  width: 100%;
+}
+.reveal :is(th, td) { border-bottom: 1px solid var(--askr-slide-line); padding: .25em .38em; }
+.reveal th { border-bottom-color: var(--askr-slide-accent); color: var(--askr-slide-muted); font-size: .9em; font-weight: 700; }
+.reveal .askr-row-guides :is(table, th, td) { background-color: transparent !important; box-shadow: none !important; }
+.reveal .askr-row-guides table td { border-bottom-color: var(--askr-slide-line); }
+.reveal .askr-row-guides table th { border-bottom-color: var(--askr-slide-accent); }
+.reveal .askr-soft-bands table { --bs-table-striped-bg: var(--askr-slide-surface); }
+.reveal .askr-soft-bands tbody tr:nth-child(odd) { background-color: var(--askr-slide-surface); }
+
+// ---- Presentation controls toolbar ----
+.askr-slides-controls {
+  align-items: center;
+  background: var(--askr-slide-bg);
+  border-top: 1px solid var(--askr-slide-line);
+  box-sizing: border-box;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  height: var(--askr-slides-dock-height);
+  inset: auto 0 0;
+  padding: 0 20px;
+  position: fixed;
+  z-index: 100;
+}
+.askr-slides-controls[hidden] { display: none !important; }
+.askr-slides-controls [hidden] { display: none !important; }
+.askr-slides-controls-start,
+.askr-slides-controls-center,
+.askr-slides-controls-end { align-items: center; display: flex; min-width: 0; }
+.askr-slides-controls-start { gap: 10px; }
+.askr-slides-controls-center { gap: 8px; justify-content: center; white-space: nowrap; }
+.askr-slides-controls-end { gap: 6px; justify-content: flex-end; }
+.askr-slides-current {
+  color: var(--askr-slide-muted);
+  font-size: 13px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.askr-slides-controls :is(select, button, a) {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--askr-slide-text);
+  cursor: pointer;
+  box-sizing: border-box;
+  display: inline-flex;
+  font: 500 14px/1.2 $askr-slide-body-font;
+  justify-content: center;
+  min-height: 36px;
+  height: 36px;
+  padding: 0 10px;
+  text-decoration: none;
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.askr-slides-controls svg { fill: none; flex: none; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; width: 16px; }
+.askr-slides-palette-control { display: inline-flex; position: relative; }
+.askr-slides-palette-control select {
+  appearance: none;
+  background: var(--askr-slide-surface);
+  border-color: var(--askr-slide-line);
+  padding-inline: 30px 26px;
+  text-overflow: ellipsis;
+  width: 160px;
+}
+.askr-slides-palette-swatch, .askr-slides-controls .askr-slides-palette-arrow {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.askr-slides-palette-swatch {
+  background: linear-gradient(135deg, var(--askr-slide-accent) 50%, var(--askr-slide-surface) 50%);
+  border: 1px solid var(--askr-slide-muted);
+  border-radius: 50%;
+  height: 13px;
+  inset-inline-start: 10px;
+  width: 13px;
+}
+.askr-slides-controls .askr-slides-palette-arrow { color: var(--askr-slide-muted); inset-inline-end: 7px; }
+#askr-slides-language-control {
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: var(--askr-slide-text);
+  display: inline-flex;
+  font: 500 14px/1.2 $askr-slide-body-font;
+  gap: 6px;
+  height: 36px;
+  justify-content: center;
+  padding-inline: 10px;
+  position: relative;
+}
+#askr-slides-language-control:hover {
+  background: var(--askr-slide-surface);
+  border-color: var(--askr-slide-line);
+}
+#askr-slides-language-control:focus-within { outline: 3px solid var(--askr-slide-accent-ink); outline-offset: 3px; }
+#askr-slides-language {
+  height: 100%;
+  inset: 0;
+  min-height: 0;
+  min-width: 0;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  width: 100%;
+}
+.askr-slides-controls #askr-slides-mode .askr-slide-mode-sun,
+:root[data-askr-theme="dark"] #askr-slides-mode .askr-slide-mode-moon { display: none; }
+:root[data-askr-theme="dark"] #askr-slides-mode .askr-slide-mode-sun { display: block; }
+.askr-slides-controls button { gap: 6px; }
+.askr-slides-controls :is(button, a) { white-space: nowrap; }
+.askr-slides-controls-center :is(button, a) { padding-inline: 8px; }
+.askr-slides-controls-center .askr-slides-control-label,
+.askr-slides-controls-end .askr-slides-control-label { display: none; }
+.askr-slides-counter { color: var(--askr-slide-muted); font-size: 13px; min-width: 4.5em; text-align: center; }
+.askr-slides-controls :is(select, button, a):hover {
+  background: var(--askr-slide-surface);
+  border-color: var(--askr-slide-line);
+}
+.askr-slides-controls button[aria-pressed="true"] {
+  background: var(--askr-slide-surface);
+  border-color: var(--askr-slide-accent);
+}
+.askr-slides-controls :is(select, button, a):focus-visible { outline: 3px solid var(--askr-slide-accent-ink); outline-offset: 3px; }
+.reveal .slide-menu-button { display: none !important; }
+
+html[data-askr-slides-receiver="true"] .askr-slides-controls { display: none !important; }
+
+html.print-pdf .askr-slides-controls,
+body.print-pdf .askr-slides-controls { display: none !important; }
+@media print { .askr-slides-controls { display: none !important; } }
+// ---- Controls: responsive and motion rules ----
+@media (max-width: 1100px) {
+  .askr-slides-controls { grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+@media (max-width: 700px) {
+  .reveal { font-size: 20px; }
+  .reveal .columns { gap: .45em; }
+  .reveal :is(figure, .quarto-figure) :is(img, svg) { max-height: 320px; }
+  .askr-slides-controls { gap: 4px; grid-template-columns: minmax(0, 1fr) auto auto; padding-inline: 8px; }
+  .askr-slides-controls-start, .askr-slides-controls-center, .askr-slides-controls-end { gap: 3px; }
+  .askr-slides-controls :is(select, button, a) { font-size: 11px; min-height: 32px; height: 32px; padding-inline: 6px; }
+  .askr-slides-palette-control select { padding-inline: 26px 20px; width: 138px; }
+  .askr-slides-palette-swatch { height: 11px; inset-inline-start: 8px; width: 11px; }
+  .askr-slides-controls .askr-slides-palette-arrow { inset-inline-end: 4px; }
+  .askr-slides-counter { font-size: 11px; min-width: 3.6em; }
+}
+@media (max-width: 700px) {
+  .askr-slides-control-label { display: none; }
+  .askr-slides-controls :is(select, button, a) { min-width: 34px; width: 34px; }
+  .askr-slides-palette-control select { width: 138px; }
+  #askr-slides-language-control { height: 32px; padding-inline: 0; width: 34px; }
+  .askr-slides-current { max-width: 110px; }
+}
+@media (min-width: 1500px) {
+  #askr-slides-mode .askr-slides-control-label,
+  #askr-slides-speaker .askr-slides-control-label,
+  #askr-slides-language-control .askr-slides-control-label { display: inline; }
+}
+@media (max-width: 600px) {
+  :root { --askr-slides-dock-height: 96px; }
+  .askr-slides-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 42px 42px;
+    align-content: center;
+    column-gap: 8px;
+    row-gap: 4px;
+  }
+  .askr-slides-controls-start { grid-column: 1; grid-row: 1; }
+  .askr-slides-controls-center { grid-column: 2; grid-row: 1; }
+  .askr-slides-controls-end { grid-column: 1 / -1; grid-row: 2; justify-content: center; gap: 4px; max-width: none; overflow: visible; }
+  .askr-slides-controls :is(select, button, a) { min-width: 32px; width: 32px; height: 36px; min-height: 36px; padding-inline: 4px; }
+  .askr-slides-palette-control select { padding-inline: 26px 20px; width: 138px; }
+  #askr-slides-language-control { height: 36px; width: 32px; }
+  .askr-slides-controls svg { height: 15px; width: 15px; }
+  .askr-slides-current { max-width: 150px; }
+}
+@media (min-width: 381px) and (max-width: 405px) {
+  .askr-slides-palette-control select { width: calc(100vw - 268px); }
+}
+@media (max-width: 380px) {
+  .askr-slides-controls { padding-inline: 6px; }
+  .askr-slides-controls-end { gap: 1px; }
+  .askr-slides-controls :is(select, button, a) { padding-inline: 3px; }
+  .askr-slides-controls-end :is(button, a), #askr-slides-language-control { min-width: 28px; width: 28px; }
+  .askr-slides-palette-control select { padding-inline: 8px 16px; width: 104px; }
+  .askr-slides-palette-swatch { display: none; }
+  .askr-slides-controls .askr-slides-palette-arrow { inset-inline-end: 3px; width: 12px; }
+}
+@media (max-width: 480px) {
+  .askr-slides-current { display: none; }
+  .askr-slides-controls-center { gap: 1px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-viewport,
+  .reveal .slides section,
+  .askr-slides-controls :is(select, button, a) { transition: none; }
+}
+
+// ---- Slide footer label ----
+/* The PPTX label starts at 27px and its short rule sits along the foot of the band. */
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) > .askr-slide-chapter {
+  color: var(--askr-slide-accent);
+  font-family: $askr-slide-heading-font;
+  font-size: 10pt;
+  font-weight: 700;
+  height: calc(var(--askr-slide-header-height) - 27px);
+  inset: 27px var(--askr-slide-content-inset) auto;
+  letter-spacing: .06em;
+  line-height: 1.2;
+  overflow: visible;
+  position: absolute;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 1;
+}
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) > .askr-slide-chapter > span {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* One or two lines fit in the existing band at the same font size. */
+.reveal .slides section.slide[data-askr-contents-group]:not(.askr-section):not(#title-slide) > .askr-slide-chapter > span {
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  bottom: 5px;
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  position: absolute;
+  text-transform: none;
+  white-space: normal;
+}
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) > .askr-slide-chapter::after {
+  background: var(--askr-slide-accent);
+  bottom: .5px;
+  content: "";
+  height: 1px;
+  left: 0;
+  position: absolute;
+  width: 27px;
+}
+.reveal .slides section.slide:not(.askr-section):not(#title-slide) > .askr-slide-footer {
+  align-items: center;
+  bottom: 12px;
+  color: var(--askr-slide-muted);
+  display: flex;
+  font-size: 14px;
+  font-family: $askr-slide-body-font;
+  gap: 1rem;
+  justify-content: space-between;
+  inset-inline: var(--askr-slide-content-inset);
+  line-height: 1.2;
+  position: absolute;
+  text-align: left;
+  z-index: 2;
+}
+.reveal .askr-slide-footer-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reveal .askr-slide-footer-label :is(p, a) { color: inherit; margin: 0; }
+.reveal .askr-slide-page-number { flex: none; margin-left: auto; }
+.reveal .askr-slide-footer-label a { pointer-events: auto; }
+.reveal[data-askr-slide-chrome-applied="true"] .slides section.slide:not(.askr-section):not(#title-slide) > .footer,
+.reveal[data-askr-slide-footer-copied="true"] > .footer,
+.reveal[data-askr-slide-numbers-copied="true"] > .slide-number { display: none !important; }
+@media (max-width: 700px) {
+  .reveal .slides section.slide:not(.askr-section):not(#title-slide) > .askr-slide-footer { bottom: 10px; font-size: 12px; }
+}
+
+// ---- Motion and highlight tokens ----
+/* Motion tokens: fast for fragments (Reveal's own 0.2 s), base for step stages, slow for figure morphs. */
+/* Print and reduced motion set them to 0 ms. */
+/* Highlight tokens link a quantity across an equation and a figure. Each stays at least 4.5:1 against */
+/* --askr-slide-bg, and is chosen away from the palette accent. */
+:root {
+  --askr-motion-fast: 200ms;
+  --askr-motion-base: 450ms;
+  --askr-motion-slow: 900ms;
+  --askr-motion-ease: cubic-bezier(.2, .7, .2, 1);
+  --askr-slide-hl-1: #1F6CB0;
+  --askr-slide-hl-2: #945F0E;
+  --askr-slide-hl-3: #902559;
+  --askr-slide-hl-4: #5A3D96;
+}
+:root[data-askr-palette="spring-glass"][data-askr-theme="dark"] {
+  --askr-slide-hl-1: #72B8F2;
+  --askr-slide-hl-2: #F5C076;
+  --askr-slide-hl-3: #EB8A99;
+  --askr-slide-hl-4: #D9C6FE;
+}
+:root[data-askr-palette="tech-slate"][data-askr-theme="light"] {
+  --askr-slide-hl-1: #147874;
+  --askr-slide-hl-2: #9D580C;
+  --askr-slide-hl-3: #902559;
+  --askr-slide-hl-4: #65398F;
+}
+:root[data-askr-palette="tech-slate"][data-askr-theme="dark"] {
+  --askr-slide-hl-1: #4DC8BA;
+  --askr-slide-hl-2: #F9BE78;
+  --askr-slide-hl-3: #EC8A92;
+  --askr-slide-hl-4: #DDC4FC;
+}
+:root[data-askr-palette="nordic-calm"][data-askr-theme="light"] {
+  --askr-slide-hl-1: #0D70A4;
+  --askr-slide-hl-2: #985B0B;
+  --askr-slide-hl-3: #902559;
+  --askr-slide-hl-4: #5A3D96;
+}
+:root[data-askr-palette="nordic-calm"][data-askr-theme="dark"] {
+  --askr-slide-hl-1: #7CC58C;
+  --askr-slide-hl-2: #F9BE78;
+  --askr-slide-hl-3: #E68AAF;
+  --askr-slide-hl-4: #D9C6FE;
+}
+:root[data-askr-palette="coffee-terminal"][data-askr-theme="light"] {
+  --askr-slide-hl-1: #256EA4;
+  --askr-slide-hl-2: #4A7A3F;
+  --askr-slide-hl-3: #893059;
+  --askr-slide-hl-4: #5D4089;
+}
+:root[data-askr-palette="coffee-terminal"][data-askr-theme="dark"] {
+  --askr-slide-hl-1: #78B9E7;
+  --askr-slide-hl-2: #B0D99B;
+  --askr-slide-hl-3: #DE90AE;
+  --askr-slide-hl-4: #D7C8F8;
+}
+.reveal .askr-hl-1 { color: var(--askr-slide-hl-1); }
+.reveal .askr-hl-2 { color: var(--askr-slide-hl-2); }
+.reveal .askr-hl-3 { color: var(--askr-slide-hl-3); }
+.reveal .askr-hl-4 { color: var(--askr-slide-hl-4); }
+
+// ---- Motion: fragments, step stages and reduced motion ----
+/* Fragments keep Reveal's fade and 0.2 s through --askr-motion-fast, which print and reduced motion set to 0. */
+/* Slide changes keep transition: none. */
+.reveal .slides section .fragment {
+  transition-duration: var(--askr-motion-fast);
+}
+/* A cue fragment only advances the step of the [data-askr-steps] stages on its slide. */
+.reveal .slides section .fragment.askr-cue { display: none; }
+.reveal [data-askr-steps] [data-askr-from] {
+  transition: opacity var(--askr-motion-base) var(--askr-motion-ease), visibility 0s linear;
+}
+.reveal [data-askr-steps] [data-askr-from]:not([data-askr-reached]) {
+  opacity: 0;
+  transition: opacity var(--askr-motion-base) var(--askr-motion-ease), visibility 0s linear var(--askr-motion-base);
+  visibility: hidden;
+}
+html:is(.print-pdf, .reveal-print) {
+  --askr-motion-fast: 0ms;
+  --askr-motion-base: 0ms;
+  --askr-motion-slow: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --askr-motion-fast: 0ms;
+    --askr-motion-base: 0ms;
+    --askr-motion-slow: 0ms;
+  }
+}
+
+// ---- Motion: time-lapse timeline ----
+/* The askr-timeline figure (slides-timeline.html): plot and controls, then counters and milestones. */
+.reveal .askr-timeline-layout {
+  align-items: start;
+  display: grid;
+  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 270px;
+}
+.reveal .askr-timeline svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  touch-action: none;
+  width: 100%;
+}
+.reveal .askr-timeline svg text { font-family: inherit; }
+.reveal .askr-timeline svg [data-hidden] { visibility: hidden; }
+.reveal .askr-timeline .tl-label { fill: currentColor; font-size: 16px; font-weight: 600; }
+.reveal .askr-timeline .tl-small { fill: currentColor; font-size: 13px; }
+.reveal .askr-timeline .tl-row-name { font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+.reveal .askr-timeline .tl-tag { font-size: 13px; }
+.reveal .askr-timeline .tl-text { color: var(--askr-slide-text); }
+.reveal .askr-timeline .tl-muted { color: var(--askr-slide-muted); }
+.reveal .askr-timeline .tl-line { color: var(--askr-slide-line); }
+.reveal .askr-timeline .tl-accent { color: var(--askr-slide-accent); }
+.reveal .askr-timeline .tl-fill,
+.reveal .askr-timeline .tl-check { fill: currentColor; }
+.reveal .askr-timeline .tl-soft { fill-opacity: .3; }
+.reveal .askr-timeline .tl-hollow { fill: none; stroke: currentColor; stroke-width: 1.2; }
+.reveal .askr-timeline .tl-stroke { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.reveal .askr-timeline .tl-dot { stroke: var(--askr-slide-bg); stroke-width: .3; }
+.reveal .askr-timeline .tl-ring { fill: var(--askr-slide-bg); stroke: currentColor; stroke-width: .4; }
+.reveal .askr-timeline .tl-tick { fill: none; opacity: .75; stroke: currentColor; stroke-width: .2; }
+.reveal .askr-timeline .tl-playhead .tl-stroke { stroke-width: 2; }
+.reveal .askr-timeline a:hover text { text-decoration: underline; }
+.reveal .askr-timeline-controls {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  margin-top: 4px;
+}
+.reveal .askr-timeline-play {
+  background: var(--askr-slide-surface);
+  border: 1px solid var(--askr-slide-line);
+  border-radius: 4px;
+  color: var(--askr-slide-text);
+  cursor: pointer;
+  font: 500 16px/1 inherit;
+  height: 34px;
+  padding: 0 12px;
+}
+.reveal .askr-timeline-play[hidden] { display: none; }
+.reveal .askr-timeline-play:hover { border-color: var(--askr-slide-accent); }
+.reveal .askr-timeline :is(button, a):focus-visible { outline: 3px solid var(--askr-slide-accent-ink); outline-offset: 1px; }
+.reveal .askr-timeline-legend {
+  color: var(--askr-slide-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 4px 14px;
+}
+.reveal .askr-timeline-legend span { align-items: center; display: inline-flex; gap: 6px; white-space: nowrap; }
+.reveal .askr-timeline-legend i { border-radius: 2px; display: inline-block; height: 10px; width: 16px; }
+.reveal .askr-timeline-key-work { background: var(--askr-slide-accent); }
+.reveal .askr-timeline-key-wait { background: color-mix(in srgb, var(--askr-slide-accent) 30%, transparent); }
+.reveal .askr-timeline-key-success { background: var(--askr-slide-hl-1); width: 5px !important; }
+.reveal .askr-timeline-key-failure { background: var(--askr-slide-hl-3); width: 5px !important; }
+.reveal .askr-timeline-key-cancelled { border: 1.2px solid var(--askr-slide-muted); width: 5px !important; }
+.reveal .askr-timeline-key-review { background: var(--askr-slide-hl-2); height: 6px !important; }
+.reveal .askr-timeline-key-findings { background: var(--askr-slide-hl-3); height: 8px !important; transform: rotate(45deg); width: 8px !important; }
+.reveal .askr-timeline-key-deploy { background: var(--askr-slide-hl-4); }
+.reveal .askr-timeline-caption { color: var(--askr-slide-muted); font-size: 14px; line-height: 1.35; margin: 6px 0 0; }
+.reveal .askr-timeline-counters {
+  display: grid;
+  gap: 8px 14px;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+.reveal .askr-timeline-counters dd {
+  color: var(--askr-slide-text);
+  font-size: 26px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  line-height: 1.1;
+  margin: 0;
+}
+.reveal .askr-timeline-counters dt { color: var(--askr-slide-muted); font-size: 14px; font-weight: 500; line-height: 1.2; }
+.reveal .askr-timeline-speed { color: var(--askr-slide-muted); font-size: 14px; margin: 8px 0 6px; }
+.reveal .askr-timeline-milestones {
+  border-top: 1px solid var(--askr-slide-line);
+  list-style: none;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 6px 0 0;
+}
+.reveal .askr-timeline-milestones li { margin: 0; }
+.reveal .askr-timeline-milestones button {
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0 3px 3px 0;
+  color: var(--askr-slide-muted);
+  cursor: pointer;
+  display: flex;
+  font: 400 15px/1.25 inherit;
+  gap: 10px;
+  padding: 3px 6px;
+  text-align: left;
+  width: 100%;
+}
+.reveal .askr-timeline-milestones [data-state="past"] button { color: var(--askr-slide-text); }
+.reveal .askr-timeline-milestones [data-state="current"] button {
+  background: var(--askr-slide-surface);
+  border-left-color: var(--askr-slide-accent);
+  color: var(--askr-slide-text);
+  font-weight: 600;
+}
+.reveal .askr-timeline-milestones button:hover { background: var(--askr-slide-surface); }
+.reveal .askr-timeline-time { flex: none; font-variant-numeric: tabular-nums; }

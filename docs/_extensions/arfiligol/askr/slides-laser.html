@@ -1,0 +1,206 @@
+<style>
+  #askr-slides-laser-trail,
+  #askr-slides-laser-dot {
+    position: fixed;
+    z-index: 10000;
+    pointer-events: none;
+  }
+
+  #askr-slides-laser-trail {
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  #askr-slides-laser-dot {
+    width: 13px;
+    height: 13px;
+    border: 2px solid rgb(255 255 255 / 92%);
+    border-radius: 50%;
+    background: #e5484d;
+    box-shadow: 0 0 0 3px rgb(229 72 77 / 28%), 0 1px 5px rgb(0 0 0 / 48%);
+    transform: translate(-50%, -50%);
+    opacity: 0;
+  }
+
+  #askr-slides-laser-dot.is-visible {
+    opacity: 1;
+  }
+
+  html[data-askr-slides-receiver="true"] .reveal .slides.askr-presenter-laser-active,
+  html[data-askr-slides-receiver="true"] .reveal .slides.askr-presenter-laser-active * {
+    cursor: none !important;
+  }
+</style>
+
+<script>
+(() => {
+  const button = document.getElementById("askr-slides-laser");
+  const deck = document.querySelector(".reveal");
+  const surface = deck?.querySelector(".slides");
+  const query = new URLSearchParams(location.search);
+  const receiver = document.documentElement.dataset.askrSlidesReceiver === "true" || query.has("receiver");
+
+  if ((!button && !receiver) || !surface || query.has("print-pdf")) return;
+
+  const trail = document.createElement("canvas");
+  trail.id = "askr-slides-laser-trail";
+  trail.setAttribute("aria-hidden", "true");
+  const dot = document.createElement("span");
+  dot.id = "askr-slides-laser-dot";
+  dot.setAttribute("aria-hidden", "true");
+  document.body.append(trail, dot);
+
+  const context = trail.getContext("2d");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const trailLifetime = 680;
+  const points = [];
+  const seenEvents = new WeakSet();
+  let enabled = !receiver && button?.getAttribute("aria-pressed") === "true";
+  let source = null;
+  let animationFrame = 0;
+
+  const resizeCanvas = () => {
+    const ratio = Math.max(1, window.devicePixelRatio || 1);
+    trail.width = Math.round(window.innerWidth * ratio);
+    trail.height = Math.round(window.innerHeight * ratio);
+    context?.setTransform(ratio, 0, 0, ratio, 0, 0);
+  };
+  resizeCanvas();
+
+  const clearDrawing = () => {
+    points.length = 0;
+    dot.classList.remove("is-visible");
+    context?.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (animationFrame) cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  };
+
+  const setEnabled = (value) => {
+    enabled = value;
+    button.setAttribute("aria-pressed", String(enabled));
+    source = null;
+    clearDrawing();
+  };
+
+  const drawTrail = (now) => {
+    animationFrame = 0;
+    if (!enabled || !context) return;
+
+    const firstLivePoint = points.findIndex((point) => now - point.time < trailLifetime);
+    if (firstLivePoint < 0) points.length = 0;
+    else if (firstLivePoint > 0) points.splice(0, firstLivePoint);
+    context.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+    for (let index = 1; index < points.length; index += 1) {
+      const from = points[index - 1];
+      const to = points[index];
+      const age = now - to.time;
+      const alpha = Math.max(0, 1 - age / trailLifetime);
+      context.beginPath();
+      context.moveTo(from.x, from.y);
+      context.lineTo(to.x, to.y);
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = 3.5 * alpha;
+      context.strokeStyle = `rgba(229, 72, 77, ${0.62 * alpha})`;
+      context.shadowColor = `rgba(229, 72, 77, ${0.34 * alpha})`;
+      context.shadowBlur = 7 * alpha;
+      context.stroke();
+    }
+    context.shadowBlur = 0;
+
+    if (points.length > 1) animationFrame = requestAnimationFrame(drawTrail);
+  };
+
+  const addPoint = (x, y, nextSource) => {
+    if (!enabled) return;
+    if (source && source !== nextSource) clearDrawing();
+    source = nextSource;
+
+    const bounds = surface.getBoundingClientRect();
+    const point = { x: bounds.left + x * bounds.width, y: bounds.top + y * bounds.height, time: performance.now() };
+    dot.style.left = `${point.x}px`;
+    dot.style.top = `${point.y}px`;
+    dot.classList.add("is-visible");
+
+    if (reducedMotion.matches || !context) {
+      points.length = 0;
+      context?.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      return;
+    }
+
+    points.push(point);
+    if (points.length > 180) points.splice(0, points.length - 180);
+    if (!animationFrame) animationFrame = requestAnimationFrame(drawTrail);
+  };
+
+  const handlePresenterPointer = (event) => {
+    if (seenEvents.has(event)) return;
+    seenEvents.add(event);
+    const { x, y } = event.detail || {};
+    if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 1 || y < 0 || y > 1) return;
+    if (receiver) enabled = true;
+    addPoint(x, y, "presenter");
+  };
+
+  button?.addEventListener("click", () => setEnabled(!enabled));
+  window.addEventListener("pointermove", (event) => {
+    if (!enabled || receiver) return;
+    if (event.pointerType !== "mouse" && event.pointerType !== "pen") {
+      dot.classList.remove("is-visible");
+      source = "touch-outside";
+      return;
+    }
+    const bounds = surface.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      dot.classList.remove("is-visible");
+      source = "local-outside";
+      return;
+    }
+    addPoint((event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height, "local");
+  }, { passive: true });
+
+  // Accept delivery from either the deck window or document without processing bubbling twice.
+  window.addEventListener("askr:presenter-pointer", handlePresenterPointer);
+  document.addEventListener("askr:presenter-pointer", handlePresenterPointer);
+  const handlePresenterLeave = (event) => {
+    if (seenEvents.has(event)) return;
+    seenEvents.add(event);
+    if (source === "presenter") {
+      source = "presenter-left";
+      dot.classList.remove("is-visible");
+    }
+  };
+  window.addEventListener("askr:presenter-pointer-leave", handlePresenterLeave);
+  document.addEventListener("askr:presenter-pointer-leave", handlePresenterLeave);
+
+  const clearPosition = () => {
+    source = null;
+    surface.classList.remove("askr-presenter-laser-active");
+    clearDrawing();
+  };
+  window.addEventListener("blur", clearPosition);
+  document.documentElement.addEventListener("pointerleave", () => {
+    if (receiver || !enabled) return;
+    source = "local-left";
+    dot.classList.remove("is-visible");
+  });
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    clearPosition();
+  }, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearPosition();
+  });
+  reducedMotion.addEventListener?.("change", () => clearPosition());
+
+  // Reveal emits these through its public event API; clear old coordinates on navigation.
+  document.addEventListener("DOMContentLoaded", () => {
+    for (const eventName of ["slidechanged", "fragmentshown", "fragmenthidden", "overviewshown", "overviewhidden"]) {
+      window.Reveal?.on(eventName, clearPosition);
+    }
+  }, { once: true });
+})();
+</script>

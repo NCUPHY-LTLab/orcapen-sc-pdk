@@ -1,11 +1,62 @@
 <script>
 (() => {
+  function pairedDestination(link) {
+    const current = new URL(window.location.href);
+    const home = new URL(link.href, current);
+    const currentRoot = document.documentElement.dataset.askrLanguageRoot;
+    const targetRoot = link.dataset.askrLanguageRoot;
+    if (!currentRoot || !targetRoot || !currentRoot.endsWith('/') || !targetRoot.endsWith('/') ||
+        !current.pathname.startsWith(currentRoot)) return home;
+    const relativePath = current.pathname.slice(currentRoot.length);
+    const candidate = new URL(relativePath, home);
+    candidate.search = current.search;
+    candidate.hash = current.hash;
+    return candidate;
+  }
+
+  document.addEventListener('click', async (event) => {
+    const link = event.target.closest('a[data-askr-language-pair="same-path"]:not([aria-current="true"])');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const destination = pairedDestination(link);
+    if (destination.href === link.href) return;
+    if (destination.origin !== window.location.origin) {
+      window.location.assign(link.href);
+      return;
+    }
+    event.preventDefault();
+    try {
+      const requestedPage = new URL(destination.href);
+      requestedPage.hash = '';
+      const response = await fetch(requestedPage.href, {
+        method: 'HEAD',
+        credentials: 'same-origin',
+        redirect: 'error'
+      });
+      const responsePage = new URL(response.url);
+      responsePage.hash = '';
+      if (response.ok && responsePage.href === requestedPage.href) {
+        window.location.assign(destination.href);
+        return;
+      }
+    } catch (_) {
+      // A missing or unavailable counterpart uses the configured language homepage.
+    }
+    window.location.assign(link.href);
+  });
+
   function mount() {
     const template = document.getElementById('askr-language-config');
     if (!template || template.dataset.mounted === 'true') return;
     const tools = document.querySelector('#quarto-header .quarto-navbar-tools');
     if (!tools) return;
-    tools.append(template.content.cloneNode(true));
+    const content = template.content.cloneNode(true);
+    const currentLink = content.querySelector('.askr-language-menu a[aria-current="true"]');
+    const currentRoot = currentLink && new URL(currentLink.href, window.location.href).pathname;
+    if (currentRoot) document.documentElement.dataset.askrLanguageRoot = currentRoot;
+    content.querySelectorAll('a[data-askr-language-pair="same-path"]').forEach((link) => {
+      link.dataset.askrLanguageRoot = new URL(link.href, window.location.href).pathname;
+    });
+    tools.append(content);
     template.dataset.mounted = 'true';
     document.getElementById('quarto-header').classList.add('askr-has-language');
   }

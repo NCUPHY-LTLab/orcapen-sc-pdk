@@ -56,6 +56,7 @@ $qdk-border: #e5e5e5 !default;
 $qdk-divider-content: rgba(43, 43, 43, .18) !default;
 $qdk-divider-layout: rgba(43, 43, 43, .08) !default;
 $qdk-mark: #fff23688 !default;
+$qdk-chart-plot: mix($body-color, $body-bg, 4%) !default;
 $qdk-space: 1rem !default;
 $qdk-chrome: $font-size-root !default;
 $qdk-ui: 1.15 !default;
@@ -161,6 +162,38 @@ $mermaid-label-fg-color: $body-color !default;
 $mermaid-node-bg-color: $body-bg !default;
 
 /*-- scss:rules --*/
+// Section index (search for "// ----" to jump to a section):
+//   - Fonts
+//   - Design tokens (:root custom properties, --qdk-*)
+//   - Page base: html, body, layout-pending status, links, focus
+//   - Observable Inputs
+//   - Slides Area example links
+//   - Header and sidebar base chrome
+//   - Version selector
+//   - Panel tabsets
+//   - Navbar sizing and tools
+//   - Footer
+//   - Logout control
+//   - Language selector
+//   - Search overlay
+//   - Responsive header, sidebar drawer and TOC layout
+//   - Areas panel
+//   - Active states
+//   - Headings, rules, blockquote, lists
+//   - Callouts
+//   - Code blocks and copy controls
+//   - Tables
+//   - Math, figures and Mermaid
+//   - Image viewer entry links and math source
+//   - Page layout and reading width
+//   - Cards
+//   - Card and callout grid
+//   - Feedback and readouts
+//   - Site announcements
+//   - Shared header control transitions
+//   - Inline labels
+
+// ---- Fonts ----
 @font-face { font-family: "Schibsted Grotesk"; src: url("#{$qdk-assets-root}/fonts/SchibstedGrotesk-Regular.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
 @font-face { font-family: "Schibsted Grotesk"; src: url("#{$qdk-assets-root}/fonts/SchibstedGrotesk-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
 @font-face { font-family: "Source Sans 3"; src: url("#{$qdk-assets-root}/fonts/SourceSans3VF-Upright.ttf.woff2") format("woff2"); font-style: normal; font-weight: 400 600; font-display: swap; }
@@ -170,7 +203,9 @@ $mermaid-node-bg-color: $body-bg !default;
 @font-face { font-family: "IBM Plex Mono"; src: url("#{$qdk-assets-root}/fonts/IBMPlexMono-Bold.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("#{$qdk-assets-root}/fonts/IBMPlexMono-BoldItalic.woff2") format("woff2"); font-style: italic; font-weight: 700; font-display: swap; }
 
+// ---- Design tokens (:root custom properties, --qdk-*) ----
 :root {
+  --_askr-palette-theme: light;
   --qdk-canvas: #{$body-bg};
   --qdk-text: #{$body-color};
   --qdk-heading: #{$headings-color};
@@ -183,6 +218,12 @@ $mermaid-node-bg-color: $body-bg !default;
   --qdk-divider-layout: #{$qdk-divider-layout};
   --qdk-highlight: #{$code-bg};
   --qdk-mark: #{$qdk-mark};
+  --askr-chart-plot: #{$qdk-chart-plot};
+  --askr-chart-paper: #{$body-bg};
+  --askr-chart-text: #{$body-color};
+  --askr-chart-muted: #{$qdk-muted-text};
+  --askr-chart-grid: #{$qdk-divider-content};
+  --askr-chart-axis: #{$qdk-muted-decoration};
   --qdk-callout-note: #{$callout-color-note};
   --qdk-callout-tip: #{$callout-color-tip};
   --qdk-callout-important: #{$callout-color-important};
@@ -292,6 +333,7 @@ $mermaid-node-bg-color: $body-bg !default;
   --qdk-ui: #{$qdk-ui};
 }
 
+// ---- Page base: html, body, layout-pending status, links, focus ----
 html { overflow-x: clip; text-size-adjust: none; color-scheme: light; background: var(--qdk-canvas); font-size: calc(var(--qdk-chrome) * var(--_qdk-chrome-scale)) !important; scroll-behavior: smooth; }
 html.askr-reading-wide { --qdk-body: 780px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -320,11 +362,98 @@ html.askr-layout-pending body > :not(#askr-layout-status) * { visibility: hidden
 strong, #quarto-document-content a:not(:is(.btn, .nav-link, [role="tab"], [role="button"], [data-bs-toggle], .anchorjs-link, .quarto-anchor, .sidebar-link, .quarto-color-scheme-toggle, .askr-version-menu a)) { font-weight: var(--qdk-strong-weight); }
 #quarto-document-content a:not(:is(.btn, .nav-link, [role="tab"], [role="button"], [data-bs-toggle], .anchorjs-link, .quarto-anchor, .sidebar-link, .quarto-color-scheme-toggle, .askr-version-menu a)) { color: var(--qdk-link); text-decoration: none; transition: color .2s ease; }
 #quarto-document-content a:not(:is(.btn, .nav-link, [role="tab"], [role="button"], [data-bs-toggle], .anchorjs-link, .quarto-anchor, .sidebar-link, .quarto-color-scheme-toggle, .askr-version-menu a)):hover { color: var(--qdk-link-hover); }
-#quarto-document-content p a:not(:is(.btn, .nav-link, [role="tab"], [role="button"], [data-bs-toggle], .anchorjs-link, .quarto-anchor, .sidebar-link, .quarto-color-scheme-toggle, .askr-version-menu a)):not(:has(img)) { background: var(--qdk-link-background); border-radius: var(--qdk-inline-radius); padding-inline: .1rem; }
+#quarto-document-content :is(p, :where(.callout-title-container)) a:not(:is(.btn, .nav-link, [role="tab"], [role="button"], [data-bs-toggle], .anchorjs-link, .quarto-anchor, .sidebar-link, .quarto-color-scheme-toggle, .askr-version-menu a)):not(:has(img)) { background: var(--qdk-link-background); border-radius: var(--qdk-inline-radius); padding-inline: .1rem; }
 mark { background: var(--qdk-mark); border-radius: var(--qdk-inline-radius); color: inherit; padding-inline: .1rem; }
 ::selection { background: color-mix(in srgb, var(--qdk-tertiary) 60%, transparent); color: var(--qdk-heading); }
 :where(a, button, input, select, textarea, summary):focus-visible { outline: var(--qdk-focus-width) solid var(--qdk-focus); outline-offset: var(--qdk-focus-offset); border-radius: var(--qdk-focus-radius); }
 
+// ---- Observable Inputs ----
+/* Observable Inputs keep native controls and behavior, with Askr colors. */
+#quarto-document-content .observablehq :is(input[type="number"], select) {
+  background-color: var(--qdk-canvas);
+  border: 1px solid var(--qdk-border);
+  border-radius: var(--qdk-control-radius);
+  color: var(--qdk-text);
+  min-block-size: 30px;
+}
+#quarto-document-content .observablehq input[type="range"] {
+  accent-color: var(--qdk-link);
+  border-radius: var(--qdk-control-radius);
+}
+#quarto-document-content .observablehq button.btn.btn-quarto {
+  background-color: var(--qdk-link);
+  border-color: var(--qdk-link);
+  border-radius: var(--qdk-control-radius);
+  color: var(--qdk-canvas);
+  font-size: inherit;
+  font-weight: var(--qdk-strong-weight);
+}
+#quarto-document-content .observablehq button.btn.btn-quarto:is(:hover, :active):not(:disabled) {
+  background-color: var(--qdk-link-hover);
+  border-color: var(--qdk-link-hover);
+  color: var(--qdk-canvas);
+}
+#quarto-document-content .observablehq button.btn.btn-quarto:focus-visible {
+  box-shadow: none;
+  outline: var(--qdk-focus-width) solid var(--qdk-focus);
+  outline-offset: var(--qdk-focus-offset);
+}
+#quarto-document-content .observablehq button.btn.btn-quarto:disabled {
+  background-color: var(--qdk-link-background);
+  border-color: transparent;
+  color: var(--qdk-muted);
+  opacity: 1;
+}
+#quarto-document-content .observablehq :is(input[type="number"], input[type="range"], select):focus-visible {
+  outline: var(--qdk-focus-width) solid var(--qdk-focus);
+  outline-offset: var(--qdk-focus-offset);
+}
+
+// ---- Slides Area example links ----
+// Keep the Slides Area's three example links together while allowing them to wrap.
+#quarto-document-content .askr-slides-actions {
+  margin-block: 1rem;
+}
+#quarto-document-content .askr-slides-actions > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: 0;
+}
+#quarto-document-content .askr-slides-actions .askr-slides-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 auto;
+  min-height: 44px;
+  border: 1px solid var(--qdk-link);
+  border-radius: var(--qdk-control-radius);
+  background: color-mix(in srgb, var(--qdk-link) 12%, var(--qdk-canvas));
+  color: var(--qdk-text);
+  font-weight: var(--qdk-strong-weight);
+  line-height: 1.3;
+  padding: .55rem .9rem;
+  text-align: center;
+  white-space: normal;
+}
+#quarto-document-content .askr-slides-actions .askr-slides-action:hover,
+#quarto-document-content .askr-slides-actions .askr-slides-action-primary {
+  background: var(--qdk-link);
+  color: var(--qdk-canvas);
+}
+#quarto-document-content .askr-slides-actions .askr-slides-action-primary:hover {
+  border-color: var(--qdk-link-hover);
+  background: var(--qdk-link-hover);
+  color: var(--qdk-canvas);
+}
+#quarto-document-content .askr-slides-actions .askr-slides-action:focus-visible {
+  box-shadow: none;
+  outline: var(--qdk-focus-width) solid var(--qdk-focus);
+  outline-offset: var(--qdk-focus-offset);
+}
+
+// ---- Header and sidebar base chrome ----
 #quarto-header, #TOC { border-color: var(--qdk-divider-layout); }
 #quarto-sidebar, #quarto-sidebar .sidebar, #quarto-sidebar .sidebar-navigation, #quarto-sidebar .sidebar-menu-container, #quarto-sidebar .sidebar-item-container, .navbar, .offcanvas, .offcanvas-body { background-color: var(--qdk-canvas); }
 #quarto-sidebar, .offcanvas { border-color: var(--qdk-divider-layout); }
@@ -334,6 +463,7 @@ mark { background: var(--qdk-mark); border-radius: var(--qdk-inline-radius); col
 .navbar .navbar-brand { font-size: calc(var(--qdk-nav-brand-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); font-weight: 700; letter-spacing: -.015em; }
 #quarto-header .navbar-brand-container:has(.askr-version) { min-width: 0; max-width: 100%; z-index: 5; }
 #quarto-header .navbar-brand-container:has(.askr-version) .navbar-brand { display: none; }
+// ---- Version selector ----
 .askr-version { position: relative; max-width: 100%; min-width: 0; pointer-events: auto; }
 .askr-version-button {
   display: inline-flex;
@@ -387,6 +517,7 @@ mark { background: var(--qdk-mark); border-radius: var(--qdk-inline-radius); col
 .askr-version-menu a[aria-current="true"] { background: var(--qdk-version-active-background); }
 .askr-version-latest { color: var(--qdk-muted); font-family: var(--qdk-body-font); font-size: 1em; font-weight: 400; }
 
+// ---- Panel tabsets ----
 #quarto-document-content .panel-tabset > [role="tablist"] {
   border-bottom: 1px solid var(--qdk-tab-hover-border);
   margin: 0 0 var(--qdk-tab-gap);
@@ -419,6 +550,7 @@ mark { background: var(--qdk-mark); border-radius: var(--qdk-inline-radius); col
   border-bottom: var(--qdk-tab-border-width) solid var(--qdk-tab-hover-border);
   color: var(--qdk-tab-hover-color);
 }
+// ---- Navbar sizing and tools ----
 @media (min-width: 30em) {
   .panel-tabset [role="tab"],
   .panel-tabset [role="tab"][aria-selected="true"],
@@ -472,6 +604,7 @@ mark { background: var(--qdk-mark); border-radius: var(--qdk-inline-radius); col
 #quarto-header .quarto-reader-toggle:hover { border-color: var(--qdk-control-hover); color: var(--qdk-control-hover); }
 .askr-panel-tools { display: flex; flex-wrap: wrap; gap: var(--qdk-nav-gap); padding: .75rem 20px; }
 .askr-panel-tools:empty { display: none; }
+// ---- Footer ----
 footer.footer { color: var(--qdk-muted); background: var(--qdk-canvas); }
 footer.footer .nav-footer {
   display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
@@ -499,6 +632,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
   footer.footer .nav-footer-right { align-items: flex-start; }
   footer.footer .nav-footer-center .footer-items { justify-content: flex-start; }
 }
+// ---- Logout control ----
 #quarto-header .askr-logout {
   display: inline-flex;
   flex: none;
@@ -515,6 +649,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
 }
 #quarto-header .askr-logout:hover { color: var(--qdk-control-hover); border-color: var(--qdk-control-hover); }
 .askr-logout svg { width: calc(var(--qdk-nav-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); height: calc(var(--qdk-nav-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); }
+// ---- Language selector ----
 #quarto-header .askr-language-selector {
   align-items: center;
   display: inline-flex;
@@ -617,6 +752,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
 #quarto-header #quarto-search.type-overlay .aa-DetachedSearchButton:hover,
 #quarto-header #quarto-search.type-overlay .aa-Form:hover { border-color: var(--qdk-control-hover); color: var(--qdk-control-hover); }
 #quarto-header #quarto-search.type-overlay svg { width: calc(var(--qdk-nav-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); height: calc(var(--qdk-nav-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); color: currentColor; }
+// ---- Search overlay ----
 .aa-DetachedOverlay { background: var(--qdk-search-overlay); }
 .aa-DetachedContainer {
   align-items: center;
@@ -638,6 +774,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
 .aa-DetachedContainer .search-result-title { color: var(--qdk-control-color); font-family: var(--qdk-nav-font); font-weight: 700; }
 .aa-DetachedContainer .search-result-text,
 .aa-DetachedContainer .search-result-crumbs { color: var(--qdk-text); font-family: var(--qdk-body-font); }
+// ---- Responsive header, sidebar drawer and TOC layout ----
 @media (min-width: 992px) {
   #quarto-header .navbar-container {
     display: grid;
@@ -734,10 +871,10 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
   }
   #quarto-sidebar .sidebar-item { margin-top: 0; margin-bottom: 0; }
   #quarto-sidebar .sidebar-item-container { display: flex; align-items: center; min-height: 48px; }
-  #quarto-sidebar .sidebar-item a.sidebar-link {
+  #quarto-sidebar .sidebar-item a.sidebar-link,
+  #quarto-sidebar .sidebar-item button.sidebar-item-toggle.sidebar-item-text {
     display: flex;
     align-items: center;
-    flex: 1 1 auto;
     width: auto;
     min-width: 0;
     box-sizing: border-box;
@@ -746,6 +883,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
     font-size: 17px;
     line-height: 1.3;
   }
+  #quarto-sidebar .sidebar-item a.sidebar-link { flex: 1 1 auto; }
   #quarto-sidebar .sidebar-item-container:not(:has(.sidebar-item-toggle))::after {
     content: "";
     flex: 0 0 48px;
@@ -759,6 +897,11 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
     min-height: 48px;
     margin: 0;
     padding: 0;
+  }
+  #quarto-sidebar .sidebar-item button.sidebar-item-toggle.sidebar-item-text {
+    flex: 1 1 auto;
+    justify-content: space-between;
+    gap: .5rem;
   }
   #quarto-sidebar .menu-text { white-space: normal; overflow-wrap: anywhere; }
   #quarto-sidebar .sidebar-item-toggle .bi {
@@ -835,14 +978,36 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
   #quarto-header .quarto-navbar-tools { margin-inline-end: var(--qdk-nav-gap); }
   #quarto-header .quarto-btn-toggle .bi { font-size: calc(var(--qdk-version-size) * var(--qdk-ui) * var(--_qdk-ui-scale)); line-height: 1; }
 }
-.sidebar-navigation .sidebar-item a.sidebar-link, #TOC a { color: var(--qdk-text); font-size: calc(15px * var(--qdk-ui) * var(--_qdk-ui-scale) - 2px); font-weight: 400; line-height: 1.35; }
-.sidebar-navigation .sidebar-item a.sidebar-link { border-radius: var(--qdk-radius); padding: .2rem .45rem; }
+.sidebar-navigation .sidebar-item a.sidebar-link,
+.sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text,
+#TOC a { color: var(--qdk-text); font-size: calc(15px * var(--qdk-ui) * var(--_qdk-ui-scale) - 2px); font-weight: 400; line-height: 1.35; }
+.sidebar-navigation .sidebar-item a.sidebar-link,
+.sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text {
+  border-radius: var(--qdk-radius);
+  padding: .2rem .45rem;
+}
+.sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+.sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text:focus-visible { outline-offset: -2px; }
 @media (min-width: 992px) {
   .sidebar-navigation .sidebar-item { margin: 0 0 .125rem; }
-  .sidebar-navigation .sidebar-item a.sidebar-link { padding-block: .15rem; }
+  .sidebar-navigation .sidebar-item a.sidebar-link,
+  .sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text { padding-block: .15rem; }
   .sidebar-navigation .sidebar-item a.sidebar-link:focus-visible { outline-offset: -2px; }
-  .sidebar-navigation .sidebar-item a.sidebar-link:not(.active):hover { background-color: color-mix(in srgb, var(--qdk-link) 5%, transparent); }
+  .sidebar-navigation .sidebar-item a.sidebar-link:not(.active):hover,
+  .sidebar-navigation .sidebar-item button.sidebar-item-toggle.sidebar-item-text:not(.active):hover { background-color: color-mix(in srgb, var(--qdk-link) 5%, transparent); }
 }
+// ---- Areas panel ----
 // Areas has one panel presentation, independent of the Pages breakpoint.
 #quarto-header .navbar-brand { display: block; min-width: 0; max-width: 100%; }
 #quarto-header .navbar-title { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -902,6 +1067,7 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   #quarto-header.askr-areas-collapsed .navbar-collapse, #qdk-area-glass { transition: none !important; }
 }
+// ---- Active states ----
 .sidebar-navigation .sidebar-item a.sidebar-link.active {
   background-color: color-mix(in srgb, var(--qdk-link) 10%, transparent);
   color: var(--qdk-link);
@@ -910,7 +1076,9 @@ footer.footer .nav-link .bi { line-height: 1; font-size: 1rem; }
 .navbar .nav-link.active, #TOC .active > a { color: var(--qdk-link); font-weight: 600; }
 #TOC { color: var(--qdk-muted); }
 
+// ---- Headings, rules, blockquote, lists ----
 h1, h2, h3, h4, h5, h6, .quarto-title .title { color: var(--qdk-heading); font-family: var(--qdk-heading-font); font-weight: var(--qdk-heading-weight); letter-spacing: -.018em; scroll-margin-top: 5rem; }
+#quarto-document-content :target:not(:is(h1, h2, h3, h4, h5, h6, section)) { scroll-margin-block-start: calc(var(--askr-header-height, var(--qdk-nav-height)) + .75rem); }
 h1, .quarto-title .title { font-size: $h1-font-size; line-height: 1.2; margin-block: 2.25rem 1rem; }
 .quarto-title .title { margin-top: 0; }
 .quarto-title .subtitle { color: var(--qdk-muted); font-size: 1rem; font-weight: 400; line-height: 1.6rem; }
@@ -924,6 +1092,7 @@ h4, h5, h6 { font-size: $h4-font-size; line-height: 1.45; margin-block: 1.5rem 1
 blockquote { border-inline-start: var(--qdk-blockquote-border-width) solid var(--qdk-blockquote-border); color: var(--qdk-blockquote-color); margin: var(--qdk-blockquote-margin) 0; padding-inline-start: var(--qdk-blockquote-padding); }
 ul li::marker, ol li::marker { color: var(--qdk-tertiary); }
 
+// ---- Callouts ----
 .callout.callout-style-default, .callout.callout-style-simple, .callout.callout-style-minimal { background: color-mix(in srgb, var(--qdk-callout-color) var(--qdk-callout-tint), transparent); border: var(--qdk-callout-border-width) solid color-mix(in srgb, var(--qdk-callout-color) var(--qdk-callout-border-tint), transparent); border-inline-start: var(--qdk-callout-border-width) solid color-mix(in srgb, var(--qdk-callout-color) var(--qdk-callout-border-tint), transparent); border-radius: var(--qdk-callout-radius); margin: var(--qdk-callout-margin) 0; overflow: clip; padding-inline: calc(var(--qdk-callout-padding) * var(--_qdk-callout-scale)); box-shadow: none; }
 div.callout.callout-style-default:is(.callout-note, .callout-tip, .callout-important, .callout-warning, .callout-caution), div.callout.callout-style-simple:is(.callout-note, .callout-tip, .callout-important, .callout-warning, .callout-caution), div.callout.callout-style-minimal:is(.callout-note, .callout-tip, .callout-important, .callout-warning, .callout-caution) { border-left: var(--qdk-callout-border-width) solid color-mix(in srgb, var(--qdk-callout-color) var(--qdk-callout-border-tint), transparent); border-inline-start: var(--qdk-callout-border-width) solid color-mix(in srgb, var(--qdk-callout-color) var(--qdk-callout-border-tint), transparent); }
 .callout.callout-style-default > .callout-header, .callout.callout-style-simple > .callout-header, .callout.callout-style-minimal > .callout-header { align-items: center; background: transparent !important; background-color: transparent !important; background-image: none !important; border-radius: 0; display: flex; gap: 6px; padding: calc(var(--qdk-callout-header-padding) * var(--_qdk-callout-scale)) 0; }
@@ -966,9 +1135,16 @@ div.callout.callout-style-default > .callout-header[data-bs-toggle="collapse"], 
 div.callout > .callout-header[data-bs-toggle="collapse"] > .callout-title-container { align-self: center; margin: 0; }
 div.callout > .callout-header[data-bs-toggle="collapse"] > .callout-btn-toggle { align-items: center; align-self: center; display: flex; height: 1rem; margin-top: 0; padding: 0; }
 .callout-header[data-bs-toggle="collapse"][role="button"]:focus-visible { outline: 2px solid var(--qdk-link); outline-offset: 3px; border-radius: var(--qdk-radius); }
+// Quarto's final-child spacing rule also matches a nested callout shell.
+// Reset only that shell; paragraphs inside either callout keep their spacing.
+#quarto-document-content .callout.callout-titled .callout-body > .callout:last-child:has(> .callout-header[data-bs-toggle="collapse"]),
+#quarto-document-content .callout.callout-titled .callout-body > div > .callout:last-child:has(> .callout-header[data-bs-toggle="collapse"]) { padding-bottom: 0; }
 
+// ---- Code blocks and copy controls ----
 code, kbd, samp { background: var(--qdk-highlight); border-radius: var(--qdk-code-radius); color: var(--qdk-code-inline-color); font-family: var(--qdk-mono-font); font-size: var(--qdk-code-inline-size); padding: .1rem .2rem; }
 .code-copy-outer-scaffold, div.sourceCode, pre { max-width: 100%; min-width: 0; }
+// Quarto still emits copy chrome for hidden cell source; remove the whole scaffold, including without JavaScript.
+.code-copy-outer-scaffold:has(> .cell-code.hidden) { display: none; }
 div.sourceCode, pre { border: 1px solid var(--qdk-code-border); border-radius: var(--qdk-code-radius); color: var(--qdk-code-color); line-height: var(--qdk-line-height); overflow-x: auto; overflow-y: hidden; }
 div.sourceCode { background: var(--qdk-code-background); }
 pre { background: var(--qdk-code-background); font-family: var(--qdk-mono-font); font-size: var(--qdk-code-size); padding: var(--qdk-code-padding); }
@@ -1018,6 +1194,7 @@ div.sourceCode > pre.sourceCode, div.sourceCode > pre.sourceCode > code.sourceCo
 @media (hover: none), (pointer: coarse) { .code-copy-outer-scaffold .askr-copy-code { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .askr-copy-button { transition: none; } }
 
+// ---- Tables ----
 .table-responsive, .cell-output, .cell-output-display, .quarto-embedded-source-code, .sourceCode, pre { max-width: 100%; overflow-x: auto; }
 .table-responsive { min-width: 0; }
 .askr-table-scroll { box-sizing: border-box; inline-size: 100%; margin-block: var(--qdk-table-margin); max-inline-size: 100%; min-inline-size: 0; overflow-x: auto; overscroll-behavior-inline: contain; }
@@ -1036,6 +1213,7 @@ tbody td, .table > tbody > tr > td { border-bottom: 1px solid var(--qdk-table-bo
 .askr-symbol-table table col:not(:first-child), table.askr-symbol-table col:not(:first-child) { width: auto !important; }
 .askr-symbol-table :is(th, td):first-child { font-family: var(--qdk-mono-font); overflow-wrap: anywhere; white-space: normal; width: 5rem; }
 .askr-symbol-table :is(th, td):not(:first-child) { overflow-wrap: anywhere; }
+// ---- Math, figures and Mermaid ----
 .MathJax, mjx-container, .katex-display, img, video { max-width: 100%; }
 .MathJax_Display, mjx-container[display="true"], .katex-display { overflow-x: auto; overflow-y: hidden; padding: .15rem 0; }
 mjx-container[display="true"] mjx-labels, .katex-display .tag { color: var(--qdk-muted); font-variant-numeric: tabular-nums; }
@@ -1075,6 +1253,7 @@ mjx-container[display="true"] mjx-labels, .katex-display .tag { color: var(--qdk
 @media (hover: none), (pointer: coarse) { .askr-math-actions { opacity: 1; pointer-events: auto; } }
 .askr-copy-button:focus-visible, .askr-math-source textarea:focus-visible { outline: 2px solid var(--qdk-focus); outline-offset: 2px; }
 
+// ---- Image viewer entry links and math source ----
 // Entry links stay usable without JavaScript; viewer chrome is image-viewer.css.
 .askr-image-source { display: none; }
 .askr-image-view {
@@ -1094,6 +1273,7 @@ mjx-container[display="true"] mjx-labels, .katex-display .tag { color: var(--qdk
 .askr-image-view:hover { border-color: var(--qdk-control-hover); color: var(--qdk-control-hover); }
 .askr-math-source textarea { background: var(--qdk-code-background); border: 1px solid var(--qdk-border); color: var(--qdk-text); display: block; font-family: var(--qdk-mono-font); min-height: 5rem; padding: .5rem; resize: vertical; width: 100%; }
 
+// ---- Page layout and reading width ----
 @media (max-width: 991.98px) {
   body { font-size: var(--qdk-body-size); }
   #quarto-content { overflow-x: clip; }
@@ -1160,6 +1340,7 @@ mjx-container[display="true"] mjx-labels, .katex-display .tag { color: var(--qdk
   .askr-symbol-table :is(th, td):first-child { overflow-wrap: anywhere; white-space: normal; width: 4rem; }
 }
 
+// ---- Cards ----
 /* Askr cards */
 .askr-card {
   background: var(--qdk-canvas);
@@ -1211,6 +1392,7 @@ section.askr-card-title { font-size: inherit; margin: 0; }
   .askr-card { transition: none; }
 }
 
+// ---- Card and callout grid ----
 /* Opt-in two-column layout for native Quarto callouts and Askr cards. */
 .askr-grid { align-items: start; display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); margin-block: 1rem; min-width: 0; }
 .askr-grid > :is(.callout, .askr-card) { margin: 0; max-width: 100%; min-width: 0; }
@@ -1218,6 +1400,45 @@ section.askr-card-title { font-size: inherit; margin: 0; }
   .askr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+// ---- Feedback and readouts ----
+/* Author-scripted feedback and compact readouts */
+.askr-card[data-askr-feedback] {
+  --askr-feedback-accent: var(--qdk-callout-note);
+  background: color-mix(in srgb, var(--askr-feedback-accent) 7%, var(--qdk-canvas));
+  border: 1px solid color-mix(in srgb, var(--askr-feedback-accent) 32%, var(--qdk-border));
+  color: var(--qdk-text);
+}
+.askr-card[data-askr-feedback="positive"] { --askr-feedback-accent: var(--qdk-callout-tip); }
+.askr-card[data-askr-feedback="negative"] { --askr-feedback-accent: var(--qdk-callout-caution); }
+.askr-metrics {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  margin-block: 1rem;
+  min-width: 0;
+}
+.askr-metrics > div {
+  background: var(--qdk-canvas);
+  border: 1px solid var(--qdk-border);
+  border-radius: var(--qdk-control-radius);
+  color: var(--qdk-text);
+  min-width: 0;
+  padding: .8rem 1rem;
+}
+.askr-metrics dt {
+  color: var(--qdk-muted);
+  font-size: .85em;
+}
+.askr-metrics dd {
+  color: var(--qdk-heading);
+  font-size: 1.35em;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--qdk-strong-weight);
+  margin: .2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+// ---- Site announcements ----
 /* Native site announcements */
 #quarto-announcement {
   --askr-announcement-accent: var(--qdk-callout-note);
@@ -1282,6 +1503,7 @@ section.askr-card-title { font-size: inherit; margin: 0; }
   height: calc(100dvh - var(--askr-header-height, var(--qdk-nav-height))) !important;
 }
 
+// ---- Shared header control transitions ----
 /* Shared header control transitions */
 // Icon wrappers inherit the control color so its transition reaches the SVG.
 #quarto-header #quarto-search.type-overlay .aa-DetachedSearchButtonIcon,
@@ -1299,4 +1521,159 @@ section.askr-card-title { font-size: inherit; margin: 0; }
   #quarto-header #quarto-search :is(.aa-DetachedSearchButton, .aa-Form),
   #quarto-announcement,
   #quarto-announcement .askr-announcement-close { transition: none; }
+}
+
+// ---- Inline labels ----
+/* Inline labels */
+.askr-label {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: .35em .72em;
+  border: 1px solid color-mix(in srgb, var(--askr-label-tint, #8190a6) 30%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--askr-label-tint, #8190a6) 15%, transparent);
+  color: var(--askr-label-light, #515b69);
+  font-size: .8em;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body.quarto-dark .askr-label {
+  color: var(--askr-label-dark, #c7cfda);
+}
+
+.askr-label.askr-label-slate {
+  --askr-label-light: #515b69;
+  --askr-label-dark: #c7cfda;
+  --askr-label-tint: #8190a6;
+}
+
+.askr-label.askr-label-stone {
+  --askr-label-light: #625b50;
+  --askr-label-dark: #d4c9b8;
+  --askr-label-tint: #a69781;
+}
+
+.askr-label.askr-label-sand {
+  --askr-label-light: #6e573b;
+  --askr-label-dark: #e0c7a5;
+  --askr-label-tint: #b89e78;
+}
+
+.askr-label.askr-label-mint {
+  --askr-label-light: #386453;
+  --askr-label-dark: #b2d8c5;
+  --askr-label-tint: #75ae97;
+}
+
+.askr-label.askr-label-sage {
+  --askr-label-light: #3c624d;
+  --askr-label-dark: #acd0bb;
+  --askr-label-tint: #7bac91;
+}
+
+.askr-label.askr-label-olive {
+  --askr-label-light: #586235;
+  --askr-label-dark: #c8d4a1;
+  --askr-label-tint: #9fac75;
+}
+
+.askr-label.askr-label-teal {
+  --askr-label-light: #34666a;
+  --askr-label-dark: #abd4d5;
+  --askr-label-tint: #6da9ad;
+}
+
+.askr-label.askr-label-pine {
+  --askr-label-light: #294e43;
+  --askr-label-dark: #8abca8;
+  --askr-label-tint: #4b8e76;
+}
+
+.askr-label.askr-label-sky {
+  --askr-label-light: #3b617c;
+  --askr-label-dark: #b1d6ee;
+  --askr-label-tint: #83b9db;
+}
+
+.askr-label.askr-label-denim {
+  --askr-label-light: #415773;
+  --askr-label-dark: #b2c6e0;
+  --askr-label-tint: #7895bf;
+}
+
+.askr-label.askr-label-navy {
+  --askr-label-light: #2c426b;
+  --askr-label-dark: #a8b9e1;
+  --askr-label-tint: #526da4;
+}
+
+.askr-label.askr-label-periwinkle {
+  --askr-label-light: #535a83;
+  --askr-label-dark: #c5c9eb;
+  --askr-label-tint: #929acb;
+}
+
+.askr-label.askr-label-lavender {
+  --askr-label-light: #65517c;
+  --askr-label-dark: #d6c4eb;
+  --askr-label-tint: #ae96cb;
+}
+
+.askr-label.askr-label-plum {
+  --askr-label-light: #58395e;
+  --askr-label-dark: #cfabd6;
+  --askr-label-tint: #996da3;
+}
+
+.askr-label.askr-label-butter {
+  --askr-label-light: #685821;
+  --askr-label-dark: #e7d8a4;
+  --askr-label-tint: #c8b675;
+}
+
+.askr-label.askr-label-amber {
+  --askr-label-light: #73551f;
+  --askr-label-dark: #e1c693;
+  --askr-label-tint: #c29a55;
+}
+
+.askr-label.askr-label-peach {
+  --askr-label-light: #754f39;
+  --askr-label-dark: #e6bda5;
+  --askr-label-tint: #cc997f;
+}
+
+.askr-label.askr-label-terracotta {
+  --askr-label-light: #774639;
+  --askr-label-dark: #ddb09f;
+  --askr-label-tint: #bd8575;
+}
+
+.askr-label.askr-label-rose {
+  --askr-label-light: #774651;
+  --askr-label-dark: #e5b7c2;
+  --askr-label-tint: #ca8f9e;
+}
+
+.askr-label.askr-label-berry {
+  --askr-label-light: #6a3953;
+  --askr-label-dark: #d5a8c0;
+  --askr-label-tint: #a87093;
+}
+
+// Mermaid measures node labels before a collapsed callout is opened.
+.callout-collapse.collapse:not(.show):has(.askr-mermaid-view) {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .callout-collapse.collapse:not(.show):has(.askr-mermaid-view) {
+    height: auto;
+    visibility: visible;
+    .askr-mermaid-view pre.mermaid-js { display: block; visibility: visible; }
+  }
 }

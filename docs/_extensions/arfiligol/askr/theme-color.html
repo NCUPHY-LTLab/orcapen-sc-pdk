@@ -21,6 +21,11 @@
   var onLayoutFontError;
   var onLayoutPagehide;
   var onLayoutPageshow;
+  var calloutNavigationGeneration = 0;
+  var calloutNavigationBound = false;
+  var calloutHashchangeTimer = 0;
+  var pendingCalloutKeyboardHash = null;
+  var pendingLayoutCallback = null;
   if (layoutGateActive) {
     document.documentElement.classList.add("askr-layout-pending");
     window.setTimeout(showLayoutStatus, 180);
@@ -172,6 +177,9 @@
     document.documentElement.dataset.askrLayoutReadyReason = reason;
     if (layoutStatus) layoutStatus.remove();
     layoutStatus = null;
+    var afterLayoutReady = pendingLayoutCallback;
+    pendingLayoutCallback = null;
+    if (afterLayoutReady) afterLayoutReady();
   }
   window.addEventListener("click", coordinateDrawerClick, true);
   function coordinateDrawerClick(event) {
@@ -193,12 +201,32 @@
   function paint() {
     var link = document.querySelector("link#quarto-bootstrap.quarto-color-alternate");
     var on = link && link.getAttribute("rel") === "stylesheet";
-    var meta = document.querySelector('meta[name="theme-color"]');
-    var canvas = getComputedStyle(document.documentElement).getPropertyValue("--qdk-canvas").trim();
-    if (meta && canvas) meta.setAttribute("content", canvas);
-    document.documentElement.style.colorScheme = on ? "dark" : "light";
+    var root = document.documentElement;
+    var previousTheme = root.dataset.askrTheme;
+    var styles = getComputedStyle(root);
+    var paletteTheme = styles.getPropertyValue("--_askr-palette-theme").trim();
+    var theme = link ? (on ? "dark" : "light") : (paletteTheme || previousTheme || "light");
+    var activePalette = document.querySelector(theme === "dark"
+      ? "link#quarto-bootstrap.quarto-color-alternate"
+      : "link#quarto-bootstrap:not(.quarto-color-alternate)");
+    var paletteReady = paletteTheme
+      ? paletteTheme === theme
+      : !activePalette || !!activePalette.sheet;
+    if (paletteReady) {
+      var meta = document.querySelector('meta[name="theme-color"]');
+      var canvas = styles.getPropertyValue("--qdk-canvas").trim();
+      if (meta && canvas) meta.setAttribute("content", canvas);
+      root.style.colorScheme = theme;
+      root.dataset.askrTheme = theme;
+      if (previousTheme !== theme) {
+        document.dispatchEvent(new CustomEvent("askr:theme-change", {detail: {theme: theme}}));
+      }
+    } else if (paletteTheme) {
+      root.style.colorScheme = paletteTheme;
+    }
   }
   function hook() {
+    paint();
     requestAnimationFrame(paint);
     // A newly enabled alternate sheet may finish loading after the rel change.
     document.querySelectorAll('link.quarto-color-scheme').forEach(function (sheet) {
@@ -213,6 +241,7 @@
     if (!orig || orig.__qdk) return;
     window.quartoToggleColorScheme = function () {
       var result = orig.apply(this, arguments);
+      paint();
       requestAnimationFrame(paint);
       return result;
     };
@@ -274,6 +303,7 @@
       var top = navbar ? navbar.getBoundingClientRect().top - bounds.top : 0;
       header.style.setProperty("--askr-navbar-top", top + "px");
       header.style.setProperty("--askr-header-height", bounds.height + "px");
+      document.documentElement.style.setProperty("--askr-header-height", bounds.height + "px");
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -606,7 +636,6 @@
       header.setAttribute("role", "button");
       header.setAttribute("tabindex", "0");
       if (label) {
-        header.title = label;
         header.setAttribute("aria-label", label);
       }
       header.addEventListener("keydown", function (event) {
@@ -615,6 +644,137 @@
         header.click();
       });
     });
+    if (calloutNavigationBound) return;
+    calloutNavigationBound = true;
+
+    function targetForHash(hash) {
+      if (!hash || hash === "#") return null;
+      var id;
+      try { id = decodeURIComponent(hash.slice(1)); } catch (error) { return null; }
+      return document.getElementById(id) || document.getElementsByName(id)[0] || null;
+    }
+
+    function collapsedCalloutAncestors(target) {
+      var ancestors = [];
+      for (var element = target.parentElement; element; element = element.parentElement) {
+        if (element.matches && element.matches(".callout-collapse.collapse, .callout-collapse.collapsing") && !element.classList.contains("show")) {
+          ancestors.push(element);
+        }
+      }
+      return ancestors.reverse();
+    }
+
+    function waitForCollapse(element, eventName) {
+      return new Promise(function (resolve) {
+        var timer = window.setTimeout(finish, 1200);
+        function finish(event) {
+          if (event && event.target !== element) return;
+          window.clearTimeout(timer);
+          element.removeEventListener(eventName, finish);
+          resolve();
+        }
+        element.addEventListener(eventName, finish);
+      });
+    }
+
+    function focusHashTarget(target) {
+      var temporaryTabindex = !target.hasAttribute("tabindex");
+      if (temporaryTabindex) {
+        target.setAttribute("tabindex", "-1");
+      }
+      target.focus({preventScroll: true});
+      if (temporaryTabindex) {
+        if (document.activeElement !== target) {
+          target.removeAttribute("tabindex");
+          return;
+        }
+        target.addEventListener("blur", function removeTemporaryTabindex() {
+          if (target.getAttribute("tabindex") === "-1") target.removeAttribute("tabindex");
+        }, {once: true});
+      }
+    }
+
+    function scrollToHashTarget(target, generation, focusTarget) {
+      function scrollAfterLayout() {
+        requestAnimationFrame(function () {
+          if (generation !== calloutNavigationGeneration || targetForHash(location.hash) !== target) return;
+          var style = getComputedStyle(target);
+          var scrollMargin = parseFloat(style.scrollMarginBlockStart || style.scrollMarginTop) || 0;
+          var header = document.querySelector("header.fixed-top");
+          var headerOffset = header ? Math.max(header.getBoundingClientRect().bottom, header.clientHeight) : 0;
+          var offset = Math.max(scrollMargin, headerOffset);
+          var targetTop = target.getBoundingClientRect().top + window.pageYOffset - offset;
+          window.scrollTo({top: Math.max(0, targetTop), behavior: "auto"});
+          if (focusTarget) focusHashTarget(target);
+        });
+      }
+      if (layoutGateActive && !layoutGateReleased) pendingLayoutCallback = scrollAfterLayout;
+      else scrollAfterLayout();
+    }
+
+    async function revealHashTarget(hash, generation, focusTarget) {
+      var target = targetForHash(hash);
+      if (!target) return;
+      var ancestors = collapsedCalloutAncestors(target);
+      if (!ancestors.length) return;
+      for (var index = 0; index < ancestors.length; index += 1) {
+        if (generation !== calloutNavigationGeneration) return;
+        var collapse = ancestors[index];
+        var header = collapse.closest(".callout") && collapse.closest(".callout").querySelector(".callout-header[data-bs-toggle=\"collapse\"]");
+        var instance = window.bootstrap && window.bootstrap.Collapse.getOrCreateInstance(collapse, {toggle: false});
+        if (!instance) return;
+        if (collapse.classList.contains("collapsing")) {
+          var opening = header && header.getAttribute("aria-expanded") === "true";
+          await waitForCollapse(collapse, opening ? "shown.bs.collapse" : "hidden.bs.collapse");
+          if (generation !== calloutNavigationGeneration) return;
+          if (opening) continue;
+        }
+        if (!collapse.classList.contains("show")) {
+          var shown = waitForCollapse(collapse, "shown.bs.collapse");
+          instance.show();
+          await shown;
+          if (generation !== calloutNavigationGeneration) return;
+        }
+      }
+      if (generation === calloutNavigationGeneration) scrollToHashTarget(target, generation, focusTarget);
+    }
+
+    function navigateToCurrentHash(focusTarget) {
+      var generation = ++calloutNavigationGeneration;
+      revealHashTarget(location.hash, generation, focusTarget);
+    }
+
+    function scheduleHashNavigation() {
+      window.clearTimeout(calloutHashchangeTimer);
+      calloutHashchangeTimer = window.setTimeout(function () {
+        calloutHashchangeTimer = 0;
+        var focusTarget = pendingCalloutKeyboardHash === location.hash;
+        pendingCalloutKeyboardHash = null;
+        navigateToCurrentHash(focusTarget);
+      }, 0);
+    }
+
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link || link.target && link.target !== "_self" || link.hasAttribute("download")) return;
+      var destination;
+      try { destination = new URL(link.href, location.href); } catch (error) { return; }
+      if (destination.origin !== location.origin || destination.pathname !== location.pathname || destination.search !== location.search || !destination.hash) return;
+      var target = targetForHash(destination.hash);
+      if (!target || !collapsedCalloutAncestors(target).length) return;
+      if (destination.hash === location.hash) {
+        event.preventDefault();
+        window.clearTimeout(calloutHashchangeTimer);
+        calloutHashchangeTimer = 0;
+        pendingCalloutKeyboardHash = null;
+        navigateToCurrentHash(event.detail === 0);
+        return;
+      }
+      pendingCalloutKeyboardHash = event.detail === 0 ? destination.hash : null;
+    }, true);
+    window.addEventListener("hashchange", scheduleHashNavigation);
+    navigateToCurrentHash();
   }
   function versions() {
     var brand = document.querySelector("#quarto-header .navbar-brand");
@@ -623,7 +783,11 @@
     if (!window.fetch) return;
     versionManifestReady = false;
     var offset = document.querySelector('meta[name="quarto:offset"]');
-    var manifest = new URL((offset ? offset.getAttribute("content") : "./") + "askr-versions.json", location.href);
+    var projectRoot = new URL(offset ? offset.getAttribute("content") : "./", location.href);
+    var config = document.getElementById("askr-version-config");
+    var manifestUp = config ? Number(config.getAttribute("data-up") || 0) : 0;
+    for (var level = 0; level < manifestUp; level += 1) projectRoot = new URL("../", projectRoot);
+    var manifest = new URL("askr-versions.json", projectRoot);
     var local = document.getElementById("askr-versions-local");
     if (local) {
       try { mountVersions(JSON.parse(local.textContent), brand, slot, new URL("./", manifest)); } catch (error) { /* unusable local manifest */ }
@@ -685,7 +849,7 @@
     var current = data.versions.filter(function (item) { return item.label === params.get("askr-version"); })[0];
     if (!current) {
       var rooted = data.versions.filter(function (item) { return item.root && pathMatches(versionRoot(item)); })
-        .sort(function (a, b) { return b.root.length - a.root.length; });
+        .sort(function (a, b) { return versionRoot(b).pathname.length - versionRoot(a).pathname.length; });
       current = rooted[0] || data.versions.filter(function (item) { return item.latest; })[0] || data.versions[0];
     }
     var root = document.createElement("div");

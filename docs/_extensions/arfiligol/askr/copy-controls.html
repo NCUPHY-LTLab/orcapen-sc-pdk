@@ -5,6 +5,45 @@
   const timers = new WeakMap();
   const attempts = new WeakMap();
 
+  const chinese = /^zh(?:-|$)/i.test(document.documentElement.lang.trim());
+  const labels = chinese ? {
+    copy: '複製',
+    copied: '已複製！',
+    code: '複製程式碼',
+    math: '複製 LaTeX',
+    mermaid: '複製 Mermaid 原始碼',
+    copiedStatus: '已複製到剪貼簿。',
+    mathSource: 'LaTeX 原始碼',
+    insecure: '此 HTTP 頁面不屬於安全環境，瀏覽器無法使用剪貼簿。請改用 HTTPS。',
+    unavailable: '此瀏覽器未提供剪貼簿功能。',
+    denied: '瀏覽器拒絕剪貼簿存取，請檢查網站權限。',
+    missing: '找不到可複製的原始內容。',
+    failed: '無法複製。',
+    codeSource: '上方程式碼',
+    mathFallback: '公式下方的 LaTeX 原始碼',
+    mermaidSource: 'Mermaid 原始碼',
+    manualPrefix: '請選取',
+    manualSuffix: '並手動複製。'
+  } : {
+    copy: 'Copy',
+    copied: 'Copied!',
+    code: 'Copy code',
+    math: 'Copy LaTeX',
+    mermaid: 'Copy Mermaid source',
+    copiedStatus: 'Copied to clipboard.',
+    mathSource: 'LaTeX source',
+    insecure: 'This HTTP page is not a secure context, so the browser cannot access the clipboard. Use HTTPS.',
+    unavailable: 'Clipboard access is unavailable in this browser.',
+    denied: 'The browser denied clipboard access. Check the site permissions.',
+    missing: 'The source text is unavailable.',
+    failed: 'Copy failed.',
+    codeSource: 'the code above',
+    mathFallback: 'the LaTeX source below',
+    mermaidSource: 'the Mermaid source',
+    manualPrefix: 'Select ',
+    manualSuffix: ' and copy it manually.'
+  };
+
   function statusFor(button) {
     if (button.dataset.askrCopyKind === 'math') {
       return button.closest('.askr-copyable-math')?.querySelector(':scope > .askr-copy-status') || null;
@@ -20,9 +59,10 @@
     timers.delete(button);
     const attempt = (attempts.get(button) || 0) + 1;
     attempts.set(button, attempt);
-    button.textContent = 'Copy';
+    button.textContent = labels.copy;
     button.classList.remove('is-copied');
     button.setAttribute('aria-label', button.dataset.askrCopyLabel);
+    button.title = button.dataset.askrCopyLabel;
     const status = statusFor(button);
     if (status) {
       status.classList.remove('askr-copy-status-success', 'askr-copy-status-error');
@@ -33,19 +73,22 @@
 
   function succeed(button, attempt) {
     if (attempts.get(button) !== attempt) return;
-    button.textContent = 'Copied!';
+    button.textContent = labels.copied;
     button.classList.add('is-copied');
-    button.setAttribute('aria-label', `${button.dataset.askrCopyLabel} copied`);
+    const copiedLabel = chinese ? `${button.dataset.askrCopyLabel}，已複製` : `${button.dataset.askrCopyLabel} copied`;
+    button.setAttribute('aria-label', copiedLabel);
+    button.title = copiedLabel;
     const status = statusFor(button);
     if (status) {
       status.classList.add('askr-copy-status-success');
-      status.textContent = 'Copied to clipboard.';
+      status.textContent = labels.copiedStatus;
     }
     timers.set(button, window.setTimeout(() => {
       if (attempts.get(button) !== attempt) return;
-      button.textContent = 'Copy';
+      button.textContent = labels.copy;
       button.classList.remove('is-copied');
       button.setAttribute('aria-label', button.dataset.askrCopyLabel);
+      button.title = button.dataset.askrCopyLabel;
       if (status) {
         status.classList.remove('askr-copy-status-success');
         status.textContent = '';
@@ -59,17 +102,9 @@
     const status = statusFor(button);
     if (status) {
       status.classList.add('askr-copy-status-error');
-      const zh = document.documentElement.lang.toLowerCase().startsWith('zh-tw');
       const kind = button.dataset.askrCopyKind;
-      const source = kind === 'code' ? (zh ? '上方程式碼' : 'the code above') : kind === 'math' ? (zh ? '公式下方的 LaTeX 原始碼' : 'the LaTeX source below') : (zh ? 'Mermaid 原始碼' : 'the Mermaid source');
-      const messages = {
-        insecure: zh ? '此 HTTP 頁面不屬於安全環境，瀏覽器無法使用剪貼簿。請改用 HTTPS。' : 'This HTTP page is not a secure context, so the browser cannot access the clipboard. Use HTTPS.',
-        unavailable: zh ? '此瀏覽器未提供剪貼簿功能。' : 'Clipboard access is unavailable in this browser.',
-        denied: zh ? '瀏覽器拒絕剪貼簿存取，請檢查網站權限。' : 'The browser denied clipboard access. Check the site permissions.',
-        missing: zh ? '找不到可複製的原始內容。' : 'The source text is unavailable.',
-        failed: zh ? '無法複製。' : 'Copy failed.'
-      };
-      status.textContent = `${messages[reason] || messages.failed}${hasSource ? ` ${zh ? `請選取${source}並手動複製。` : `Select ${source} and copy it manually.`}` : ''}`;
+      const source = kind === 'code' ? labels.codeSource : kind === 'math' ? labels.mathFallback : labels.mermaidSource;
+      status.textContent = `${labels[reason] || labels.failed}${hasSource ? ` ${labels.manualPrefix}${source}${labels.manualSuffix}` : ''}`;
     }
   }
 
@@ -139,14 +174,16 @@
     }
   }
 
-  function createButton(kind, label) {
+  function createButton(kind) {
+    const label = labels[kind];
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `askr-copy-button askr-copy-${kind}`;
     button.dataset.askrCopyKind = kind;
     button.dataset.askrCopyLabel = label;
-    button.textContent = 'Copy';
+    button.textContent = labels.copy;
     button.setAttribute('aria-label', label);
+    button.title = label;
     return button;
   }
 
@@ -163,7 +200,7 @@
       if (component.closest('.no-math-copy') || component.querySelector('.no-math-copy') || component.querySelector(':scope > .askr-math-actions')) return;
       const actions = document.createElement('div');
       actions.className = 'askr-math-actions';
-      const button = createButton('math', 'Copy LaTeX');
+      const button = createButton('math');
       const status = createStatus();
       actions.append(button);
       component.prepend(actions);
@@ -174,7 +211,8 @@
   function replaceNativeCodeButtons() {
     document.querySelectorAll('.code-copy-outer-scaffold > .code-copy-button').forEach(nativeButton => {
       const scaffold = nativeButton.parentElement;
-      const button = createButton('code', 'Copy code');
+      if (scaffold.querySelector(':scope > .cell-code.hidden')) return;
+      const button = createButton('code');
       nativeButton.replaceWith(button);
       scaffold.classList.add('askr-has-copy-control');
       scaffold.after(createStatus());
@@ -191,7 +229,7 @@
       const textarea = document.createElement('textarea');
       textarea.readOnly = true;
       textarea.spellcheck = false;
-      textarea.setAttribute('aria-label', 'LaTeX source');
+      textarea.setAttribute('aria-label', labels.mathSource);
       textarea.value = text;
       source.append(textarea);
       component.append(source);

@@ -3,14 +3,12 @@ title: "Theme and toolchain"
 sidebar: development
 ---
 
-This site uses the public `askr-html` format from
-[Askr v0.14.0 released source](https://github.com/arfiligol/askr/tree/v0.14.0).
+This site uses the public `askr-html` format from an
+[Askr release](https://github.com/arfiligol/askr/releases).
 The unchanged extension is
 vendored at `docs/_extensions/arfiligol/askr`, including its MIT license,
-third-party notices and local font/icon assets. The extension manifest
-`_extension.yml` declares version `0.14.0` and Quarto `>=1.9.38 <1.11`.
-The [released extension metadata](https://github.com/arfiligol/askr/blob/v0.14.0/_extensions/askr/_extension.yml)
-records the format and compatibility requirements.
+third-party notices and local font/icon assets. Its manifest `_extension.yml`
+states the installed version and the Quarto versions it supports.
 
 The root `_extensions` symlink points to `docs/_extensions`. It lets relative
 extension includes resolve through the existing `docs/notebooks` symlink when
@@ -19,11 +17,15 @@ canonical notebook source, pairing and outputs are unchanged.
 
 Use Quarto **1.10.19**, the selected stable consumer/CI toolchain. Install that
 version from the [official release](https://github.com/quarto-dev/quarto-cli/releases/tag/v1.10.19),
-then check `quarto --version`. To reproduce the extension installation:
+then check `quarto --version`.
+
+`.github/workflows/update-askr.yml` compares the installed copy with the latest
+Askr release every week and opens a pull request into `develop` when it is behind.
+To install a release by hand, replace `X.Y.Z`:
 
 ```bash
 cd docs
-quarto add arfiligol/askr@v0.14.0 --no-prompt
+quarto add arfiligol/askr@vX.Y.Z --no-prompt
 ```
 
 Commit reviewed extension updates as consumer bytes; do not edit the installed
@@ -32,7 +34,7 @@ replacing its themes, reading measure, fonts, colors or native controls.
 The site uses Askr's native table scrolling and viewers without a consumer
 stylesheet. The [Cells gallery](../public-pdk-examples/index.md#components-layout)
 uses the stock inline Image Viewer; the previous custom iframe viewer is retired.
-Reader Mode stays disabled. See the [v0.14.0 viewer usage](https://github.com/arfiligol/askr/blob/v0.14.0/usage/image-viewer.qmd).
+Reader Mode stays disabled. See the [viewer usage](https://arfiligol.github.io/askr/usage/image-viewer.html).
 
 ## Languages and repository link
 

@@ -1,0 +1,150 @@
+<style id="askr-slides-help-style">
+  #askr-slides-help-dialog {
+    --askr-help-bg: var(--askr-slide-bg, var(--bs-body-bg, #fff));
+    --askr-help-text: var(--askr-slide-text, var(--bs-body-color, #202522));
+    --askr-help-muted: var(--askr-slide-muted, #66736b);
+    --askr-help-accent: var(--askr-slide-accent-ink, var(--askr-help-text));
+    --askr-help-line: var(--askr-slide-line, rgba(80, 110, 90, .22));
+    --askr-help-padding-inline: clamp(.8rem, 3vw, 1.5rem);
+    box-sizing: border-box;
+    width: min(42rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: min(48rem, calc(100vh - 1rem));
+    max-height: min(48rem, calc(100dvh - 1rem));
+    overflow: clip;
+    padding: 0;
+    color: var(--askr-help-text);
+    background: var(--askr-help-bg);
+    border: 1px solid var(--askr-help-line);
+    border-radius: 1rem;
+    box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, .28);
+    font-family: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  }
+  #askr-slides-help-dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #askr-slides-help-dialog .askr-help-head {
+    display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+    padding: .65rem var(--askr-help-padding-inline);
+    border-bottom: 1px solid var(--askr-help-line);
+  }
+  #askr-slides-help-dialog h2 { margin: 0; color: var(--askr-help-text); font-size: 1.35rem; line-height: 1.25; }
+  #askr-slides-help-dialog .askr-help-close {
+    flex: none; min-width: 2.5rem; min-height: 2.5rem; display: grid; place-items: center;
+    border: 1px solid var(--askr-help-line); border-radius: .65rem;
+    color: var(--askr-help-text); background: transparent; font: inherit; cursor: pointer;
+  }
+  #askr-slides-help-dialog .askr-help-close:hover { background: var(--askr-slide-surface, var(--askr-help-bg)); }
+  #askr-slides-help-dialog .askr-help-close:focus-visible,
+  #askr-slides-help-dialog summary:focus-visible,
+  #askr-slides-help-dialog a:focus-visible { outline: 3px solid var(--askr-help-accent); outline-offset: 3px; }
+  #askr-slides-help-dialog .askr-help-body {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: .15rem var(--askr-help-padding-inline) .75rem;
+  }
+  #askr-slides-help-dialog .askr-help-mode { border-bottom: 1px solid var(--askr-help-line); padding: .8rem 0; }
+  #askr-slides-help-dialog summary { color: var(--askr-help-accent); cursor: pointer; font-weight: 650; }
+  #askr-slides-help-dialog h3 { margin: .9rem 0 .35rem; font-size: .95rem; }
+  #askr-slides-help-dialog table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  #askr-slides-help-dialog th, #askr-slides-help-dialog td { padding: .48rem .4rem; border-bottom: 1px solid var(--askr-help-line); text-align: left; vertical-align: top; }
+  #askr-slides-help-dialog th { width: 8.5rem; color: var(--askr-help-muted); font-weight: 600; }
+  #askr-slides-help-dialog kbd { display: inline-block; min-width: 1.7em; padding: .08rem .38rem; border: 1px solid var(--askr-help-line); border-radius: .35rem; background: var(--askr-slide-surface, var(--askr-help-bg)); color: var(--askr-help-text); font: 600 .86em ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+  #askr-slides-help-dialog .askr-help-note { margin: .6rem 0 0; color: var(--askr-help-muted); font-size: .9rem; line-height: 1.55; }
+  @media (max-width: 34rem) {
+    #askr-slides-help-dialog { width: calc(100vw - 1rem); border-radius: .75rem; }
+    #askr-slides-help-dialog h2 { font-size: 1.15rem; }
+    #askr-slides-help-dialog th { width: 6rem; }
+  }
+</style>
+
+<dialog id="askr-slides-help-dialog" aria-labelledby="askr-slides-help-title">
+  <header class="askr-help-head">
+    <h2 id="askr-slides-help-title" data-help-en="Presentation controls" data-help-zh="簡報操作說明">Presentation controls</h2>
+    <button class="askr-help-close" type="button" data-help-close aria-label="Close" data-help-en-aria="Close" data-help-zh-aria="關閉" data-help-en="Close" data-help-zh="關閉">Close</button>
+  </header>
+  <div class="askr-help-body">
+    <details class="askr-help-mode" data-help-mode="single" open>
+      <summary data-help-en="Single-window presentation" data-help-zh="單視窗放映">Single-window presentation</summary>
+      <p class="askr-help-note" data-help-en="The toolbar and keyboard shortcuts are on the main presentation." data-help-zh="工具列和快捷鍵都在主簡報操作。">The toolbar and keyboard shortcuts are on the main presentation.</p>
+      <table><tbody>
+        <tr><th scope="row"><kbd>F</kbd> / <kbd>Esc</kbd></th><td data-help-en="Enter or exit fullscreen." data-help-zh="進入或退出全螢幕。">Enter or exit fullscreen.</td></tr>
+        <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></th><td data-help-en="Previous or next slide. Space advances one slide." data-help-zh="上一張或下一張。空白鍵前進一張。">Previous or next slide. Space advances one slide.</td></tr>
+        <tr><th scope="row"><kbd>Home</kbd> <kbd>End</kbd></th><td data-help-en="First or last slide." data-help-zh="第一張或最後一張。">First or last slide.</td></tr>
+        <tr><th scope="row"><kbd>M</kbd> / <kbd>O</kbd></th><td data-help-en="Open Contents or the thumbnail overview." data-help-zh="開啟目錄或縮圖總覽。">Open Contents or the thumbnail overview.</td></tr>
+        <tr><th scope="row"><kbd>T</kbd> / <kbd>L</kbd></th><td data-help-en="Switch light or dark mode, or toggle the laser pointer." data-help-zh="切換亮暗模式，或開關雷射筆。">Switch light or dark mode, or toggle the laser pointer.</td></tr>
+        <tr><th scope="row"><kbd>S</kbd> / <kbd>?</kbd></th><td data-help-en="Open Presenter View or this help panel." data-help-zh="開啟講者檢視或本操作說明。">Open Presenter View or this help panel.</td></tr>
+      </tbody></table>
+    </details>
+    <details class="askr-help-mode" data-help-mode="dual">
+      <summary data-help-en="Presentation with Presenter View" data-help-zh="雙視窗放映（使用講者檢視）">Presentation with Presenter View</summary>
+      <p class="askr-help-note" data-help-en="The main presentation shows the audience slide. The toolbar, next slide, timer, and read-only speaker notes from the source are in the presenter window." data-help-zh="主簡報給觀眾看。講者視窗有工具列、下一張預覽、計時，以及來源檔中的唯讀講者備註。">The main presentation shows the audience slide. The toolbar, next slide, timer, and read-only speaker notes from the source are in the presenter window.</p>
+      <h3 data-help-en="Main presentation · audience display" data-help-zh="主簡報（觀眾畫面）">Main presentation · audience display</h3>
+      <table><tbody>
+        <tr><th scope="row"><kbd>F</kbd> / <kbd>Esc</kbd></th><td data-help-en="Click a blank area on the main slide, then press F to enter fullscreen. Press Esc there to exit." data-help-zh="點一下主簡報的空白處，再按 F 進入全螢幕。要退出時也在主簡報按 Esc。">Click a blank area on the main slide, then press F to enter fullscreen. Press Esc there to exit.</td></tr>
+        <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td data-help-en="Change the slide in both windows." data-help-zh="翻頁時兩個視窗會同步。">Change the slide in both windows.</td></tr>
+        <tr><th scope="row" data-help-en="Interactive chart" data-help-zh="互動圖表">Interactive chart</th><td data-help-en="Drag or zoom here to show those interactions to the audience. Linked sliders update both windows and can also be adjusted in the current-slide preview." data-help-zh="在主簡報的圖表上拖曳或縮放，可讓觀眾看到這些操作。支援連動的滑桿會同步更新兩個視窗，也可在講者檢視的目前投影片預覽操作。">Drag or zoom here to show those interactions to the audience. Linked sliders update both windows and can also be adjusted in the current-slide preview.</td></tr>
+      </tbody></table>
+      <h3 data-help-en="Presenter window" data-help-zh="講者檢視">Presenter window</h3>
+      <table><tbody>
+        <tr><th scope="row" data-help-en="Chart tooltip" data-help-zh="圖表提示">Chart tooltip</th><td data-help-en="For a linked chart, hover over a bar in the current-slide preview to show its tooltip in the main presentation. Move off the bar to clear it." data-help-zh="若圖表支援提示連動，將游標停在目前投影片預覽的長條上，主簡報也會顯示該長條的提示。移開游標即可清除。">For a linked chart, hover over a bar in the current-slide preview to show its tooltip in the main presentation. Move off the bar to clear it.</td></tr>
+        <tr><th scope="row"><kbd>←</kbd> <kbd>→</kbd></th><td data-help-en="Change slides using the keyboard or toolbar arrows." data-help-zh="用左右鍵或工具列箭頭翻頁。">Change slides using the keyboard or toolbar arrows.</td></tr>
+        <tr><th scope="row"><kbd>M</kbd> / <kbd>O</kbd></th><td data-help-en="Open Contents or the overview in the presenter preview." data-help-zh="開啟目錄，或在講者預覽中開啟縮圖總覽。">Open Contents or the overview in the presenter preview.</td></tr>
+        <tr><th scope="row"><kbd>T</kbd> / <kbd>?</kbd></th><td data-help-en="Switch light or dark mode, or open this help panel. Use the toolbar to change themes or languages." data-help-zh="切換亮暗模式或開啟操作說明。主題和語言也在此工具列切換。">Switch light or dark mode, or open this help panel. Use the toolbar to change themes or languages.</td></tr>
+        <tr><th scope="row"><kbd>L</kbd></th><td data-help-en="Enable the laser and point on the current-slide preview. Both windows show the trail." data-help-zh="開啟雷射筆後，在目前投影片的預覽上移動游標，兩邊都會看到軌跡。">Enable the laser and point on the current-slide preview. Both windows show the trail.</td></tr>
+        <tr><th scope="row" data-help-en="Presenter memo" data-help-zh="講者備忘錄">Presenter memo</th><td data-help-en="Type plain text for the current slide. Open Presenter files in the presenter toolbar to import or export memos for this deck and language." data-help-zh="輸入目前這張投影片的純文字備忘。從講者工具列開啟「講者檔案」，可匯入或匯出目前簡報與語言版本的備忘錄。">Type plain text for the current slide. Open Presenter files in the presenter toolbar to import or export memos for this deck and language.</td></tr>
+      </tbody></table>
+      <p class="askr-help-note" data-help-en="Close the presenter window to return the toolbar to the main presentation." data-help-zh="關閉講者視窗後，工具列會回到主簡報。">Close the presenter window to return the toolbar to the main presentation.</p>
+    </details>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const triggerId = "askr-slides-help";
+  const dialogId = "askr-slides-help-dialog";
+  const sourceDocument = document;
+  const dialog = sourceDocument.getElementById(dialogId);
+  if (!dialog) return;
+  const trigger = sourceDocument.getElementById(triggerId);
+
+  const isZh = (sourceDocument.documentElement.lang || "").toLowerCase().startsWith("zh");
+  dialog.querySelectorAll("[data-help-en][data-help-zh]").forEach((node) => {
+    node.textContent = node.getAttribute(isZh ? "data-help-zh" : "data-help-en");
+  });
+  const closeButton = dialog.querySelector("[data-help-close]");
+  const modes = Array.from(dialog.querySelectorAll("[data-help-mode]"));
+  const body = dialog.querySelector(".askr-help-body");
+  closeButton?.setAttribute("aria-label", isZh ? "關閉" : "Close");
+  dialog.setAttribute("lang", isZh ? "zh-TW" : "en");
+
+  trigger?.addEventListener("click", () => {
+    if (!dialog.open) {
+      const mode = dialog.ownerDocument === sourceDocument ? "single" : "dual";
+      for (const section of modes) {
+        section.open = section.dataset.helpMode === mode;
+        if (section.open) body.prepend(section);
+      }
+      dialog.showModal();
+      body.scrollTop = 0;
+    }
+    closeButton?.focus();
+  });
+
+  dialog.querySelector("[data-help-close]")?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("keydown", (event) => {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (trigger?.isConnected && trigger.ownerDocument === dialog.ownerDocument) trigger.focus();
+  });
+})();
+</script>
