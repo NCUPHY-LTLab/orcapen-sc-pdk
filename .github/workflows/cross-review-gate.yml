@@ -34,6 +34,10 @@
 # 3. The snapshot comparison before `success` quotes both sides and says why
 #    it stops. The template's unquoted right side is read as a pattern, so a
 #    pull request with labels never passed (tests/test_cross_review_gate.py).
+# 4. A Codex review with status "failed" did not complete, so it is not an open
+#    finding. The template counts it as one, which also fails a pull request
+#    that the codex-fallback reviewer approved. A failed retry after a formal
+#    Codex review still fails, because it overwrites that review's result.
 name: Cross-review gate
 
 on:
@@ -191,7 +195,10 @@ jobs:
                 | (.body | try (capture("codex-review-state:v1 (?<j>\\{.*\\}) -->").j | fromjson) catch null)
                 | .code_review? | select(type == "object" and .commit_sha == $head)];
             (receipts | any(.status == "completed" and .has_unresolved_findings == false)) as $clean
-            | (receipts | any(.has_unresolved_findings == true)) as $dirty
+            # A review that did not complete (usage limit, outage) is written as status "failed"
+            # with has_unresolved_findings true, although it found nothing.
+            | (receipts | any(.status != "failed" and .has_unresolved_findings == true)) as $dirty
+            | (receipts | any(.status == "failed")) as $failed
             | (receipts | any(.status != "failed" and
                 (.status != "completed" or .has_unresolved_findings == null))) as $running
             # A formal connector review counts by its latest state on the head:
@@ -200,6 +207,9 @@ jobs:
                 | sort_by(.submitted_at) | last | .state // "NONE") as $formal_state
             | ($formal_state | IN("COMMENTED","APPROVED")) as $formal
             | ($clean or $formal) as $codex_done
+            # A failed retry overwrites the state of the review before it, and a finding in
+            # that review's body has no thread. The formal review is then the only trace left.
+            | ($failed and $formal and ($clean | not)) as $unverified
             | ([$reviews[] | select(.commit_id == $head and .state == "APPROVED")] | length > 0) as $gh_ok
             | "GitHub approve: \(if $gh_ok then "yes" else "no" end)" as $gh
             | (($labels | index("codex-fallback")) != null) as $fallback
@@ -221,6 +231,7 @@ jobs:
             | if $open > 0 then "failure|\($open) Codex finding(s) unresolved; \($gh)"
               elif $formal_state == "CHANGES_REQUESTED" then "failure|Codex requested changes on \(short); \($gh)"
               elif $dirty then "failure|Codex found unresolved issues on \(short); \($gh)"
+              elif $unverified then "failure|Codex reviewed \(short), but its retry did not complete; retry it or push a fix; \($gh)"
               elif ([$reviews[] | select(.commit_id == $head and .user.login != $author)]
                       | group_by(.user.login) | any(.[]; map(select(.state | IN("APPROVED","CHANGES_REQUESTED","DISMISSED")))
                         | sort_by(.submitted_at) | last | .state == "CHANGES_REQUESTED"))
@@ -238,6 +249,7 @@ jobs:
               elif ($codex_done | not) and $tier == "low" then "success|Low risk: independent review not required on \(short); \($gh)"
               elif $running then "pending|Codex review of \(short) still running; \($gh)"
               elif ($codex_done | not) and $tier == "standard" then "success|Standard: no verified review on \(short), optional; \($gh)"
+              elif ($codex_done | not) and $failed then "pending|Codex review of \(short) did not complete; retry it or use codex-fallback; \($gh)"
               elif ($codex_done | not) and $thumbs then "pending|Codex +1 reaction is not tied to \(short); Human may merge by hand; \($gh)"
               elif $codex_done | not then "pending|Codex review of \(short) not confirmed yet; \($gh)"
               elif $claude_state != "APPROVED" then "pending|Codex reviewed \(short): yes; waiting for \($claude); \($gh)"
