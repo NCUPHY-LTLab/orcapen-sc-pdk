@@ -3,13 +3,25 @@ title: "PDK and simulation responsibilities"
 sidebar: development
 ---
 
-OrcaPen defines reusable public process inputs and source layouts. SCGSim
-interprets those inputs for simulation; the consuming design supplies its
-device-specific geometry and choices.
+OrcaPen defines reusable public process inputs and source layouts, including
+devices that can be public. SCGSim interprets those inputs for simulation; the
+consuming design keeps its private devices and the choices that go with them.
 
 | OrcaPen | SCGSim | Consuming design |
 | --- | --- | --- |
-| Materials, layers, physical stacks, cross-sections, reusable cells, source annotations | Geometry interpretation, backend assignments, meshing, solver handoff, and results | Device dimensions, assemblies, final Nets, reference conductors, and excitation |
+| Materials, layers, physical stacks, cross-sections, reusable cells, source annotations, and devices that can be public | Geometry interpretation, backend assignments, meshing, solver handoff, and results | Private devices: their dimensions, assemblies, final Nets, reference conductors, and excitation, built on OrcaPen's materials, layers, stacks and cross-sections |
+
+Whether a device can be public decides where it lives, not whether it fixes
+dimensions, an assembly or Nets. A device that can be public belongs in
+OrcaPen even when it fixes all of them, for example:
+
+- a device for developing and testing tools, such as the
+  [Disk flip-chip qubit](../public-pdk-examples/components/disk_flip_chip_qubit.qmd)
+  adapted from Kosen et al. or a CPW test chip;
+- a device for a research topic, such as the
+  [Electrostatic against Eigenmode](../simulation/electrostatic-eigenmode-surface-participation.qmd)
+  comparison;
+- a device shared with an outside collaboration.
 
 Read [Layers & Stack](../start/layers.qmd) and
 [Materials & Interfaces](../start/materials.qmd) for PDK inputs. See
