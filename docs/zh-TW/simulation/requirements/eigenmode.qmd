@@ -44,20 +44,21 @@ CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它�
 
 ## Palace 的直接求解器：SuperLU 或 STRUMPACK {#palace-direct-solver}
 
-Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都能直接在上面執行。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，它的記憶體在 300 萬未知數時少 23 %，2,400 萬時少 35 %，而且沒有比較慢。
+Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都依它設定。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，兩者時間差不多，STRUMPACK 的記憶體較少，用 Palace 預設的 32 位元整數時少 23 %，用 64 位元整數時少 33–35 %。
 
-| 未知數 | 直接求解器 | 記憶體峰值 | 總時間 |
-| --- | --- | --- | --- |
-| 299 萬 | SuperLU（預設安裝使用） | 35.3 GiB | 340 秒（339–346 秒） |
-| 299 萬 | STRUMPACK | 27.0 GiB | 327 秒（325–329 秒） |
-| 2,390 萬 | SuperLU（預設安裝使用） | 380 GiB | 3,856 秒 |
-| 2,390 萬 | STRUMPACK | 249 GiB | 3,691 秒 |
+| 未知數 | 整數 | SuperLU 記憶體 | STRUMPACK 記憶體 | SuperLU 時間 | STRUMPACK 時間 |
+| --- | --- | --- | --- | --- | --- |
+| 299 萬 | 32 位元 | 35.3 GiB | 27.0 GiB | 340 秒 | 327 秒 |
+| 299 萬 | 64 位元 | 40.7 GiB | 27.2 GiB | 340 秒 | 328 秒 |
+| 2,390 萬 | 64 位元 | 380 GiB | 249 GiB | 3,856 秒 | 3,691 秒 |
 
-: 299 萬未知數的時間是中位數與範圍，SuperLU 3 次、STRUMPACK 4 次，不含受其他程式干擾的執行；2,390 萬各跑 1 次。兩種求解器算出的頻率和 Q 相同。 {#tbl-palace-direct-solver}
+: 記憶體峰值與總時間。兩種求解器算出的頻率和 Q 相同。 {#tbl-palace-direct-solver}
 
-- **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，網格分別均勻加密一次與兩次。
+- **時間：** 299 萬未知數是 3 或 4 次的中位數，2,390 萬各 1 次，不含受其他程式干擾的執行。2,390 萬受干擾的那兩次，SuperLU 是 3,929 秒，STRUMPACK 是 4,105 秒，所以表中的差距太小，不能說哪一種比較快。
+- **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，網格分別均勻加密一次與兩次。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
 - **電腦：** 一台工作站（AMD Ryzen Threadripper PRO 9975WX，32 核心），32 個 MPI rank × 1 個執行緒。
-- **Palace：** 上游 commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。較大的題目另外使用 64 位元整數與 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
+- **Palace：** 0.20.0 之後的開發版，commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。64 位元的建置另含 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)，它只增加 Electrostatic 的輸出。
+- **還沒測：** Palace 的正式發布版本、其他電腦，以及在這裡的範例上使用 STRUMPACK。
 
 使用 STRUMPACK 的步驟：
 

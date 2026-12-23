@@ -194,10 +194,10 @@ display(sim.mesh_summary())
 ```
 
 ::: {.callout-tip title="Hint: Palace built with STRUMPACK"}
-These settings run on a default Palace installation. The example also supports a
+These settings are for a default Palace installation. The example also supports a
 Palace built with STRUMPACK, another direct solver: set `solver_type="STRUMPACK"`.
 In our tests it used 23–35 % less memory than SuperLU, which a default
-installation uses, and was not slower. [Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
+installation uses, and took about the same time. [Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
 :::
 
 ## Write the Run Folder
