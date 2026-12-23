@@ -71,7 +71,7 @@ test it used less memory and was slightly faster.
 
 | Direct solver | Total time | Peak memory |
 | --- | --- | --- |
-| SuperLU, the default | 354 s (340–389 s) | 35.3 GiB |
+| SuperLU, used by a default installation | 354 s (340–389 s) | 35.3 GiB |
 | STRUMPACK | 326 s (325–329 s) | 27.0 GiB |
 
 : Median and range of three runs each. Both solvers gave the same mode frequencies. {#tbl-palace-direct-solver}
