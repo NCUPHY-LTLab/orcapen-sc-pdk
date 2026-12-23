@@ -42,6 +42,28 @@ Grounded Square Pad Qubit HFSS 有兩條路線：分開準備交接包並執行�
 CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它，而這本 notebook 仍使用較早的 SCGSim API。在試片與 notebook 移到目前版本之前（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），請用它來閱讀模型。
 :::
 
+## Palace 的直接求解器：SuperLU 或 STRUMPACK {#palace-direct-solver}
+
+Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都能直接在上面執行。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，它用的記憶體較少，也稍快一些。
+
+| 直接求解器 | 總時間 | 記憶體峰值 |
+| --- | --- | --- |
+| SuperLU（預設） | 354 秒（340–389 秒） | 35.3 GiB |
+| STRUMPACK | 326 秒（325–329 秒） | 27.0 GiB |
+
+: 各跑 3 次的中位數與範圍。兩種求解器算出的模態頻率相同。 {#tbl-palace-direct-solver}
+
+- **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，加密到 299 萬未知數。更大的題目還沒比較過。
+- **電腦：** 一台工作站（AMD Ryzen Threadripper PRO 9975WX，32 核心），32 個 MPI rank × 1 個執行緒。
+- **Palace：** 上游 commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
+
+使用 STRUMPACK 的步驟：
+
+1. **編譯時加入：** CMake 用 `-DPALACE_WITH_STRUMPACK=ON`，Spack 用 `+strumpack`。兩者預設都是關閉。
+2. **在 notebook 指定：** 在 `sim.set_numerical(...)` 設 `solver_type="STRUMPACK"`。只用 `"Default"` 不一定會選到它：兩種都編入時，Palace 0.18.1 和 0.19.0 選 SuperLU，0.20.0 選 STRUMPACK。
+
+沒有編入 STRUMPACK 的 Palace 會停止，並顯示「Linear solver STRUMPACK requested but Palace was not built with STRUMPACK support!」。改回 `"Default"` 就會使用 SuperLU。Electrostatic 範例不需要這項設定，Palace 會用 BoomerAMG 求解。
+
 ## 判讀模態
 
 應依實際場型識別模態，不可只依頻率排序。一起閱讀頻率與適應歷程；僅在所選損耗模型及回傳輸出提供原生 Q 值時才報告該值。如何宣告模態頻率何時算收斂，請見[執行、收斂與判讀結果](../run-and-read-results.qmd)。

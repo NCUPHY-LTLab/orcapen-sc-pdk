@@ -61,6 +61,45 @@ model until the coupon and notebook are moved
 ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)).
 :::
 
+## Palace direct solver: SuperLU or STRUMPACK {#palace-direct-solver}
+
+Palace Eigenmode solves its coarse-grid matrix with a direct solver. A default
+Palace installation has SuperLU, and every Palace example here runs on it as
+written. The examples also support a Palace built with STRUMPACK, another
+direct solver. If you build Palace yourself, we recommend including it: in our
+test it used less memory and was slightly faster.
+
+| Direct solver | Total time | Peak memory |
+| --- | --- | --- |
+| SuperLU, the default | 354 s (340–389 s) | 35.3 GiB |
+| STRUMPACK | 326 s (325–329 s) | 27.0 GiB |
+
+: Median and range of three runs each. Both solvers gave the same mode frequencies. {#tbl-palace-direct-solver}
+
+- **Case:** the transmon example that comes with Palace, 2 modes, second-order
+  elements, refined to 2.99 million unknowns. Larger cases have not been
+  compared yet.
+- **Computer:** one workstation (AMD Ryzen Threadripper PRO 9975WX, 32 cores),
+  32 MPI ranks × 1 thread.
+- **Palace:** upstream commit
+  [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078),
+  built with both solvers. `MGUseMesh` was off, so the direct solver worked on
+  the refined mesh.
+
+To use STRUMPACK:
+
+1. **Build Palace with it:** `-DPALACE_WITH_STRUMPACK=ON` with CMake, or
+   `+strumpack` with Spack. Both are off by default.
+2. **Name it in the notebook:** set `solver_type="STRUMPACK"` in
+   `sim.set_numerical(...)`. `"Default"` is not enough on every version: when
+   Palace has both solvers, 0.18.1 and 0.19.0 pick SuperLU, and 0.20.0 picks
+   STRUMPACK.
+
+A Palace without STRUMPACK stops with "Linear solver STRUMPACK requested but
+Palace was not built with STRUMPACK support!". Set `"Default"` again to use
+SuperLU. Electrostatic examples do not need this: Palace solves them with
+BoomerAMG.
+
 ## Read the modes
 
 Identify modes using their actual fields, not frequency order alone.

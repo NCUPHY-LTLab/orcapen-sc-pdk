@@ -227,6 +227,13 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
     display(sim.mesh_summary())
 ```
 
+::: {.callout-tip title="Hint: Palace built with STRUMPACK"}
+These settings run on a default Palace installation. The example also supports a
+Palace built with STRUMPACK, another direct solver: set `solver_type="STRUMPACK"`.
+In our test it used less memory than the default SuperLU and was slightly
+faster. [Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
+:::
+
 ## Prepare Handoff
 Preparation performs real local geometry and meshing, but does not start
 Palace. Only the explicit `run` action invokes the generated handoff script.
