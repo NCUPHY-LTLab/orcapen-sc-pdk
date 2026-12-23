@@ -54,7 +54,7 @@ Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安�
 
 : 記憶體峰值與總時間。兩種求解器算出的頻率和 Q 相同。 {#tbl-palace-direct-solver}
 
-- **時間：** 299 萬未知數是 3 或 4 次的中位數，2,390 萬各 1 次，不含受其他程式干擾的執行。2,390 萬受干擾的那兩次，SuperLU 是 3,929 秒，STRUMPACK 是 4,105 秒，所以表中的差距太小，不能說哪一種比較快。
+- **時間：** 299 萬未知數是 3 或 4 次的中位數，2,390 萬各 1 次，不含受其他程式干擾的執行。299 萬時 STRUMPACK 的時間少約 4 %。2,390 萬受干擾的那兩次，SuperLU 是 3,929 秒，STRUMPACK 是 4,105 秒，所以在這個大小不能說哪一種比較快。
 - **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，網格分別均勻加密一次與兩次。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
 - **電腦：** 一台工作站（AMD Ryzen Threadripper PRO 9975WX，32 核心），32 個 MPI rank × 1 個執行緒。
 - **Palace：** 0.20.0 之後的開發版，commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。64 位元的建置另含 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)，它只增加 Electrostatic 的輸出。

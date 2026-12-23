@@ -80,8 +80,9 @@ default 32-bit integers and 33–35 % less with 64-bit integers.
 
 - **Time:** the median of three or four runs at 2.99 million unknowns, one run
   each at 23.9 million. Runs that other programs disturbed are left out. At
-  23.9 million those took 3,929 s with SuperLU and 4,105 s with STRUMPACK, so
-  the differences in the table are too small to call either solver faster.
+  2.99 million STRUMPACK took about 4 % less time. At 23.9 million the disturbed
+  runs took 3,929 s with SuperLU and 4,105 s with STRUMPACK, so neither solver
+  can be called faster at that size.
 - **Case:** the transmon example that comes with Palace, 2 modes, second-order
   elements, its mesh refined uniformly once and twice. `MGUseMesh` was off, so
   the direct solver worked on the refined mesh.
