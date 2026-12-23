@@ -44,18 +44,20 @@ CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它�
 
 ## Palace 的直接求解器：SuperLU 或 STRUMPACK {#palace-direct-solver}
 
-Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都能直接在上面執行。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，它用的記憶體較少，也稍快一些。
+Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都能直接在上面執行。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，它的記憶體在 300 萬未知數時少 23 %，2,400 萬時少 35 %，而且沒有比較慢。
 
-| 直接求解器 | 總時間 | 記憶體峰值 |
-| --- | --- | --- |
-| SuperLU（預設安裝使用） | 354 秒（340–389 秒） | 35.3 GiB |
-| STRUMPACK | 326 秒（325–329 秒） | 27.0 GiB |
+| 未知數 | 直接求解器 | 記憶體峰值 | 總時間 |
+| --- | --- | --- | --- |
+| 299 萬 | SuperLU（預設安裝使用） | 35.3 GiB | 340 秒（339–346 秒） |
+| 299 萬 | STRUMPACK | 27.0 GiB | 327 秒（325–329 秒） |
+| 2,390 萬 | SuperLU（預設安裝使用） | 380 GiB | 3,856 秒 |
+| 2,390 萬 | STRUMPACK | 249 GiB | 3,691 秒 |
 
-: 各跑 3 次的中位數與範圍。兩種求解器算出的模態頻率相同。 {#tbl-palace-direct-solver}
+: 299 萬未知數的時間是中位數與範圍，SuperLU 3 次、STRUMPACK 4 次，不含受其他程式干擾的執行；2,390 萬各跑 1 次。兩種求解器算出的頻率和 Q 相同。 {#tbl-palace-direct-solver}
 
-- **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，加密到 299 萬未知數。更大的題目還沒比較過。
+- **題目：** Palace 內附的 transmon 範例，2 個模態，二階元素，網格分別均勻加密一次與兩次。
 - **電腦：** 一台工作站（AMD Ryzen Threadripper PRO 9975WX，32 核心），32 個 MPI rank × 1 個執行緒。
-- **Palace：** 上游 commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
+- **Palace：** 上游 commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入。較大的題目另外使用 64 位元整數與 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
 
 使用 STRUMPACK 的步驟：
 

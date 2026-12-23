@@ -67,24 +67,27 @@ Palace Eigenmode solves its coarse-grid matrix with a direct solver. A default
 Palace installation has SuperLU, and every Palace example here runs on it as
 written. The examples also support a Palace built with STRUMPACK, another
 direct solver. If you build Palace yourself, we recommend including it: in our
-test it used less memory and was slightly faster.
+tests it used 23 % less memory at 3 million unknowns and 35 % less at 24
+million, and it was not slower.
 
-| Direct solver | Total time | Peak memory |
-| --- | --- | --- |
-| SuperLU, used by a default installation | 354 s (340–389 s) | 35.3 GiB |
-| STRUMPACK | 326 s (325–329 s) | 27.0 GiB |
+| Unknowns | Direct solver | Peak memory | Total time |
+| --- | --- | --- | --- |
+| 2.99 million | SuperLU, used by a default installation | 35.3 GiB | 340 s (339–346 s) |
+| 2.99 million | STRUMPACK | 27.0 GiB | 327 s (325–329 s) |
+| 23.9 million | SuperLU, used by a default installation | 380 GiB | 3,856 s |
+| 23.9 million | STRUMPACK | 249 GiB | 3,691 s |
 
-: Median and range of three runs each. Both solvers gave the same mode frequencies. {#tbl-palace-direct-solver}
+: Times at 2.99 million unknowns are the median and range of three SuperLU and four STRUMPACK runs, without the runs that other programs disturbed; at 23.9 million, one run each. Both solvers gave the same frequencies and Q. {#tbl-palace-direct-solver}
 
 - **Case:** the transmon example that comes with Palace, 2 modes, second-order
-  elements, refined to 2.99 million unknowns. Larger cases have not been
-  compared yet.
+  elements, its mesh refined uniformly once and twice.
 - **Computer:** one workstation (AMD Ryzen Threadripper PRO 9975WX, 32 cores),
   32 MPI ranks × 1 thread.
 - **Palace:** upstream commit
   [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078),
-  built with both solvers. `MGUseMesh` was off, so the direct solver worked on
-  the refined mesh.
+  built with both solvers. The larger case used 64-bit integers and
+  [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123).
+  `MGUseMesh` was off, so the direct solver worked on the refined mesh.
 
 To use STRUMPACK:
 
