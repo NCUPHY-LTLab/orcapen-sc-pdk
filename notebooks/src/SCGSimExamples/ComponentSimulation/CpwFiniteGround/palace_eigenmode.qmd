@@ -237,8 +237,9 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
 ::: {.callout-tip title="Hint: Palace built with STRUMPACK"}
 These settings are for a default Palace installation. The example also supports a
 Palace built with STRUMPACK, another direct solver: set `solver_type="STRUMPACK"`.
-In our tests it took about the same time as SuperLU, which a default
-installation uses, and needed 24–71 % less memory. [Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
+In our tests with a development version of Palace, it took about the same time
+as SuperLU, which a default installation uses, and needed 24–71 % less memory.
+[Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
 :::
 
 ## Prepare Handoff

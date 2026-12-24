@@ -84,15 +84,19 @@ memory.
   per node, on the node with the highest sum.
 - **Time:** the whole job on the cluster, Palace's own total on the
   workstation. Each time is from one run, except at 2.99 million unknowns,
-  where it is the median of three or four runs. Do not read the small
-  differences as speed: at 23.9 million unknowns, two more runs that other
-  programs disturbed came out the other way round (SuperLU 3,929 s, STRUMPACK
-  4,105 s).
+  where it is the median of three or four runs. Runs that other programs
+  disturbed are left out: three with SuperLU at 2.99 million, and one with each
+  solver at 23.9 million. The last two came out the other way round (SuperLU
+  3,929 s, STRUMPACK 4,105 s), so do not read the small differences as speed.
 - **Cluster:** four nodes of NCHC F1, each with 2 × Intel Xeon Platinum 8480+
   (112 cores), connected by InfiniBand. Each node ran 56 MPI ranks × 2 threads
-  for the grounded qubit and 28 × 4 for the floating one. The two qubits are
-  those of the [surface participation
-  comparison](../electrostatic-eigenmode-surface-participation.qmd).
+  for the grounded qubit and 28 × 4 for the floating one. Second-order
+  elements, one mode, six adaptive passes: the unknowns are those of the last
+  pass, the time covers all six.
+- **Fewer ranks per node:** the saving may be smaller. The [surface
+  participation comparison](../electrostatic-eigenmode-surface-participation.qmd)
+  ran the same two qubits with an older Palace and 7 ranks × 16 threads per
+  node, and SuperLU needed only 99 GiB for the grounded one.
 - **Workstation:** AMD Ryzen Threadripper PRO 9975WX (32 cores), 32 MPI ranks ×
   1 thread. The transmon is the example that comes with Palace, 2 modes,
   second-order elements, its mesh refined uniformly once and twice. `MGUseMesh`
@@ -100,11 +104,12 @@ memory.
 - **Palace:** a development version after 0.20.0, commit
   [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078),
   built with both solvers and 64-bit integers; the last row uses Palace's
-  default 32-bit integers. The 64-bit build also has
+  default 32-bit integers. This version has changes to STRUMPACK that 0.20.0
+  does not have, so released versions may differ. The 64-bit build also has
   [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123), which only
   adds Electrostatic output.
-- **Not tested:** released Palace versions, and the example notebooks
-  themselves with STRUMPACK.
+- **Not tested:** released Palace versions, STRUMPACK with few ranks per node on
+  the cluster, and the example notebooks themselves with STRUMPACK.
 
 The [data package](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.12.24-r2)
 has the records of the runs in the table, and the inputs and scripts to repeat

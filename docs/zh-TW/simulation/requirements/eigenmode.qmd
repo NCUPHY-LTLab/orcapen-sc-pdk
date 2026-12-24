@@ -46,7 +46,7 @@ CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它�
 
 Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安裝使用 SuperLU，這裡的 Palace 範例都依它設定。範例也支援編入 STRUMPACK（另一種直接求解器）的 Palace。如果你自己編譯 Palace，我們建議把它編進去：在我們的測試中，算出的頻率和 Q 相同，時間差不多，記憶體少 24–71 %。
 
-| 題目 | 未知數 | SuperLU 記憶體 | STRUMPACK 記憶體 | 差 | SuperLU 時間 | STRUMPACK 時間 |
+| 模型 | 未知數 | SuperLU 記憶體 | STRUMPACK 記憶體 | 差 | SuperLU 時間 | STRUMPACK 時間 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Grounded Square Pad Qubit，叢集 | 3,900 萬 | 316.4 GiB | 91.1 GiB | −71 % | 1,051 秒 | 971 秒 |
 | Floating Square Pad Qubit，叢集 | 6,296 萬 | 327.0 GiB | 131.1 GiB | −60 % | 1,827 秒 | 1,637 秒 |
@@ -57,13 +57,14 @@ Palace Eigenmode 用直接求解器處理粗網格的矩陣。Palace 預設安�
 : 兩種求解器的記憶體和時間。 {#tbl-palace-direct-solver}
 
 - **記憶體：** Palace 自己記錄的 Peak Memory：把同一個節點上每個 MPI rank 的峰值相加，取總和最高的節點。
-- **時間：** 叢集是整個工作的時間，工作站是 Palace 自己記錄的總時間。每個時間都來自 1 次執行；只有 299 萬未知數是 3 或 4 次的中位數。時間的小差距不能當成快慢：2,392 萬未知數另有兩次受其他程式干擾的執行，結果相反（SuperLU 3,929 秒，STRUMPACK 4,105 秒）。
-- **叢集：** 國網中心 F1 的 4 個節點，每個節點有 2 顆 Intel Xeon Platinum 8480+（共 112 核心），以 InfiniBand 連接。每個節點上，接地的量子位元用 56 個 MPI rank × 2 個執行緒，浮接的用 28 × 4。這兩個量子位元就是[表面參與率比較](../electrostatic-eigenmode-surface-participation.qmd)的那兩個。
+- **時間：** 叢集是整個工作的時間，工作站是 Palace 自己記錄的總時間。每個時間都來自 1 次執行；只有 299 萬未知數是 3 或 4 次的中位數。受其他程式干擾的執行不列入：299 萬有 3 次，都是 SuperLU；2,392 萬兩種求解器各 1 次。後面這兩次的結果相反（SuperLU 3,929 秒，STRUMPACK 4,105 秒），所以時間的小差距不能當成快慢。
+- **叢集：** 國網中心 F1 的 4 個節點，每個節點有 2 顆 Intel Xeon Platinum 8480+（共 112 核心），以 InfiniBand 連接。每個節點上，接地的量子位元用 56 個 MPI rank × 2 個執行緒，浮接的用 28 × 4。二階元素，1 個模態，自適應加密 6 輪：未知數是最後一輪的，時間是 6 輪合計。
+- **每個節點的 rank 較少時：** 省下的記憶體可能較少。[表面參與率比較](../electrostatic-eigenmode-surface-participation.qmd)用較舊的 Palace 和每節點 7 個 rank × 16 個執行緒計算同樣的兩個量子位元，接地的那個用 SuperLU 只需要 99 GiB。
 - **工作站：** AMD Ryzen Threadripper PRO 9975WX（32 核心），32 個 MPI rank × 1 個執行緒。Transmon 是 Palace 內附的範例，2 個模態，二階元素，網格分別均勻加密一次與兩次。`MGUseMesh` 關閉，所以直接求解器處理的是加密後的網格。
-- **Palace：** 0.20.0 之後的開發版，commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入，使用 64 位元整數；最後一列用 Palace 預設的 32 位元整數。64 位元的建置另含 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)，它只增加 Electrostatic 的輸出。
-- **還沒測：** Palace 的正式發布版本，以及直接用 STRUMPACK 執行這裡的範例 notebook。
+- **Palace：** 0.20.0 之後的開發版，commit [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078)，兩種求解器都編入，使用 64 位元整數；最後一列用 Palace 預設的 32 位元整數。這個版本對 STRUMPACK 的改動，0.20.0 還沒有，所以正式發布版本的結果可能不同。64 位元的建置另含 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123)，它只增加 Electrostatic 的輸出。
+- **還沒測：** Palace 的正式發布版本、在叢集上每個節點只用少量 rank 的 STRUMPACK，以及直接用 STRUMPACK 執行這裡的範例 notebook。
 
-[數據包](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.12.24-r2)有表中各次執行的紀錄，也有重做叢集計算需要的輸入檔和腳本。
+[資料包](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.12.24-r2)有表中各次執行的紀錄，也有重做叢集計算需要的輸入檔和腳本。
 
 使用 STRUMPACK 的步驟：
 
