@@ -95,8 +95,8 @@ memory.
   pass, the time covers all six.
 - **Fewer ranks per node:** the saving may be smaller. The [surface
   participation comparison](../electrostatic-eigenmode-surface-participation.qmd)
-  ran the same two qubits with an older Palace and 7 ranks × 16 threads per
-  node, and SuperLU needed only 99 GiB for the grounded one.
+  ran the same two qubits with 7 ranks × 16 threads per node and an older Palace
+  that had only SuperLU, and the grounded one needed only 99 GiB.
 - **Workstation:** AMD Ryzen Threadripper PRO 9975WX (32 cores), 32 MPI ranks ×
   1 thread. The transmon is the example that comes with Palace, 2 modes,
   second-order elements, its mesh refined uniformly once and twice. `MGUseMesh`
