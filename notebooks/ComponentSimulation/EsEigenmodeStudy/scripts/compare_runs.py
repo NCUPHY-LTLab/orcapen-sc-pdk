@@ -183,9 +183,10 @@ def parent_job_cost(path: Path, job_id: str) -> dict[str, Any]:
     """Core-hours of job ``job_id``: its parent row's CPUTimeRAW / 3600, counted once.
 
     ``record_sacct.sh`` writes ``sacct --parsable2``: a header, the parent job's row, then its
-    steps (``.batch``, ``.extern``, ``.0``). CPUTimeRAW is elapsed seconds × allocated CPUs, and
-    each step's time lies within the parent's, so only the parent row counts. Core-hours are
-    usage, not SU billing: the site's rate turns them into SU, and it is not applied here.
+    steps (``.batch``, ``.extern`` and one numbered step per ``srun``: the node check when it is
+    on, then Palace). CPUTimeRAW is elapsed seconds × allocated CPUs, and each step's time lies
+    within the parent's, so only the parent row counts. Core-hours are usage, not SU billing: the
+    site's rate turns them into SU, and it is not applied here.
     """
     with path.open(newline="") as handle:
         parents = [row for row in csv.DictReader(handle, delimiter="|") if row["JobID"] == job_id]

@@ -100,7 +100,7 @@ def built_sidecar(coupon: Coupon) -> dict[str, Any]:
     plan = build_plan(coupon, ES_DECLARED_INDUCTANCE_H)
     with tempfile.TemporaryDirectory(prefix="band-geometry-") as folder:
         sim = electrostatic_sim(coupon, plan, Path(folder) / "run")
-        # SCGSim 4.1.0 has no public call that stops after the geometry build and keeps the
+        # SCGSim 4.4.0 has no public call that stops after the geometry build and keeps the
         # sidecar: simulation_drc builds the same geometry and deletes it. _build_geometry is the
         # step mesh() and simulation_drc share, so the bands are the ones the runs were meshed on.
         geometry = sim._build_geometry(Path(folder) / "geometry")  # noqa: SLF001

@@ -12,9 +12,11 @@
    last two (the Human chooses each); Open MPI over ``ob1`` and TCP on ``ib0``;
    ``srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>`` (srun on F1's Slurm 22.05 does
    not inherit the job's CPUs per task, so without the flag every rank's threads would share one
-   core). Before Palace starts, the job checks that Python 3.12 or newer is ``python3`` (the
-   receipt recorder needs it) and that ``metadata/palace_resource_record.json``, which the
-   archive leaves out, has been put back.
+   core). Before Palace starts, the job checks that Python 3.10 or newer is ``python3`` on
+   ``PATH`` (SCGSim's receipt recorder and node check need it) and that
+   ``metadata/palace_resource_record.json``, which the archive leaves out, has been put back.
+   Then SCGSim's node check measures every rank's node, on one node too, and stops the job when a
+   rank is not as allocated or is far slower than the others.
 5. Record ``eigenmode_record.json``: the case and attempt, L, the C_Σ and pass it came from, the
    Electrostatic handoff id, both handoffs' mesh SHA-256, the Slurm request, the approval it was
    submitted under (``--approval``: the approving comment's URL or a short note) and the versions.
@@ -60,8 +62,10 @@ OPEN_MPI = (
     "export OMPI_MCA_btl_tcp_if_include=ib0",
 )
 JOB_CHECKS = (
-    "python3 -c 'import sys; assert sys.version_info >= (3, 12), "
-    '"the receipt recorder needs Python >= 3.12 as python3, found " + sys.version\'',
+    # env looks python3 up on PATH, as srun does for the node check; a shell function would hide an
+    # older one from this check.
+    "env python3 -c 'import sys; assert sys.version_info >= (3, 10), "
+    '"SCGSim needs Python >= 3.10 as python3 on PATH, found " + sys.version\'',
     f"test -f {RESOURCE_RECORD} || {{ echo 'put palace_resource_record.json, uploaded beside "
     f"the archive, at {RESOURCE_RECORD}' >&2; false; }}",
 )
@@ -85,13 +89,8 @@ def main() -> None:
     sim = eigenmode_sim(coupon, build_plan(coupon, inductance.inductance_h), run_dir)
     require_same_mesh(sha256(sim.mesh()), electrostatic)
     sim.write_config()
-    resources = slurm_resources(arguments, name)
-    handoff = sim.prepare_handoff(
-        profile="slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
-        executable=arguments.palace_executable,
-        resources=resources,
-        setup_commands=(*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
-    )
+    job = job_request(arguments, name)
+    handoff = sim.prepare_handoff(**job)
     inspection = inspect_mesh(Path(handoff.run_dir), handoff.handoff_id)
     write_json(attempt_root / MESH_INSPECTION, inspection)
     require_same_mesh(inspection["mesh_sha256"], electrostatic)
@@ -99,7 +98,7 @@ def main() -> None:
         attempt_root / EIGENMODE_RECORD,
         identity
         | record(arguments, electrostatic, last_pass, c_matrix_f, inductance, handoff, inspection)
-        | {"settings": shared_settings(coupon), "resources": resources},
+        | {"settings": shared_settings(coupon), "resources": job["resources"]},
     )
     print_next_step(handoff, inductance)
 
@@ -172,6 +171,17 @@ def job_name(case: str, attempt: str) -> str:
                 "use 1 to 64 of A-Z a-z 0-9 . _ -, starting with a letter or digit"
             )
     return f"orcapen-{case}-{attempt}-eigenmode"
+
+
+def job_request(arguments: argparse.Namespace, name: str) -> dict:
+    """What ``prepare_handoff`` is asked for: the profile, Palace, the resources and the checks."""
+    return {
+        "profile": "slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
+        "executable": arguments.palace_executable,
+        "resources": slurm_resources(arguments, name),
+        "setup_commands": (*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
+        "node_check": True,  # SCGSim turns it on by itself only for two or more nodes
+    }
 
 
 def slurm_resources(arguments: argparse.Namespace, name: str) -> dict:
