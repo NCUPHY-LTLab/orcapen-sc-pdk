@@ -62,15 +62,15 @@ the same `config.json` as 4.1.0, the version pinned before it.
 
 | Example | View and download | On 4.5.0 |
 | --- | --- | --- |
-| Palace Electrostatic with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
-| Palace Eigenmode with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Palace Electrostatic with inset bands | <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Palace Eigenmode with inset bands | <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
 
 ### Bus-Coupled Floating Qubits {#bus-coupled-floating-qubits}
 
 | Example | View and download | On 4.5.0 |
 | --- | --- | --- |
-| Palace Electrostatic with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
-| Palace Eigenmode with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares, but needs a finished run of the Electrostatic example first; checked with a stand-in capacitance |
+| Palace Electrostatic with inset bands | <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Palace Eigenmode with inset bands | <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares, but needs a finished run of the Electrostatic example first; checked with a stand-in capacitance |
 
 ### Finite-ground CPW {#finite-ground-cpw}
 
