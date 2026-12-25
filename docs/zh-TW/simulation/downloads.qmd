@@ -40,13 +40,27 @@ QMD 是原始檔，IPYNB 由它產生。
 | --- | --- | --- |
 | Palace 內縮帶區：準備與執行 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
 | Palace 內縮帶區：分析 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | 未查證：它讀取已完成的執行 |
-| Q2D 局部介面：場與因子 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | 不能：它所供應的 Q2D 修正不在 SCGSim 4.5.0 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)） |
+| Q2D 局部介面：場與因子 | [檢視](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | 不能：它需要 Q2D 場請求，而 SCGSim 4.5.0 沒有；第一個儲存格就停在 `No module named 'scgsim.aedt.specs.q2d_fields'`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
 
 ### Grounded Circular Pad Qubit {#grounded-circular-pad-qubit}
 
 | 範例 | 檢視與下載 | 在 4.5.0 上 |
 | --- | --- | --- |
 | Palace 本徵模態與表面 EPR | [檢視](../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+
+### Floating Square Pad Qubit {#floating-square-pad-qubit}
+
+| 範例 | 檢視與下載 | 在 4.5.0 上 |
+| --- | --- | --- |
+| Palace 靜電與內縮帶區 | [檢視](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| Palace 本徵模態與內縮帶區 | [檢視](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+
+### Bus-Coupled Floating Qubits {#bus-coupled-floating-qubits}
+
+| 範例 | 檢視與下載 | 在 4.5.0 上 |
+| --- | --- | --- |
+| Palace 靜電與內縮帶區 | [檢視](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| Palace 本徵模態與內縮帶區 | [檢視](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備，但要先有靜電範例已完成的執行；查證時用的是代替的電容值 |
 
 ### 有限接地 CPW {#finite-ground-cpw}
 

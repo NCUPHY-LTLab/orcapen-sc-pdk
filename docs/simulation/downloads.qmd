@@ -50,13 +50,27 @@ the same `config.json` as 4.1.0, the version pinned before it.
 | --- | --- | --- |
 | Palace inset bands: prepare and run | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd" data-noresolveinput download>QMD</a> | Prepares |
 | Palace inset bands: analyze | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd" data-noresolveinput download>QMD</a> | Not checked: it reads a finished run |
-| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: the Q2D correction it feeds is not in SCGSim 4.5.0 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)) |
+| Q2D local interfaces: fields and factors | [View](../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) · <a href="../notebooks/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd" data-noresolveinput download>QMD</a> | No: it needs a Q2D field request, which SCGSim 4.5.0 does not have; the first cell stops with `No module named 'scgsim.aedt.specs.q2d_fields'` ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)) |
 
 ### Grounded Circular Pad Qubit {#grounded-circular-pad-qubit}
 
 | Example | View and download | On 4.5.0 |
 | --- | --- | --- |
 | Palace Eigenmode and Surface EPR | [View](../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+
+### Floating Square Pad Qubit {#floating-square-pad-qubit}
+
+| Example | View and download | On 4.5.0 |
+| --- | --- | --- |
+| Palace Electrostatic with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Palace Eigenmode with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+
+### Bus-Coupled Floating Qubits {#bus-coupled-floating-qubits}
+
+| Example | View and download | On 4.5.0 |
+| --- | --- | --- |
+| Palace Electrostatic with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Palace Eigenmode with inset bands | [View](../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd) · <a href="../notebooks/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares, but needs a finished run of the Electrostatic example first; checked with a stand-in capacitance |
 
 ### Finite-ground CPW {#finite-ground-cpw}
 

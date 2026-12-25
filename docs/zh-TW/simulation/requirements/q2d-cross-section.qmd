@@ -6,7 +6,7 @@ sidebar: simulation
 需要每單位長度傳輸線參數或局部直邊場模型時，使用均勻二維橫截面。有限發射器、彎角與元件轉角須以各自的三維方式詮釋。
 
 ::: {.callout-warning title="只有有限接地 CPW 範例可以在 SCGSim 4.5.0 上準備"}
-它的儲存格能在這個版本上寫出 AEDT 執行資料夾；查證時沒有啟動 AEDT（[查證了什麼](../downloads.qmd#what-was-checked)）。Grounded Square Pad Qubit 局部介面範例不能準備：它所供應的修正階段不在 SCGSim 4.5.0 中（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。它的頁面保留，供閱讀它的模型。Q2D 的呼叫方式見 SCGSim 的 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/line-parameters-q2d.qmd)（英文）。
+它的儲存格能在這個版本上寫出 AEDT 執行資料夾；查證時沒有啟動 AEDT（[查證了什麼](../downloads.qmd#what-was-checked)）。Grounded Square Pad Qubit 局部介面範例不能準備：它需要 Q2D 場請求，而 SCGSim 4.5.0 沒有，所以第一個儲存格就停在 `No module named 'scgsim.aedt.specs.q2d_fields'`（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。它的頁面保留，供閱讀它的模型。Q2D 的呼叫方式見 SCGSim 的 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/line-parameters-q2d.qmd)（英文）。
 :::
 
 ## AEDT Q2D

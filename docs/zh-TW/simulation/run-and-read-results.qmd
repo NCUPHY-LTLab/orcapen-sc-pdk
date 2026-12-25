@@ -47,7 +47,7 @@ sim.set_convergence(
 | `slurm-single-node`、`slurm-multi-node`：在 Slurm 下執行 Palace | `sbatch run_palace.sbatch` |
 | AEDT：HFSS、Q3D | `bash run_aedt.sh` |
 
-在 Slurm 下，腳本會先花約半分鐘檢查工作分到的節點，因為只要有一個節點很慢，會計費的工作就可能一直跑到時間上限。檢查沒通過時，工作會以結束碼 3 停止，Palace 不會啟動；`logs/` 裡的紀錄會寫出原因。做這項檢查時，每個 rank（工作中的一個 Palace 行程）需要略多於 1 GiB 的記憶體。記憶體不夠時，Slurm 可能會結束某個 rank，節點沒有問題，檢查也會失敗：請申請更多記憶體。工作只有一個節點、而且整個節點都慢時，這項檢查看不出來。檢查還需要什麼、如何關閉，請見 SCGSim 的[指南](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)（英文）。
+在 Slurm 下，腳本會先花約半分鐘檢查工作分到的節點，因為只要有一個節點很慢，會計費的工作就可能一直跑到時間上限。檢查沒通過時，工作會以結束碼 3 停止，Palace 不會啟動；`logs/` 裡的紀錄會寫出原因。做這項檢查時，每個 rank（工作中的一個 Palace 行程）需要略多於 1 GiB 的記憶體。記憶體不夠時，Slurm 可能會結束某個 rank；這時即使節點沒有問題，檢查也會失敗，請申請更多記憶體。工作只有一個節點、而且整個節點都慢時，這項檢查看不出來。檢查還需要什麼、如何關閉，請見 SCGSim 的[指南](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)（英文）。
 
 要在另一台電腦執行時，把資料夾複製過去、執行，再以原本的名稱複製回來，放在 `prepare_handoff()` 寫在它旁邊的 `.tar.gz` 封存檔旁。準備時請把 `handoff.handoff_id` 記錄下來：讀取結果需要它，而且不能從你要檢查的資料夾裡取得。各設定檔的指令列請見 SCGSim 的 [Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)（英文）。
 

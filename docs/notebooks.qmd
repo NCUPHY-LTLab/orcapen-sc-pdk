@@ -80,9 +80,9 @@ prepare says why on its page.
 | [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Prepares |
 | [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The Grounded Square Pad Qubit example prepares; the finite-CPW example also asks for AC R/L and does not |
 | [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | Prepares |
-| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The Grounded Square Pad Qubit and finite-CPW examples prepare; the loaded meander and the TSV do not |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The Grounded Square Pad Qubit and finite-CPW examples prepare, with Run and Analyze not checked; the loaded meander and the TSV do not |
 | [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Prepares |
-| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Prepares |
+| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Prepares; Run and Analyze not checked |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | No example yet |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | Palace Driven | No example yet |
 | [Cross-section Simulation](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | The finite-ground CPW example prepares; the local-interface example does not, and its page says why |
@@ -93,8 +93,11 @@ prepare says why on its page.
   ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)).
 - **HFSS Driven Modal and wave ports.** A request with one is refused
   ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)).
-- **Palace cross-sections and the Q2D surface correction**
+- **Palace cross-sections**
   ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
+- **Q2D field requests, and the surface edge correction on an Eigenmode run.**
+  The [edge correction](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/concepts/surface-epr.qmd)
+  applies to a Palace Electrostatic run.
 - **Palace Magnetostatic.**
 
 SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/supported-calculations.qmd)

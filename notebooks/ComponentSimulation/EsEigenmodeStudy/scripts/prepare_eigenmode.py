@@ -97,8 +97,17 @@ def main() -> None:
     write_json(
         attempt_root / EIGENMODE_RECORD,
         identity
-        | record(arguments, electrostatic, last_pass, c_matrix_f, inductance, handoff, inspection)
-        | {"settings": shared_settings(coupon), "resources": job["resources"]},
+        | record(
+            arguments.approval,
+            job,
+            electrostatic,
+            last_pass,
+            c_matrix_f,
+            inductance,
+            handoff,
+            inspection,
+        )
+        | {"settings": shared_settings(coupon)},
     )
     print_next_step(handoff, inductance)
 
@@ -203,7 +212,8 @@ def slurm_resources(arguments: argparse.Namespace, name: str) -> dict:
 
 
 def record(
-    arguments: argparse.Namespace,
+    approval: str,
+    job: dict,
     electrostatic: CompletedRun,
     last_pass: int,
     c_matrix_f: list,
@@ -211,7 +221,7 @@ def record(
     handoff,
     inspection: dict,
 ) -> dict:
-    """L and where it came from, the shared mesh, the handoff and the job request."""
+    """L and where it came from, the shared mesh, the handoff and the job as it was requested."""
     return {
         "step": "eigenmode",
         "prepared_utc": datetime.now(UTC).isoformat(),
@@ -229,9 +239,10 @@ def record(
         "same_initial_mesh": inspection["mesh_sha256"] == electrostatic.mesh_sha256(),
         "inductance_rule": "C_Σ from the last Electrostatic pass; f01 = √(8 E_J E_C) − E_C",
         "inductance": inductance.to_payload(),
-        "approval": arguments.approval,
-        "palace_executable": arguments.palace_executable,
-        "setup_commands": [*arguments.setup, *OPEN_MPI, *JOB_CHECKS],
+        "approval": approval,
+        "palace_executable": job["executable"],
+        "setup_commands": list(job["setup_commands"]),
+        "resources": job["resources"],
         "script": str(Path(handoff.script_path).relative_to(Path(handoff.run_dir).parent)),
         "archive": Path(handoff.archive_path).name,
         "versions": versions(),

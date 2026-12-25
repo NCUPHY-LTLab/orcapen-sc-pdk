@@ -39,10 +39,10 @@ LiteratureCentral MA/MS/SA films are model assumptions, not measured loss.
 
 ::: {.callout-note title="What bands do not do yet"}
 SGB cuts bands into conductor tops, conductor bottoms and the substrate
-surface, never into a sidewall, so the sidewall rows stay whole. The Q2D
-correction that would replace the near-edge band with a local cross-section
-result is not in SCGSim 4.5.0; the [Q2D interface example](aedt_q2d_interfaces.qmd)
-stays separate until it is.
+surface, never into a sidewall, so the sidewall rows stay whole. SCGSim 4.5.0
+can replace the near-edge band with a local cross-section result in a Palace
+Electrostatic run only, not in this Eigenmode run; the
+[Q2D interface example](aedt_q2d_interfaces.qmd) stays separate until it can.
 :::
 
 ## Setup and Imports

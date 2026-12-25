@@ -73,9 +73,9 @@ Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫
 | [電容](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | 可以準備 |
 | [電容](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D，C 與 G | Grounded Square Pad Qubit 範例可以準備；有限 CPW 範例還要求 AC R/L，不能準備 |
 | [共振與本徵模態](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | 可以準備 |
-| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | Grounded Square Pad Qubit 與有限 CPW 範例可以準備；負載蜿蜒線與 TSV 不能 |
+| [共振與本徵模態](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | Grounded Square Pad Qubit 與有限 CPW 範例可以準備，執行與分析未查證；負載蜿蜒線與 TSV 不能 |
 | [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | Palace Eigenmode 加 Surface EPR | 可以準備 |
-| [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode 加 Surface EPR | 可以準備 |
+| [參與率與表面損耗](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode 加 Surface EPR | 可以準備；執行與分析未查證 |
 | [S 參數與連接埠](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | 目前沒有範例 |
 | [S 參數與連接埠](simulation/requirements/driven-terminal.qmd) | Palace Driven | 目前沒有範例 |
 | [橫截面模擬](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | 有限接地 CPW 範例可以準備；局部介面範例不能，原因見該頁 |
@@ -84,7 +84,8 @@ Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫
 
 - **Q3D AC/RL。** Q3D 只萃取電容與電導（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。
 - **HFSS Driven Modal 與波連接埠（wave port）。** 宣告了它們的請求會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。
-- **Palace 橫截面與 Q2D 表面修正**（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
+- **Palace 橫截面**（[scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)）。
+- **Q2D 場請求，以及本徵模態執行的表面邊緣修正**。[邊緣修正](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/concepts/surface-epr.qmd)（英文）只套用到 Palace 靜電的執行。
 - **Palace Magnetostatic。**
 
 各種計算需要什麼輸入、回傳什麼，請見 SCGSim 的

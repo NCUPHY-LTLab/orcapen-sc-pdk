@@ -10,9 +10,10 @@ bends, and device corners need their own three-dimensional interpretation.
 ::: {.callout-warning title="Only the finite-ground CPW example prepares on SCGSim 4.5.0"}
 Its cells write the AEDT run folder on that version; AEDT was not started
 ([what was checked](../downloads.qmd#what-was-checked)). The Grounded Square Pad
-Qubit local-interface example does not prepare: it feeds a correction stage that
-is not in SCGSim 4.5.0
-([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). Its page
+Qubit local-interface example does not prepare: it needs a Q2D field request,
+which SCGSim 4.5.0 does not have, so its first cell stops with
+`No module named 'scgsim.aedt.specs.q2d_fields'`
+([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). Its page
 stays for its model. SCGSim's
 [Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/line-parameters-q2d.qmd)
 guide shows the calls.

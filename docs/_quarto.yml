@@ -30,6 +30,10 @@ project:
     - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd"
     - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd"
     - "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd"
+    - "notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd"
+    - "notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd"
+    - "notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd"
+    - "notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb"
     - "notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb"
@@ -180,6 +184,8 @@ website:
             - section: Palace Electrostatic
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb
+                - notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd
+                - notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb
             - section: Palace Eigenmode
@@ -188,6 +194,8 @@ website:
                 - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd
                 - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd
                 - notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb
+                - notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd
+                - notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb
                 - notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb

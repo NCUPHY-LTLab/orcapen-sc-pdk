@@ -76,8 +76,11 @@ for each example what was checked on this pin. The checks started no solver:
 - **Palace, for stock Palace 0.18.1:** the Grounded Square Pad Qubit (inset bands
   included), Grounded Circular Pad Qubit, CpwFiniteGround and Kosen2024 Xmon
   examples prepare their run folders. So do the Floating Square Pad Qubit and
-  Bus-Coupled Floating Qubits examples (NCUPHY-LTLab/orcapen-sc-pdk#123), which
-  have not been run yet.
+  Bus-Coupled Floating Qubits examples (NCUPHY-LTLab/orcapen-sc-pdk#123); no run
+  of these notebooks is recorded here. The Bus-Coupled Floating Qubits Eigenmode
+  notebook needs a finished run of the Electrostatic notebook beside it, and
+  stops at `dc-em-inductances` without one. It was checked with a stand-in
+  capacitance of 100 fF per qubit.
 - **Geometry semantics:** the examples run to the end; they need no solver.
 - **AEDT 2024.2:** the Grounded Square Pad Qubit HFSS Eigenmode (Prepare Handoff
   and Run Directly) and Q3D examples, the CpwFiniteGround HFSS Eigenmode example
@@ -85,9 +88,9 @@ for each example what was checked on this pin. The checks started no solver:
   without opening AEDT. The HFSS Eigenmode Run and Analyze notebooks were not
   checked: they start AEDT or read a finished run.
 - **Not on this pin:** the other AEDT examples still carry the API of their
-  earlier checkpoints until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The
-  Grounded Square Pad Qubit local-interface Q2D example waits for the correction
-  stage in NCUPHY-LTLab/scgsim#188.
+  earlier checkpoints until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). So
+  does the Grounded Square Pad Qubit local-interface Q2D example: it needs a Q2D
+  field request, which this SCGSim does not have.
 
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own

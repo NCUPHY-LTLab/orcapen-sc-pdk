@@ -1,4 +1,4 @@
-"""Publish byte-identical raw downloads beside the rendered SurfaceBands pages."""
+"""Publish byte-identical raw downloads beside the example pages rendered from their QMD."""
 
 import os
 import shutil
@@ -115,6 +115,10 @@ def main() -> None:
         "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd",
         "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd",
         "notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_analyze.qmd",
+        "notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_electrostatic.qmd",
+        "notebooks/src/SCGSimExamples/ComponentSimulation/FloatingSquarePadQubit/palace_eigenmode.qmd",
+        "notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_electrostatic.qmd",
+        "notebooks/src/SCGSimExamples/ComponentSimulation/BusCoupledFloatingQubits/palace_eigenmode.qmd",
     )
     for relative in source_paths:
         destination = output_dir / relative
