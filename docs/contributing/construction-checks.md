@@ -51,7 +51,7 @@ elements that small: with the 1 nm edges of the zero-width slits in the
 disk-qubit claw present, one measured run of the disk qubit ended without a
 usable mesh, and a 0.136 µm edge left at a claw corner forced small mesh
 elements (SCGSim
-[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/develop/docs/known-geometry-problems.qmd),
+[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/b18d43757706f8d4faa7b52f89ce2116967d159c/docs/known-geometry-problems.qmd),
 C2 to C4; [#47](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/47)).
 
 `construction_report(component)` flattens the cell and reports, per layer:

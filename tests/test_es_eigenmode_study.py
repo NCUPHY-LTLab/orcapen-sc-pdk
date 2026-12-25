@@ -287,35 +287,38 @@ def test_eigenmode_preparation_refuses_an_attempt_without_a_finished_electrostat
     assert not (attempt / "eigenmode").exists()
 
 
-def test_eigenmode_job_script_names_the_attempt_and_gives_srun_the_threads():
+@pytest.mark.parametrize("nodes", [1, 4])
+def test_eigenmode_job_script_names_the_attempt_checks_the_nodes_and_gives_srun_the_threads(nodes):
     """The job script as SCGSim renders it into run_palace.sbatch from the study's request (the
     handoff writes this text; building one would need Gmsh). The job name carries the case and
     the attempt. srun on Slurm 22.05 does not inherit --cpus-per-task from the job; without the
-    flag every rank's OpenMP threads share one core under --cpu-bind=cores."""
+    flag every rank's OpenMP threads share one core under --cpu-bind=cores. The node check runs
+    before Palace on one node and on several; the study leaves it to SCGSim's default."""
     needs("scgsim", "gdsfactory")
-    from scgsim.palace.run.script import ExecutionSettings, render_script
+    from scgsim.palace.run.script import render_script
+    from scgsim.palace.run.settings import execution_settings
 
     prepare = study_module("prepare_eigenmode")
     arguments = prepare.argparse.Namespace(
-        nodes=4, ntasks=28, cpus_per_task=16, partition="p", account="a",
-        time=None, mem="500G", mem_per_cpu=None,
+        nodes=nodes, ntasks=28, cpus_per_task=16, partition="p", account="a",
+        time=None, mem="500G", mem_per_cpu=None, palace_executable="palace.bin", setup=[],
     )  # fmt: skip
-    resources = prepare.slurm_resources(arguments, prepare.job_name(CASE, "2026-12-17.a2"))
-    execution = ExecutionSettings(
-        profile="slurm-multi-node",
-        executable="palace.bin",
-        resources=resources,
-        setup_commands=(*prepare.OPEN_MPI, *prepare.JOB_CHECKS),
-        petsc_options=(),
-    )
+    job_name = prepare.job_name(CASE, "2026-12-17.a2")
     script = render_script(
-        execution, config_schema="test-input", convergence_declared=False, mesh="palace.msh"
+        execution_settings(**prepare.job_request(arguments, job_name)),
+        config_schema="test-input",
+        convergence_declared=False,
+        mesh="palace.msh",
+        from_input_package=False,
     )
-    job_name = f"orcapen-{CASE}-2026-12-17.a2-eigenmode"
-    assert f"#SBATCH --job-name={job_name}" in script.splitlines()
+    assert job_name == f"orcapen-{CASE}-2026-12-17.a2-eigenmode"
     assert re.fullmatch(r"[A-Za-z0-9._-]+", job_name)
-    (srun,) = [line for line in script.splitlines() if "srun " in line]
-    assert "srun --mpi=pmix --cpu-bind=cores --cpus-per-task=16 " in srun
+    lines = script.splitlines()
+    assert f"#SBATCH --job-name={job_name}" in lines
+    node_check, palace = [line for line in lines if "srun " in line]
+    srun = "srun --mpi=pmix --cpu-bind=cores --cpus-per-task=16 "
+    assert f"{srun}python3 metadata/node_check.py probe " in node_check
+    assert f'{srun}"$PALACE_EXECUTABLE" ' in palace
     with pytest.raises(study_module("study_runs").StudyError, match="'a b' is not a name"):
         prepare.job_name(CASE, "a b")
 

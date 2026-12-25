@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 ![Distinct source inputs: square pad, circular pad and the authored Xmon ground-short coupon.](../../_images/source-ownership.png)
@@ -20,7 +20,7 @@ the caller assigns final Nets, and SCGSim prepares the geometry.
 Read the [conductors and Nets](../../../../simulation/layouts-for-simulation.qmd#conductors-and-nets).
 This notebook owns the concrete case settings, not a second semantic schema.
 
-These cells use SCGSim [`v4.1.0`][scgsim-v4] (`a8d35a2`), the revision this
+These cells use SCGSim [`v4.5.0`][scgsim-v4] (`1647395`), the revision this
 repository pins. No
 notebook run or saved output is attached.
 
@@ -45,7 +45,7 @@ display(
     {
         "observation_id": OBSERVATION_ID,
         "scgsim_version": importlib.metadata.version("scgsim"),
-        "scgsim_revision": "a8d35a29fe46db246e1bfbce0200bda98b723336",
+        "scgsim_revision": "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1",
         "units": "XY and Z: um; port orientation: degrees",
         "evidence_stage": "source records only; no native model",
     }
@@ -224,4 +224,4 @@ members. No recovery path rewrites the source or fabricates missing records.
 Native geometry/assignments and returned-run analysis are separate future
 observations; no capacitance, contact, EPR, or solver result is claimed here.
 
-[scgsim-v4]: https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0
+[scgsim-v4]: https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0

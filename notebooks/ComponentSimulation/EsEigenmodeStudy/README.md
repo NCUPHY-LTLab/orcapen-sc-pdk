@@ -163,13 +163,30 @@ do the floating coupon first.
    `srun` does not inherit the job's CPUs per task). Show the generated
    `eigenmode/run_palace.sbatch` and its cost to I-LI before submitting it.
 
-   The job runs SCGSim's receipt recorder with the compute node's `python3`,
-   which must be Python 3.12 or newer; the job checks it and stops before
-   Palace starts otherwise. When the site's default `python3` is older, add a
-   `--setup` line that puts a 3.12 interpreter first, for example:
+   Before Palace starts, the job checks its nodes, whether it has one or
+   several ([SCGSim's guide](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)).
+   The check takes about half a minute. If a rank does not have the CPUs it was
+   given, or is more than 3 times slower than the fastest quarter of the ranks,
+   the job ends with exit code 3 and Palace does not start; the log in `logs/`
+   names the node. To run on other nodes, leave the named one out:
+   `sbatch --exclude=<node> run_palace.sbatch`. That is a new paid job, so show it
+   to I-LI again first. When every rank is equally slow, as in a job whose only
+   node is slow, the check passes.
+
+   Each rank needs a little more than 1 GiB of memory for the check. With less,
+   Slurm can end a rank, and the job stops with exit code 3 although the node is
+   fine; the log then says that ranks are missing and what each one needs. So
+   request more than 1 GiB per rank with `--mem` (per node) or `--mem-per-cpu`.
+   For one node both may be left out; then the site's default must be enough.
+
+   The job's `python3` must be Python 3.10 or newer on `PATH`, on every node:
+   SCGSim's receipt recorder and node check run with it, and the job stops
+   before Palace starts otherwise. When the site's default `python3` is older,
+   add a `--setup` line that puts a newer one first on `PATH`. A shell function
+   named `python3` is not enough, because `srun` does not see it:
 
    ```bash
-   --setup 'python3() { <site python3.12> "$@"; }'
+   --setup 'export PATH=<folder that holds a newer python3>:$PATH'
    ```
 
 4. **Run Eigenmode on F1.** Transfers go through the site's data-transfer node
@@ -224,10 +241,10 @@ do the floating coupon first.
    Besides the tables, `comparison.json` records what each run used. For
    Eigenmode it is the F1 job's core-hours: the parent job's `CPUTimeRAW / 3600`
    from `eigenmode_sacct_<job id>.txt`, for the job the returned run's receipt
-   names, counted once (the job steps' time lies within the parent's). These
-   are core-hours, not SU: the site's billing rate turns them into SU, and
-   this study does not apply it. The ES run is local, so it gets Palace's total
-   wall time and its processes × threads instead.
+   names, counted once. The job steps' time, the node check's included, lies
+   within the parent's. These are core-hours, not SU: the site's billing rate
+   turns them into SU, and this study does not apply it. The ES run is local, so
+   it gets Palace's total wall time and its processes × threads instead.
 6. **Charts** (from the tables alone). Copy step 5's `comparison.csv`,
    `values.csv`, `passes.csv` and `comparison.json` (private paths removed),
    and step 4's `eigenmode_sacct_<job>.txt`, into `data/<case>/`; then redraw

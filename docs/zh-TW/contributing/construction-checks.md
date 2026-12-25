@@ -34,7 +34,7 @@ def merged(component):
 - 以預設值、支援範圍的邊界值與其組合，並在兩種曲線取樣下建構 cell。
 - 斷言沒有缺陷：每個導體都是一個有效的多邊形、沒有短於 2 DBU 的邊、只有你刻意畫的孔洞，以及在你能寫出預期形狀的地方，形狀與預期相符。
 
-2 DBU 的下限不只是為了整齊。SCGSim 照著給它的輪廓建模，不會移除過短的邊，所以網格產生器必須以同樣小的元素解析 1 nm 的邊：disk qubit 爪形電極中零寬度狹縫的 1 nm 邊還在時，有一次實測的 disk qubit 執行最後沒有得到可用的網格；爪形角落留下的 0.136 µm 邊也迫使網格使用很小的元素（SCGSim [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/develop/docs/known-geometry-problems.qmd)，C2 到 C4；[#47](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/47)）。
+2 DBU 的下限不只是為了整齊。SCGSim 照著給它的輪廓建模，不會移除過短的邊，所以網格產生器必須以同樣小的元素解析 1 nm 的邊：disk qubit 爪形電極中零寬度狹縫的 1 nm 邊還在時，有一次實測的 disk qubit 執行最後沒有得到可用的網格；爪形角落留下的 0.136 µm 邊也迫使網格使用很小的元素（SCGSim [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/b18d43757706f8d4faa7b52f89ce2116967d159c/docs/known-geometry-problems.qmd)，C2 到 C4；[#47](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/47)）。
 
 `construction_report(component)` 把 cell 展平，並對每個圖層回報：
 

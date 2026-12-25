@@ -52,17 +52,17 @@ conductor edges that face bare substrate, and reports a row for the whole
 surface and one for each margin. The rows overlap, so do not add the rows of one
 surface. Each band must be at least 10 grid steps wide, 0.01 µm on the PDK's
 grid. SCGSim's
-[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/concepts/surface-epr.qmd)
+[Surface EPR](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/concepts/surface-epr.qmd)
 explains the rows and why the strip at the gap edge matters.
 
 ## Choose a tutorial
 
-| Task | Tutorial / route | Downloads | Runs on 4.1.0 |
+| Task | Tutorial / route | Downloads | [On 4.5.0](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
-| Pad LC mode and surface/bulk contributions | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Surface rows away from the gap edges | [Grounded Square Pad Qubit Palace inset bands](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) | [Below](#surfacebands-downloads) | Yes |
-| Native HFSS field-integral evaluation | [Prepare → Run → Analyze](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Grounded Square Pad Qubit HFSS routes](eigenmode.qmd#grounded-square-pad-qubit-hfss-handoff-sequence) | Yes |
-| Native HFSS field-integral evaluation | [Run Directly](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Yes |
+| Pad LC mode and surface/bulk contributions | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Surface rows away from the gap edges | [Grounded Square Pad Qubit Palace inset bands](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/palace_eigenmode_bands_prepare_run.qmd) | [Below](#surfacebands-downloads) | Prepares; Analyze not checked |
+| Native HFSS field-integral evaluation | [Prepare → Run → Analyze](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Grounded Square Pad Qubit HFSS routes](eigenmode.qmd#grounded-square-pad-qubit-hfss-handoff-sequence) | Prepares; Run and Analyze not checked |
+| Native HFSS field-integral evaluation | [Run Directly](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode_run_directly.qmd" data-noresolveinput download>QMD</a> | Prepares |
 | Local-interface correction factors | [Q2D interface factors](../../notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd) | [Below](#surfacebands-downloads) | No ([below](#local-interface-correction)) |
 
 
@@ -95,11 +95,12 @@ straight gap edges, meant to correct the bands near the edge. For a geometric
 correction, inspect the selected original-parent bands, sampled region,
 retained region, and returned Q2D factor together.
 
-::: {.callout-warning title="Does not run on SCGSim 4.1.0"}
-The correction stage that combines these factors with the Palace bands is not
-in SCGSim 4.1.0
-([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). The notebook
-stays for its model.
+::: {.callout-warning title="Does not run on SCGSim 4.5.0"}
+The notebook needs a Q2D field request, which SCGSim 4.5.0 does not have
+([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). It stays for its
+model. SCGSim's [edge correction](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/concepts/surface-epr.qmd)
+takes its factors from a record, such as [the PDK's](../../start/materials.qmd),
+and applies them to a Palace Electrostatic run only, not to Eigenmode bands.
 :::
 
 ::: {.callout-warning title="Straight edges do not establish corner equivalence"}
