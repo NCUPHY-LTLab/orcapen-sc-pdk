@@ -5,7 +5,7 @@ sidebar: simulation
 
 使用明確定義的激發與參考計算反射與傳輸。比較不同幾何或求解器的 S 參數前，先選定連接埠模型。
 
-SCGSim 4.4.0 以 HFSS Driven Terminal 與兩個集總連接埠計算 S 參數，也能用 Palace Driven 計算（見下方）。本儲存庫目前沒有能在這個版本執行的範例：下列範例都在等試片宣告 `component_semantics`，或等波連接埠。兩埠請求的寫法見 SCGSim 的 [S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/s-parameters-hfss.qmd)（英文）。PDK 的 cell 中，`small_airbridge_chip()` 畫有兩片連接埠片 `o_lumped_left` 與 `o_lumped_right`，[`simulation-drc` CI job](../check-layout.qmd#in-ci) 會檢查 SCGSim 能在每片上綁定一個集總連接埠。
+SCGSim 4.5.0 以 HFSS Driven Terminal 與兩個集總連接埠計算 S 參數，也能用 Palace Driven 計算（見下方）。本儲存庫目前沒有能在這個版本執行的範例：下列範例都在等試片宣告 `component_semantics`，或等波連接埠。兩埠請求的寫法見 SCGSim 的 [S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/s-parameters-hfss.qmd)（英文）。PDK 的 cell 中，`small_airbridge_chip()` 畫有兩片連接埠片 `o_lumped_left` 與 `o_lumped_right`，[`simulation-drc` CI job](../check-layout.qmd#in-ci) 會檢查 SCGSim 能在每片上綁定一個集總連接埠。
 
 ## 宣告連接埠
 
@@ -20,7 +20,7 @@ CPW 蜿蜒線範例保留諧振器與空橋，只改變激發幾何。
 | 集總 | 內部非金屬訊號－接地支撐薄片與發射器 | [HFSS 集總端點](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.qmd" data-noresolveinput download>QMD</a> |
 | 波端 | 外部截面處以固定寬度 CPW 結尾 | [HFSS 波端](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.qmd" data-noresolveinput download>QMD</a> |
 
-::: {.callout-warning title="不能在 SCGSim 4.4.0 執行"}
+::: {.callout-warning title="不能在 SCGSim 4.5.0 執行"}
 CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它們，兩本 notebook 也仍使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)）。波端範例還需要波連接埠，而這個版本會拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。請用它們來閱讀模型。
 :::
 
@@ -30,7 +30,7 @@ TSV 縫合傳輸線請參考獨立的 [TSV 端點工作流程](../tsv-model-insp
 
 ## 模態連接埠模型 {#modal-port-models}
 
-Terminal 與 Modal 是不同的求解詮釋；Wave 則是連接埠種類。[有限 CPW Driven Modal 說明](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.qmd" data-noresolveinput download>QMD</a> 保留較早模型的設定。它不是可執行的範例：SCGSim 4.4.0 會拒絕 HFSS Driven Modal（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。
+Terminal 與 Modal 是不同的求解詮釋；Wave 則是連接埠種類。[有限 CPW Driven Modal 說明](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.qmd" data-noresolveinput download>QMD</a> 保留較早模型的設定。它不是可執行的範例：SCGSim 4.5.0 會拒絕 HFSS Driven Modal（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。
 
 ## 判讀響應
 
@@ -38,4 +38,4 @@ Terminal 與 Modal 是不同的求解詮釋；Wave 則是連接埠種類。[有�
 
 Touchstone 參考阻抗與求解後的 Wave 連接埠特性阻抗是不同量。佈局配方與回報的幾何連接埠請見[橫截面](../../public-pdk-examples/cross-sections.qmd)。
 
-Palace Driven 以 plan 的集總連接埠用 Palace 計算 S 參數，已在 SCGSim 4.4.0 中（[scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187)，已關閉）；呼叫方式請見 SCGSim 的 [S-parameters with Palace](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/s-parameters-palace.qmd)（英文）。本儲存庫目前還沒有 Palace Driven 範例。
+Palace Driven 以 plan 的集總連接埠用 Palace 計算 S 參數，已在 SCGSim 4.5.0 中（[scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187)，已關閉）；呼叫方式請見 SCGSim 的 [S-parameters with Palace](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/s-parameters-palace.qmd)（英文）。本儲存庫目前還沒有 Palace Driven 範例。

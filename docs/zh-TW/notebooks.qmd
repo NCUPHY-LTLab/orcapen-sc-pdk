@@ -17,7 +17,7 @@ sidebar: simulation
 4. **執行並判讀結果。** 見[執行、收斂與判讀結果](simulation/run-and-read-results.qmd)；範例請到[下載與已記錄資料](simulation/downloads.qmd)取得。
 
 範例使用本儲存庫鎖定的 SCGSim 版本
-[SCGSim 4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)，搭配
+[SCGSim 4.5.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0)，搭配
 Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫出執行資料夾、而且沒有啟動求解器時，標為「可以準備」（[查證了什麼](simulation/downloads.qmd#what-was-checked)）；不能準備的範例會在自己的頁面說明原因。
 
 ## 選擇計算方式
@@ -68,7 +68,7 @@ Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫
 
 ## 求解器與範例
 
-| 問題 | 求解器 | [在 4.4.0 上](simulation/downloads.qmd#what-was-checked) |
+| 問題 | 求解器 | [在 4.5.0 上](simulation/downloads.qmd#what-was-checked) |
 | --- | --- | --- |
 | [電容](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | 可以準備 |
 | [電容](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D，C 與 G | Grounded Square Pad Qubit 範例可以準備；有限 CPW 範例還要求 AC R/L，不能準備 |
@@ -80,7 +80,7 @@ Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫
 | [S 參數與連接埠](simulation/requirements/driven-terminal.qmd) | Palace Driven | 目前沒有範例 |
 | [橫截面模擬](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | 有限接地 CPW 範例可以準備；局部介面範例不能，原因見該頁 |
 
-## SCGSim 4.4.0 不提供的計算 {#not-available}
+## SCGSim 4.5.0 不提供的計算 {#not-available}
 
 - **Q3D AC/RL。** Q3D 只萃取電容與電導（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。
 - **HFSS Driven Modal 與波連接埠（wave port）。** 宣告了它們的請求會被拒絕（[scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)）。
@@ -88,4 +88,4 @@ Palace 0.18.1 與 AEDT 2024.2。範例的儲存格在這個版本上執行到寫
 - **Palace Magnetostatic。**
 
 各種計算需要什麼輸入、回傳什麼，請見 SCGSim 的
-[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-calculations.qmd)（英文）。
+[Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/supported-calculations.qmd)（英文）。

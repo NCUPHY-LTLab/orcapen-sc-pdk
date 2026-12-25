@@ -15,8 +15,8 @@
    core). Before Palace starts, the job checks that Python 3.10 or newer is ``python3`` on
    ``PATH`` (SCGSim's receipt recorder and node check need it) and that
    ``metadata/palace_resource_record.json``, which the archive leaves out, has been put back.
-   Then SCGSim's node check measures every rank's node, on one node too, and stops the job when a
-   rank is not as allocated or is far slower than the others.
+   Then SCGSim's node check measures every rank's node and stops the job when a rank is not as
+   allocated or is far slower than the others; each rank needs more than 1 GiB of memory for it.
 5. Record ``eigenmode_record.json``: the case and attempt, L, the C_Σ and pass it came from, the
    Electrostatic handoff id, both handoffs' mesh SHA-256, the Slurm request, the approval it was
    submitted under (``--approval``: the approving comment's URL or a short note) and the versions.
@@ -124,7 +124,10 @@ def parse_arguments() -> argparse.Namespace:
         help="what approved this job: the approving comment's URL, or a short note",
     )
     parser.add_argument("--time", help="Slurm time limit, for example 12:00:00")
-    parser.add_argument("--mem", help="memory per node; --mem or --mem-per-cpu for 2+ nodes")
+    parser.add_argument(
+        "--mem",
+        help="memory per node; --mem or --mem-per-cpu for 2+ nodes, more than 1 GiB per rank",
+    )
     parser.add_argument("--mem-per-cpu")
     parser.add_argument(
         "--setup", action="append", default=[], help="a job setup line, e.g. module load ..."
@@ -174,13 +177,12 @@ def job_name(case: str, attempt: str) -> str:
 
 
 def job_request(arguments: argparse.Namespace, name: str) -> dict:
-    """What ``prepare_handoff`` is asked for: the profile, Palace, the resources and the checks."""
+    """What ``prepare_handoff`` is asked for; both Slurm profiles check the nodes by default."""
     return {
         "profile": "slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
         "executable": arguments.palace_executable,
         "resources": slurm_resources(arguments, name),
         "setup_commands": (*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
-        "node_check": True,  # SCGSim turns it on by itself only for two or more nodes
     }
 
 

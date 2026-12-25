@@ -244,5 +244,5 @@ with M1 at 4 µm and with M2 at 4 µm on the signal. For each case it lists ever
 conductor's Net and Z interval and draws them in a side view. It then prepares
 the M2 case on Route A and adds the 2 µm In level above. It builds the geometry
 but does not mesh or solve. It uses SCGSim
-[v4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0); in a
+[v4.5.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0); in a
 checkout of this repository, `uv sync --group palace-notebooks` installs it.

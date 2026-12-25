@@ -48,13 +48,13 @@ print(for_simulation.info["curve_sampling"])
 
 ## SCGSim 怎麼處理曲線 {#scgsim-curves}
 
-SCGSim 4.4.0 精確建出直線邊與圓弧：
+SCGSim 4.5.0 精確建出直線邊與圓弧：
 
 - **畫成多邊形的曲線**，點數多少都能建模。SCGSim 不限制每圈的點數，所以製程用設定也能建模，只是網格產生器的負擔較重。
 - **在 cell 的 `component_semantics` 中宣告為圓弧的圓弧**，會建成真正的圓弧，而不是畫出的弦；Palace 對它產生網格，AEDT 也以圓弧匯入。`grounded_circular_pad_qubit_coupon()` 就是這樣宣告它的焊墊與接地開口。
 - **宣告為樣條的樣條**會以 `UnsupportedCurveError` 中止建模，因為樣條的偏移沒有精確形式。請把它畫成多邊形。OrcaPen 的 `interpolation_spline_strip()` 與 `bspline_strip()` 只在製程用設定下宣告樣條曲線；在 `"simulation"` 下它們就是一般的多邊形。
 
-樣條的情形請見 SCGSim 的 [Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/known-geometry-problems.qmd)；SCGSim 建過的多邊形圓與金屬帶，列在 [Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-geometry.qmd)（皆為英文）。
+樣條的情形請見 SCGSim 的 [Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/known-geometry-problems.qmd)；SCGSim 建過的多邊形圓與金屬帶，列在 [Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/supported-geometry.qmd)（皆為英文）。
 
 直邊與取樣曲線相接或相交時，請依曲線規則 [R11](../contributing/curves.md#r11) 與 [R12](../contributing/curves.md#r12) 畫接合處；在同一半徑上另外取樣第二條圓弧，會在接合處留下細縫與孔洞。
 

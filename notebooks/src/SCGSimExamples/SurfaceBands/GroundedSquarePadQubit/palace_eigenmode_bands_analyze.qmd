@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 This notebook reads a run folder written by the

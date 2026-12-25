@@ -7,14 +7,14 @@ Use a uniform two-dimensional cross-section when you need per-unit-length
 line parameters or a local straight-edge field model. Finite launchers,
 bends, and device corners need their own three-dimensional interpretation.
 
-::: {.callout-warning title="Only the finite-ground CPW example prepares on SCGSim 4.4.0"}
+::: {.callout-warning title="Only the finite-ground CPW example prepares on SCGSim 4.5.0"}
 Its cells write the AEDT run folder on that version; AEDT was not started
 ([what was checked](../downloads.qmd#what-was-checked)). The Grounded Square Pad
 Qubit local-interface example does not prepare: it feeds a correction stage that
-is not in SCGSim 4.4.0
+is not in SCGSim 4.5.0
 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)). Its page
 stays for its model. SCGSim's
-[Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/line-parameters-q2d.qmd)
+[Line parameters with Q2D](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/line-parameters-q2d.qmd)
 guide shows the calls.
 :::
 
@@ -44,7 +44,7 @@ when applying the returned factors.
 
 ## Palace
 
-SCGSim 4.4.0 has no Palace cross-section calculation
+SCGSim 4.5.0 has no Palace cross-section calculation
 ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
 
 ## SurfaceBands downloads

@@ -89,7 +89,7 @@ provides
 and expose the complete body, occurrence and neutral support declarations.
 [Downloads](../simulation/downloads.qmd#cpw-meander) lists the RLC and
 Terminal examples of this pair. These coupons declare no `component_semantics`,
-so SCGSim 4.4.0 cannot build them yet, and Simulation DRC does not check
+so SCGSim 4.5.0 cannot build them yet, and Simulation DRC does not check
 them.
 
 ::: {.callout-note title="Topology does not establish mode equivalence"}

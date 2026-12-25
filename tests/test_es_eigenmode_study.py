@@ -293,7 +293,7 @@ def test_eigenmode_job_script_names_the_attempt_checks_the_nodes_and_gives_srun_
     handoff writes this text; building one would need Gmsh). The job name carries the case and
     the attempt. srun on Slurm 22.05 does not inherit --cpus-per-task from the job; without the
     flag every rank's OpenMP threads share one core under --cpu-bind=cores. The node check runs
-    before Palace on one node too, where SCGSim leaves it off by default."""
+    before Palace on one node and on several; the study leaves it to SCGSim's default."""
     needs("scgsim", "gdsfactory")
     from scgsim.palace.run.script import render_script
     from scgsim.palace.run.settings import execution_settings

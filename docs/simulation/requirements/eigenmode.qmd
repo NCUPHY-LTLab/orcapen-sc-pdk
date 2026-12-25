@@ -9,7 +9,7 @@ physical system you want to calculate.
 
 ## Choose the model
 
-| Model | Tutorial | Downloads | [On 4.4.0](../downloads.qmd#what-was-checked) |
+| Model | Tutorial | Downloads | [On 4.5.0](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
 | Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
 | Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
@@ -54,7 +54,7 @@ adds explicit linear loading on the selected assembly. Preserve its support
 sheet, enabled branches, topology, and contact directions.
 This model does not add Josephson nonlinearity automatically.
 
-::: {.callout-warning title="Does not run on SCGSim 4.4.0"}
+::: {.callout-warning title="Does not run on SCGSim 4.5.0"}
 The CPW–meander coupon declares no `component_semantics`, so SCGSim cannot
 build it, and the notebook still uses an earlier SCGSim API. Read it for its
 model until the coupon and notebook are moved

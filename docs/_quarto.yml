@@ -211,7 +211,7 @@ website:
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb
-            - section: Not yet on SCGSim 4.4.0
+            - section: Not yet on SCGSim 4.5.0
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb

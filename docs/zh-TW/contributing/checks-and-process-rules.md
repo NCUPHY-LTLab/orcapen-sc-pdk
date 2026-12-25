@@ -10,7 +10,7 @@ page-navigation: true
 |---|---|---|---|
 | [建構檢查](construction-checks.md) | 程式碼畫出的是不是它想畫的？有效的多邊形、沒有短於 2 DBU（2 nm）的邊、只有刻意的孔洞、每個導體一個多邊形、符合預期形狀；最小內角只回報 | 本 PDK，在其測試中 | `disk_flip_chip_qubit` 的 `tests/test_disk_qubit.py`。其他 cell 隨著測試撰寫而補上。使用端可以對自己的佈局呼叫 `construction_report` |
 | 製程設計規則（DRC） | 製程做得出來嗎？每個圖層的寬度、間距與包覆 | 本 PDK | 尚無：目前沒有任何已採用的製程規則。規則建立之後，使用端可以採用、修改或忽略 |
-| 模擬檢查 | 求解器能建模嗎？ | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | 由 SCGSim 定義與執行。它的 [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-geometry.qmd) 頁面列出它接受的幾何，[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/known-geometry-problems.qmd) 則列出它不會代為處理的繪圖缺陷 |
+| 模擬檢查 | 求解器能建模嗎？ | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | 由 SCGSim 定義與執行。它的 [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/supported-geometry.qmd) 頁面列出它接受的幾何，[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/known-geometry-problems.qmd) 則列出它不會代為處理的繪圖缺陷 |
 
 PDK 的使用端不必遵循它的製程規則。
 

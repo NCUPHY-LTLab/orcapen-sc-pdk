@@ -12,7 +12,7 @@ about the others.
 |---|---|---|---|
 | [Construction checks](construction-checks.md) | Did the code draw what it meant? Valid polygons, no edge shorter than 2 DBU (2 nm), only intended holes, one polygon per conductor, the intended shape; the smallest interior angle is reported | This PDK, in its tests | `tests/test_disk_qubit.py` for `disk_flip_chip_qubit`. Other cells gain them as their tests are written. A consumer may call `construction_report` on its own layouts |
 | Process design rules (DRC) | Can the process make it? Width, spacing and enclosure per layer | This PDK | None yet: no process rule has been adopted. Once rules exist, consumers may adopt, change or ignore them |
-| Simulation checks | Can the solver model it? | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | Defined and run by SCGSim. Its [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-geometry.qmd) page lists what it accepts, and [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/known-geometry-problems.qmd) shows the drawing defects it does not work around |
+| Simulation checks | Can the solver model it? | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | Defined and run by SCGSim. Its [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/supported-geometry.qmd) page lists what it accepts, and [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/reference/known-geometry-problems.qmd) shows the drawing defects it does not work around |
 
 Consumers of the PDK are not required to follow its process rules.
 

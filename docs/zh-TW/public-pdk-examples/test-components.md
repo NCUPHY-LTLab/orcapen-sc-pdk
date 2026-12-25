@@ -53,7 +53,7 @@ sidebar: simulation
 
 這些組件採用寬 12 µm 的中央橋面，兩端具有 **14 × 14 µm 完整落腳區**，覆蓋既有的 14 × 14 µm 支柱。橋面總跨距為 98 µm。此組件專用形狀與上方未變更的第 07 類不同；第 07 類的標準橋面僅部分覆蓋各支柱。共用來源堆疊為 100 nm 基底 M1、M1 上方 3 µm 高支柱及 0.3 µm 橋面：支柱 Z = 0.1–3.1 µm，橋面 Z = 3.1–3.4 µm。實體圖層與堆疊請見[圖層與堆疊](../start/layers.qmd)。
 
-選定的[公開 PDK 原始碼（英文）](https://github.com/OrPenStrike/orcapen-sc-pdk/tree/7f89c3381097ac894705e8c54434ebfbfc758693)提供 `cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`。兩者共用同一來源實作，並提供完整的本體、實例與中性支撐宣告。這一組的 RLC 與端點範例列在[下載](../simulation/downloads.qmd#cpw-meander)。這些試片沒有宣告 `component_semantics`，所以 SCGSim 4.4.0 目前還不能建出它們，Simulation DRC 也不檢查它們。
+選定的[公開 PDK 原始碼（英文）](https://github.com/OrPenStrike/orcapen-sc-pdk/tree/7f89c3381097ac894705e8c54434ebfbfc758693)提供 `cpw_meander_airbridge_lumped_coupon()` 與 `cpw_meander_airbridge_wave_coupon()`。兩者共用同一來源實作，並提供完整的本體、實例與中性支撐宣告。這一組的 RLC 與端點範例列在[下載](../simulation/downloads.qmd#cpw-meander)。這些試片沒有宣告 `component_semantics`，所以 SCGSim 4.5.0 目前還不能建出它們，Simulation DRC 也不檢查它們。
 
 ::: {.callout-note title="拓撲不代表模態等價"}
 一端短路、一端開路的拓撲不代表已確立目標頻率、精確四分之一波長設計、原生連通性，或集總埠／波埠等價性。

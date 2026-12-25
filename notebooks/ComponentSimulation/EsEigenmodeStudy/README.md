@@ -163,15 +163,21 @@ do the floating coupon first.
    `srun` does not inherit the job's CPUs per task). Show the generated
    `eigenmode/run_palace.sbatch` and its cost to I-LI before submitting it.
 
-   Before Palace starts, the job checks its nodes with SCGSim's
-   [node check](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/run-elsewhere.qmd),
-   on one node as well as on several. The check takes about half a minute. If a
-   rank does not have the CPUs it was given, or is more than 3 times slower than
-   the fastest quarter of the ranks, the job ends with exit code 3 and Palace
-   does not start; the log in `logs/` names the node. When every rank is
-   equally slow, as in a job whose only node is slow, the check passes. To run on
-   other nodes, leave the named one out: `sbatch --exclude=<node> run_palace.sbatch`.
-   That is a new paid job, so show it to I-LI again first.
+   Before Palace starts, the job checks its nodes, whether it has one or
+   several ([SCGSim's guide](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)).
+   The check takes about half a minute. If a rank does not have the CPUs it was
+   given, or is more than 3 times slower than the fastest quarter of the ranks,
+   the job ends with exit code 3 and Palace does not start; the log in `logs/`
+   names the node. To run on other nodes, leave the named one out:
+   `sbatch --exclude=<node> run_palace.sbatch`. That is a new paid job, so show it
+   to I-LI again first. When every rank is equally slow, as in a job whose only
+   node is slow, the check passes.
+
+   Each rank needs a little more than 1 GiB of memory for the check. With less,
+   Slurm can end a rank, and the job stops with exit code 3 although the node is
+   fine; the log then says that ranks are missing and what each one needs. So
+   request more than 1 GiB per rank with `--mem` (per node) or `--mem-per-cpu`.
+   For one node both may be left out; then the site's default must be enough.
 
    The job's `python3` must be Python 3.10 or newer on `PATH`, on every node:
    SCGSim's receipt recorder and node check run with it, and the job stops

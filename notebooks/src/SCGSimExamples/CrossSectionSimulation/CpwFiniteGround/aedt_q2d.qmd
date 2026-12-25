@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 ![Authored Q2D cross section: 10 µm signal and gaps, 40 µm grounds and 0.2 µm metal.](../../_images/q2d-cross-section.png)
@@ -21,8 +21,8 @@ Nb 200 nm above a 200 µm wide, 500 µm deep Si substrate. It is not a
 3D coupon slice or the current-PDK Al model. Native rectangles and conductor
 assignments define the case; no GDS is imported.
 
-This example uses SCGSim [`v4.4.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)
-(`81f766a`), the revision this repository pins, installed with
+This example uses SCGSim [`v4.5.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0)
+(`1647395`), the revision this repository pins, installed with
 `uv sync --locked --group aedt-notebooks`. Preparing the handoff opens no AEDT
 session; running it needs AEDT 2024.2.
 

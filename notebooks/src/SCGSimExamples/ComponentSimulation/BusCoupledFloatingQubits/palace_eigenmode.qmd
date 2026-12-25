@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 This is the [Floating Square Pad Qubit Eigenmode example](../FloatingSquarePadQubit/palace_eigenmode.qmd)
@@ -41,12 +41,12 @@ notebook stops.
 
 This notebook builds the case and writes a run folder, then runs it on this
 machine and reads what the run returns. To run on a cluster instead, stop
-before **Run on this machine** and send the run folder there. For a paid Slurm
-job, write the folder with a Slurm profile and `node_check=True`, which stops the
-job before the solve when a node is not healthy; see
-[Run, converge and read results](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/run-and-read-results.html#run).
+before **Run on this machine** and send the run folder there. Written with a
+Slurm profile, the job checks its nodes before the solve. Each rank needs more
+than 1 GiB of memory for that; with less, exit code 3 does not mean a bad node
+([SCGSim's guide](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)).
 
-This example uses SCGSim [`v4.4.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0),
+This example uses SCGSim [`v4.5.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0),
 the revision this repository pins. The Grounded Square Pad Qubit band example ran on stock
 Palace 0.18.1; this notebook has not been run yet. LiteratureCentral MA/MS/SA
 films are model assumptions, not measured loss.

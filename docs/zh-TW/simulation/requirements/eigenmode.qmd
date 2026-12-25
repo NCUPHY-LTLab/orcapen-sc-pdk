@@ -7,7 +7,7 @@ sidebar: simulation
 
 ## 選擇模型
 
-| 模型 | 教學 | 下載 | [在 4.4.0 上](../downloads.qmd#what-was-checked) |
+| 模型 | 教學 | 下載 | [在 4.5.0 上](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
 | 未負載有限 CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
 | 未負載有限 CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
@@ -38,7 +38,7 @@ Grounded Square Pad Qubit HFSS 有兩條路線：分開準備交接包並執行�
 
 [CPW－蜿蜒線 RLC 教學](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> 對所選組合加入明確線性負載。請保留其支撐片、啟用支路、拓樸與接點方向。此模型不會自動加入 Josephson 非線性。
 
-::: {.callout-warning title="不能在 SCGSim 4.4.0 執行"}
+::: {.callout-warning title="不能在 SCGSim 4.5.0 執行"}
 CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它，而這本 notebook 仍使用較早的 SCGSim API。在試片與 notebook 移到目前版本之前（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），請用它來閱讀模型。
 :::
 

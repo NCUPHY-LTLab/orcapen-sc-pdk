@@ -69,8 +69,8 @@ executed notebooks separately with their source, input, runtime and run identity
 never copy historical output into a changed source as proof of execution.
 
 The repository pins
-[SCGSim v4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)
-(`81f766a`). [Downloads](../docs/simulation/downloads.qmd#what-was-checked) says
+[SCGSim v4.5.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0)
+(`1647395`). [Downloads](../docs/simulation/downloads.qmd#what-was-checked) says
 for each example what was checked on this pin. The checks started no solver:
 
 - **Palace, for stock Palace 0.18.1:** the Grounded Square Pad Qubit (inset bands

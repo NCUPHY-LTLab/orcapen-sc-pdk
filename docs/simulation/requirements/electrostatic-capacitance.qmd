@@ -22,7 +22,7 @@ capacitance is the conductors' alone.
 
 ## Choose a tutorial
 
-| Backend | Tutorial | What to inspect | [On 4.4.0](../downloads.qmd#what-was-checked) |
+| Backend | Tutorial | What to inspect | [On 4.5.0](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
 | Palace | [Grounded Square Pad Qubit electrostatic](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | Potential reference, boundaries, mesh, and returned capacitance | Prepares |
 | Palace | [Xmon, Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | A flip-chip qubit, with its metal as zero-thickness sheets (Route A) or with its thickness (Route B) | Prepares |
@@ -43,7 +43,7 @@ declare when the capacitance has converged.
 
 ## Not available {#not-available}
 
-SCGSim 4.4.0 extracts capacitance and conductance with Q3D, not AC
+SCGSim 4.5.0 extracts capacitance and conductance with Q3D, not AC
 resistance and inductance, loops or mutual inductance
 ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)). The finite
 CPW Q3D notebook asks for AC R/L as well, so it does not run on this version.
