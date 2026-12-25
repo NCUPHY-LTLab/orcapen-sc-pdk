@@ -6,7 +6,7 @@ sidebar: simulation
 
 本頁把每個模擬範例各列一次：它的檢視頁、notebook（IPYNB）、可編輯的原始檔（QMD），以及它在本儲存庫鎖定的 SCGSim 4.5.0 上進行到哪一步。接著提供 2026-11-01 記錄的 Grounded Square Pad Qubit 資料。哪個範例回答哪個問題，請見[選擇模擬](../notebooks.qmd)。
 
-QMD 是原始檔，IPYNB 由它產生。
+QMD 是原始檔，IPYNB 由它產生。Floating Square Pad Qubit 和 Bus-Coupled Floating Qubits 的 notebook 目前只提供下載，等有完成的執行紀錄後才會有檢視頁。
 
 ## 在 SCGSim 4.5.0 上查證了什麼 {#what-was-checked}
 

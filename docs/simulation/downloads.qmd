@@ -10,7 +10,9 @@ version this repository pins. It then gives the Grounded Square Pad Qubit data r
 2026-11-01. [Choose a Simulation](../notebooks.qmd) says which example answers
 which question.
 
-The QMD is the source; the IPYNB is generated from it.
+The QMD is the source; the IPYNB is generated from it. The Floating Square Pad
+Qubit and Bus-Coupled Floating Qubits notebooks have downloads only; they get a
+page here once a finished run of them is recorded.
 
 ## What was checked on SCGSim 4.5.0 {#what-was-checked}
 
