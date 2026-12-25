@@ -13,11 +13,11 @@ sidebar: simulation
 
 ## 選擇教學
 
-| 後端 | 教學 | 檢查項目 | 能否在 4.1.0 執行 |
+| 後端 | 教學 | 檢查項目 | [在 4.5.0 上](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
-| Palace | [Grounded Square Pad Qubit 靜電](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 電位參考、邊界、網格與回傳電容 | 可以 |
-| Palace | [Xmon，Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | 覆晶量子位元，金屬為零厚度薄片（Route A）或保留厚度（Route B） | 可以 |
-| AEDT Q3D | [Grounded Square Pad Qubit 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 原生材料／Net 指派與矩陣項目順序 | 可以 |
+| Palace | [Grounded Square Pad Qubit 靜電](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_electrostatic.qmd" data-noresolveinput download>QMD</a> | 電位參考、邊界、網格與回傳電容 | 可以準備 |
+| Palace | [Xmon，Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_electrostatic.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_electrostatic.ipynb) | 覆晶量子位元，金屬為零厚度薄片（Route A）或保留厚度（Route B） | 可以準備 |
+| AEDT Q3D | [Grounded Square Pad Qubit 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 原生材料／Net 指派與矩陣項目順序 | 可以準備 |
 | AEDT Q3D | [有限 CPW 擷取](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.qmd" data-noresolveinput download>QMD</a> | 有限導體配置與教學啟用的矩陣族 | 不能：它還要求 AC R/L（見[下方](#not-available)） |
 | AEDT Q3D | [Xmon 邊界對齊](../../notebooks/ComponentSimulation/Kosen2024_Xmon/aedt_q3d.ipynb) | 同一試片外加開放邊界與接地邊界 | 不能：它使用較早的 SCGSim API（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)） |
 
@@ -29,6 +29,6 @@ Xmon notebook 的 IPYNB 與 QMD 請到[下載](../downloads.qmd#kosen2024-xmon)�
 
 ## 不提供的計算 {#not-available}
 
-SCGSim 4.1.0 用 Q3D 萃取電容與電導，不萃取交流電阻與電感、迴路或互感（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。有限 CPW 的 Q3D notebook 也要求 AC R/L，所以不能在這個版本執行。
+SCGSim 4.5.0 用 Q3D 萃取電容與電導，不萃取交流電阻與電感、迴路或互感（[scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)）。有限 CPW 的 Q3D notebook 也要求 AC R/L，所以不能在這個版本執行。
 
 自然模態請接續閱讀[共振與本徵模態](eigenmode.qmd)；均勻傳輸線請見[橫截面模擬](q2d-cross-section.qmd)。

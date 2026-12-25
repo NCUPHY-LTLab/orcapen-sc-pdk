@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 ![Square-pad coupon: 200 µm pad, 20 µm gap and 1000 µm die.](../../_images/square-pad.png)
@@ -20,8 +20,8 @@ Its nonmetal east locator spans x=99.999–120.001, y=-1–1 µm and binds a
 linear 10 nH inductive branch, with no added capacitance. This is distinct
 from ordinary CPW, generic RLC and a measured device.
 
-This example uses SCGSim [`v4.1.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0)
-(`a8d35a2`), the revision this repository pins, and stock Palace 0.18.1.
+This example uses SCGSim [`v4.5.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0)
+(`1647395`), the revision this repository pins, and stock Palace 0.18.1.
 
 The default `run` action builds, prepares and solves this case, then reads its returned
 results. Choose `AUTHORING_ONLY` for non-solving inputs or `prepare_handoff`
@@ -226,6 +226,14 @@ if WORKFLOW_ACTION in {"prepare_handoff", "run"}:
     display(CONFIG_PATH)
     display(sim.mesh_summary())
 ```
+
+::: {.callout-tip title="Hint: Palace built with STRUMPACK"}
+These settings are for a default Palace installation. The example also supports a
+Palace built with STRUMPACK, another direct solver: set `solver_type="STRUMPACK"`.
+In our tests with a development version of Palace, it took about the same time
+as SuperLU, which a default installation uses, and needed 24–71 % less memory.
+[Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
+:::
 
 ## Prepare Handoff
 Preparation performs real local geometry and meshing, but does not start

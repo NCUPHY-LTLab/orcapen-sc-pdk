@@ -1944,7 +1944,7 @@ wheels = [
 
 [[package]]
 name = "orcapen-sc-pdk"
-version = "3.0.6"
+version = "3.0.7"
 source = { editable = "." }
 dependencies = [
     { name = "doroutes" },
@@ -1995,7 +1995,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-aedt-notebooks = [{ name = "scgsim", extras = ["aedt"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=a8d35a29fe46db246e1bfbce0200bda98b723336" }]
+aedt-notebooks = [{ name = "scgsim", extras = ["aedt"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1" }]
 circuit-notebooks = [{ name = "scnsim", git = "https://github.com/NCUPHY-LTLab/scnsim.git?rev=2e4d81101869d9b6724be3cee2baf1f02ef6f42f" }]
 dev = [
     { name = "pytest", specifier = ">=9.0.0" },
@@ -2013,7 +2013,7 @@ ecosystem-dev = [
     { name = "pandas", specifier = ">=2.0" },
     { name = "plotly", specifier = ">=6.0.0" },
 ]
-palace-notebooks = [{ name = "scgsim", extras = ["palace", "visualization"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=a8d35a29fe46db246e1bfbce0200bda98b723336" }]
+palace-notebooks = [{ name = "scgsim", extras = ["palace", "visualization"], git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1" }]
 
 [[package]]
 name = "orjson"
@@ -3067,8 +3067,8 @@ wheels = [
 
 [[package]]
 name = "scgsim"
-version = "4.1.0"
-source = { git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=a8d35a29fe46db246e1bfbce0200bda98b723336#a8d35a29fe46db246e1bfbce0200bda98b723336" }
+version = "4.5.0"
+source = { git = "https://github.com/NCUPHY-LTLab/scgsim.git?rev=1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1#1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1" }
 dependencies = [
     { name = "numpy" },
     { name = "plotly" },

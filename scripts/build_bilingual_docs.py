@@ -44,7 +44,7 @@ LABELS = {
     "Palace Eigenmode": "Palace 本徵模態",
     "HFSS Eigenmode": "HFSS 本徵模態",
     "Geometry semantics": "幾何語意",
-    "Not yet on SCGSim 4.1.0": "尚未移到 SCGSim 4.1.0",
+    "Not yet on SCGSim 4.5.0": "尚未移到 SCGSim 4.5.0",
     "Package and integration": "套件與整合",
     "Documentation": "文件維護",
     "Package usage resources": "套件使用資源",

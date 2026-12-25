@@ -12,9 +12,11 @@
    last two (the Human chooses each); Open MPI over ``ob1`` and TCP on ``ib0``;
    ``srun --mpi=pmix --cpu-bind=cores --cpus-per-task=<threads>`` (srun on F1's Slurm 22.05 does
    not inherit the job's CPUs per task, so without the flag every rank's threads would share one
-   core). Before Palace starts, the job checks that Python 3.12 or newer is ``python3`` (the
-   receipt recorder needs it) and that ``metadata/palace_resource_record.json``, which the
-   archive leaves out, has been put back.
+   core). Before Palace starts, the job checks that Python 3.10 or newer is ``python3`` on
+   ``PATH`` (SCGSim's receipt recorder and node check need it) and that
+   ``metadata/palace_resource_record.json``, which the archive leaves out, has been put back.
+   Then SCGSim's node check measures every rank's node and stops the job when a rank is not as
+   allocated or is far slower than the others; each rank needs more than 1 GiB of memory for it.
 5. Record ``eigenmode_record.json``: the case and attempt, L, the C_Σ and pass it came from, the
    Electrostatic handoff id, both handoffs' mesh SHA-256, the Slurm request, the approval it was
    submitted under (``--approval``: the approving comment's URL or a short note) and the versions.
@@ -60,8 +62,10 @@ OPEN_MPI = (
     "export OMPI_MCA_btl_tcp_if_include=ib0",
 )
 JOB_CHECKS = (
-    "python3 -c 'import sys; assert sys.version_info >= (3, 12), "
-    '"the receipt recorder needs Python >= 3.12 as python3, found " + sys.version\'',
+    # env looks python3 up on PATH, as srun does for the node check; a shell function would hide an
+    # older one from this check.
+    "env python3 -c 'import sys; assert sys.version_info >= (3, 10), "
+    '"SCGSim needs Python >= 3.10 as python3 on PATH, found " + sys.version\'',
     f"test -f {RESOURCE_RECORD} || {{ echo 'put palace_resource_record.json, uploaded beside "
     f"the archive, at {RESOURCE_RECORD}' >&2; false; }}",
 )
@@ -85,21 +89,25 @@ def main() -> None:
     sim = eigenmode_sim(coupon, build_plan(coupon, inductance.inductance_h), run_dir)
     require_same_mesh(sha256(sim.mesh()), electrostatic)
     sim.write_config()
-    resources = slurm_resources(arguments, name)
-    handoff = sim.prepare_handoff(
-        profile="slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
-        executable=arguments.palace_executable,
-        resources=resources,
-        setup_commands=(*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
-    )
+    job = job_request(arguments, name)
+    handoff = sim.prepare_handoff(**job)
     inspection = inspect_mesh(Path(handoff.run_dir), handoff.handoff_id)
     write_json(attempt_root / MESH_INSPECTION, inspection)
     require_same_mesh(inspection["mesh_sha256"], electrostatic)
     write_json(
         attempt_root / EIGENMODE_RECORD,
         identity
-        | record(arguments, electrostatic, last_pass, c_matrix_f, inductance, handoff, inspection)
-        | {"settings": shared_settings(coupon), "resources": resources},
+        | record(
+            arguments.approval,
+            job,
+            electrostatic,
+            last_pass,
+            c_matrix_f,
+            inductance,
+            handoff,
+            inspection,
+        )
+        | {"settings": shared_settings(coupon)},
     )
     print_next_step(handoff, inductance)
 
@@ -125,7 +133,10 @@ def parse_arguments() -> argparse.Namespace:
         help="what approved this job: the approving comment's URL, or a short note",
     )
     parser.add_argument("--time", help="Slurm time limit, for example 12:00:00")
-    parser.add_argument("--mem", help="memory per node; --mem or --mem-per-cpu for 2+ nodes")
+    parser.add_argument(
+        "--mem",
+        help="memory per node; --mem or --mem-per-cpu for 2+ nodes, more than 1 GiB per rank",
+    )
     parser.add_argument("--mem-per-cpu")
     parser.add_argument(
         "--setup", action="append", default=[], help="a job setup line, e.g. module load ..."
@@ -174,6 +185,16 @@ def job_name(case: str, attempt: str) -> str:
     return f"orcapen-{case}-{attempt}-eigenmode"
 
 
+def job_request(arguments: argparse.Namespace, name: str) -> dict:
+    """What ``prepare_handoff`` is asked for; both Slurm profiles check the nodes by default."""
+    return {
+        "profile": "slurm-single-node" if arguments.nodes == 1 else "slurm-multi-node",
+        "executable": arguments.palace_executable,
+        "resources": slurm_resources(arguments, name),
+        "setup_commands": (*arguments.setup, *OPEN_MPI, *JOB_CHECKS),
+    }
+
+
 def slurm_resources(arguments: argparse.Namespace, name: str) -> dict:
     """The ``#SBATCH`` request and launcher SCGSim writes into ``run_palace.sbatch``."""
     optional = {"time": arguments.time, "mem": arguments.mem, "mem_per_cpu": arguments.mem_per_cpu}
@@ -191,7 +212,8 @@ def slurm_resources(arguments: argparse.Namespace, name: str) -> dict:
 
 
 def record(
-    arguments: argparse.Namespace,
+    approval: str,
+    job: dict,
     electrostatic: CompletedRun,
     last_pass: int,
     c_matrix_f: list,
@@ -199,7 +221,7 @@ def record(
     handoff,
     inspection: dict,
 ) -> dict:
-    """L and where it came from, the shared mesh, the handoff and the job request."""
+    """L and where it came from, the shared mesh, the handoff and the job as it was requested."""
     return {
         "step": "eigenmode",
         "prepared_utc": datetime.now(UTC).isoformat(),
@@ -217,9 +239,10 @@ def record(
         "same_initial_mesh": inspection["mesh_sha256"] == electrostatic.mesh_sha256(),
         "inductance_rule": "C_Σ from the last Electrostatic pass; f01 = √(8 E_J E_C) − E_C",
         "inductance": inductance.to_payload(),
-        "approval": arguments.approval,
-        "palace_executable": arguments.palace_executable,
-        "setup_commands": [*arguments.setup, *OPEN_MPI, *JOB_CHECKS],
+        "approval": approval,
+        "palace_executable": job["executable"],
+        "setup_commands": list(job["setup_commands"]),
+        "resources": job["resources"],
         "script": str(Path(handoff.script_path).relative_to(Path(handoff.run_dir).parent)),
         "archive": Path(handoff.archive_path).name,
         "versions": versions(),

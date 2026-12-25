@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "1647395e7dbd8277ddbee5d5da9fb8521dbbbbc1"
 ---
 
 This is the [Grounded Square Pad Qubit eigenmode example](../../ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd)
@@ -26,19 +26,23 @@ and beyond.
 
 This notebook builds the case and writes a run folder, then runs it on this
 machine. To run on a cluster instead, stop before **Run on this machine** and
-send the run folder there. Read the returned folder with the
+send the run folder there. Written with a Slurm profile, the job checks its nodes
+before the solve. Each rank needs more than 1 GiB of memory for that; with less,
+exit code 3 does not mean a bad node
+([SCGSim's guide](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.5.0/docs/guides/run-elsewhere.qmd)).
+Read the returned folder with the
 [analysis notebook](palace_eigenmode_bands_analyze.qmd).
 
-This example uses SCGSim [`v4.1.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0)
-(`a8d35a2`), the revision this repository pins, and stock Palace 0.18.1.
+This example uses SCGSim [`v4.5.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.5.0)
+(`1647395`), the revision this repository pins, and stock Palace 0.18.1.
 LiteratureCentral MA/MS/SA films are model assumptions, not measured loss.
 
 ::: {.callout-note title="What bands do not do yet"}
 SGB cuts bands into conductor tops, conductor bottoms and the substrate
-surface, never into a sidewall, so the sidewall rows stay whole. The Q2D
-correction that would replace the near-edge band with a local cross-section
-result is not in SCGSim 4.1.0; the [Q2D interface example](aedt_q2d_interfaces.qmd)
-stays separate until it is.
+surface, never into a sidewall, so the sidewall rows stay whole. SCGSim 4.5.0
+can replace the near-edge band with a local cross-section result in a Palace
+Electrostatic run only, not in this Eigenmode run; the
+[Q2D interface example](aedt_q2d_interfaces.qmd) stays separate until it can.
 :::
 
 ## Setup and Imports
@@ -192,6 +196,14 @@ CONFIG_PATH = sim.write_config()
 display(CONFIG_PATH)
 display(sim.mesh_summary())
 ```
+
+::: {.callout-tip title="Hint: Palace built with STRUMPACK"}
+These settings are for a default Palace installation. The example also supports a
+Palace built with STRUMPACK, another direct solver: set `solver_type="STRUMPACK"`.
+In our tests with a development version of Palace, it took about the same time
+as SuperLU, which a default installation uses, and needed 24–71 % less memory.
+[Numbers and build steps](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/requirements/eigenmode.html#palace-direct-solver).
+:::
 
 ## Write the Run Folder
 

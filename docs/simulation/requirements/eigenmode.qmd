@@ -9,14 +9,14 @@ physical system you want to calculate.
 
 ## Choose the model
 
-| Model | Tutorial | Downloads | Runs on 4.1.0 |
+| Model | Tutorial | Downloads | [On 4.5.0](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
-| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Below](#grounded-square-pad-qubit-hfss-handoff-sequence) | Yes |
-| Curved pad boundary | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Yes |
+| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Below](#grounded-square-pad-qubit-hfss-handoff-sequence) | Prepares; Run and Analyze not checked |
+| Curved pad boundary | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Prepares |
 | Closed TSV model | [TSV HFSS Eigenmode](../tsv-model-inspection.qmd) | — | No ([TSV](../tsv-model-inspection.qmd)) |
 
 Use the selected tutorial's solver environment, conductor connectivity, stack,
@@ -54,12 +54,80 @@ adds explicit linear loading on the selected assembly. Preserve its support
 sheet, enabled branches, topology, and contact directions.
 This model does not add Josephson nonlinearity automatically.
 
-::: {.callout-warning title="Does not run on SCGSim 4.1.0"}
+::: {.callout-warning title="Does not run on SCGSim 4.5.0"}
 The CPW–meander coupon declares no `component_semantics`, so SCGSim cannot
 build it, and the notebook still uses an earlier SCGSim API. Read it for its
 model until the coupon and notebook are moved
 ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)).
 :::
+
+## Palace direct solver: SuperLU or STRUMPACK {#palace-direct-solver}
+
+Palace Eigenmode solves its coarse-grid matrix with a direct solver. A default
+Palace installation has SuperLU, and every Palace example here is set up for
+it. The examples also support a Palace built with STRUMPACK, another direct
+solver. If you build Palace yourself, we recommend including it: in our tests
+it gave the same frequencies and Q in about the same time, with 24–71 % less
+memory.
+
+| Model | Unknowns | SuperLU memory | STRUMPACK memory | Change | SuperLU time | STRUMPACK time |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Grounded Square Pad Qubit, cluster | 39.0 million | 316.4 GiB | 91.1 GiB | −71 % | 1,051 s | 971 s |
+| Floating Square Pad Qubit, cluster | 63.0 million | 327.0 GiB | 131.1 GiB | −60 % | 1,827 s | 1,637 s |
+| Transmon, workstation | 23.9 million | 394.6 GiB | 249.4 GiB | −37 % | 3,856 s | 3,691 s |
+| Transmon, workstation | 2.99 million | 42.4 GiB | 28.1 GiB | −34 % | 340 s | 328 s |
+| Transmon, workstation, 32-bit integers | 2.99 million | 36.9 GiB | 27.9 GiB | −24 % | 340 s | 327 s |
+
+: Memory and time with each solver. {#tbl-palace-direct-solver}
+
+- **Memory:** Palace's own Peak Memory: the peak of each MPI rank, added up
+  per node, on the node with the highest sum.
+- **Time:** the whole job on the cluster, Palace's own total on the
+  workstation. Each time is from one run, except at 2.99 million unknowns,
+  where it is the median of three or four runs. Runs that other programs
+  disturbed are left out: three with SuperLU at 2.99 million, and one with each
+  solver at 23.9 million. The last two came out the other way round (SuperLU
+  3,929 s, STRUMPACK 4,105 s), so do not read the small differences as speed.
+- **Cluster:** four nodes of NCHC F1, each with 2 × Intel Xeon Platinum 8480+
+  (112 cores), connected by InfiniBand. Each node ran 56 MPI ranks × 2 threads
+  for the grounded qubit and 28 × 4 for the floating one. Second-order
+  elements, one mode, six adaptive passes: the unknowns are those of the last
+  pass, the time covers all six.
+- **Fewer ranks per node:** the saving may be smaller. The [surface
+  participation comparison](../electrostatic-eigenmode-surface-participation.qmd)
+  ran the same two qubits with 7 ranks × 16 threads per node and an older Palace
+  that had only SuperLU, and the grounded one needed only 99 GiB.
+- **Workstation:** AMD Ryzen Threadripper PRO 9975WX (32 cores), 32 MPI ranks ×
+  1 thread. The transmon is the example that comes with Palace, 2 modes,
+  second-order elements, its mesh refined uniformly once and twice. `MGUseMesh`
+  was off, so the direct solver worked on the refined mesh.
+- **Palace:** a development version after 0.20.0, commit
+  [`1a25088`](https://github.com/awslabs/palace/commit/1a25088ddf2978b25b368cd1e558b6816738f078),
+  built with both solvers and 64-bit integers; the last row uses Palace's
+  default 32-bit integers. This version has changes to STRUMPACK that 0.20.0
+  does not have, so released versions may differ. The 64-bit build also has
+  [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123), which only
+  adds Electrostatic output.
+- **Not tested:** released Palace versions, STRUMPACK with few ranks per node on
+  the cluster, and the example notebooks themselves with STRUMPACK.
+
+The [data package](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/releases/tag/data-2026.12.24-r2)
+has the records of the runs in the table, and the inputs and scripts to repeat
+the cluster runs.
+
+To use STRUMPACK:
+
+1. **Build Palace with it:** `-DPALACE_WITH_STRUMPACK=ON` with CMake, or
+   `+strumpack` with Spack. Both are off by default.
+2. **Name it in the notebook:** set `solver_type="STRUMPACK"` in
+   `sim.set_numerical(...)`. `"Default"` is not enough on every version: when
+   Palace has both solvers, 0.18.1 and 0.19.0 pick SuperLU, and 0.20.0 picks
+   STRUMPACK.
+
+A Palace without STRUMPACK stops with "Linear solver STRUMPACK requested but
+Palace was not built with STRUMPACK support!". Set `"Default"` again to use
+SuperLU. Electrostatic examples do not need this: Palace solves them with
+BoomerAMG.
 
 ## Read the modes
 

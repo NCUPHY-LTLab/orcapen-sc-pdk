@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[2]
 EXAMPLES = REPO / "notebooks" / "SCGSimExamples" / "ComponentSimulation"
 
 # case -> (notebook, id of the handoff cell where preparation ends)
-# Q2D (CrossSectionSimulation) waits for SCGSim support, see orcapen-sc-pdk#66.
+# The Q2D notebook (CrossSectionSimulation) is not in this list yet, see orcapen-sc-pdk#66.
 CASES = {
     "grounded-square-pad-qubit-hfss-eigenmode": (
         "GroundedSquarePadQubit/aedt_hfss_eigenmode_prepare.ipynb",
