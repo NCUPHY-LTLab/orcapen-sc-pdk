@@ -272,7 +272,10 @@
     }
     function sourceDisclosure(wrapper) {
       const details=document.createElement('details'); details.className='askr-mermaid-source';
-      const summary=document.createElement('summary'); summary.textContent='Mermaid source';
+      const zh=document.documentElement.lang.trim().toLowerCase().startsWith('zh');
+      const sourceLabel=zh ? 'Mermaid 原始碼' : 'Mermaid source';
+      const copyLabel=zh ? '複製 Mermaid 原始碼' : 'Copy Mermaid source';
+      const summary=document.createElement('summary'); summary.textContent=sourceLabel;
       details.append(summary);
       let populated=false;
       details.addEventListener('toggle',()=>{
@@ -287,8 +290,8 @@
         status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
         const copy=document.createElement('button'); copy.type='button';
         copy.className='askr-copy-button askr-copy-mermaid';
-        copy.dataset.askrCopyKind='mermaid'; copy.dataset.askrCopyLabel='Copy Mermaid source';
-        copy.textContent='Copy'; copy.setAttribute('aria-label','Copy Mermaid source');
+        copy.dataset.askrCopyKind='mermaid'; copy.dataset.askrCopyLabel=copyLabel;
+        copy.textContent=zh ? '複製' : 'Copy'; copy.setAttribute('aria-label',copyLabel); copy.title=copyLabel;
         copyRow.append(status,copy);
         frame.append(copyRow,pre);
         details.append(frame);

@@ -1,0 +1,304 @@
+<div class="askr-slides-controls" role="toolbar" aria-label="Presentation controls" hidden>
+  <div class="askr-slides-controls-start">
+    <button id="askr-slides-menu" type="button" aria-label="Open table of contents" aria-haspopup="dialog" aria-controls="askr-slides-contents">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="askr-slides-control-label">Contents</span>
+    </button>
+    <span id="askr-slides-current" class="askr-slides-current" aria-live="polite" aria-atomic="true"></span>
+  </div>
+
+  <div class="askr-slides-controls-center" aria-label="Slide navigation">
+    <button id="askr-slides-prev" type="button" aria-label="Previous slide">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
+      <span class="askr-slides-control-label">Prev</span>
+    </button>
+    <span id="askr-slides-counter" class="askr-slides-counter" aria-live="polite" aria-atomic="true">1 / 1</span>
+    <button id="askr-slides-next" type="button" aria-label="Next slide">
+      <span class="askr-slides-control-label">Next</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <div class="askr-slides-controls-end">
+    <label class="askr-slides-palette-control" for="askr-slides-palette">
+      <span id="askr-slides-palette-label" class="visually-hidden">Presentation theme</span>
+      <span class="askr-slides-palette-swatch" aria-hidden="true"></span>
+      <select id="askr-slides-palette">
+        <option value="spring-glass">Spring Glass</option>
+        <option value="tech-slate">Tech Slate</option>
+        <option value="nordic-calm">Nordic Calm</option>
+        <option value="coffee-terminal">Coffee Terminal</option>
+      </select>
+      <svg class="askr-slides-palette-arrow" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+    </label>
+    <button id="askr-slides-mode" type="button" aria-pressed="false">
+      <svg class="askr-slide-mode-sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <svg class="askr-slide-mode-moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+      <span class="askr-slides-control-label">Dark mode</span>
+    </button>
+    <button id="askr-slides-speaker" type="button">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M9 14v4m-3 0h6"/><rect x="17" y="8" width="4.5" height="12" rx="1"/></svg>
+      <span class="askr-slides-control-label">Presenter view</span>
+    </button>
+    <button id="askr-slides-fullscreen" type="button" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/></svg>
+      <span class="askr-slides-control-label">Fullscreen</span>
+    </button>
+    <label id="askr-slides-language-control" for="askr-slides-language" hidden>
+      <span id="askr-slides-language-label" class="visually-hidden">Presentation language</span>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18Z"/></svg>
+      <span id="askr-slides-language-current" class="askr-slides-control-label" aria-hidden="true">EN</span>
+      <select id="askr-slides-language">
+        <option value="en" lang="en">English</option>
+        <option value="zh-TW" lang="zh-TW">繁體中文</option>
+      </select>
+    </label>
+    <button id="askr-slides-laser" type="button" aria-pressed="false" aria-label="Laser pointer">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 17 8-8a2.1 2.1 0 0 1 3 3l-8 8a2.1 2.1 0 0 1-3-3Zm6-6 3 3"/><circle cx="20" cy="5" r="1.65" fill="currentColor" stroke="none"/></svg>
+      <span class="askr-slides-control-label">Laser</span>
+    </button>
+    <button id="askr-slides-help" type="button" aria-label="Presentation help" aria-haspopup="dialog" aria-controls="askr-slides-help-dialog">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1.2-1.5 2.3m0 2.8h.01"/></svg>
+    </button>
+    <a id="askr-slides-return" href="index.html" aria-label="Return to article">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 14 21 3M15 3h6v6M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>
+      <span class="askr-slides-control-label">Return to article</span>
+    </a>
+  </div>
+</div>
+<script>
+(() => {
+  const copy = {
+    en: {
+      toolbar: "Presentation controls", contents: "Contents", openContents: "Open table of contents", help: "Presentation help",
+      previous: "Previous slide", next: "Next slide", navigation: "Slide navigation", theme: "Presentation theme",
+      light: "Light mode", dark: "Dark mode", switchLight: "Switch to light mode", switchDark: "Switch to dark mode",
+      speaker: "Presenter view", fullscreen: "Fullscreen", exitFullscreen: "Exit fullscreen", laser: "Laser pointer",
+      return: "Return to article", lightMode: "Light", darkMode: "Dark", language: "Presentation language"
+    },
+    zh: {
+      toolbar: "簡報控制", contents: "目錄", openContents: "開啟投影片目錄", help: "操作說明",
+      previous: "上一張投影片", next: "下一張投影片", navigation: "投影片導覽", theme: "簡報色彩主題",
+      light: "淺色模式", dark: "深色模式", switchLight: "切換淺色模式", switchDark: "切換深色模式",
+      speaker: "講者檢視", fullscreen: "全螢幕", exitFullscreen: "結束全螢幕", laser: "雷射筆",
+      return: "返回文章", lightMode: "淺色", darkMode: "深色", language: "簡報語言"
+    }
+  };
+  const locale = (document.documentElement.lang || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+  const labels = copy[locale];
+  const root = document.documentElement;
+  if (root.dataset.askrSlidesReceiver || new URLSearchParams(location.search).has("print-pdf")) return;
+  const toolbar = document.querySelector(".askr-slides-controls");
+  const menuButton = document.getElementById("askr-slides-menu");
+  const helpButton = document.getElementById("askr-slides-help");
+  const language = document.getElementById("askr-slides-language");
+  const previousButton = document.getElementById("askr-slides-prev");
+  const nextButton = document.getElementById("askr-slides-next");
+  const counter = document.getElementById("askr-slides-counter");
+  const current = document.getElementById("askr-slides-current");
+  const palette = document.getElementById("askr-slides-palette");
+  const paletteLabel = document.getElementById("askr-slides-palette-label");
+  const modeButton = document.getElementById("askr-slides-mode");
+  const speakerButton = document.getElementById("askr-slides-speaker");
+  const fullscreenButton = document.getElementById("askr-slides-fullscreen");
+  const laserButton = document.getElementById("askr-slides-laser");
+  const returnLink = document.getElementById("askr-slides-return");
+  returnLink.href = new URL(returnLink.getAttribute("href"), location.href).href;
+  const setControlLabel = (button, text) => {
+    const label = button.querySelector(".askr-slides-control-label");
+    if (label) label.textContent = text;
+  };
+
+  toolbar.setAttribute("aria-label", labels.toolbar);
+  setControlLabel(menuButton, labels.contents);
+  menuButton.setAttribute("aria-label", labels.openContents);
+  helpButton.setAttribute("aria-label", labels.help);
+  previousButton.setAttribute("aria-label", labels.previous);
+  nextButton.setAttribute("aria-label", labels.next);
+  setControlLabel(previousButton, locale === "zh" ? "上一張" : "Prev");
+  setControlLabel(nextButton, locale === "zh" ? "下一張" : "Next");
+  document.querySelector(".askr-slides-controls-center").setAttribute("aria-label", labels.navigation);
+  paletteLabel.textContent = labels.theme;
+  modeButton.setAttribute("aria-label", root.dataset.askrTheme === "dark" ? labels.switchLight : labels.switchDark);
+  setControlLabel(modeButton, root.dataset.askrTheme === "dark" ? labels.lightMode : labels.darkMode);
+  speakerButton.setAttribute("aria-label", labels.speaker);
+  setControlLabel(speakerButton, labels.speaker);
+  fullscreenButton.setAttribute("aria-label", labels.fullscreen);
+  setControlLabel(fullscreenButton, labels.fullscreen);
+  laserButton.setAttribute("aria-label", labels.laser);
+  setControlLabel(laserButton, labels.laser);
+  returnLink.setAttribute("aria-label", labels.return);
+  setControlLabel(returnLink, labels.return);
+  for (const [button, label] of [
+    [menuButton, labels.openContents], [helpButton, labels.help], [previousButton, labels.previous], [nextButton, labels.next],
+    [modeButton, root.dataset.askrTheme === "dark" ? labels.switchLight : labels.switchDark],
+    [speakerButton, labels.speaker], [fullscreenButton, labels.fullscreen],
+    [laserButton, labels.laser], [returnLink, labels.return]
+  ]) button.title = label;
+
+  const currentLanguage = locale === "zh" ? "zh-TW" : "en";
+  const alternateLanguage = locale === "zh" ? "en" : "zh-TW";
+  const bootstrap = window.askrSlidesBootstrap;
+  const portable = bootstrap?.kind === "standalone" ? bootstrap : null;
+  const alternate = document.querySelector(`link[rel~="alternate"][hreflang="${alternateLanguage}" i][href]`);
+  let alternateUrl;
+  if (alternate) {
+    try { alternateUrl = new URL(alternate.href); } catch { /* Ignore malformed alternate links. */ }
+  }
+  const currentSlideHash = () => {
+    const reveal = window.Reveal;
+    const slide = reveal?.getCurrentSlide?.();
+    const stableId = slide?.id || slide?.getAttribute("data-id");
+    if (!stableId) return location.hash;
+
+    if (slide.id === stableId && typeof reveal?.getSlidePath === "function") {
+      const path = reveal.getSlidePath(slide);
+      if (typeof path === "string" && path.startsWith("/")) return `#${path}`;
+    }
+
+    const indices = reveal?.getIndices?.(slide);
+    const fragmentInURL = reveal?.getConfig?.()?.fragmentInURL;
+    const fragment = fragmentInURL && Number.isInteger(indices?.f) && indices.f >= 0
+      ? `/${indices.f}`
+      : "";
+    return `#/${encodeURIComponent(stableId)}${fragment}`;
+  };
+  const canSwitchLanguage = portable
+    ? portable.locales.includes(alternateLanguage)
+    : alternateUrl?.origin === location.origin;
+  if (canSwitchLanguage) {
+    language.value = currentLanguage;
+    language.title = labels.language;
+    document.getElementById("askr-slides-language-label").textContent = labels.language;
+    document.getElementById("askr-slides-language-current").textContent = locale === "zh" ? "繁中" : "EN";
+    document.getElementById("askr-slides-language-control").hidden = false;
+    language.addEventListener("change", () => {
+      if (language.value !== alternateLanguage) return;
+      language.value = currentLanguage;
+      if (portable) {
+        portable.switchLocale(alternateLanguage);
+        return;
+      }
+      alternateUrl.hash = currentSlideHash();
+      alternateUrl.searchParams.set("theme", root.dataset.askrPalette);
+      alternateUrl.searchParams.set("mode", root.dataset.askrTheme);
+      document.dispatchEvent(new CustomEvent("askr:presenter-language-change", { detail: alternateUrl.href }));
+      location.assign(alternateUrl.href);
+    });
+  }
+  for (const picker of [language, palette]) {
+    picker.addEventListener("keydown", event => event.stopPropagation());
+  }
+  const setTheme = (family, mode, updateUrl = true) => {
+    root.dataset.askrPalette = family;
+    root.dataset.askrTheme = mode;
+    palette.value = family;
+    setControlLabel(modeButton, mode === "dark" ? labels.lightMode : labels.darkMode);
+    const modeAction = mode === "dark" ? labels.switchLight : labels.switchDark;
+    modeButton.setAttribute("aria-label", modeAction);
+    modeButton.title = modeAction;
+    modeButton.setAttribute("aria-pressed", String(mode === "dark"));
+
+    if (updateUrl && !portable) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("theme", family);
+      url.searchParams.set("mode", mode);
+      window.history.replaceState(window.history.state, "", url);
+    }
+
+    getComputedStyle(root).getPropertyValue("--askr-chart-paper");
+    document.dispatchEvent(new CustomEvent("askr:theme-change", {
+      detail: { theme: mode, palette: family, family }
+    }));
+  };
+
+  const updateSlideInfo = () => {
+    const reveal = window.Reveal;
+    if (!reveal || !reveal.isReady()) return;
+    counter.textContent = `${reveal.getSlidePastCount() + 1} / ${reveal.getTotalSlides()}`;
+    const slide = reveal.getCurrentSlide();
+    const heading = slide && slide.querySelector(":scope > h1, :scope > h2, :scope > h3");
+    current.textContent = (heading && heading.textContent.trim()) || "";
+  };
+
+  const setFullscreenState = () => {
+    const isFullscreen = !!document.fullscreenElement;
+    fullscreenButton.setAttribute("aria-pressed", String(isFullscreen));
+    fullscreenButton.setAttribute("aria-label", isFullscreen ? labels.exitFullscreen : labels.fullscreen);
+    fullscreenButton.title = isFullscreen ? labels.exitFullscreen : labels.fullscreen;
+    setControlLabel(fullscreenButton, isFullscreen ? labels.exitFullscreen : labels.fullscreen);
+  };
+
+  const initializeReveal = () => {
+    const reveal = window.Reveal;
+    if (!reveal) return;
+    const initializeRevealControls = () => {
+      const notesPlugin = reveal.getPlugin("notes");
+      if (!portable && typeof notesPlugin?.open !== "function") speakerButton.hidden = true;
+      fullscreenButton.hidden = !document.fullscreenEnabled || typeof document.documentElement.requestFullscreen !== "function";
+      updateSlideInfo();
+      setFullscreenState();
+      toolbar.hidden = false;
+    };
+    if (reveal.isReady()) initializeRevealControls();
+    else reveal.on("ready", initializeRevealControls);
+
+    reveal.on("slidechanged", updateSlideInfo);
+  };
+  if (window.Reveal) initializeReveal();
+  else document.addEventListener("DOMContentLoaded", initializeReveal, { once: true });
+
+  setTheme(root.dataset.askrPalette || "spring-glass", root.dataset.askrTheme || "light", false);
+  palette.addEventListener("change", () => setTheme(palette.value, root.dataset.askrTheme || "light"));
+  modeButton.addEventListener("click", () => {
+    setTheme(root.dataset.askrPalette || "spring-glass", root.dataset.askrTheme === "dark" ? "light" : "dark");
+  });
+  const actionByKey = { t: modeButton, l: laserButton, "?": helpButton };
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const control = actionByKey[event.key.toLowerCase()];
+    if (!control || toolbar.ownerDocument !== document) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable], .js-plotly-plot")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    control.click();
+  }, true);
+  previousButton.addEventListener("click", () => window.Reveal && window.Reveal.prev());
+  nextButton.addEventListener("click", () => window.Reveal && window.Reveal.next());
+  speakerButton.addEventListener("click", () => {
+    if (portable) {
+      portable.requestPresenter();
+      return;
+    }
+    const notes = window.Reveal && window.Reveal.getPlugin("notes");
+    if (notes && typeof notes.open === "function") notes.open();
+  });
+  if (portable) {
+    // Reveal's Notes shortcut otherwise opens URL-based receiver frames.
+    document.addEventListener("keydown", (event) => {
+      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
+          event.key.toLowerCase() !== "s" || event.target?.closest?.("input, textarea, select, [contenteditable]")) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      portable.requestPresenter();
+    }, true);
+  }
+  returnLink.addEventListener("click", (event) => {
+    if (returnLink.ownerDocument === document || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    location.assign(returnLink.href);
+  });
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (document.fullscreenEnabled && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch {
+      // Browser policy can deny fullscreen, especially in embedded previews.
+      return;
+    }
+    setFullscreenState();
+  });
+  document.addEventListener("fullscreenchange", setFullscreenState);
+})();
+</script>

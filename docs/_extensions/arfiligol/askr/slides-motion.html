@@ -1,0 +1,234 @@
+<script>
+// Askr slide motion runtime. Two contracts, both driven by Reveal; the
+// author's guide is slides/authoring-motion.qmd.
+//
+// Step stages. Every [data-askr-steps] element gets data-askr-step="k", where k
+// is the number of fragment steps shown on its slide (fragments that share a
+// data-fragment-index count once; under ?print-pdf, the step of the printed
+// page, which is the last step unless Reveal prints one page per fragment).
+// Descendants with data-askr-from="n" also get data-askr-reached once k >= n.
+// An empty `.fragment.askr-cue` advances a step without showing anything.
+//
+// Scripted figures. window.AskrMotion.define(name, factory) gives every
+// [data-askr-motion="name"] element one instance, created the first time its
+// slide shows; a name is defined once. factory(element, ctx) may return start,
+// stop, step(k), redraw and still. Entering a slide calls start() then
+// step(k); fragments call step(k); leaving calls stop() and cancels the
+// figure's frame loops, so the next visit starts again from the top. Under
+// ?print-pdf, with prefers-reduced-motion and in presenter previews no loop
+// runs: the runtime calls step(k) then still(), which draws the resting frame
+// of that step. Overview and scroll view also show other slides: their
+// figures get still frames too. askr:theme-change calls redraw() on every live
+// instance, and on any other instance when its slide shows again, before
+// start(). An error stops only the figure that raised it and is logged once.
+//
+// Identity. Which element has which instance lives here, in a WeakMap, never
+// in the DOM. Reveal copies slides when it prints one page per fragment and
+// when it leaves scroll view; such a copy has no entry, so it is a fresh host.
+// Every build starts from a clean host: before an element is first built, its
+// authored markup is kept in an inert <template> right before it, which
+// copies carry along, and a copy is reset from it before its own build.
+(() => {
+  const root = document.documentElement;
+  const query = new URLSearchParams(location.search);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const colorTokens = new Set(["accent", "text", "muted", "surface", "line", "bg", "hl-1", "hl-2", "hl-3", "hl-4"]);
+  const factories = new Map();
+  const instances = new WeakMap();
+  const live = new Set(); // instances whose slide is shown, for leaving and theme changes
+  let themeVersion = 0;
+  let printReady = false;
+
+  const printView = () => query.has("print-pdf") || root.classList.contains("print-pdf");
+  const presenterPreview = () => root.dataset.askrSlidesReceiver === "true";
+  const stillView = () => printView() || reducedMotion.matches || presenterPreview();
+  const slideOf = (element) => element.closest("section");
+
+  // Fragments that share a data-fragment-index form one step.
+  const countSteps = (slide, selector) => {
+    const steps = new Set();
+    for (const fragment of slide?.querySelectorAll(selector) ?? []) steps.add(fragment.dataset.fragmentIndex ?? fragment);
+    return steps.size;
+  };
+  // Live and one printed page per fragment: the fragments Reveal shows (it marks
+  // them .visible on each page). A single printed page per slide marks only
+  // .fragment:not(.fade-out) visible, so that page is at the last step: all of them.
+  const allFragmentsShown = () => printView() && window.Reveal?.getConfig?.().pdfSeparateFragments === false;
+  const stepOf = (slide) => countSteps(slide, allFragmentsShown() ? ".fragment" : ".fragment.visible");
+
+  const setStage = (stage) => {
+    const step = stepOf(slideOf(stage));
+    if (stage.dataset.askrStep !== String(step)) stage.dataset.askrStep = String(step);
+    for (const item of stage.querySelectorAll("[data-askr-from]")) {
+      item.toggleAttribute("data-askr-reached", step >= Number(item.dataset.askrFrom));
+    }
+  };
+
+  const fail = (figure, error) => {
+    figure.failed = true;
+    for (const cancel of [...figure.loops]) cancel();
+    figure.element.dataset.askrMotionState = "error";
+    console.error(`Askr motion figure "${figure.name}" stopped after an error.`, error);
+  };
+  const guard = (figure, action) => {
+    if (figure.failed) return;
+    try {
+      action();
+    } catch (error) {
+      fail(figure, error);
+    }
+  };
+  const call = (figure, method, ...args) => guard(figure, () => figure.api?.[method]?.(...args));
+
+  // A frame loop passes the seconds since it started. It runs only while the
+  // figure's slide is current and the view is not still.
+  const frameLoop = (figure, callback) => {
+    if (!figure.active || figure.still || figure.failed) return () => {};
+    let handle = 0;
+    let origin = null;
+    const tick = (now) => {
+      origin ??= now;
+      handle = requestAnimationFrame(tick);
+      guard(figure, () => callback((now - origin) / 1000));
+    };
+    const cancel = () => {
+      cancelAnimationFrame(handle);
+      figure.loops.delete(cancel);
+    };
+    handle = requestAnimationFrame(tick);
+    figure.loops.add(cancel);
+    return cancel;
+  };
+
+  const context = (figure) => Object.freeze({
+    color: (name) => colorTokens.has(name)
+      ? getComputedStyle(root).getPropertyValue(`--askr-slide-${name}`).trim()
+      : "",
+    frame: (callback) => frameLoop(figure, callback),
+    get reduced() { return reducedMotion.matches; },
+    get still() { return figure.still; },
+    get locale() { return root.lang.toLowerCase().startsWith("zh") ? "zh-TW" : "en"; }
+  });
+
+  // The authored markup of a figure element, kept as authored data in an inert
+  // template right before it. A copy of the element starts again from it.
+  const SOURCE = "template[data-askr-motion-source]";
+  const cleanHost = (element) => {
+    const source = element.previousElementSibling;
+    if (source?.matches(SOURCE)) {
+      element.replaceChildren(source.content.cloneNode(true));
+      return;
+    }
+    const template = document.createElement("template");
+    template.setAttribute("data-askr-motion-source", "");
+    template.innerHTML = element.innerHTML;
+    element.before(template);
+  };
+
+  const instance = (element, still) => {
+    const known = instances.get(element);
+    if (known) return known;
+    const factory = factories.get(element.dataset.askrMotion);
+    if (!factory) return null;
+    cleanHost(element);
+    // still is known before the factory runs, so ctx.still is right during construction.
+    const figure = { name: element.dataset.askrMotion, element, api: null, loops: new Set(), active: false, still, theme: themeVersion, failed: false };
+    instances.set(element, figure);
+    guard(figure, () => { figure.api = factory(element, context(figure)) || {}; });
+    return figure;
+  };
+
+  const show = (figure, step, still) => {
+    if (figure.failed) return;
+    if (figure.active && figure.still !== still) hide(figure);
+    if (!figure.active) {
+      figure.active = true;
+      live.add(figure);
+      figure.still = still;
+      // The palette or mode changed while the figure was off its slide.
+      if (figure.theme !== themeVersion) {
+        figure.theme = themeVersion;
+        call(figure, "redraw");
+      }
+      if (!still) call(figure, "start");
+    }
+    call(figure, "step", step);
+    if (figure.still) call(figure, "still");
+    if (!figure.failed) figure.element.dataset.askrMotionState = figure.still ? "still" : "running";
+  };
+
+  const hide = (figure) => {
+    if (!figure.active) return;
+    for (const cancel of [...figure.loops]) cancel();
+    if (!figure.still) call(figure, "stop");
+    figure.active = false;
+    live.delete(figure);
+    if (!figure.failed) figure.element.dataset.askrMotionState = "stopped";
+  };
+
+  const sync = () => {
+    const reveal = window.Reveal;
+    if (!reveal?.isReady?.()) return;
+    const printing = printView();
+    // Reveal's print view copies a page once per fragment step before pdf-ready;
+    // drawing waits for it, so each printed page is drawn once, at its own step.
+    if (printing && !printReady) return;
+    const showsAll = printing || reveal.isOverview?.() || reveal.isScrollView?.();
+    const current = reveal.getCurrentSlide();
+    const stillFor = (element) => stillView() || slideOf(element) !== current;
+    // An element Reveal replaced (scroll view restores slides from HTML) is gone.
+    for (const figure of [...live]) {
+      if (!figure.element.isConnected || (!showsAll && slideOf(figure.element) !== current)) hide(figure);
+    }
+    // A copy that has not been built yet has no state of its own.
+    for (const element of document.querySelectorAll("[data-askr-motion][data-askr-motion-state]")) {
+      if (!instances.has(element)) delete element.dataset.askrMotionState;
+    }
+    // Create figures before marking stages, so data-askr-from inside a
+    // figure's own drawing is reached on the first visit too.
+    const scope = showsAll ? document : current;
+    const shown = [...(scope?.querySelectorAll("[data-askr-motion]") ?? [])].map((element) => instance(element, stillFor(element))).filter(Boolean);
+    for (const stage of document.querySelectorAll("[data-askr-steps]")) setStage(stage);
+    for (const figure of shown) show(figure, stepOf(slideOf(figure.element)), stillFor(figure.element));
+  };
+
+  const restart = () => {
+    for (const figure of [...live]) hide(figure);
+    sync();
+  };
+
+  window.AskrMotion = Object.freeze({
+    define(name, factory) {
+      if (typeof name !== "string" || !name || typeof factory !== "function") {
+        throw new TypeError("AskrMotion.define(name, factory) needs a name and a factory function.");
+      }
+      if (factories.has(name)) throw new Error(`AskrMotion: a figure named "${name}" is already defined.`);
+      factories.set(name, factory);
+      sync();
+    }
+  });
+
+  document.addEventListener("askr:theme-change", () => {
+    themeVersion += 1;
+    for (const figure of live) {
+      figure.theme = themeVersion;
+      call(figure, "redraw");
+      if (figure.still) call(figure, "still");
+    }
+  });
+  reducedMotion.addEventListener?.("change", restart);
+
+  const connect = () => {
+    const reveal = window.Reveal;
+    if (!reveal?.on) return;
+    for (const name of ["ready", "slidechanged", "fragmentshown", "fragmenthidden", "overviewshown", "overviewhidden", "resize"]) reveal.on(name, sync);
+    reveal.on("pdf-ready", () => {
+      printReady = true;
+      sync();
+    });
+    sync();
+  };
+  if (window.Reveal) connect();
+  else window.addEventListener("load", connect, { once: true });
+})();
+</script>

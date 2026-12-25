@@ -1,0 +1,419 @@
+<script>
+// Askr time-lapse timeline: a scripted figure named "askr-timeline" that
+// replays an `askr-timeline/1` record (slides/authoring-motion.qmd documents
+// every field). The record is JSON in a script element of type
+// application/json inside the figure element, never fetched, so a deck plays
+// from file:// and in a portable file.
+//
+// One row per problem, labelled with what it solves; a thin coordination row
+// above and a release row below. A playhead sweeps the real interval in
+// `playback` seconds; marks grow or pop as it passes, counters count finished
+// events and the milestone list marks what has happened. Times show in the
+// record's own time zone. The still frame is the end state.
+(() => {
+  const SCHEMA = "askr-timeline/1";
+  const NS = "http://www.w3.org/2000/svg";
+  const WIDTH = 880;
+  const LABEL_WIDTH = 220;
+  const PLOT = { left: 232, right: 866 };
+  const ROW = { coordination: 40, problem: 46, release: 40 };
+  const POP = 0.35; // seconds a passed point takes to pop
+  const RESERVED = new Set(["coordination", "release"]);
+  const SPANS = new Set(["work", "wait", "check", "review", "deploy"]);
+  const POINTS = new Set(["open", "merge", "release", "note"]);
+  const OUTCOME_TONE = { success: "askr-hl-1", failure: "askr-hl-3", cancelled: "tl-muted" };
+  const WORDS = {
+    en: {
+      play: "Play", pause: "Pause", milestones: "Milestones", elapsed: "elapsed (h:mm)",
+      speed: (rate, seconds, span) => `Playback ×${rate}: ${seconds} s for ${span}.`,
+      work: "working", wait: "waiting on checks or review", success: "check passed", failure: "check failed",
+      cancelled: "check cancelled", review: "review", findings: "review findings", deploy: "deploy"
+    },
+    "zh-TW": {
+      play: "播放", pause: "暫停", milestones: "里程碑", elapsed: "經過時間（時:分）",
+      speed: (rate, seconds, span) => `播放速度 ×${rate}：${seconds} 秒播完 ${span}。`,
+      work: "進行中", wait: "等待檢查或審查", success: "檢查通過", failure: "檢查失敗",
+      cancelled: "檢查取消", review: "審查", findings: "審查發現問題", deploy: "部署"
+    }
+  };
+
+  const svg = (tag, attributes = {}, parent = null) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    parent?.append(node);
+    return node;
+  };
+  const html = (tag, attributes = {}, parent = null, content = "") => {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    if (content) node.textContent = content;
+    parent?.append(node);
+    return node;
+  };
+  const text = (parent, x, y, content, attributes = {}) => {
+    const node = svg("text", { x, y, ...attributes }, parent);
+    node.textContent = content;
+    return node;
+  };
+  const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+  const keepKeys = (control) => control.addEventListener("keydown", (event) => {
+    if (event.key === " " || event.key === "Enter") event.stopPropagation();
+  });
+
+  // ---- Reading and checking the record ----
+
+  const fail = (message) => { throw new Error(`askr-timeline: ${message}`); };
+  const instant = (value, where) => {
+    const seconds = Date.parse(value) / 1000;
+    if (typeof value !== "string" || !/(Z|[+-]\d\d:\d\d)$/.test(value) || !Number.isFinite(seconds)) {
+      fail(`${where} needs an ISO 8601 time with Z or a UTC offset, got ${JSON.stringify(value)}.`);
+    }
+    return seconds;
+  };
+  const label = (value, where) => {
+    const ok = typeof value === "string" ? value.trim() : value && typeof value === "object" && (value.en || value["zh-TW"]);
+    if (!ok) fail(`${where} needs a label: a string or {"en": ..., "zh-TW": ...}.`);
+    return value;
+  };
+
+  const readRecord = (data) => {
+    if (data?.schema !== SCHEMA) fail(`expected "schema": "${SCHEMA}", got ${JSON.stringify(data?.schema)}.`);
+    if (typeof data.timezone !== "string" || !data.timezone) fail('"timezone" is required: an IANA time zone such as "Asia/Taipei".');
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: data.timezone });
+    } catch {
+      fail(`"timezone" must be an IANA time zone such as "Asia/Taipei", got ${JSON.stringify(data.timezone)}.`);
+    }
+    const start = instant(data.interval?.start, "interval.start");
+    const end = instant(data.interval?.end, "interval.end");
+    if (end <= start) fail("interval.end must be after interval.start.");
+    const playback = data.playback ?? 24;
+    if (!(playback > 0)) fail('"playback" must be a positive number of seconds.');
+    const rows = [];
+    if (data.coordination) rows.push({ id: "coordination", kind: "coordination", label: label(data.coordination.label, "coordination") });
+    for (const [index, problem] of (data.problems ?? []).entries()) {
+      if (typeof problem.id !== "string" || RESERVED.has(problem.id) || rows.some((row) => row.id === problem.id)) {
+        fail(`problems[${index}].id must be a unique string other than "coordination" and "release".`);
+      }
+      rows.push({ id: problem.id, kind: "problem", label: label(problem.label, `problems[${index}]`), refs: problem.refs ?? [] });
+    }
+    if (data.release) rows.push({ id: "release", kind: "release", label: label(data.release.label, "release") });
+    if (!rows.some((row) => row.kind === "problem")) fail('"problems" needs at least one problem.');
+    const events = (data.events ?? []).map((event, index) => {
+      const where = `events[${index}]`;
+      const row = rows.find((candidate) => candidate.id === event.problem);
+      if (!row) fail(`${where}.problem ${JSON.stringify(event.problem)} names no problem or declared row.`);
+      if (!SPANS.has(event.type) && !POINTS.has(event.type)) fail(`${where}.type ${JSON.stringify(event.type)} is not one of ${[...SPANS, ...POINTS].join(", ")}.`);
+      const t0 = instant(event.start, `${where}.start`) - start;
+      const t1 = SPANS.has(event.type) ? instant(event.end, `${where}.end`) - start : t0;
+      if (t1 < t0) fail(`${where}.end is before its start.`);
+      return { ...event, row, t0, t1, label: label(event.label, where) };
+    });
+    return { data, start, length: end - start, playback, rows, events, counters: data.counters ?? [] };
+  };
+
+  // ---- Time in the record's zone ----
+
+  const zoneClock = (zone) => {
+    const time = new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" });
+    const offset = new Intl.DateTimeFormat("en", { timeZone: zone, timeZoneName: "shortOffset" });
+    const parts = (seconds) => Object.fromEntries(time.formatToParts(new Date(seconds * 1000)).map((part) => [part.type, part.value]));
+    return {
+      time: (seconds) => time.format(new Date(seconds * 1000)),
+      date: (seconds) => date.format(new Date(seconds * 1000)),
+      zone: (seconds) => offset.formatToParts(new Date(seconds * 1000)).find((part) => part.type === "timeZoneName").value.replace("GMT", "UTC"),
+      minuteOfDay: (seconds) => Number(parts(seconds).hour) * 60 + Number(parts(seconds).minute)
+    };
+  };
+  const elapsed = (seconds) => `${Math.floor(seconds / 3600)}:${String(Math.floor((seconds % 3600) / 60)).padStart(2, "0")}`;
+  const tickStep = (length) => [1, 2, 5, 10, 15, 30, 60, 120, 180, 360, 720, 1440].find((minutes) => length / (minutes * 60) <= 8) ?? 1440;
+
+  // ---- Drawing ----
+
+  // Labels wrap to two lines when wider than the label column; then the
+  // Issue and PR numbers move to the hover title only.
+  const emWidth = (value) => [...value].reduce((sum, char) => sum + (char.codePointAt(0) > 0x2e80 ? 1 : 0.56), 0);
+  const splitLabel = (value, em) => {
+    if (emWidth(value) * em <= LABEL_WIDTH - 8) return [value];
+    const cjk = !value.includes(" ");
+    const pieces = cjk ? [...value] : value.split(" ");
+    let best = 1;
+    let bestGap = Infinity;
+    for (let i = 1; i < pieces.length; i += 1) {
+      const gap = Math.abs(emWidth(pieces.slice(0, i).join(cjk ? "" : " ")) - emWidth(pieces.slice(i).join(cjk ? "" : " ")));
+      if (gap < bestGap) [best, bestGap] = [i, gap];
+    }
+    return [pieces.slice(0, best).join(cjk ? "" : " "), pieces.slice(best).join(cjk ? "" : " ")];
+  };
+
+  // Places each row in place, so events keep pointing at their row.
+  const layoutRows = (rows) => {
+    let y = 4;
+    for (const row of rows) {
+      Object.assign(row, { top: y, height: ROW[row.kind], centre: row.kind === "problem" ? y + 26 : y + 28 });
+      y += row.height;
+    }
+    return rows;
+  };
+
+  window.AskrMotion.define("askr-timeline", (host, ctx) => {
+    const words = WORDS[ctx.locale] ?? WORDS.en;
+    const say = (value) => (typeof value === "string" ? value : value[ctx.locale] ?? value.en ?? value["zh-TW"]);
+    const source = host.querySelector('script[type="application/json"]');
+    if (!source) fail('put the record in a <script type="application/json"> inside the figure.');
+    const record = readRecord(JSON.parse(source.textContent));
+    const clock = zoneClock(record.data.timezone);
+    const rate = record.length / record.playback;
+    const rows = layoutRows(record.rows);
+    const plotBottom = rows.at(-1).top + rows.at(-1).height;
+    const axisY = plotBottom + 6;
+    const x = (t) => PLOT.left + ((PLOT.right - PLOT.left) * t) / record.length;
+    const at = (t) => clock.time(record.start + t);
+
+    host.classList.add("askr-timeline");
+    // Reveal's documented opt-out: a touch drag here scrubs instead of changing slides.
+    host.setAttribute("data-prevent-swipe", "");
+    const layout = html("div", { class: "askr-timeline-layout" }, host);
+    const main = html("div", { class: "askr-timeline-main" }, layout);
+    const side = html("div", { class: "askr-timeline-side" }, layout);
+    const title = record.data.title ? say(record.data.title) : "Timeline";
+    const root = svg("svg", { viewBox: `0 0 ${WIDTH} ${axisY + 36}`, role: "img", "aria-label": title }, main);
+
+    // Rows, labels and the time axis.
+    const frame = svg("g", {}, root);
+    for (const row of rows) {
+      if (row !== rows[0]) svg("line", { x1: 0, y1: row.top, x2: PLOT.right, y2: row.top, class: "tl-stroke tl-line" }, frame);
+      const name = say(row.label);
+      if (row.kind === "problem") {
+        const lines = splitLabel(name, 16);
+        const refs = row.refs.map((ref) => `#${ref.number}`).join(" · ");
+        const group = svg("g", {}, frame);
+        svg("title", {}, group).textContent = refs ? `${name} (${refs})` : name;
+        lines.forEach((line, index) => text(group, 0, row.top + (lines.length === 1 ? 22 : 19 + index * 18), line, { class: "tl-label tl-text" }));
+        if (lines.length === 1 && row.refs.length) {
+          let offset = 0;
+          for (const ref of row.refs) {
+            const link = ref.url ? svg("a", { href: ref.url, target: "_blank", rel: "noopener" }, frame) : frame;
+            const node = text(link, offset, row.top + 39, `#${ref.number}`, { class: "tl-small tl-muted" });
+            offset += 8 + 7.4 * node.textContent.length;
+          }
+        }
+      } else {
+        text(frame, 0, row.centre + 5, name, { class: "tl-small tl-muted tl-row-name" });
+      }
+    }
+    svg("line", { x1: PLOT.left, y1: axisY, x2: PLOT.right, y2: axisY, class: "tl-stroke tl-muted" }, frame);
+    const stepMinutes = tickStep(record.length);
+    const startMinute = clock.minuteOfDay(record.start) + (record.start % 60) / 60;
+    for (let t = ((stepMinutes - (startMinute % stepMinutes)) % stepMinutes) * 60; t <= record.length; t += stepMinutes * 60) {
+      svg("line", { x1: x(t), y1: axisY, x2: x(t), y2: axisY + 6, class: "tl-stroke tl-muted" }, frame);
+      text(frame, x(t), axisY + 24, at(t), { class: "tl-small tl-muted", "text-anchor": "middle" });
+    }
+    text(frame, 0, axisY + 24, `${clock.date(record.start)} · ${clock.zone(record.start)}`, { class: "tl-small tl-muted" });
+
+    // Each actor draws one event and knows how it looks at playhead time t.
+    const layers = ["spans", "ticks", "points", "tags"].map(() => svg("g", {}, root));
+    const actors = [];
+    const hover = (node, event) => {
+      const when = event.t1 > event.t0 ? `${at(event.t0)}–${at(event.t1)}` : at(event.t0);
+      svg("title", {}, node).textContent = `${say(event.label)} · ${when}`;
+      if (!event.url) return node;
+      const link = svg("a", { href: event.url, target: "_blank", rel: "noopener", tabindex: "-1" });
+      node.replaceWith(link);
+      link.append(node);
+      return node;
+    };
+    const grow = (event, layer, y, height, className, minimum = 0) => {
+      const rect = svg("rect", { x: x(event.t0), y, height, rx: Math.min(3, height / 2), class: className, width: 0 }, layer);
+      hover(rect, event);
+      actors.push((t) => {
+        const width = t < event.t0 ? 0 : Math.max(minimum, x(Math.min(t, event.t1)) - x(event.t0));
+        rect.setAttribute("width", width.toFixed(2));
+        rect.toggleAttribute("data-hidden", t < event.t0);
+      });
+    };
+    // A check shows as a short tick where its result arrived.
+    const mark = (event, y, className) => {
+      const rect = svg("rect", { x: (x(event.t1) - 1.5).toFixed(1), y, width: 3, height: 8, rx: 1, class: className }, layers[1]);
+      hover(rect, event);
+      actors.push((t) => rect.toggleAttribute("data-hidden", t < event.t1));
+    };
+    const pop = (event, y, shape, className, size) => {
+      const node = svg("g", { class: className }, layers[2]);
+      if (shape === "ring") svg("circle", { r: 1, class: "tl-ring" }, node);
+      else if (shape === "diamond") svg("path", { d: "M0 -1.3 L1.3 0 L0 1.3 L-1.3 0 Z", class: "tl-fill" }, node);
+      else if (shape === "tick") svg("path", { d: "M0 -1 V1", class: "tl-tick" }, node);
+      else svg("circle", { r: 1, class: "tl-fill tl-dot" }, node);
+      hover(node, event);
+      const cx = x(event.t0).toFixed(1);
+      actors.push((t) => {
+        const since = (t - event.t0) / rate;
+        const scale = since < 0 ? 0 : since < POP && !ctx.still ? 1 + 0.55 * Math.sin(Math.PI * (since / POP)) : 1;
+        node.setAttribute("transform", `translate(${cx} ${y}) scale(${(scale * size).toFixed(3)})`);
+      });
+    };
+    const tags = [];
+    for (const event of record.events) {
+      const c = event.row.centre;
+      if (event.type === "work") grow(event, layers[0], c - 6, 12, "tl-fill tl-accent");
+      else if (event.type === "wait") grow(event, layers[0], c - 6, 12, "tl-fill tl-accent tl-soft");
+      else if (event.type === "check") mark(event, c - 19, `tl-check ${OUTCOME_TONE[event.outcome] ?? "tl-muted"}${event.outcome === "cancelled" ? " tl-hollow" : ""}`);
+      else if (event.type === "review") {
+        grow(event, layers[1], c + 9, 6, "tl-fill askr-hl-2", 3);
+        if (event.outcome === "findings") pop({ ...event, t0: event.t1 }, c + 12, "diamond", "askr-hl-3", 5);
+      } else if (event.type === "deploy") grow(event, layers[0], c - 5, 10, "tl-fill askr-hl-4", 3);
+      else if (event.type === "open") pop(event, c, "ring", "tl-accent", 5);
+      else if (event.type === "merge") pop(event, c, "dot", "tl-accent", 5.5);
+      else if (event.type === "release") pop(event, c, "diamond", "tl-accent", 6.5);
+      else if (event.type === "note") pop(event, c, "tick", "tl-text", 8);
+      if (event.milestone && event.row.kind !== "problem") tags.push(event);
+    }
+
+    // Plain-language tags on the coordination and release rows; a tag that
+    // would overlap the previous one on its row stays in the hover title.
+    const lastRight = new Map();
+    for (const event of tags.sort((a, b) => a.t0 - b.t0)) {
+      const content = say(event.label);
+      const width = emWidth(content) * 14;
+      const left = clamp(x(event.t0) - width / 2, PLOT.left, PLOT.right - width);
+      if (left < (lastRight.get(event.row.id) ?? -Infinity) + 10) continue;
+      lastRight.set(event.row.id, left + width);
+      const tag = text(layers[3], left, event.row.centre - 12, content, { class: "tl-small tl-text tl-tag" });
+      actors.push((t) => tag.toggleAttribute("data-hidden", t < event.t0));
+    }
+
+    const playhead = svg("g", { class: "tl-accent tl-playhead" }, root);
+    svg("line", { x1: 0, y1: 2, x2: 0, y2: axisY, class: "tl-stroke" }, playhead);
+    svg("circle", { cx: 0, cy: axisY, r: 6, class: "tl-fill" }, playhead);
+    actors.push((t) => playhead.setAttribute("transform", `translate(${x(t).toFixed(1)} 0)`));
+
+    // Controls, legend and caption under the plot.
+    const controls = html("div", { class: "askr-timeline-controls" }, main);
+    const button = html("button", { type: "button", class: "askr-timeline-play", "aria-pressed": "false" }, controls, words.pause);
+    keepKeys(button);
+    const legend = html("div", { class: "askr-timeline-legend" }, controls);
+    const present = new Set(record.events.map((event) => event.type === "check" ? event.outcome : event.type));
+    if (record.events.some((event) => event.outcome === "findings")) present.add("findings");
+    for (const key of ["work", "wait", "success", "failure", "cancelled", "review", "findings", "deploy"]) {
+      if (!present.has(key)) continue;
+      const item = html("span", {}, legend);
+      html("i", { class: `askr-timeline-key-${key}`, "aria-hidden": "true" }, item);
+      item.append(words[key]);
+    }
+    if (record.data.caption) {
+      const caption = html("p", { class: "askr-timeline-caption" }, main, say(record.data.caption.text));
+      if (record.data.caption.url) {
+        caption.append(" ");
+        html("a", { href: record.data.caption.url, target: "_blank", rel: "noopener" }, caption, "↗");
+      }
+    }
+
+    // Counters, speed and milestones beside the plot.
+    const counters = html("dl", { class: "askr-timeline-counters" }, side);
+    const cell = (name) => {
+      const box = html("div", {}, counters);
+      const value = html("dd", {}, box);
+      html("dt", {}, box, name);
+      return value;
+    };
+    const finished = (event, t) => event.t1 <= t;
+    const matches = (spec, event) => (!spec.type || event.type === spec.type) && (!spec.outcome || event.outcome === spec.outcome) && (!spec.problem || event.problem === spec.problem);
+    const counted = record.counters.map((spec, index) => ({ spec, value: cell(say(label(spec.label, `counters[${index}]`))) }));
+    const clockCell = cell(words.elapsed);
+    html("p", { class: "askr-timeline-speed" }, side, words.speed(Math.round(rate), record.playback, elapsed(record.length)));
+    const list = html("ol", { class: "askr-timeline-milestones", "aria-label": words.milestones }, side);
+    const milestones = record.events.filter((event) => event.milestone).sort((a, b) => a.t1 - b.t1).map((event) => {
+      const item = html("li", {}, list);
+      const jump = html("button", { type: "button" }, item);
+      html("span", { class: "askr-timeline-time" }, jump, at(event.t1));
+      const name = event.row.kind === "problem" ? `${say(event.row.label)} — ${say(event.label)}` : say(event.label);
+      html("span", {}, jump, name);
+      keepKeys(jump);
+      return { item, jump, t: event.t1 };
+    });
+
+    let time = 0;
+    let followed = null;
+    let playing = false;
+    let last = null;
+    const setPlaying = (value) => {
+      playing = value;
+      button.textContent = value ? words.pause : words.play;
+      button.setAttribute("aria-pressed", String(!value));
+    };
+    const render = () => {
+      for (const actor of actors) actor(time);
+      for (const { spec, value } of counted) {
+        const now = record.events.filter((event) => matches(spec, event) && finished(event, time)).length;
+        value.textContent = spec.total ? `${now}/${record.events.filter((event) => matches(spec, event)).length}` : String(now);
+      }
+      clockCell.textContent = elapsed(time);
+      const current = milestones.findLast((entry) => entry.t <= time);
+      for (const entry of milestones) entry.item.dataset.state = entry === current ? "current" : entry.t <= time ? "past" : "future";
+      // Follow the list only when the current milestone changes, so a viewer can scroll it meanwhile.
+      if (current !== followed) {
+        followed = current;
+        if (current && (current.item.offsetTop < list.scrollTop || current.item.offsetTop + current.item.offsetHeight > list.scrollTop + list.clientHeight)) {
+          list.scrollTop = current.item.offsetTop - list.clientHeight / 2;
+        }
+      }
+      host.dataset.playhead = time.toFixed(1);
+    };
+    const seek = (t) => {
+      time = clamp(t, 0, record.length);
+      setPlaying(false);
+      render();
+    };
+
+    button.addEventListener("click", () => {
+      if (!playing && time >= record.length) time = 0;
+      last = null;
+      setPlaying(!playing);
+    });
+    milestones.forEach((entry) => entry.jump.addEventListener("click", () => seek(entry.t)));
+    const scrub = (event) => {
+      const box = root.getBoundingClientRect();
+      seek((((event.clientX - box.left) / box.width) * WIDTH - PLOT.left) / (PLOT.right - PLOT.left) * record.length);
+    };
+    root.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.target.closest("a")) return;
+      root.setPointerCapture(event.pointerId);
+      scrub(event);
+    });
+    root.addEventListener("pointermove", (event) => {
+      if (root.hasPointerCapture(event.pointerId)) scrub(event);
+    });
+
+    render();
+    return {
+      start() {
+        time = 0;
+        last = null;
+        button.hidden = false;
+        setPlaying(true);
+        ctx.frame((seconds) => {
+          const dt = last === null ? 0 : seconds - last;
+          last = seconds;
+          // Paused or finished: nothing changes until a control acts, and controls render.
+          if (!playing) return;
+          time = Math.min(record.length, time + dt * rate);
+          if (time >= record.length) setPlaying(false);
+          render();
+        });
+      },
+      stop() {
+        time = 0;
+        setPlaying(false);
+      },
+      redraw: render,
+      still() {
+        // Nothing plays in a still view; scrubbing and milestones still work.
+        button.hidden = true;
+        time = record.length;
+        render();
+      }
+    };
+  });
+})();
+</script>

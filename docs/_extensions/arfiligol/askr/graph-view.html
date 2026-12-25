@@ -1,0 +1,191 @@
+<style>
+@media (scripting: none) {
+  .callout-collapse.collapse:not(.show):has(.askr-graph) {
+    display: block;
+    visibility: visible;
+    height: auto;
+  }
+}
+.askr-graph-open,.askr-graph-dialog button,.askr-graph-dialog select {font:inherit;color:inherit;background:transparent;border:1px solid var(--qdk-border,#aaa);border-radius:.45rem;padding:.35rem .7rem}
+.askr-graph-open {margin:.5rem 0;cursor:pointer}
+.askr-graph-dialog {color:var(--qdk-text,#333);background:var(--qdk-canvas,#fff);border:1px solid var(--qdk-border,#aaa);border-radius:1rem;width:min(62rem,94vw);max-height:90dvh;overflow:auto;padding:1.5rem}
+.askr-graph-dialog::backdrop {background:rgb(0 0 0 / .48)}
+.askr-graph-head,.askr-graph-filters {display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.askr-graph-head h2 {margin:0;font-size:1.5rem}
+.askr-graph-filters {justify-content:flex-start;margin:1rem 0}
+.askr-graph-filters label {display:grid;gap:.2rem}
+.askr-graph-dialog select option {background:var(--qdk-canvas,#fff);color:var(--qdk-text,#333)}
+@media(max-width:650px){.askr-graph-dialog{padding:1rem}}
+.askr-graph-empty {grid-column:3}
+.askr-graph-dialog {overflow-wrap:anywhere}
+.askr-graph-filters label,.askr-graph-filters select {max-width:100%;min-width:0}
+.askr-graph-head {position:sticky;top:0;background:var(--qdk-canvas,#fff);z-index:1;padding-block:.4rem}
+.askr-graph-relations {display:grid;gap:.6rem;overflow-wrap:anywhere}
+.askr-graph-relations h3 {font-size:1.15rem;margin:.65rem 0 .25rem}
+.askr-graph-nearby {border:1px solid var(--qdk-border,#aaa);border-radius:.6rem;padding:.75rem}
+.askr-graph-nearby > div,.askr-graph-targets {display:flex;gap:.5rem;flex-wrap:wrap;align-items:baseline}
+.askr-graph-nearby > div {margin:.35rem 0}
+.askr-graph-diagram {display:grid}
+.askr-graph-edge {display:grid;grid-template-columns:minmax(0,1fr) 2rem minmax(0,1fr);align-items:center;gap:.5rem;padding:.65rem .25rem;border-bottom:1px solid var(--qdk-border,#aaa)}
+.askr-graph-node {display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:.3rem}
+.askr-graph-node small,.askr-graph-empty {opacity:.8;font-size:.8em}
+.askr-graph-arrow {text-align:center}
+@media(max-width:450px){.askr-graph-edge{grid-template-columns:minmax(0,1fr) 1.5rem minmax(0,1fr)}}
+</style>
+<script>
+(() => {
+  const zh = document.documentElement.lang.toLowerCase().startsWith('zh');
+  const t = (en, cn) => zh ? cn : en;
+  const cache = new Map();
+  function el(tag, text, cls) {
+    const n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+  function safeUrl(value, base) {
+    if (typeof value !== 'string' || !value.trim()) return null;
+    try {
+      const u = new URL(value, base);
+      return ['http:', 'https:'].includes(u.protocol) && !u.username && !u.password && u.origin === location.origin ? u.href : null;
+    } catch { return null; }
+  }
+  function parse(data, base) {
+    if (!Array.isArray(data?.nodes) || !Array.isArray(data?.edges)) throw Error('Invalid graph');
+    const nodes = new Map();
+    for (const n of data.nodes) {
+      if (!n || typeof n.id !== 'string' || !n.id.trim() || typeof n.title !== 'string' || !n.title.trim() || nodes.has(n.id)) throw Error('Invalid node');
+      const strings = a => {
+        if (!Array.isArray(a) || !a.every(v => typeof v === 'string')) throw Error('Invalid labels');
+        return a.filter(Boolean);
+      };
+      nodes.set(n.id, {id:n.id,title:n.title,categories:strings(n.categories),tools:strings(n.tools),href:safeUrl(n.href,base)});
+    }
+    if (data.edges.some(e => !e || !nodes.has(e.from) || !nodes.has(e.to))) throw Error('Invalid edge');
+    const edges = data.edges.filter(e => e.from !== e.to);
+    return {nodes,edges};
+  }
+  function mount(root) {
+    const src = safeUrl(root.dataset.askrGraphSrc,location.href);
+    const current = root.dataset.askrGraphCurrent;
+    if (!src || !current) return;
+    const button = el('button',t('Explore full graph','探索完整關係圖'),'askr-graph-open');
+    button.type = 'button';
+    root.append(button);
+    const status = el('span');
+    status.setAttribute('role','status');
+    root.append(status);
+    let dialog;
+    button.addEventListener('click',async () => {
+      if (button.hasAttribute('aria-busy')) return;
+      button.setAttribute('aria-busy','true');
+      status.textContent = t('Loading…','載入中…');
+      try {
+        if (!cache.has(src)) cache.set(src,fetch(src,{redirect:'error'}).then(r => {
+          if (!r.ok) throw Error('Fetch failed');
+          return r.json();
+        }).then(d => parse(d,src)).catch(e => {cache.delete(src);throw e;}));
+        const graph = await cache.get(src);
+        if (!graph.nodes.has(current)) throw Error('Missing current node');
+        status.textContent = '';
+        if (!dialog) dialog = createDialog(graph,current);
+        if (!button.getClientRects().length) return;
+        button.focus({preventScroll:true});
+        dialog.showModal();
+      } catch {
+        status.textContent = t('Graph unavailable. The links above remain available.','無法載入關係圖，仍可使用上方連結。');
+      } finally {button.removeAttribute('aria-busy');}
+    });
+  }
+  function createDialog({nodes,edges},current) {
+    const dialog = el('dialog',null,'askr-graph-dialog');
+    const head = el('div',null,'askr-graph-head');
+    const title = el('h2',t('Concept graph','概念關係圖'));
+    title.id = 'askr-graph-title-' + document.querySelectorAll('.askr-graph-dialog').length;
+    dialog.setAttribute('aria-labelledby',title.id);
+    const close = el('button',t('Close','關閉'));
+    close.type = 'button'; close.dataset.graphClose = '';
+    close.onclick = () => dialog.close();
+    head.append(title,close);
+    const filters = el('div',null,'askr-graph-filters');
+    const selects = {};
+    for (const [key,label] of [['categories',t('Category','分類')],['tools',t('Tool','工具')]]) {
+      const wrap = el('label',label);
+      const select = el('select');
+      select.dataset.filter = key;
+      select.append(new Option(t('All','全部'),''));
+      const values = new Set([...nodes.values()].flatMap(n => n[key]));
+      for (const value of [...values].sort()) select.append(new Option(value,value));
+      selects[key] = select;
+      wrap.append(select);filters.append(wrap);
+    }
+    const reset = el('button',t('Clear filters','清除篩選'));
+    reset.type='button';reset.dataset.graphReset='';
+    filters.append(reset);
+    const context = el('p',t('Current: ','目前位置：')+nodes.get(current).title);
+    const count = el('p');
+    count.setAttribute('role','status');
+    const layout = el('div',null,'askr-graph-relations');
+    const nodeLabel = n => {
+      const wrap = el('span',null,'askr-graph-node');
+      if (n.href) {
+        const a = el('a',n.title); a.href=n.href; wrap.append(a);
+      } else {
+        wrap.append(el('span',n.title),el('small',t('No page','無獨立頁面')));
+      }
+      if (n.id === current) wrap.append(el('small',t('Current','目前')));
+      return wrap;
+    };
+    function render() {
+      const visible = [...nodes.values()].filter(n => Object.keys(selects).every(k => !selects[k].value || n[k].includes(selects[k].value)));
+      const ids = new Set(visible.map(n => n.id));
+      const links = edges.filter(e => ids.has(e.from) && ids.has(e.to));
+      count.textContent = t('Concepts: ','概念數：')+visible.length+t(' · Relations: ',' · 關係數：')+links.length;
+      layout.replaceChildren();
+      const predecessors = edges.filter(e => e.to === current).map(e => nodes.get(e.from));
+      const successors = edges.filter(e => e.from === current).map(e => nodes.get(e.to));
+      const nearby = el('section',null,'askr-graph-nearby');
+      nearby.append(el('h3',t('Direct relations','直接關係')));
+      for (const [label,items] of [[t('Predecessors','前置概念'),predecessors],[t('Successors','後續概念'),successors]]) {
+        const row=el('div');row.append(el('strong',label));
+        if (!items.length) row.append(el('span',t('None','無')));
+        for (const n of items) row.append(nodeLabel(n));
+        nearby.append(row);
+      }
+      layout.append(nearby,el('h3',t('Full graph','完整關係圖')));
+      const diagram = el('div',null,'askr-graph-diagram');
+      diagram.setAttribute('aria-label',t('Directed relationships','有方向的關係'));
+      const outgoing = new Map(visible.map(n => [n.id, []]));
+      for (const e of links) outgoing.get(e.from).push(nodes.get(e.to));
+      for (const n of visible) {
+        const targets = outgoing.get(n.id);
+        const row = el('div',null,'askr-graph-edge');
+        row.append(nodeLabel(n));
+        if (targets.length) {
+          const arrow = el('span','→','askr-graph-arrow');
+          arrow.setAttribute('aria-label',t('leads to','前導至'));
+          row.append(arrow);
+          const destinations=el('div',null,'askr-graph-targets');
+          for (const target of targets) destinations.append(nodeLabel(target));
+          row.append(destinations);
+        } else {
+          row.append(el('span',t('No outgoing relations in this view','此範圍內無後續關係'),'askr-graph-empty'));
+        }
+        diagram.append(row);
+      }
+      if (!visible.length) diagram.append(el('p',t('No matching concepts.','沒有符合條件的概念。')));
+      layout.append(diagram);
+    }
+    for (const s of Object.values(selects)) s.onchange=render;
+    reset.onclick=()=>{for (const s of Object.values(selects)) s.value='';render();};
+    dialog.append(head,context,filters,count,layout);
+    document.body.append(dialog);
+    dialog.addEventListener('click',event=>{
+      if (event.target.closest('a[href]') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) dialog.close();
+    });
+    render();
+    return dialog;
+  }
+  document.querySelectorAll('.askr-graph[data-askr-graph-src][data-askr-graph-current]').forEach(mount);
+})();
+</script>

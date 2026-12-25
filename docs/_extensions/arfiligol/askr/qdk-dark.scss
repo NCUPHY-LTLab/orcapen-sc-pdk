@@ -27,6 +27,7 @@ $pre-color: #ebebec !default;
 $qdk-divider-content: rgba(212, 212, 212, .24) !default;
 $qdk-divider-layout: rgba(212, 212, 212, .10) !default;
 $qdk-mark: #e5c76b33 !default;
+$qdk-chart-plot: mix($body-color, $body-bg, 4%) !default;
 $qdk-code-color: var(--qdk-text) !default;
 
 $mermaid-bg-color: $body-bg !default;
@@ -62,6 +63,7 @@ html { color-scheme: dark; }
 }
 
 :root {
+  --_askr-palette-theme: dark;
   --qdk-canvas: #{$body-bg};
   --qdk-text: #{$body-color};
   --qdk-heading: #{$headings-color};
@@ -74,6 +76,12 @@ html { color-scheme: dark; }
   --qdk-divider-layout: #{$qdk-divider-layout};
   --qdk-highlight: #{$code-bg};
   --qdk-mark: #{$qdk-mark};
+  --askr-chart-plot: #{$qdk-chart-plot};
+  --askr-chart-paper: #{$body-bg};
+  --askr-chart-text: #{$body-color};
+  --askr-chart-muted: #{$qdk-muted-text};
+  --askr-chart-grid: #{$qdk-divider-content};
+  --askr-chart-axis: #{$qdk-muted-decoration};
   --qdk-focus: #{$link-color};
   --qdk-callout-important: #{$callout-color-important};
   --qdk-callout-caution: #{$callout-color-caution};

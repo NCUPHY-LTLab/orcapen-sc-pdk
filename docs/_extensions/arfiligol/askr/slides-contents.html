@@ -1,0 +1,403 @@
+<dialog id="askr-slides-contents" class="askr-slides-contents" aria-labelledby="askr-slides-contents-title">
+  <div class="askr-slides-contents-shell">
+    <header class="askr-slides-contents-header">
+      <h2 id="askr-slides-contents-title">Contents</h2>
+      <div class="askr-slides-contents-actions">
+        <button class="askr-slides-contents-overview" type="button" data-contents-overview>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span data-overview-label>Slide overview</span>
+        </button>
+        <button class="askr-slides-contents-close" type="button" data-contents-close>Close</button>
+      </div>
+    </header>
+    <div class="askr-slides-contents-body">
+      <nav class="askr-slides-chapters" aria-label="Presentation chapters" data-chapters></nav>
+      <div class="askr-slides-groups" data-slide-groups></div>
+    </div>
+    <p class="askr-slides-contents-hint"><kbd>M</kbd> <span data-shortcut-copy>to open or close contents</span></p>
+  </div>
+</dialog>
+
+<style id="askr-slides-contents-style">
+  .askr-slides-contents {
+    --contents-radius: 16px;
+    background: var(--askr-slide-bg, #fff);
+    border: 1px solid var(--askr-slide-line, #ddd);
+    border-radius: var(--contents-radius);
+    box-shadow: 0 24px 90px rgb(0 0 0 / .28);
+    color: var(--askr-slide-text, #222);
+    font-family: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    margin: auto;
+    max-height: min(88vh, 860px);
+    max-width: min(1080px, calc(100vw - 32px));
+    overflow: hidden;
+    padding: 0;
+    width: min(1080px, calc(100vw - 32px));
+  }
+  .askr-slides-contents-shell {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    max-height: min(88vh, 860px);
+    min-height: 0;
+    padding: 1.25rem 1.5rem 1rem;
+  }
+  .askr-slides-contents-header {
+    align-items: center;
+    border-bottom: 1px solid var(--askr-slide-line);
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: .5rem;
+    justify-content: space-between;
+    margin-bottom: .75rem;
+    padding-bottom: .75rem;
+  }
+  .askr-slides-contents-actions { align-items: center; display: flex; gap: 8px; }
+  .askr-slides-contents-header h2 {
+    color: var(--askr-slide-text);
+    font-size: 1.3125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0;
+  }
+  .askr-slides-contents :where(button, a) {
+    color: inherit;
+    font: inherit;
+  }
+  .askr-slides-contents :where(button) {
+    background: transparent;
+    border: 1px solid var(--askr-slide-line);
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .askr-slides-contents :is(.askr-slides-contents-close, .askr-slides-contents-overview) {
+    font-size: .875rem !important;
+    line-height: 1.3;
+    padding: 7px 12px;
+  }
+  .askr-slides-contents-overview { align-items: center; display: inline-flex; gap: 7px; }
+  .askr-slides-contents-overview svg { fill: none; height: 15px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; width: 15px; }
+  .askr-slides-contents :is(button, a):hover {
+    background: var(--askr-slide-surface);
+    border-color: var(--askr-slide-muted);
+  }
+  .askr-slides-contents :is(button, a):focus-visible {
+    outline: 3px solid var(--askr-slide-accent-ink);
+    outline-offset: 3px;
+  }
+  .askr-slides-contents-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 2px 4px .375rem 2px;
+  }
+  .askr-slides-chapters {
+    display: grid;
+    gap: .5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(11.875rem, 100%), 1fr));
+    margin-bottom: .875rem;
+  }
+  .askr-slides-chapter-card {
+    background: var(--askr-slide-surface);
+    border: 1px solid var(--askr-slide-line);
+    border-radius: 10px;
+    color: var(--askr-slide-text) !important;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    min-height: 3.625rem;
+    min-width: 0;
+    padding: .5rem .625rem;
+    text-align: left;
+    text-decoration: none;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+  }
+  .askr-slides-contents .askr-slides-chapter-card[aria-current="location"] {
+    border-color: var(--askr-slide-accent);
+    box-shadow: inset 3px 0 var(--askr-slide-accent);
+  }
+  .askr-slides-chapter-name {
+    font-size: .9375rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .askr-slides-chapter-range {
+    font-size: .8125rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+  .askr-slides-groups {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .askr-slides-group { min-width: 0; }
+  .askr-slides-group h3 {
+    color: var(--askr-slide-accent-ink);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0 0 .375rem;
+    overflow-wrap: anywhere;
+  }
+  .askr-slides-group ol {
+    display: grid;
+    gap: .125rem .75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .askr-slides-item { border-bottom: 1px solid var(--askr-slide-line); min-width: 0; }
+  .askr-slides-item-link {
+    align-items: baseline;
+    border: 1px solid transparent !important;
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: var(--askr-slide-text) !important;
+    display: flex;
+    font-size: .9375rem;
+    gap: .625rem;
+    line-height: 1.4;
+    min-height: 2.5rem;
+    padding: .5rem .375rem;
+    text-decoration: none;
+    transition: background-color .16s ease, color .16s ease;
+  }
+  .askr-slides-item-link[aria-current="page"] {
+    background: var(--askr-slide-surface);
+    box-shadow: inset 3px 0 var(--askr-slide-accent);
+    font-weight: 650;
+  }
+  .askr-slides-item-number {
+    color: var(--askr-slide-muted);
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    min-width: 3ch;
+    text-align: right;
+  }
+  .askr-slides-item-link:is(:hover, [aria-current="page"]) .askr-slides-item-number { color: inherit; }
+  .askr-slides-item-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .askr-slides-contents :is(.askr-slides-chapter-card, .askr-slides-item-link):focus-visible { outline-offset: -3px; }
+  .askr-slides-contents-hint {
+    align-items: center;
+    color: var(--askr-slide-muted);
+    display: flex;
+    flex: none;
+    font-size: .75rem;
+    gap: 7px;
+    margin: .625rem 0 0;
+  }
+  .askr-slides-contents-hint kbd {
+    background: var(--askr-slide-surface);
+    border: 1px solid var(--askr-slide-line);
+    border-radius: 4px;
+    color: var(--askr-slide-text);
+    font: inherit;
+    padding: 2px 6px;
+  }
+  html[data-askr-slides-receiver="true"] .askr-slides-contents,
+  html.print-pdf .askr-slides-contents,
+  body.print-pdf .askr-slides-contents { display: none !important; }
+  @media (max-width: 680px) {
+    .askr-slides-contents {
+      border-radius: 12px;
+      max-height: calc(100dvh - 24px);
+      max-width: calc(100vw - 20px);
+      width: calc(100vw - 20px);
+    }
+    .askr-slides-contents-shell { max-height: calc(100dvh - 24px); padding: .875rem 1rem .75rem; }
+    .askr-slides-chapters { grid-template-columns: minmax(0, 1fr); }
+    .askr-slides-chapter-card { min-height: 2.75rem; }
+    .askr-slides-group ol { grid-template-columns: minmax(0, 1fr); }
+    .askr-slides-item-link { min-height: 2.75rem; }
+  }
+  @media (max-width: 380px) {
+    .askr-slides-contents-shell { padding-inline: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .askr-slides-chapter-card,
+    .askr-slides-item-link { transition: none; }
+  }
+</style>
+
+<script>
+(() => {
+  const root = document.documentElement;
+  if (root.dataset.askrSlidesReceiver === "true" || new URLSearchParams(location.search).has("print-pdf")) return;
+
+  const dialog = document.getElementById("askr-slides-contents");
+  const menuButton = document.getElementById("askr-slides-menu");
+  if (!dialog || !menuButton || typeof dialog.showModal !== "function") return;
+
+  const locale = (root.lang || "en").toLowerCase().startsWith("zh") ? "zh" : "en";
+  const text = locale === "zh" ? {
+    title: "簡報目錄", close: "關閉", overview: "投影片總覽", chapters: "章節摘要", slides: "投影片", range: "第", to: "–", unit: "張", opening: "開場", untitled: "未命名投影片", shortcut: "開啟或關閉目錄"
+  } : {
+    title: "Contents", close: "Close", overview: "Slide overview", chapters: "Chapter summaries", slides: "Slides", range: "Slides ", to: "–", unit: "", opening: "Opening", untitled: "Untitled slide", shortcut: "to open or close contents"
+  };
+  const title = document.getElementById("askr-slides-contents-title");
+  const closeButton = dialog.querySelector("[data-contents-close]");
+  const overviewButton = dialog.querySelector("[data-contents-overview]");
+  const contentsBody = dialog.querySelector(".askr-slides-contents-body");
+  const chapters = dialog.querySelector("[data-chapters]");
+  const groupsContainer = dialog.querySelector("[data-slide-groups]");
+  const shortcutCopy = dialog.querySelector("[data-shortcut-copy]");
+  title.textContent = text.title;
+  title.id = "askr-slides-contents-title";
+  closeButton.textContent = text.close;
+  closeButton.setAttribute("aria-label", text.close);
+  overviewButton.setAttribute("aria-label", text.overview);
+  dialog.querySelector("[data-overview-label]").textContent = text.overview;
+  chapters.setAttribute("aria-label", text.chapters);
+  shortcutCopy.textContent = text.shortcut;
+  menuButton.setAttribute("aria-haspopup", "dialog");
+  menuButton.setAttribute("aria-controls", dialog.id);
+
+  const getHeading = (slide) => {
+    const heading = slide.querySelector(":scope > h1, :scope > h2, :scope > h3, :scope > h4");
+    return heading ? heading.textContent.replace(/\s+/g, " ").trim() : text.untitled;
+  };
+  const currentIndices = () => {
+    const reveal = window.Reveal;
+    return reveal && typeof reveal.getIndices === "function" ? reveal.getIndices() : { h: 0, v: 0 };
+  };
+  const gather = () => {
+    const reveal = window.Reveal;
+    if (!reveal?.isReady()) return [];
+    const groups = [];
+    let defaultGroup = text.slides;
+    reveal.getSlides().forEach((slide, index) => {
+      const { h, v = 0 } = reveal.getIndices(slide);
+      const record = { h, v, title: getHeading(slide), number: index + 1 };
+      const isCover = slide.id === "title-slide";
+      const isChapter = slide.classList.contains("askr-section");
+      if (isCover) defaultGroup = text.opening;
+      if (isChapter) defaultGroup = record.title;
+      const category = slide.dataset.askrContentsGroup;
+      const title = category || defaultGroup;
+      if (groups.at(-1)?.title !== title || (!category && (isCover || isChapter))) {
+        groups.push({ title, records: [] });
+      }
+      groups.at(-1).records.push(record);
+    });
+    return groups;
+  };
+  const rangeLabel = (group) => {
+    const first = group.records[0].number;
+    const last = group.records[group.records.length - 1].number;
+    if (locale === "zh") return `${text.range}${first}${first === last ? "" : `${text.to}${last}`}${text.unit}`;
+    return `${text.range}${first}${first === last ? "" : `${text.to}${last}`}`;
+  };
+  const makeJump = (record) => {
+    const reveal = window.Reveal;
+    if (reveal && typeof reveal.slide === "function") reveal.slide(record.h, record.v);
+    dialog.close();
+  };
+  const renderContents = () => {
+    const groups = gather();
+    const indices = currentIndices();
+    const isCurrent = record => indices.h === record.h && (indices.v ?? 0) === record.v;
+    chapters.replaceChildren();
+    groupsContainer.replaceChildren();
+
+    groups.forEach((group, groupIndex) => {
+      const card = document.createElement("button");
+      card.className = "askr-slides-chapter-card";
+      card.type = "button";
+      card.innerHTML = `<span class="askr-slides-chapter-name"></span><span class="askr-slides-chapter-range"></span>`;
+      card.querySelector(".askr-slides-chapter-name").textContent = group.title;
+      card.querySelector(".askr-slides-chapter-range").textContent = rangeLabel(group);
+      if (group.records.some(isCurrent)) card.setAttribute("aria-current", "location");
+      card.addEventListener("click", () => makeJump(group.records[0]));
+      chapters.append(card);
+
+      const section = document.createElement("section");
+      section.className = "askr-slides-group";
+      const heading = document.createElement("h3");
+      heading.id = `askr-slides-group-${groupIndex}`;
+      heading.textContent = group.title;
+      section.append(heading);
+      const list = document.createElement("ol");
+      list.setAttribute("aria-labelledby", heading.id);
+      group.records.forEach((record) => {
+        const item = document.createElement("li");
+        item.className = "askr-slides-item";
+        const link = document.createElement("a");
+        link.className = "askr-slides-item-link";
+        link.href = `#/${record.h}/${record.v}`;
+        link.innerHTML = `<span class="askr-slides-item-number"></span><span class="askr-slides-item-title"></span>`;
+        link.querySelector(".askr-slides-item-number").textContent = String(record.number).padStart(2, "0");
+        link.querySelector(".askr-slides-item-title").textContent = record.title;
+        if (isCurrent(record)) link.setAttribute("aria-current", "page");
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          makeJump(record);
+        });
+        item.append(link);
+        list.append(item);
+      });
+      section.append(list);
+      groupsContainer.append(section);
+    });
+  };
+
+  const openContents = () => {
+    if (dialog.open) {
+      dialog.close();
+      return;
+    }
+    renderContents();
+    dialog.showModal();
+    menuButton.setAttribute("aria-expanded", "true");
+    const current = groupsContainer.querySelector('[aria-current="page"]');
+    if (current) {
+      const container = contentsBody.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      if (item.bottom > container.bottom) contentsBody.scrollTop += item.bottom - container.bottom;
+      else if (item.top < container.top) contentsBody.scrollTop -= container.top - item.top;
+    }
+    closeButton.focus();
+  };
+  menuButton.addEventListener("click", openContents);
+  closeButton.addEventListener("click", () => dialog.close());
+  overviewButton.addEventListener("click", () => {
+    dialog.close();
+    const host = dialog.ownerDocument;
+    const reveal = host === document ? window.Reveal : host.querySelector("#current-slide iframe")?.contentWindow?.Reveal;
+    if (reveal?.isReady() && !reveal.isOverview()) reveal.toggleOverview();
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("keydown", (event) => {
+    event.stopPropagation();
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.focus();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.defaultPrevented || event.key.toLowerCase() !== "m" || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.target.closest?.("input, textarea, select, [contenteditable='true']")) return;
+    if (dialog.ownerDocument !== document) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openContents();
+  }, true);
+  if (window.Reveal && typeof window.Reveal.on === "function") {
+    window.Reveal.on("slidechanged", () => {
+      if (dialog.open) renderContents();
+    });
+  }
+})();
+</script>

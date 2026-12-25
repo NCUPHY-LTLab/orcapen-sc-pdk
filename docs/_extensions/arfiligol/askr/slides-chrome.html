@@ -1,0 +1,132 @@
+<script>
+(() => {
+  const readHeaderPath = (slide) => {
+    const value = slide.getAttribute("data-askr-header");
+    if (!value) return null;
+    try {
+      const path = JSON.parse(value);
+      if (Array.isArray(path) && path.length >= 1 && path.length <= 3 &&
+          path.every(level => typeof level === "string" && level.trim())) {
+        return path.map(level => level.trim());
+      }
+    } catch {
+      // Unusable metadata falls back to the existing divider or opening master.
+    }
+    return null;
+  };
+
+  const applySlideChrome = (reveal) => {
+    const revealElement = document.querySelector(".reveal");
+    if (!revealElement || revealElement.dataset.askrSlideChromeApplied === "true") return;
+    const slides = reveal.getSlides();
+    const footerSource = revealElement.querySelector(":scope > .footer");
+    const config = reveal.getConfig();
+    const displayMode = config.showSlideNumber || "all";
+    const printView = document.documentElement.classList.contains("print-pdf") ||
+      document.body.classList.contains("print-pdf") || new URLSearchParams(location.search).has("print-pdf");
+    const slideNumberFormat = config.slideNumber === true ? "c/t" : config.slideNumber;
+    const supportsStaticNumber = slideNumberFormat === "c";
+    const showNumber = config.slideNumber !== false && supportsStaticNumber && (
+      displayMode === "all" ||
+      (displayMode === "print" && printView) ||
+      (displayMode === "speaker" && typeof reveal.isSpeakerNotes === "function" && reveal.isSpeakerNotes())
+    );
+    const separator = document.documentElement.lang.toLowerCase().startsWith("zh") ? "．" : " · ";
+    let sectionPath = null;
+    let sectionTitle = "";
+
+    slides.forEach((slide, index) => {
+      const path = readHeaderPath(slide);
+      const isSection = slide.classList.contains("askr-section");
+      if (isSection) {
+        sectionPath = path;
+        sectionTitle = slide.querySelector(":scope > h1, :scope > h2, :scope > h3")?.textContent.trim() || "";
+      }
+      const headerPath = path || sectionPath;
+      if (headerPath) slide.dataset.askrContentsGroup = headerPath[0];
+      if (isSection || slide.id === "title-slide") return;
+
+      const chapterTitle = headerPath ? headerPath.join(separator) : sectionTitle;
+      if (chapterTitle) {
+        let header = slide.querySelector(":scope > .askr-slide-chapter");
+        if (!header) {
+          header = document.createElement("div");
+          header.className = "askr-slide-chapter";
+          header.setAttribute("aria-hidden", "true");
+          header.append(document.createElement("span"));
+          slide.prepend(header);
+        }
+        const label = header.querySelector("span");
+        label.textContent = chapterTitle;
+        if (headerPath) label.title = chapterTitle;
+      }
+
+      const footerDisabled = slide.getAttribute("data-footer") === "false" || slide.getAttribute("footer") === "false";
+      const slideFooter = slide.querySelector(":scope > .footer");
+      const contentSource = footerDisabled ? null : (slideFooter || footerSource);
+      if (footerSource) revealElement.dataset.askrSlideFooterCopied = "true";
+      const number = showNumber ? String(index + 1) : "";
+      if (!contentSource && !number) return;
+      const footer = document.createElement("div");
+      footer.className = "askr-slide-footer";
+      if (contentSource) {
+        const content = document.createElement("span");
+        content.className = "askr-slide-footer-label";
+        for (const child of contentSource.childNodes) content.append(child.cloneNode(true));
+        content.querySelectorAll("[id]").forEach((element) => element.removeAttribute("id"));
+        footer.append(content);
+      }
+      if (number) {
+        const page = document.createElement("span");
+        page.className = "askr-slide-page-number";
+        page.textContent = number;
+        footer.append(page);
+        revealElement.dataset.askrSlideNumbersCopied = "true";
+      }
+      slide.append(footer);
+    });
+
+    revealElement.dataset.askrSlideChromeApplied = "true";
+  };
+
+  // Reveal sizes stretched media from its natural size when a slide is shown. Quarto loads
+  // slide images lazily, so a jump to a slide whose media has not arrived measures 0 × 0 and
+  // leaves it 0 px high until the next layout. Lay out again, once per frame, when it loads.
+  let stretchLayoutFrame = 0;
+  const relayoutStretchedMedia = (event) => {
+    const media = event.target;
+    if (!(media instanceof Element) || !media.matches("img, video, iframe")) return;
+    if (!media.closest(".reveal .slides :is(.r-stretch, .stretch)")) return;
+    const reveal = window.Reveal;
+    if (stretchLayoutFrame || !reveal?.isReady?.() || reveal.isPrintView?.()) return;
+    stretchLayoutFrame = window.requestAnimationFrame(() => {
+      stretchLayoutFrame = 0;
+      reveal.layout();
+    });
+  };
+  // Load events do not bubble; a video reports its size with loadedmetadata, not load.
+  document.addEventListener("load", relayoutStretchedMedia, true);
+  document.addEventListener("loadedmetadata", relayoutStretchedMedia, true);
+
+  // Reveal's touch navigation treats a horizontal drag over about 40 px as a slide change
+  // unless the touch starts inside [data-prevent-swipe]. Reveal does not exempt range inputs,
+  // so every slider, and every control synced to the presenter, opts out here once.
+  const protectDragControls = () => {
+    document.querySelectorAll('.reveal input[type="range"], .reveal [data-askr-presenter-sync]')
+      .forEach((control) => {
+        if (!control.hasAttribute("data-prevent-swipe")) control.setAttribute("data-prevent-swipe", "");
+      });
+  };
+
+  const initialize = () => {
+    const reveal = window.Reveal;
+    if (!reveal) return;
+    protectDragControls();
+    if (reveal.isReady()) applySlideChrome(reveal);
+    else reveal.on("ready", () => applySlideChrome(reveal));
+  };
+
+  if (window.Reveal) initialize();
+  else window.addEventListener("load", initialize, { once: true });
+})();
+</script>

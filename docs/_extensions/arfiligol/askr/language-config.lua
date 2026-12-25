@@ -57,6 +57,10 @@ function Pandoc(doc)
   if not current or current == '' then
     fail('askr.languages.current: expected a nonempty scalar language code.')
   end
+  local pairing = scalar(languages.pairing)
+  if pairing ~= nil and pairing ~= 'same-path' then
+    fail('askr.languages.pairing: expected same-path when configured.')
+  end
   if pandoc.utils.type(languages.items) ~= 'List' then
     fail('askr.languages.items: expected a list of {code, label, href} mappings.')
   end
@@ -96,7 +100,8 @@ function Pandoc(doc)
     local current_attrs = is_current and ' class="dropdown-item active" aria-current="true"' or ' class="dropdown-item"'
     local marker = is_current and
       '<span class="askr-language-check" aria-hidden="true">✓</span><span class="visually-hidden">Current</span>' or ''
-    links[#links + 1] = '<li><a' .. current_attrs ..
+    local pairing_attr = pairing == 'same-path' and ' data-askr-language-pair="same-path"' or ''
+    links[#links + 1] = '<li><a' .. current_attrs .. pairing_attr ..
       ' href="' .. escape(entry.href) .. '" lang="' .. escape(entry.code) ..
       '" hreflang="' .. escape(entry.code) .. '">' ..
       '<span class="askr-language-label">' .. escape(entry.label) .. '</span>' ..

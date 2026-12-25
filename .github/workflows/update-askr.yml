@@ -1,0 +1,16 @@
+# Once a week, compare this project's copy of Askr with the latest release and open
+# a pull request when it is behind. https://arfiligol.github.io/askr/usage/add-askr.html#update
+name: Update Askr
+on:
+  schedule:
+    - cron: "29 1 * * 1" # Mondays, 01:29 UTC
+  workflow_dispatch:
+jobs:
+  askr:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: arfiligol/askr/.github/workflows/update-askr.yml@main
+    with:
+      project: docs
+      branch: develop
