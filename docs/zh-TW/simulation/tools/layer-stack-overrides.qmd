@@ -177,4 +177,4 @@ stack.layers["D0_TOP_BLOCK"] = custom_layer_level(
 · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb" data-noresolveinput download>IPYNB</a>
 · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.qmd" data-noresolveinput download>QMD</a>
 
-這份 Notebook 建立有限接地 CPW 試片（coupon），並在 Route B 上分別準備「M1 為 4 µm」與「訊號線上的 M2 為 4 µm」兩種情況。每種情況都會列出各導體的 Net 與 Z 範圍，並畫出側視圖。接著它在 Route A 上準備 M2 的情況，再加入上述 2 µm 的 In 層。它會建立幾何，但不產生網格，也不求解。它使用 SCGSim [v4.1.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0)；在本儲存庫的工作目錄中，執行 `uv sync --group palace-notebooks` 即可安裝。
+這份 Notebook 建立有限接地 CPW 試片（coupon），並在 Route B 上分別準備「M1 為 4 µm」與「訊號線上的 M2 為 4 µm」兩種情況。每種情況都會列出各導體的 Net 與 Z 範圍，並畫出側視圖。接著它在 Route A 上準備 M2 的情況，再加入上述 2 µm 的 In 層。它會建立幾何，但不產生網格，也不求解。它使用 SCGSim [v4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)；在本儲存庫的工作目錄中，執行 `uv sync --group palace-notebooks` 即可安裝。

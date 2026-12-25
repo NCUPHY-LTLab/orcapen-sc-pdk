@@ -12,7 +12,7 @@ about the others.
 |---|---|---|---|
 | [Construction checks](construction-checks.md) | Did the code draw what it meant? Valid polygons, no edge shorter than 2 DBU (2 nm), only intended holes, one polygon per conductor, the intended shape; the smallest interior angle is reported | This PDK, in its tests | `tests/test_disk_qubit.py` for `disk_flip_chip_qubit`. Other cells gain them as their tests are written. A consumer may call `construction_report` on its own layouts |
 | Process design rules (DRC) | Can the process make it? Width, spacing and enclosure per layer | This PDK | None yet: no process rule has been adopted. Once rules exist, consumers may adopt, change or ignore them |
-| Simulation checks | Can the solver model it? | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | Defined and run by SCGSim. Its [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/develop/docs/supported-geometry.qmd) page lists what it accepts, and [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/develop/docs/known-geometry-problems.qmd) shows the drawing defects it does not work around |
+| Simulation checks | Can the solver model it? | [SCGSim](https://github.com/NCUPHY-LTLab/scgsim) | Defined and run by SCGSim. Its [Supported Geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-geometry.qmd) page lists what it accepts, and [Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/known-geometry-problems.qmd) shows the drawing defects it does not work around |
 
 Consumers of the PDK are not required to follow its process rules.
 
@@ -39,5 +39,5 @@ edge is a rounding artefact, and it costs the simulation: SCGSim keeps it, and
 the mesher has to resolve it with elements that small. With the 1 nm edges of
 the zero-width slits in the disk-qubit claw present, one measured run of the
 disk qubit ended without a usable mesh (SCGSim
-[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/develop/docs/known-geometry-problems.qmd),
+[Known Geometry Problems](https://github.com/NCUPHY-LTLab/scgsim/blob/b18d43757706f8d4faa7b52f89ce2116967d159c/docs/known-geometry-problems.qmd),
 C2 and C3; [#47](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/47)).

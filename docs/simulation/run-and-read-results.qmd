@@ -43,7 +43,7 @@ solve is a pass; pass 1 solves the mesh `mesh()` wrote, and without a pass
 limit (`amr_max_passes`) Palace does not refine at all. Refining changes the
 calculation, never the model: the route, the materials and the vacuum stay as
 the plan set them. SCGSim's
-[Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/concepts/model-and-numerics.qmd)
+[Mesh and numerics](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/concepts/model-and-numerics.qmd)
 explains each control.
 
 ## Declare convergence {#declare-convergence}
@@ -68,7 +68,7 @@ a row, within at most seven passes. These thresholds are an example: SCGSim
 sets no default, and the right ones depend on what you use the number for. A
 criterion can also name one matrix entry, a mode frequency, Surface EPR or
 Palace's error estimate. SCGSim's
-[Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/convergence-and-reports.qmd)
+[Convergence and reports](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/convergence-and-reports.qmd)
 lists them and shows a run converging pass by pass.
 
 ## Run {#run}
@@ -83,11 +83,31 @@ the script on the computer that has the solver:
 | `slurm-single-node`, `slurm-multi-node`: Palace under Slurm | `sbatch run_palace.sbatch` |
 | AEDT: HFSS, Q3D | `bash run_aedt.sh` |
 
+One slow node can keep a paid Slurm job running until its time limit. With
+`slurm-multi-node`, the script therefore checks the nodes before Palace starts,
+which takes about half a minute. When a rank (one of the job's Palace processes)
+is far slower than the fastest ones, or did not get its CPUs, the job ends with
+exit code 3 and Palace does not start. With `slurm-single-node` the check is off
+unless you ask for it, so ask for it when the job is paid:
+
+```python
+handoff = sim.prepare_handoff(
+    profile="slurm-single-node",
+    executable="palace-x86_64.bin",
+    resources={"nodes": 1, "ntasks": 16, "cpus_per_task": 1, "time": "01:00:00"},
+    node_check=True,
+)
+```
+
+The check compares the ranks of one job with one another. On one node it finds
+ranks that are slower than the others or that share a CPU, but not a node that
+is slow as a whole.
+
 To run on another computer, copy the folder there, run it, and copy it back
 under its own name, beside the `.tar.gz` archive `prepare_handoff()` wrote next
 to it. Keep `handoff.handoff_id` in a note when you prepare: reading the result
 needs it, and it must not come from the folder you are checking. SCGSim's
-[Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/run-elsewhere.qmd)
+[Run a prepared model](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/run-elsewhere.qmd)
 gives the command line of each profile.
 
 ## Read the result {#read-the-result}
@@ -114,7 +134,7 @@ shows the passes the folder holds and why the run failed. For an Eigenmode run
 with Surface EPR, `result.epr_result()` returns the participations, which you
 can evaluate with other loss assumptions without solving again.
 
-SCGSim 4.1.0 refuses Palace run folders of older schemas, such as those
+SCGSim 4.4.0 refuses Palace run folders of older schemas, such as those
 written by SCGSim 3.0.0rc1 or earlier, with an error that names their schema
 version. To read such a study again, prepare it with the current SCGSim and run
 it again.

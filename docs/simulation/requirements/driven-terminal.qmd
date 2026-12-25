@@ -6,12 +6,12 @@ sidebar: simulation
 Calculate reflection and transmission using a defined excitation and reference.
 Choose the port model before comparing S-parameters between geometries or solvers.
 
-SCGSim 4.1.0 calculates S-parameters with HFSS Driven Terminal and two
+SCGSim 4.4.0 calculates S-parameters with HFSS Driven Terminal and two
 lumped ports, and with Palace Driven (below). No example in this repository runs
 on that version yet: the
 examples below wait for their coupons to declare `component_semantics`, or for
 wave ports. SCGSim's
-[S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/s-parameters-hfss.qmd)
+[S-parameters with HFSS](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/s-parameters-hfss.qmd)
 gives the form of a two-port request. Among the PDK's cells,
 `small_airbridge_chip()` draws two port sheets, `o_lumped_left` and
 `o_lumped_right`, and the [`simulation-drc` CI job](../check-layout.qmd#in-ci)
@@ -36,11 +36,11 @@ the excitation geometry.
 | Lumped | Internal nonmetal Signal–Ground support sheets and launchers | [HFSS Lumped Terminal](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_lumped.qmd" data-noresolveinput download>QMD</a> |
 | Wave | Constant-width CPW ends at exterior cuts | [HFSS Wave Terminal](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_driven_terminal_wave.qmd" data-noresolveinput download>QMD</a> |
 
-::: {.callout-warning title="Does not run on SCGSim 4.1.0"}
+::: {.callout-warning title="Does not run on SCGSim 4.4.0"}
 The CPW–meander coupons declare no `component_semantics`, so SCGSim cannot
 build them, and both notebooks still use an earlier SCGSim API
 ([#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)). The Wave
-example also needs wave ports, which SCGSim 4.1.0 refuses
+example also needs wave ports, which SCGSim 4.4.0 refuses
 ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)). Read them
 for their models.
 :::
@@ -62,7 +62,7 @@ is an earlier SCGSim source, kept as history.
 Terminal and Modal are different solution interpretations; Wave is a port kind.
 The [finite-CPW Driven Modal note](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.qmd" data-noresolveinput download>QMD</a>
 keeps the settings of an earlier model. It is not a runnable example: SCGSim
-4.1.0 refuses HFSS Driven Modal
+4.4.0 refuses HFSS Driven Modal
 ([scgsim#135](https://github.com/NCUPHY-LTLab/scgsim/issues/135)).
 
 ## Read the response
@@ -78,6 +78,6 @@ are different quantities. For the layout recipes and reported geometric ports,
 see [Cross-sections](../../public-pdk-examples/cross-sections.qmd).
 
 Palace Driven gives S-parameters with Palace, from a plan with its lumped ports,
-and is in SCGSim 4.1.0 ([scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187),
-closed); SCGSim's [S-parameters with Palace](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/s-parameters-palace.qmd) guide shows the calls. This
+and is in SCGSim 4.4.0 ([scgsim#187](https://github.com/NCUPHY-LTLab/scgsim/issues/187),
+closed); SCGSim's [S-parameters with Palace](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/s-parameters-palace.qmd) guide shows the calls. This
 repository has no Palace Driven example yet.

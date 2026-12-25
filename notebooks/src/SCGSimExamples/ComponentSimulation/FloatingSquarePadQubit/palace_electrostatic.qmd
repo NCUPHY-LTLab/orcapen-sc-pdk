@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
 ---
 
 This is the [Grounded Square Pad Qubit Electrostatic example](../GroundedSquarePadQubit/palace_electrostatic.qmd)
@@ -36,7 +36,7 @@ Both notebooks also use the adaptive mesh settings of the Grounded Square Pad Qu
 **Generate Config** gives them.
 LiteratureCentral MA/MS/SA films are model assumptions, not measured loss.
 
-This example uses SCGSim [`v4.1.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0),
+This example uses SCGSim [`v4.4.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0),
 the revision this repository pins. The Grounded Square Pad Qubit benchmark ran Electrostatic
 with these films and bands on the Palace build of
 [awslabs/palace#1123](https://github.com/awslabs/palace/pull/1123) (`1736ad5`).

@@ -50,7 +50,7 @@ print(ElectrostaticSim.simulation_drc(plan).render_text())
 print(EigenmodeSim.simulation_drc(plan, route="B").render_text())
 ```
 
-檢查接收 `prepare()` 之前的 `GeometryPlan`，並像模擬一樣使用它的 Net、真空區、Surface-EPR 設定、集總元件與留白。AEDT HFSS Eigenmode 有自己的檢查：`scgsim.aedt.EigenmodeSim.simulation_drc(plan, modeling="solid")` 或 `"thin_film"`；HFSS Driven Terminal 與 Q3D 則在準備時執行同樣的步驟。一條路線、一種 modeling 或一個求解器通過，不代表其他的也會通過。所有呼叫方式請見 SCGSim 的 [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/guides/check-a-layout.qmd)（英文）。
+檢查接收 `prepare()` 之前的 `GeometryPlan`，並像模擬一樣使用它的 Net、真空區、Surface-EPR 設定、集總元件與留白。AEDT HFSS Eigenmode 有自己的檢查：`scgsim.aedt.EigenmodeSim.simulation_drc(plan, modeling="solid")` 或 `"thin_film"`；HFSS Driven Terminal 與 Q3D 則在準備時執行同樣的步驟。一條路線、一種 modeling 或一個求解器通過，不代表其他的也會通過。所有呼叫方式請見 SCGSim 的 [Check a layout](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/guides/check-a-layout.qmd)（英文）。
 
 ## 從 cell 模組執行 {#cell-main-block}
 
@@ -92,7 +92,7 @@ meshing stage: passed (0 refusing, 0 warning)
 通過代表這份 plan 在所檢查的路線或 modeling 下能建出模型，而且沒有網格階段拒絕的邊或面。它不保證網格一定乾淨：`mesh()` 仍可能停下並指出位置。
 :::
 
-每一類的限制請見 SCGSim 的[版圖檢查參考](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/specs/layout-check.qmd)，每種錯誤的下一步請見 [Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-scope.qmd)（皆為英文）。
+每一類的限制請見 SCGSim 的[版圖檢查參考](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/specs/layout-check.qmd)，每種錯誤的下一步請見 [Supported scope](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-scope.qmd)（皆為英文）。
 
 ## 其他檢查
 

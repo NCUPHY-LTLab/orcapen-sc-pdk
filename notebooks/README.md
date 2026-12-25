@@ -69,20 +69,26 @@ executed notebooks separately with their source, input, runtime and run identity
 never copy historical output into a changed source as proof of execution.
 
 The repository pins
-[SCGSim v4.1.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0)
-(`a8d35a2`). The Palace and geometry examples (Grounded Square Pad Qubit, Grounded Circular Pad Qubit and
-CpwFiniteGround Palace, Kosen2024 Xmon Palace, GeometrySemantics, and the
-Grounded Square Pad Qubit Palace inset-band example) use its API and run on stock Palace
-0.18.1. So do these AEDT examples, which run with AEDT 2024.2: Grounded Square Pad Qubit HFSS
-Eigenmode (Prepare Handoff, Run, Run Directly and Analyze) and Q3D, and
-CpwFiniteGround HFSS Eigenmode. The CpwFiniteGround Q2D cross-section example
-uses its API too: it prepares its AEDT handoff on this pin without opening AEDT,
-and its AEDT 2024.2 run on this pin is not yet recorded. The other AEDT
-examples still carry the API of their earlier checkpoints and do not run on
-this pin until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The Grounded Square Pad Qubit
-local-interface Q2D example waits for the correction stage in NCUPHY-LTLab/scgsim#188.
-The Floating Square Pad Qubit and Bus-Coupled Floating Qubits Palace examples
-(NCUPHY-LTLab/orcapen-sc-pdk#123) use the pinned API and have not been run yet.
+[SCGSim v4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)
+(`81f766a`). [Downloads](../docs/simulation/downloads.qmd#what-was-checked) says
+for each example what was checked on this pin. The checks started no solver:
+
+- **Palace, for stock Palace 0.18.1:** the Grounded Square Pad Qubit (inset bands
+  included), Grounded Circular Pad Qubit, CpwFiniteGround and Kosen2024 Xmon
+  examples prepare their run folders. So do the Floating Square Pad Qubit and
+  Bus-Coupled Floating Qubits examples (NCUPHY-LTLab/orcapen-sc-pdk#123), which
+  have not been run yet.
+- **Geometry semantics:** the examples run to the end; they need no solver.
+- **AEDT 2024.2:** the Grounded Square Pad Qubit HFSS Eigenmode (Prepare Handoff
+  and Run Directly) and Q3D examples, the CpwFiniteGround HFSS Eigenmode example
+  and the CpwFiniteGround Q2D cross-section example prepare their handoffs
+  without opening AEDT. The HFSS Eigenmode Run and Analyze notebooks were not
+  checked: they start AEDT or read a finished run.
+- **Not on this pin:** the other AEDT examples still carry the API of their
+  earlier checkpoints until they are moved (NCUPHY-LTLab/orcapen-sc-pdk#66). The
+  Grounded Square Pad Qubit local-interface Q2D example waits for the correction
+  stage in NCUPHY-LTLab/scgsim#188.
+
 Each source states its exact runtime and optional backend prerequisites.
 Source-only geometry observations and historical examples retain their own
 declared checkpoints. Ordinary project dependencies and pins are not silently
@@ -104,4 +110,4 @@ result. The current examples remain CONVERGING.
 
 Public notebooks contain no private layouts, private run paths or private
 native evidence. See [Downloads](../docs/simulation/downloads.qmd) for each
-example's downloads and whether it runs on the pinned SCGSim. Build the docs with `just docs`.
+example's downloads and what was checked on the pinned SCGSim. Build the docs with `just docs`.

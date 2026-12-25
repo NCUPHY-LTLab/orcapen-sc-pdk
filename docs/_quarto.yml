@@ -202,17 +202,19 @@ website:
             - section: Q3D
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_q3d.ipynb
+            - section: Q2D
+              contents:
+                - notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb
             - section: Geometry semantics
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_source_ownership.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_curves_holes_transforms.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_multilevel_contacts.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/GeometrySemantics/geometry_layer_stack_overrides.ipynb
-            - section: Not yet on SCGSim 4.1.0
+            - section: Not yet on SCGSim 4.4.0
               contents:
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_q3d.ipynb
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_modal.ipynb
-                - notebooks/SCGSimExamples/CrossSectionSimulation/CpwFiniteGround/aedt_q2d.ipynb
                 - notebooks/ComponentSimulation/CpwFiniteGround/aedt_hfss_driven_terminal.ipynb
                 - notebooks/src/SCGSimExamples/SurfaceBands/GroundedSquarePadQubit/aedt_q2d_interfaces.qmd
                 - notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb

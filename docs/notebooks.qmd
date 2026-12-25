@@ -21,9 +21,11 @@ section:
    [download the examples](simulation/downloads.qmd).
 
 The examples use the SCGSim this repository pins,
-[SCGSim 4.1.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0), with
-Palace 0.18.1 and AEDT 2024.2. An example "runs on 4.1.0" when it uses that
-version's API; an example that does not says why on its page.
+[SCGSim 4.4.0](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0), with
+Palace 0.18.1 and AEDT 2024.2. An example **prepares** on 4.4.0 when its cells
+ran on that version up to the run folder; no solver was started ([what was
+checked](simulation/downloads.qmd#what-was-checked)). An example that does not
+prepare says why on its page.
 
 ## Choose the calculation
 
@@ -73,19 +75,19 @@ version's API; an example that does not says why on its page.
 
 ## Solvers and examples
 
-| Question | Solver | Runs on 4.1.0 |
+| Question | Solver | [On 4.4.0](simulation/downloads.qmd#what-was-checked) |
 | --- | --- | --- |
-| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Yes |
-| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The Grounded Square Pad Qubit example; the finite-CPW example also asks for AC R/L and does not |
-| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | Yes |
-| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The Grounded Square Pad Qubit and finite-CPW examples; not the loaded meander or the TSV |
-| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Yes |
-| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Yes |
+| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | Palace Electrostatic | Prepares |
+| [Capacitance](simulation/requirements/electrostatic-capacitance.qmd) | AEDT Q3D, C and G | The Grounded Square Pad Qubit example prepares; the finite-CPW example also asks for AC R/L and does not |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | Palace Eigenmode | Prepares |
+| [Resonance & Eigenmodes](simulation/requirements/eigenmode.qmd) | HFSS Eigenmode | The Grounded Square Pad Qubit and finite-CPW examples prepare; the loaded meander and the TSV do not |
+| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | Palace Eigenmode with Surface EPR | Prepares |
+| [Participation & Surface Loss](simulation/requirements/epr-loss.qmd) | HFSS Eigenmode with Surface EPR | Prepares |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | HFSS Driven Terminal | No example yet |
 | [S-parameters & Ports](simulation/requirements/driven-terminal.qmd) | Palace Driven | No example yet |
-| [Cross-section Simulation](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | No; its page says why |
+| [Cross-section Simulation](simulation/requirements/q2d-cross-section.qmd) | AEDT Q2D | The finite-ground CPW example prepares; the local-interface example does not, and its page says why |
 
-## Not available in SCGSim 4.1.0 {#not-available}
+## Not available in SCGSim 4.4.0 {#not-available}
 
 - **Q3D AC/RL.** Q3D extracts capacitance and conductance only
   ([scgsim#265](https://github.com/NCUPHY-LTLab/scgsim/issues/265)).
@@ -95,5 +97,5 @@ version's API; an example that does not says why on its page.
   ([scgsim#188](https://github.com/NCUPHY-LTLab/scgsim/issues/188)).
 - **Palace Magnetostatic.**
 
-SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-calculations.qmd)
+SCGSim's [Supported calculations](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-calculations.qmd)
 lists what each calculation takes and returns.

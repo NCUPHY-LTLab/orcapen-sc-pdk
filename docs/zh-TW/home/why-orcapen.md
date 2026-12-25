@@ -11,7 +11,7 @@ sidebar: overview
 3. [多晶粒覆晶堆疊由同一個 builder 產生，物理資訊保持一致](#stack-builder)。
 4. [畫 cell 的同時就能執行模擬本身的檢查](#simulation-drc)。
 
-每個理由都依序說明：我們需要什麼、現有工具在哪裡做不到或會限制我們、OrcaPen 怎麼做，以及證據。OrcaPen 與 SCGSim 的來源連結都指向固定的版本：OrcaPen 3.0.5 是 `develop` 的 `44da2a4` 版本，SCGSim 是這個版本鎖定的 4.1.0（[`pyproject.toml`][op-pyproject]）。其他工具引用的是各自最新正式版的官方原始碼、文件或套件頁面，版本見下表。本頁每項說法都在 2026 年 12 月 20 日依這些版本查證；之後的版本可能不同。
+每個理由都依序說明：我們需要什麼、現有工具在哪裡做不到或會限制我們、OrcaPen 怎麼做，以及證據。OrcaPen 與 SCGSim 的來源連結都指向固定的版本：OrcaPen 3.0.5 是 `develop` 的 `44da2a4` 版本，SCGSim 是 OrcaPen 現在鎖定的 4.4.0；`44da2a4` 當時鎖定的是 4.1.0（[`pyproject.toml`][op-pyproject]）。其他工具引用的是各自最新正式版的官方原始碼、文件或套件頁面，版本見下表。本頁每項說法都在 2026 年 12 月 20 日查證，關於 SCGSim 的說法又在 2026 年 12 月 25 日依 4.4.0 重新查證；之後的版本可能不同。
 
 ## 比較的工具 {#tools-compared}
 
@@ -27,9 +27,9 @@ GSim 的原始碼原本發布在 `gdsfactory/gsim`，現在會轉址到 [`doplay
 
 ## 一覽 {#at-a-glance}
 
-查證日期為 2026 年 12 月 20 日，版本見各欄標題。
+各欄標題寫出查證的版本：SCGSim 在 2026 年 12 月 25 日查證，其他工具與 OrcaPen 在 2026 年 12 月 20 日查證。
 
-| | OrcaPen 3.0.5 搭配 SCGSim 4.1.0 | GDSFactory 9.51.0、QPDK 0.4.4、GSim 0.12.0 | Qiskit Metal 0.10.2 | KQCircuits 4.9.20 |
+| | OrcaPen 3.0.5、SCGSim 4.4.0 | GDSFactory 9.51.0、QPDK 0.4.4、GSim 0.12.0 | Qiskit Metal 0.10.2 | KQCircuits 4.9.20 |
 | --- | --- | --- | --- | --- |
 | 版圖模型 | GDSFactory component（[OrcaPen][op-pyproject]、[SCGSim][sg-plan-calls]） | GDSFactory component（[GSim README][gs-readme-overview]） | `QComponent`，由 `make` 把選項轉成圖形（[原始碼][qm-qcomponent]） | KLayout 的版圖設計 API（[README][kq-readme]） |
 | 多晶粒堆疊 | 由 `get_layer_stack(dies)` 產生 2 至 11 顆晶粒，並檢查間隙（[原始碼][op-get-stack]） | 每個 `LayerLevel` 各自設定 `zmin` 與 `thickness`（[GDSFactory][gf-layer-level]）；QPDK 的雙晶片堆疊把上晶片的每個高度各自寫成數字，`M2` 在 `zmin=10.0`（[QPDK][qp-flip-stack]） | 兩顆晶片、間隙手動設定，或從 CSV 讀入每層的 `z_coord` 與 `thickness`（[覆晶][qm-flipchip]、[多平面][qm-ls-columns]） | 由 `face_stack`、`substrate_height` 與 `chip_distance` 推出（[原始碼][kq-sim-stack]） |
@@ -125,7 +125,7 @@ SCGSim 的公開文件定義了 Entity ID、Net 與 sidecar。逐一多邊形的
 ## 相關頁面 {#related}
 
 - [PDK 與模擬職責](pdk-responsibilities.md)：OrcaPen、SCGSim 與使用套件的設計專案各自負責什麼。
-- [為什麼自行開發 SCGSim](https://ncuphy-ltlab.github.io/scgsim/v4.1.0/zh-TW/docs/start/why-scgsim.html)：同一個問題，問的是與 OrcaPen 搭配的模擬套件。
+- [為什麼自行開發 SCGSim](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/zh-TW/docs/start/why-scgsim.qmd)：同一個問題，問的是與 OrcaPen 搭配的模擬套件。
 - [SCGSim 文件](https://ncuphy-ltlab.github.io/scgsim/)。
 
 [op-pyproject]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/pyproject.toml#L25-L59
@@ -151,25 +151,25 @@ SCGSim 的公開文件定義了 Entity ID、Net 與 sidecar。逐一多邊形的
 [op-test-short]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/tests/test_simulation_drc.py#L131
 [op-ci-sim-drc]: https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/blob/44da2a4a2287164b622841d641be0180bccf96c7/.github/workflows/simulation-checks.yml#L3-L49
 
-[sg-calc-table]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/supported-calculations.qmd#L17-L25
-[sg-same-model]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/supported-calculations.qmd#L29-L32
-[sg-surface-epr-req]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/supported-calculations.qmd#L44-L50
-[sg-not-available]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/supported-calculations.qmd#L75-L82
-[sg-epr-concept]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/concepts/surface-epr.qmd#L14-L17
-[sg-epr-interfaces]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/concepts/surface-epr.qmd#L69-L79
-[sg-surface-epr-src]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/palace/config/surface_epr.py#L29
-[sg-hfss-epr]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/aedt/eigenmode.py#L149
-[sg-upstream]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/contribute/goals-and-upstream.qmd#L11-L23
-[sg-scope-semantics]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/supported-scope.qmd#L172
-[sg-plan-calls]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/specs/geometry-plan.qmd#L43-L46
-[sg-sidecar-term]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/reference/terms-and-units.qmd#L68-L69
-[sg-inspect-source]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/docs/guides/inspect-the-source.qmd#L11-L39
-[sg-entity-id]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/geometry/source/plan_assembly.py#L445-L474
-[sg-polygon-record]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/geometry/source/occurrence.py#L257-L283
-[sg-sidecar-records]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/contracts/sgb_sidecar/records.py#L259-L292
-[sg-test-lineage]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/tests/test_sgb_sidecar.py#L481
-[sg-test-occurrence]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/tests/test_sgb_priority.py#L165
-[sg-sim-drc]: https://github.com/NCUPHY-LTLab/scgsim/blob/a8d35a29fe46db246e1bfbce0200bda98b723336/src/scgsim/palace/simulation/core.py#L412-L442
+[sg-calc-table]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/supported-calculations.qmd#L17-L25
+[sg-same-model]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/supported-calculations.qmd#L29-L32
+[sg-surface-epr-req]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/supported-calculations.qmd#L44-L50
+[sg-not-available]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/supported-calculations.qmd#L75-L82
+[sg-epr-concept]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/concepts/surface-epr.qmd#L14-L17
+[sg-epr-interfaces]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/concepts/surface-epr.qmd#L69-L79
+[sg-surface-epr-src]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/palace/config/surface_epr.py#L29
+[sg-hfss-epr]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/aedt/eigenmode.py#L149
+[sg-upstream]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/contribute/goals-and-upstream.qmd#L11-L23
+[sg-scope-semantics]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/supported-scope.qmd#L172
+[sg-plan-calls]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/specs/geometry-plan.qmd#L43-L46
+[sg-sidecar-term]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/reference/terms-and-units.qmd#L68-L69
+[sg-inspect-source]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/docs/guides/inspect-the-source.qmd#L11-L39
+[sg-entity-id]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/geometry/source/plan_assembly.py#L445-L474
+[sg-polygon-record]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/geometry/source/occurrence.py#L257-L283
+[sg-sidecar-records]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/contracts/sgb_sidecar/records.py#L260-L293
+[sg-test-lineage]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/tests/test_sgb_sidecar.py#L481
+[sg-test-occurrence]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/tests/test_sgb_priority.py#L165
+[sg-sim-drc]: https://github.com/NCUPHY-LTLab/scgsim/blob/81f766abfa88315e1af707e9f72d7f9971e85771/src/scgsim/palace/simulation/core.py#L415-L445
 
 [gf-tag]: https://github.com/gdsfactory/gdsfactory/releases/tag/v9.51.0
 [gf-layer-level]: https://github.com/gdsfactory/gdsfactory/blob/v9.51.0/gdsfactory/technology/layer_stack.py#L325-L392

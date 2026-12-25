@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
 ---
 
 This is the [Grounded Square Pad Qubit eigenmode example](../../ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd)
@@ -26,18 +26,22 @@ and beyond.
 
 This notebook builds the case and writes a run folder, then runs it on this
 machine. To run on a cluster instead, stop before **Run on this machine** and
-send the run folder there. Read the returned folder with the
+send the run folder there. For a paid Slurm job, write the folder with a Slurm
+profile and `node_check=True`, which stops the job before the solve when a node
+is not healthy; see
+[Run, converge and read results](https://ncuphy-ltlab.github.io/orcapen-sc-pdk/en/simulation/run-and-read-results.html#run).
+Read the returned folder with the
 [analysis notebook](palace_eigenmode_bands_analyze.qmd).
 
-This example uses SCGSim [`v4.1.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0)
-(`a8d35a2`), the revision this repository pins, and stock Palace 0.18.1.
+This example uses SCGSim [`v4.4.0`](https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0)
+(`81f766a`), the revision this repository pins, and stock Palace 0.18.1.
 LiteratureCentral MA/MS/SA films are model assumptions, not measured loss.
 
 ::: {.callout-note title="What bands do not do yet"}
 SGB cuts bands into conductor tops, conductor bottoms and the substrate
 surface, never into a sidewall, so the sidewall rows stay whole. The Q2D
 correction that would replace the near-edge band with a local cross-section
-result is not in SCGSim 4.1.0; the [Q2D interface example](aedt_q2d_interfaces.qmd)
+result is not in SCGSim 4.4.0; the [Q2D interface example](aedt_q2d_interfaces.qmd)
 stays separate until it is.
 :::
 

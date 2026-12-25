@@ -7,14 +7,14 @@ sidebar: simulation
 
 ## 選擇模型
 
-| 模型 | 教學 | 下載 | 能否在 4.1.0 執行 |
+| 模型 | 教學 | 下載 | [在 4.4.0 上](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
-| 未負載有限 CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 未負載有限 CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 帶明確線性電感支路的焊墊 | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 帶明確線性電感支路的焊墊 | [Grounded Square Pad Qubit HFSS 路線](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [見下方](#grounded-square-pad-qubit-hfss-handoff-sequence) | 可以 |
-| 曲面焊墊邊界 | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以 |
-| 帶線性接面的覆晶 Xmon | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [下載](../downloads.qmd#kosen2024-xmon) | 可以 |
+| 未負載有限 CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| 未負載有限 CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| 帶明確線性電感支路的焊墊 | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| 帶明確線性電感支路的焊墊 | [Grounded Square Pad Qubit HFSS 路線](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [見下方](#grounded-square-pad-qubit-hfss-handoff-sequence) | 可以準備 |
+| 曲面焊墊邊界 | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | 可以準備 |
+| 帶線性接面的覆晶 Xmon | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [下載](../downloads.qmd#kosen2024-xmon) | 可以準備 |
 | 封閉 TSV 模型 | [TSV HFSS 本徵模態](../tsv-model-inspection.qmd) | — | 不能（見 [TSV](../tsv-model-inspection.qmd)） |
 
 依所選教學設定求解器環境、導體連通性、堆疊與外部區域。搜尋頻率與要求的模態數決定計算內容；網格與適應設定控制離散化方式。
@@ -38,7 +38,7 @@ Grounded Square Pad Qubit HFSS 有兩條路線：分開準備交接包並執行�
 
 [CPW－蜿蜒線 RLC 教學](../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb) · <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwMeanderAirbridge/aedt_hfss_eigenmode_rlc.qmd" data-noresolveinput download>QMD</a> 對所選組合加入明確線性負載。請保留其支撐片、啟用支路、拓樸與接點方向。此模型不會自動加入 Josephson 非線性。
 
-::: {.callout-warning title="不能在 SCGSim 4.1.0 執行"}
+::: {.callout-warning title="不能在 SCGSim 4.4.0 執行"}
 CPW 蜿蜒線試片沒有宣告 `component_semantics`，SCGSim 無法建出它，而這本 notebook 仍使用較早的 SCGSim API。在試片與 notebook 移到目前版本之前（[#66](https://github.com/NCUPHY-LTLab/orcapen-sc-pdk/issues/66)），請用它來閱讀模型。
 :::
 

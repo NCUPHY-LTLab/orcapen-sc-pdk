@@ -9,7 +9,7 @@ jupyter:
     kind: single
 execute:
   enabled: false
-scgsim_revision: "a8d35a29fe46db246e1bfbce0200bda98b723336"
+scgsim_revision: "81f766abfa88315e1af707e9f72d7f9971e85771"
 ---
 
 Thicken conductors for one simulation without changing the PDK defaults. The
@@ -23,7 +23,7 @@ for the rules behind each step.
 
 The cells prepare the source and build the SCGSim geometry; they do not mesh
 or solve. 4 µm and 2 µm are example values, not process values. The cells use
-SCGSim [`v4.1.0`][scgsim-v4] (`a8d35a2`), the revision this repository
+SCGSim [`v4.4.0`][scgsim-v4] (`81f766a`), the revision this repository
 pins; install it with the `palace-notebooks` dependency group.
 
 ## Environment
@@ -296,4 +296,4 @@ block_sim.set_plan(block_snapshot)
 show_conductors(block_snapshot, block_sim, "2 µm In block on the signal, Route B")
 ```
 
-[scgsim-v4]: https://github.com/NCUPHY-LTLab/scgsim/tree/v4.1.0
+[scgsim-v4]: https://github.com/NCUPHY-LTLab/scgsim/tree/v4.4.0

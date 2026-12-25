@@ -9,14 +9,14 @@ physical system you want to calculate.
 
 ## Choose the model
 
-| Model | Tutorial | Downloads | Runs on 4.1.0 |
+| Model | Tutorial | Downloads | [On 4.4.0](../downloads.qmd#what-was-checked) |
 | --- | --- | --- | --- |
-| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Below](#grounded-square-pad-qubit-hfss-handoff-sequence) | Yes |
-| Curved pad boundary | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Yes |
-| Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Yes |
+| Unloaded finite CPW | [Palace](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Unloaded finite CPW | [HFSS](../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/CpwFiniteGround/aedt_hfss_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Pad with an explicit linear inductive branch | [Grounded Square Pad Qubit HFSS routes](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedSquarePadQubit/aedt_hfss_eigenmode.ipynb) | [Below](#grounded-square-pad-qubit-hfss-handoff-sequence) | Prepares |
+| Curved pad boundary | [Grounded Circular Pad Qubit Palace](../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb) | <a href="../../notebooks/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.ipynb" data-noresolveinput download>IPYNB</a> · <a href="../../notebooks/src/SCGSimExamples/ComponentSimulation/GroundedCircularPadQubit/palace_eigenmode.qmd" data-noresolveinput download>QMD</a> | Prepares |
+| Flip-chip Xmon with a linear junction | [Palace Route A](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_a_eigenmode.ipynb) · [Route B](../../notebooks/ComponentSimulation/Kosen2024_Xmon/palace_route_b_eigenmode.ipynb) | [Downloads](../downloads.qmd#kosen2024-xmon) | Prepares |
 | Closed TSV model | [TSV HFSS Eigenmode](../tsv-model-inspection.qmd) | — | No ([TSV](../tsv-model-inspection.qmd)) |
 
 Use the selected tutorial's solver environment, conductor connectivity, stack,
@@ -54,7 +54,7 @@ adds explicit linear loading on the selected assembly. Preserve its support
 sheet, enabled branches, topology, and contact directions.
 This model does not add Josephson nonlinearity automatically.
 
-::: {.callout-warning title="Does not run on SCGSim 4.1.0"}
+::: {.callout-warning title="Does not run on SCGSim 4.4.0"}
 The CPW–meander coupon declares no `component_semantics`, so SCGSim cannot
 build it, and the notebook still uses an earlier SCGSim API. Read it for its
 model until the coupon and notebook are moved

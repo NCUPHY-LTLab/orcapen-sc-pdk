@@ -64,7 +64,7 @@ result.
 
 ## What SCGSim does with curves {#scgsim-curves}
 
-SCGSim 4.1.0 builds straight edges and circular arcs exactly:
+SCGSim 4.4.0 builds straight edges and circular arcs exactly:
 
 - **A curve drawn as a polygon** builds with any number of points. SCGSim sets
   no maximum number of points per circle, so the fabrication setting builds
@@ -79,9 +79,9 @@ SCGSim 4.1.0 builds straight edges and circular arcs exactly:
   `bspline_strip()` declare their spline curves only at the fabrication
   setting; at `"simulation"` they are plain polygons.
 
-[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/known-geometry-problems.qmd)
+[Known geometry problems](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/known-geometry-problems.qmd)
 shows the spline case, and
-[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.1.0/docs/reference/supported-geometry.qmd)
+[Supported geometry](https://github.com/NCUPHY-LTLab/scgsim/blob/v4.4.0/docs/reference/supported-geometry.qmd)
 lists the polygon circles and strips SCGSim has built.
 
 Where a straight edge meets or crosses a sampled curve, draw the join as the
